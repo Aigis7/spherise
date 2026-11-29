@@ -2263,7 +2263,7 @@ function stepValue(g, p, s, t, card) {
       return gs.reduce((a, cid) => a + 8 + C[cid].cost * 2 + k * 3, 0) - objs.length * 4 - (gs.length < 2 ? 10 : 0);
     }
     case 'seasonStrike': { const k = (p.field.changes || 0) * n; return k * 1.6 + (o.life <= k ? 100 : 0); }
-    case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o); return us.length ? 2 + us.reduce((a, u) => a + getAtk(g, u), 0) / us.length : 0; }
+    case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o).filter(u => !u.frozen); if (!us.length) return 0; const sum = us.reduce((a, u) => a + getAtk(g, u), 0); return s.target === 'allEnemies' ? 1 + sum * 1.2 : 2 + sum / us.length; }
     case 'summon': { const free = p.board.filter(x => !x).length, k = Math.min(n, free), c = C[s.id]; return c ? k * (2 + c.atk + c.hp * 0.8) : 0; }
     case 'revive': { const b = bestGrave(p, s.excludeSelf && card ? card.id : null); return b && emptySlot(p) >= 0 ? 8 + C[b].cost * 2 : 0; }
     case 'payLife': return -n * (p.life <= 10 ? 3 : 1.2);
