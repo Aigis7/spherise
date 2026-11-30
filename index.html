@@ -441,6 +441,31 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .sh-q{font-size:2.4rem;font-weight:700;color:#fff;text-shadow:0 0 16px #ff8ad8}
 @media (max-width:600px){.card.sec-hidden{height:136px}}
 /* はじめての人 */
+.modal.onb{background:radial-gradient(circle at 50% 30%,rgb(60 40 120 / .75),rgb(4 4 12 / .92) 70%)}
+.modal.onb .box{position:relative;overflow:hidden;width:min(440px,100%);padding:22px 20px 18px;gap:14px;color:#f1eefc;border:1px solid rgb(255 210 122 / .55);border-radius:18px;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 78% 12%,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 62% 78%,#fff,transparent 60%),radial-gradient(1px 1px at 28% 66%,#fff,transparent 60%),radial-gradient(120% 80% at 50% 0%,#3a2a8a,#140f2e 60%,#0a0818);box-shadow:0 24px 60px rgb(0 0 0 / .6),0 0 40px rgb(140 110 255 / .35),inset 0 0 0 1px rgb(255 255 255 / .06)}
+.modal.onb h3{font-family:var(--f-display);font-weight:400;color:#fff;text-align:center;font-size:1.25rem;text-shadow:0 0 14px rgb(255 210 122 / .5)}
+.modal.onb p{color:#d8d3f2;line-height:1.8}
+.onb-head{display:grid;justify-items:center;gap:4px;text-align:center}
+.onb-head small{letter-spacing:.3em;font-size:.62rem;color:#ffd27a}
+.onb-head b{font-family:var(--f-logo,serif);letter-spacing:.24em;font-size:1.5rem;color:#fff;text-shadow:0 0 18px rgb(255 210 122 / .6)}
+.onb-orb{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 6%,#ffe7a6 14%,#b48cff 45%,#3a2a8a 75%,#140f2e);box-shadow:0 0 30px rgb(180 140 255 / .7);animation:pkFloat 4s ease-in-out infinite;margin-bottom:4px}
+.onb-lead{margin:0;text-align:center}
+.modal.onb .onb-input{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:12px;color:#fff !important;background:rgb(10 8 24 / .75) !important;border:1px solid rgb(255 210 122 / .45) !important;outline:none;text-align:center;-webkit-text-fill-color:#fff}
+.onb-input:focus{border-color:#ffd27a;box-shadow:0 0 0 3px rgb(255 210 122 / .25)}
+.onb-input::placeholder{color:#8f89b5}
+.onb-msg{margin:-6px 0 0;min-height:1.2em;text-align:center;font-size:.8rem;color:#ff9a9a !important}
+.onb-row{justify-content:center}
+.onb-btn{all:unset;box-sizing:border-box;cursor:pointer;min-width:140px;text-align:center;padding:11px 22px;border-radius:999px;font-weight:700;color:#2a1a00;background:linear-gradient(180deg,#ffe7a6,#f5b941);box-shadow:0 0 18px rgb(255 200 90 / .45),inset 0 -3px 0 rgb(0 0 0 / .15)}
+.onb-btn.ghost{color:#e5e0ff;background:rgb(255 255 255 / .08);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .25)}
+.onb-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.modal.onb .slide small{color:#ffd27a;letter-spacing:.14em}
+.modal.onb .slide p{text-align:left}
+.sl-ico{justify-self:center;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgb(255 210 122 / .25),transparent 70%);border:1px solid rgb(255 210 122 / .5)}
+.sl-ico svg{width:58px;height:40px;fill:#ffd27a;filter:drop-shadow(0 0 6px rgb(255 210 122 / .6))}
+.modal.onb .sl-dots i{background:rgb(255 255 255 / .25)}
+.modal.onb .sl-dots i.on{background:#ffd27a}
+.modal.onb .linkbtn{color:#a7a2c8}
+
 .slide{display:grid;gap:8px;text-align:center}
 .slide small{color:var(--muted,#999);font-size:.74rem}
 .slide h3{margin:0;font-size:1.25rem}
@@ -3581,7 +3606,7 @@ function showFieldDetail(p) { $('#detail').innerHTML = fieldDetailHTML(p); setMe
 
 /* モーダル・シート */
 function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').hidden = false; const f = $('#modalBox').querySelector('button'); if (f) f.focus(); }
-function closeModal() { $('#modal').hidden = true; $('#modalBox').innerHTML = ''; }
+function closeModal() { $('#modal').hidden = true; $('#modal').classList.remove('onb'); $('#modalBox').innerHTML = ''; }
 function humanMulligan(g) {
   return new Promise(resolve => {
     const me = g.players[0]; const sel = new Set();
@@ -4912,7 +4937,7 @@ function deckProblems(d) {
 const ownedCount = cid => PLAYER.testAll ? 3 : (PLAYER.owned[cid] || 0);
 const getDeck = id => PLAYER.decks[id] || STORE.decks[id];
 /* CPU専用のデッキ（cpu: 'easy' か 'hard'、base: もとのデッキ）は、遊ぶ人の一覧には出さない */
-const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu);
+const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu && !d.gift);
 function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([, d]) => d && d.cpu === diff && d.base === base); return e ? e[0] : base; }
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
@@ -5457,7 +5482,8 @@ function openCraft(id, isField) {
 
 /* ================= ストア ================= */
 /* はじめてのプレゼント：好きなテーマのスターター1つ（カード一式と領域）を1回だけ無料でもらえる */
-const GIFT_THEMES = ['soiree', 'noctiluca', 'yumemakura', 'shiki'];
+const GIFT_THEMES = ['soiree', 'noctiluca', 'yumemakura', 'shiki'].map(t => STORE.decks['gift_' + t] ? 'gift_' + t : t);
+const giftDeckId = t => STORE.decks['gift_' + t] ? 'gift_' + t : t;
 const giftTaken = () => (PLAYER.owned || {})['gift:starter'] || null;
 async function takeGift(id) {
   const d = STORE.decks[id]; if (!d || giftTaken()) return;
@@ -5465,17 +5491,19 @@ async function takeGift(id) {
   if (d.field) PLAYER.owned['field:' + d.field] = 1;
   PLAYER.owned['gift:starter'] = id;
   try { await saveProfile(); } catch (e) { }
-  $('#selMe').value = id;
+  const pid = newId('p'); const copy = clone(d); delete copy.gift; delete copy.base; copy.name = (STORE.decks[d.base] || d).name;
+  try { await savePlayerDeck(pid, copy); } catch (e) { }
+  $('#selMe').value = pid; try { localStorage.setItem('sphere-builder-deck', pid); } catch (e) { }
   afterPlayerChange();
 }
 const SF = { set: '', rar: '', q: '', tab: 'deck' };
 function renderStore() {
   const box = $('#store'); if (!box) return;
   const gift = giftTaken();
-  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => deckTileHTML(id, STORE.decks[id], 'スターター', gift === id, 'data-gift')).join('');
+  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => deckTileHTML(id, Object.assign({}, STORE.decks[id], { name: (STORE.decks[STORE.decks[id].base] || STORE.decks[id]).name }), 'プレゼント', gift === id, 'data-gift')).join('');
   const giftHTML = gift
-    ? `<p class="note">受け取りずみ：「${esc((STORE.decks[gift] || {}).name || gift)}」のデッキ。</p>`
-    : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。カード一式（40枚ぶん）と、そのテーマの領域がもらえる。あとから変えられないので、よく選んで。</p><div class="tiles">${tiles}</div>`;
+    ? `<p class="note">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。</p>`
+    : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは1枚ずつだから、ガチャで集めて強くしていこう。あとから変えられないので、よく選んで。</p><div class="tiles">${tiles}</div>`;
   const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
@@ -5499,7 +5527,7 @@ $('#store').addEventListener('click', e => {
   const st = e.target.closest('[data-stab]'); if (st) { SF.tab = st.dataset.stab; renderStore(); return; }
   const t = e.target.closest('[data-gift]');
   if (t) { if (giftTaken()) return; const id = t.dataset.gift, d = STORE.decks[id];
-    openModal(`<h3>「${esc(d.name || id)}」をもらう？</h3><p>このテーマのカード一式と、領域「${esc((STORE.fields[d.field] || {}).name || '')}」がもらえる。プレゼントは1回だけで、あとから変えられない。</p><div class="row"><button class="btn primary" type="button" id="giftOk">もらう</button><button class="btn" type="button" id="giftNo">やめる</button></div>`);
+    openModal(`<h3>「${esc((STORE.decks[d.base] || d).name || id)}」をもらう？</h3><p>40枚のデッキ（そのカード）と、領域「${esc((STORE.fields[d.field] || {}).name || '')}」がもらえる。プレゼントは1回だけで、あとから変えられない。</p><div class="row"><button class="btn primary" type="button" id="giftOk">もらう</button><button class="btn" type="button" id="giftNo">やめる</button></div>`);
     $('#giftNo').onclick = closeModal; $('#giftOk').onclick = async () => { closeModal(); await takeGift(id); sfxSafe('lv'); }; return; }
   const f = e.target.closest('[data-sfield]'); if (f) { if (!fieldOwned(f.dataset.sfield)) openCraft(f.dataset.sfield, true); return; }
   const c = e.target.closest('[data-scraft]'); if (c) openCraft(c.dataset.scraft, false);
@@ -5516,14 +5544,17 @@ function maybeOnboard() {
   if (!PLAYER.name) { ONB = true; askName(() => { ONB = false; if (!PLAYER.tut) showSlides(); }); return; }
 }
 function askName(next, again) {
-  openModal(`<h3>${again ? '名前を変える' : 'ようこそ、スフィアライズへ'}</h3><p>${again ? '' : 'はじめに、あなたの名前を決めてください。'}対戦のときに表示されます（10文字まで）。</p>
-    <input type="text" id="onbName" maxlength="10" value="${esc(PLAYER.name || '')}" placeholder="名前" aria-label="名前" style="width:100%;font:inherit;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid rgb(127 127 127 / .5);margin:6px 0">
-    <p class="note" id="onbMsg"></p><div class="row"><button class="btn primary" type="button" id="onbOk">決める</button>${again ? '<button class="btn" type="button" id="onbNo">やめる</button>' : ''}</div>`);
+  openModal(`<div class="onb-head"><span class="onb-orb" aria-hidden="true"></span>${again ? '' : '<small lang="en">WELCOME TO</small><b lang="en">SPHERISE</b>'}<h3>${again ? '名前を変える' : 'ようこそ、スフィアライズへ'}</h3></div>
+    <p class="onb-lead">${again ? '' : 'はじめに、あなたの名前を決めてください。'}対戦のときに表示されます（20文字まで）。</p>
+    <input type="text" id="onbName" class="onb-input" maxlength="20" value="${esc(PLAYER.name || '')}" placeholder="名前を入力" aria-label="名前" autocomplete="nickname">
+    <p class="onb-msg" id="onbMsg" aria-live="polite"></p><div class="row onb-row"><button class="onb-btn" type="button" id="onbOk">決める</button>${again ? '<button class="onb-btn ghost" type="button" id="onbNo">やめる</button>' : ''}</div>`);
+  $('#modal').classList.add('onb');
   const inp = $('#onbName'); setTimeout(() => inp.focus(), 50);
-  const ok = async () => { const v = inp.value.trim(); if (!v) { $('#onbMsg').textContent = '名前を入れてください。'; return; } PLAYER.name = v.slice(0, 10); try { await saveProfile(); } catch (e) { } closeModal(); afterPlayerChange(); next && next(); };
+  const ok = async () => { const v = inp.value.trim(); if (!v) { $('#onbMsg').textContent = '名前を入れてください。'; return; } PLAYER.name = v.slice(0, 20); try { await saveProfile(); } catch (e) { } closeModal(); afterPlayerChange(); next && next(); };
   $('#onbOk').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   if (again) $('#onbNo').onclick = closeModal;
 }
+const SLIDE_ICON = ['star', 'coins', 'cards', 'sword', 'leaf'];
 const SLIDES = [
   ['勝ち方', '相手のリーダー（画面の上の丸）のライフは25。これを0にしたら勝ち。自分のリーダーは画面の下。'],
   ['リザーブ', 'ターンのはじめに、手札を1枚「リザーブ」に置ける。リザーブの枚数が、カードを出すためのコストになる。毎ターン1枚ずつ増えていく。'],
@@ -5533,10 +5564,11 @@ const SLIDES = [
 ];
 function showSlides(i = 0) {
   const s = SLIDES[i], last = i === SLIDES.length - 1;
-  openModal(`<div class="slide"><small>はじめての人へ　${i + 1} / ${SLIDES.length}</small><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>
+  openModal(`<div class="slide"><small>はじめての人へ　${i + 1} / ${SLIDES.length}</small><span class="sl-ico" aria-hidden="true"><svg viewBox="0 0 100 60">${GLYPH[SLIDE_ICON[i]] || ''}</svg></span><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>
     <div class="sl-dots">${SLIDES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div></div>
-    <div class="row">${i ? '<button class="btn" type="button" id="slBack">戻る</button>' : ''}<button class="btn primary" type="button" id="slNext">${last ? '練習の対戦をはじめる' : '次へ'}</button></div>
-    <p class="note" style="text-align:center;margin-top:8px"><button class="linkbtn" type="button" id="slSkip">説明と練習をとばす</button></p>`);
+    <div class="row onb-row">${i ? '<button class="onb-btn ghost" type="button" id="slBack">戻る</button>' : ''}<button class="onb-btn" type="button" id="slNext">${last ? '練習の対戦をはじめる' : '次へ'}</button></div>
+    <p style="text-align:center;margin:0"><button class="linkbtn" type="button" id="slSkip">説明と練習をとばす</button></p>`);
+  $('#modal').classList.add('onb');
   if (i) $('#slBack').onclick = () => showSlides(i - 1);
   $('#slNext').onclick = () => { if (!last) return showSlides(i + 1); closeModal(); setTab('game'); startGame({ tut: true }); };
   $('#slSkip').onclick = async () => { closeModal(); await completeTutorial(false); };
@@ -5552,7 +5584,8 @@ async function finishTutorial(g) {
   const got = await completeTutorial(true), won = g.winner === 0;
   openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>チュートリアルはこれでおしまい。${got ? `<b>${TUT_POINTS}ポイント</b>もらった。` : ''}</p>
     <p>${giftTaken() ? 'ガチャでカードを集めて、自分のデッキを作ってみよう。' : '次は、好きなテーマのデッキを1つもらおう。'}</p>
-    <div class="row"><button class="btn primary" type="button" id="tutGo">${giftTaken() ? 'ホームへ' : 'テーマを選ぶ'}</button></div>`);
+    <div class="row onb-row"><button class="onb-btn" type="button" id="tutGo">${giftTaken() ? 'ホームへ' : 'テーマを選ぶ'}</button></div>`);
+  $('#modal').classList.add('onb');
   $('#tutGo').onclick = () => { closeModal(); G = null; if (giftTaken()) setTab('home'); else { SF.tab = 'deck'; setTab('store'); } };
 }
 /* 練習の対戦の吹き出し */
