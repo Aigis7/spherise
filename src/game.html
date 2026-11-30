@@ -533,13 +533,14 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .pk-c.morph .pk-swap{opacity:0}
 .pk-c.morph .pk-pre.sec,.pk-c.morph .pk-new{opacity:1}
 .pk-c.morph .pk-flash{animation:pkMorphFl .8s ease-out}
-.pk-c.zoom{position:relative;z-index:10}
+.pkx-zw{position:fixed;width:0;height:0;z-index:96;pointer-events:none;transform-origin:0 0}
+.pkx-zw .pk-c{display:block}
 .pkx-dim{position:fixed;inset:0;z-index:9;background:radial-gradient(ellipse at 50% 50%,rgb(20 12 40 / .75),rgb(0 0 0 / .92));opacity:0;pointer-events:none;transition:opacity .4s}
 .pkfx.zooming .pkx-dim{opacity:1}
 .pk-c.r-SEC.open:not(.morph) .pk-face{box-shadow:0 0 14px #c9a0ff;animation:pkPreMorph .5s ease-in-out .3s infinite alternate}
 @keyframes pkMorphFl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @keyframes pkPreMorph{to{box-shadow:0 0 26px #fff,0 0 40px #c9a0ff}}
-.pkfx.skipped .pkx-dim{display:none}.pkfx.skipped .pk-c.morph .pk-flash{animation:none}
+
 .gtest{display:grid;gap:6px;justify-items:center;margin:4px 0 8px}.gtest .note{margin:0;font-size:.74rem;text-align:center}.gtest-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.gtest-b span{font-size:.76rem;opacity:.75}.gtest-b .btn{padding:4px 10px;font-size:.78rem}
 .pkfx-bg{background:radial-gradient(ellipse at 50% 42%,#1d1840,#07060f 65%),#07060f}
 .pkfx-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 64% 72%,#fff5,transparent),radial-gradient(1px 1px at 28% 82%,#fff6,transparent),radial-gradient(1px 1px at 88% 56%,#fff5,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff4,transparent),radial-gradient(1px 1px at 8% 60%,#fff5,transparent);opacity:.8}
@@ -608,6 +609,7 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .pkfx.skipped .pkx-sec,.pkfx.skipped .pkx,.pkfx.skipped .pkx-canvas,.pkfx.skipped .pkx-flash{display:none}
 @media (prefers-reduced-motion:reduce){.pkx-orb,.pkx-ring,.pkx-halo,.pkx-tint,.pkx-core,.pkx-art::after{animation:none !important}.pkx-flash,.pkx-sflash{display:none}}
 /* 長押しの説明 */
+.holdpeek{--surface:#1b1f2d;--surface-2:#232838;--ink:#e7e9f1;--muted:#9aa1b6;--line:#353b50;--field:#e2bd55;--field-bg:#2a2617;--t-unit:#6fb3d6;--t-art:#c08ad8;--t-object:#79c08c;--atk:#ff8a5c;--hp:#5fcf83;--me:#7d9bff;--opp:#ff8a66;color-scheme:dark}
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
 .holdpeek.bottom{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
@@ -5542,8 +5544,8 @@ function renderPacks() {
     <div class="gcover" aria-hidden="true"><div class="gc-in"><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
     <div class="hstat" style="justify-content:center"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div>
     <div class="pk-btns">
-      <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回ひく</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
-      <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 ? 'disabled' : ''}><span>10回ひく</span><small>${PLAYER.testAll ? '無料' : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
+      <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
+      <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 ? 'disabled' : ''}><span>10連</span><small>${PLAYER.testAll ? '無料' : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
     </div>${PLAYER.testAll ? `<div class="gtest"><p class="note">テストモード：何回でも無料で引ける（持ち物・ポイント・履歴は変わらない）</p><div class="gtest-b"><span>演出を見る</span>${[['SR', 'ゴールド'], ['L', 'スフィア'], ['SEC', 'シークレット']].map(([k, nm]) => `<button class="btn" type="button" data-pack="1" data-force="${k}">${nm}</button>`).join('')}</div></div>` : ''}
     <div class="gtabs gsub">${[['rates', '排出率'], ['list', '出現カード'], ['hist', '履歴']].map(([k, n]) => `<button type="button" data-gtab="${k}">${n}</button>`).join('')}</div>`;
   const bn = $('#gBanner');
@@ -5568,7 +5570,7 @@ function itemFace(it) {
   return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${swap}${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
 }
 function playPackOpen(res, n) {
-  const old = $('#pkfx'); if (old) old.remove();
+  const old = $('#pkfx'); if (old) old.remove(); document.querySelectorAll('.pkx-zw').forEach(x => x.remove());
   const all = res.flat(), many = n >= 10;
   const tier = all.reduce((m, x) => Math.max(m, x.r === 'SEC' ? 4 : RORDER.indexOf(x.r)), 0);
   const secret = all.find(x => x.secret);
@@ -5637,14 +5639,24 @@ function playPackOpen(res, n) {
     });
   }
   /* めくると、カードが画面のまん中にアップになって、光って特別な絵に変わり、もとの場所へ戻る */
+  const zooms = [];
   const morph = (c, now) => {
     if (now || fast) { c.classList.add('morph'); return; }
-    const r = c.getBoundingClientRect(), dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * .45 - (r.top + r.height / 2);
-    const s = Math.min(innerWidth * .66 / r.width, innerHeight * .58 / r.height), up = `translate(${dx}px,${dy}px) scale(${s})`;
-    c.classList.add('zoom');
-    el.classList.add('zooming'); c.animate([{ transform: 'none' }, { transform: up }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
-    timers.push(setTimeout(() => { c.classList.add('morph'); sfxSafe('lv'); c.animate([{ transform: up }, { transform: up + ' scale(1.06)', offset: .25 }, { transform: up }], { duration: 700, easing: 'ease-out', fill: 'forwards' }); }, 1300));
-    timers.push(setTimeout(() => { el.classList.remove('zooming'); const a = c.animate([{ transform: up }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); a.onfinish = () => { c.getAnimations().forEach(x => x.cancel()); c.classList.remove('zoom'); }; }, 3200));
+    /* アップ用に、同じカードを CSS の zoom で大きく描き直す（ぼやけないように） */
+    /* 10連の小さいカードでも、ふつうの大きさのカードとして描いてから大きくする */
+    const r = c.getBoundingClientRect(), cx = innerWidth / 2, cy = innerHeight * .45;
+    const w = document.createElement('div'); w.className = 'pkx-zw'; w.style.left = cx + 'px'; w.style.top = cy + 'px';
+    const z = c.cloneNode(true); z.classList.remove('open', 'morph', 'zoom'); z.removeAttribute('data-i'); z.setAttribute('aria-hidden', 'true'); z.tabIndex = -1;
+    w.appendChild(z); document.body.appendChild(w); zooms.push(w);
+    const nw = z.offsetWidth, nh = z.offsetHeight, s = Math.min(innerWidth * .66 / nw, innerHeight * .58 / nh);
+    z.style.cssText = `zoom:${s};margin:${-nh / 2}px 0 0 ${-nw / 2}px`;
+    const from = `translate(${r.left + r.width / 2 - cx}px,${r.top + r.height / 2 - cy}px) scale(${r.width / (nw * s)})`;
+    c.style.visibility = 'hidden'; c.classList.add('morph-wait');
+    el.classList.add('zooming');
+    requestAnimationFrame(() => z.classList.add('open'));
+    w.animate([{ transform: from }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+    timers.push(setTimeout(() => { z.classList.add('morph'); c.classList.add('morph'); sfxSafe('lv'); z.animate([{ transform: 'none' }, { transform: 'scale(1.06)', offset: .25 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); }, 1300));
+    timers.push(setTimeout(() => { el.classList.remove('zooming'); const a = w.animate([{ transform: 'none' }, { transform: from }], { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); a.onfinish = () => { w.remove(); c.style.visibility = ''; c.classList.remove('morph-wait'); }; }, 3200));
   };
   const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.secret) morph(c); if (!finished) { if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); } if (cards.every(x => x.classList.contains('open'))) done(); };
   const done = () => {
@@ -5655,10 +5667,10 @@ function playPackOpen(res, n) {
     const skins = all.filter(x => x.skin).map(x => esc(STORE.cards[baseOf(x.id)].name));
     el.querySelector('.pkfx-sum').innerHTML = `${skins.length ? `<b class="sk">リーダースキン「${skins.join('」「')}」を手に入れた！</b><br>` : ''}新しいカード ${nw}枚${sh ? `・かけら +${sh}` : ''}${top.length ? `<br>${top.slice(0, 6).join('、')}${top.length > 6 ? ' ほか' : ''}` : ''}`;
     const cost = many ? PACK.cost10 : PACK.cost1;
-    el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.testAll || PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10' : '1'}回（${PLAYER.testAll ? '無料' : cost + 'ポイント'}）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
+    el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.testAll || PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10連' : '1回'}（${PLAYER.testAll ? '無料' : cost + 'ポイント'}）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
   };
   /* スキップ：演出をとばして、全部めくった状態にする */
-  const skip = () => { timers.forEach(clearTimeout); el.classList.remove('zooming'); cards.forEach(c => { c.getAnimations().forEach(x => x.cancel()); c.classList.remove('zoom'); }); el.classList.add('charge', 't' + tier, 'burst', 'skipped'); el.classList.remove('sec1', 'sec2', 'sec3'); deal(true); cards.forEach(c => { c.classList.add('open'); if (all[+c.dataset.i].secret) morph(c, true); }); done(); };
+  const skip = () => { timers.forEach(clearTimeout); el.classList.remove('zooming'); zooms.splice(0).forEach(x => x.remove()); cards.forEach(c => { c.style.visibility = ''; if (c.classList.contains('morph-wait')) c.classList.add('morph'); c.classList.remove('morph-wait'); }); el.classList.add('charge', 't' + tier, 'burst', 'skipped'); el.classList.remove('sec1', 'sec2', 'sec3'); deal(true); let q = 0; cards.forEach(c => { c.classList.add('open'); if (all[+c.dataset.i].secret) { const d = q++ * 3800; if (d) timers.push(setTimeout(() => morph(c), d + 300)); else timers.push(setTimeout(() => morph(c), 300)); } }); done(); };
   el.querySelector('.pkx-skip').onclick = skip;
   /* なぞってめくる */
   let swiping = false;
@@ -5669,8 +5681,8 @@ function playPackOpen(res, n) {
     if (e.target.closest('.pk-c') || e.target.closest('.pkx-skip')) return;
     const a = e.target.closest('[data-pk]'); if (!a) return;
     if (a.dataset.pk === 'all') { if (!dealt) { skip(); return; } cards.forEach((x, i) => setTimeout(() => flip(x), fast ? 0 : i * (many ? 25 : 120))); }
-    if (a.dataset.pk === 'close') { timers.forEach(clearTimeout); el.remove(); renderPacks(); }
-    if (a.dataset.pk === 'again') { timers.forEach(clearTimeout); const r2 = await buyPacks(many ? 10 : 1); renderPacks(); if (r2) playPackOpen(r2, many ? 10 : 1); }
+    if (a.dataset.pk === 'close') { timers.forEach(clearTimeout); zooms.splice(0).forEach(x => x.remove()); el.remove(); renderPacks(); }
+    if (a.dataset.pk === 'again') { timers.forEach(clearTimeout); zooms.splice(0).forEach(x => x.remove()); const r2 = await buyPacks(many ? 10 : 1); renderPacks(); if (r2) playPackOpen(r2, many ? 10 : 1); }
   });
 }
 /* かけらで作る（コレクション） */
