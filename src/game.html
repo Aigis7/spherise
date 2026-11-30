@@ -281,6 +281,11 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 @keyframes rsBig{from{transform:scale(1.6);opacity:0}}
 @keyframes rsSpark{from{opacity:.4}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.result,.rs-big,.rs-spark{animation:none}}
+/* 長押しの説明 */
+.holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
+.holdpeek .detail .dart{height:140px}
+@keyframes hpIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}}
+.ccard,.pcard,.drow,.mat .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* 決着の一撃 */
 .kofx{position:absolute;inset:0;z-index:64;overflow:hidden;cursor:pointer;--kc:#ff5a6e}
 .ko-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgb(0 0 0 / .35),rgb(0 0 0 / .78))}
@@ -3342,7 +3347,7 @@ function fxText(t) {
 }
 function detailHTML(inst) {
   const c = C[inst.cid];
-  const onB = G && G.players[inst.owner].board.includes(inst);
+  const onB = !!(G && G.players[inst.owner] && G.players[inst.owner].board.includes(inst));
   let pw = '';
   if (c.type === 'unit') {
     const a = onB ? getAtk(G, inst) : c.atk, hp = onB ? rem(inst) : c.hp;
@@ -3784,6 +3789,37 @@ document.addEventListener('pointerup', async e => {
 document.addEventListener('pointercancel', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; const s = d.started; endDrag(); if (s && G) { G.ui = {}; render(); } });
 document.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
 document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.card')) e.preventDefault(); });
+
+/* 長押ししている間だけ、カードの説明を出す（コレクション・デッキ編集・対戦）。はなすと消える */
+const HOLD = { t: null, id: null, x: 0, y: 0, shown: false };
+function holdTarget(e) {
+  const g = e.target.closest('.mat .card[data-uid]');
+  if (g && G) { const inst = findInst(+g.dataset.uid); if (inst && (inst.owner === 0 || G.players[inst.owner].board.includes(inst))) return inst; }
+  const c = e.target.closest('[data-hold]');
+  if (c && C[c.dataset.hold]) return { cid: c.dataset.hold, owner: -1 };
+  return null;
+}
+function holdEl() { let el = $('#holdpeek'); if (!el) { el = document.createElement('div'); el.id = 'holdpeek'; el.className = 'holdpeek'; el.hidden = true; el.setAttribute('role', 'status'); document.body.appendChild(el); } return el; }
+function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${detailHTML(inst)}</div>`; el.hidden = false; HOLD.shown = true; hidePeek(); }
+function hideHold() { clearTimeout(HOLD.t); HOLD.t = null; const was = HOLD.shown; HOLD.shown = false; HOLD.id = null; const el = $('#holdpeek'); if (el) el.hidden = true; return was; }
+document.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  const inst = holdTarget(e); if (!inst) return;
+  hideHold(); HOLD.id = e.pointerId; HOLD.x = e.clientX; HOLD.y = e.clientY;
+  HOLD.t = setTimeout(() => { if (HOLD.id === e.pointerId) showHold(inst); }, 380);
+});
+document.addEventListener('pointermove', e => {
+  if (HOLD.id !== e.pointerId) return;
+  const d = Math.hypot(e.clientX - HOLD.x, e.clientY - HOLD.y);
+  if (!HOLD.shown && d > 8) hideHold();
+  else if (HOLD.shown && d > 16) hideHold();
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => {
+  if (HOLD.id !== e.pointerId) return;
+  if (hideHold()) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+}));
+addEventListener('blur', hideHold);
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], .mat .card[data-uid]')) e.preventDefault(); });
 
 /* 戦績 */
 const KEY = 'ryoiki-proto-stats-v1';
@@ -4901,12 +4937,12 @@ function renderBuilder() {
           <select id="bfType" aria-label="種類"><option value="">すべての種類</option>${Object.entries(TYPE).map(([k, v]) => `<option value="${k}"${k === BF.type ? ' selected' : ''}>${v}</option>`).join('')}</select>
           <span class="cchips" role="group" aria-label="コスト">${['', '0', '1', '2', '3', '4', '5', '6'].map(c => `<button class="cchip${BF.cost === c ? ' sel' : ''}" type="button" data-bcost="${c}">${c === '' ? '全' : c === '6' ? '6+' : c}</button>`).join('')}</span>
         </div>
-        <div class="pgrid">${pool.map(([id, c]) => { const own = ownedCount(id), k = inDeck(id), full = k >= Math.min(3, own); return `<button class="pcard${full ? ' full' : ''}" type="button" data-badd="${esc(id)}" aria-label="${esc(c.name)}を入れる"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">デッキ <b>${k}</b> ／ 所持 ${PLAYER.testAll ? '∞' : own}</span></button>`; }).join('') || '<p class="note">条件に合うカードを持っていません。</p>'}</div>
+        <div class="pgrid">${pool.map(([id, c]) => { const own = ownedCount(id), k = inDeck(id), full = k >= Math.min(3, own); return `<button class="pcard${full ? ' full' : ''}" type="button" data-badd="${esc(id)}" data-hold="${esc(id)}" aria-label="${esc(c.name)}を入れる"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">デッキ <b>${k}</b> ／ 所持 ${PLAYER.testAll ? '∞' : own}</span></button>`; }).join('') || '<p class="note">条件に合うカードを持っていません。</p>'}</div>
       </div>
       <div class="bdeck">
         <div class="curve" aria-label="コストごとの枚数">${curve.map((v, i) => `<div><em>${v || ''}</em><i style="height:${Math.round(v / mx * 48)}px"></i><span>${i === 6 ? '6+' : i}</span></div>`).join('')}</div>
         <p class="issues${issues.length ? '' : ' ok'}">${issues.length ? esc(issues.join('。')) + '。' : 'このデッキで対戦できます。'}</p>
-        <div class="drows">${rows.map(x => { const c = STORE.cards[x.id]; if (!c) return `<div class="drow"><span></span><span></span><span class="dn">消されたカード</span><span class="dx">×${x.n}</span><button type="button" data-bsub="${esc(x.id)}" aria-label="減らす">−</button><span></span></div>`; const own = ownedCount(x.id); return `<div class="drow"><span class="mini" style="${artStyle(c)}"></span><span class="dc">${c.cost}</span><span class="dn">${esc(c.name)}</span><span class="dx">×${x.n}</span><button type="button" data-bsub="${esc(x.id)}" aria-label="${esc(c.name)}を減らす">−</button><button type="button" data-badd="${esc(x.id)}" aria-label="${esc(c.name)}を増やす" ${x.n >= Math.min(3, own) ? 'disabled' : ''}>＋</button></div>`; }).join('') || '<p class="note">カードをタップすると入ります。</p>'}</div>
+        <div class="drows">${rows.map(x => { const c = STORE.cards[x.id]; if (!c) return `<div class="drow"><span></span><span></span><span class="dn">消されたカード</span><span class="dx">×${x.n}</span><button type="button" data-bsub="${esc(x.id)}" aria-label="減らす">−</button><span></span></div>`; const own = ownedCount(x.id); return `<div class="drow" data-hold="${esc(x.id)}"><span class="mini" style="${artStyle(c)}"></span><span class="dc">${c.cost}</span><span class="dn">${esc(c.name)}</span><span class="dx">×${x.n}</span><button type="button" data-bsub="${esc(x.id)}" aria-label="${esc(c.name)}を減らす">−</button><button type="button" data-badd="${esc(x.id)}" aria-label="${esc(c.name)}を増やす" ${x.n >= Math.min(3, own) ? 'disabled' : ''}>＋</button></div>`; }).join('') || '<p class="note">カードをタップすると入ります。</p>'}</div>
       </div>
     </div>`;
 }
@@ -4976,7 +5012,7 @@ function renderCollection() {
       <select id="cfRar" aria-label="レア度"><option value="">すべてのレア度</option>${Object.entries(RARITY).map(([k, v]) => `<option value="${k}"${k === CF.rar ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <select id="cfOwn" aria-label="持っているか"><option value="">持っていないカードも</option><option value="yes"${CF.own === 'yes' ? ' selected' : ''}>持っているカードだけ</option><option value="no"${CF.own === 'no' ? ' selected' : ''}>持っていないカードだけ</option></select>
     </div>
-    <div class="cgrid">${list.map(([id, c]) => { const o = ownedCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
+    <div class="cgrid">${list.map(([id, c]) => { const o = ownedCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}" data-hold="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
     <p class="note" style="margin-top:16px">かけらでカードを作る機能は、パックといっしょに追加します。</p>`;
 }
 $('#collection').addEventListener('change', e => {
