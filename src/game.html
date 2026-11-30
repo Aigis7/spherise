@@ -357,6 +357,11 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .gf-txt{font-size:.82rem;line-height:1.6;color:#fff}
 .gf-how{font-size:.78rem;line-height:1.6;color:#d8d3f2}
 .gf-lv{font-size:.72rem;color:#ffd27a}
+.gf-rr{display:grid;gap:5px;padding:8px 10px;border-radius:10px;background:rgb(0 0 0 / .25);border:1px solid color-mix(in srgb,var(--cc) 40%,transparent)}
+.gf-rr em{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.14em;color:#ff9ac0}
+.gf-rc{display:grid;gap:0}
+.gf-rc b{font-size:.86rem;color:#fff}
+.gf-rc small{font-size:.7rem;color:#b9b3da}
 .hnav button span{white-space:nowrap;letter-spacing:-.02em}
 @media (max-width:420px){.hnav button span{font-size:.62rem}}
 .st-sec{display:grid;gap:8px;margin-top:18px}
@@ -5505,6 +5510,16 @@ async function takeGift(id) {
   afterPlayerChange();
 }
 const SF = { set: '', rar: '', q: '', tab: 'deck' };
+/* 大技（RR）がどうやって手に入るか */
+function rrHow(cid) {
+  for (const [fid, f] of Object.entries(STORE.fields)) {
+    if (f.lapGrant) { if (f.lapGrant.l1 === cid) return '季節が1周すると手に入る'; if (f.lapGrant.l2 === cid) return '季節が2周すると手に入る'; }
+    const i = (f.stages || []).findIndex(s => [].concat(s.grant || []).includes(cid));
+    if (i >= 0) return `${LV_NAME[i]}で手に入る`;
+  }
+  const c = Object.values(STORE.cards).find(x => JSON.stringify(x.effects || []).includes(`"${cid}"`));
+  return c ? `「${c.name}」の効果で手に入る` : '';
+}
 function renderStore() {
   const box = $('#store'); if (!box) return;
   const gift = giftTaken();
@@ -5517,10 +5532,11 @@ function renderStore() {
   const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => {
     const d = STORE.decks[id], base = d.base || id, b = STORE.decks[base] || d, f = STORE.fields[d.field] || {}, L = Object.values(STORE.cards).find(c => c.set === f.set && c.rarity === 'L' && !c.secretOf), im = L ? imageUrl(L) : null;
     const bn = BANNERS.find(x => x.deck === base) || {}, info = THEME_INFO[base] || {};
+    const rr = Object.entries(STORE.cards).filter(([, c]) => c.set === f.set && c.rarity === 'RR' && !c.token && c.type !== 'object');
     return `<button type="button" class="gift${gift === id ? ' sel' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift && gift !== id ? 'disabled' : ''}>
       <span class="gf-art"${im ? ` style="background-image:url(${im})"` : ''}><span class="gf-col">${esc(fieldColor(f))}</span></span>
       <span class="gf-body"><b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
-      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span><span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
+      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr"><em>大技<small style="font-weight:400;letter-spacing:0;color:#b9b3da;margin-left:6px">長押しで効果</small></em>${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}</b><small>${esc(rrHow(cid))}</small></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
   }).join('');
   const giftHTML = gift
     ? `<p class="note">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。</p>`
