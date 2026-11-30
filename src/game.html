@@ -1370,7 +1370,7 @@ function stepText(s, card, again) {
     case 'summon': return `「${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す`;
     case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
     case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}`;
-    case 'topUnit': return '山札の上を1枚見る。それがユニットなら手札に加える';
+    case 'topUnit': return `山札の上を1枚見る。それがユニットなら手札に加える${s.bottom ? '。ユニットでなければ山札の下に送る' : ''}`;
     case 'ramp': return '山札の上を1枚、リザーブに置く（次のターンから使える）';
     case 'raise': return 'このターン、次に勝負に勝った時、その勝ちの効果がもう1回起きる';
     case 'offSeason': return 'このターン、自分の動物は全員「今が自分の季節」として強くなる';
@@ -2000,6 +2000,7 @@ function doStep(g, p, src, s, chosen, opt) {
   if (s.action === 'topUnit') {
     const cid = p.deck[p.deck.length - 1]; if (cid == null) return;
     if (C[cid] && C[cid].type === 'unit') { p.deck.pop(); p.hand.push(mk(cid, p.idx)); log(g, `${p.name}が山札の上の${p.isAI ? 'ユニット' : '「' + C[cid].name + '」'}を手札に加えた`); }
+    else if (s.bottom) { p.deck.pop(); p.deck.unshift(cid); log(g, `${p.name}が山札の上のカードを山札の下に送った`); }
     else log(g, `${p.name}が山札の上を1枚見た`);
     return;
   }

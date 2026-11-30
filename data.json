@@ -2688,7 +2688,7 @@
    "set": "",
    "color": "青",
    "type": "art",
-   "cost": 3,
+   "cost": 2,
    "rarity": "R",
    "tags": [],
    "glyph": "burst",
@@ -2739,7 +2739,7 @@
    "type": "unit",
    "cost": 1,
    "atk": 1,
-   "hp": 2,
+   "hp": 3,
    "rarity": "C",
    "tags": [],
    "effects": [
@@ -2816,7 +2816,8 @@
      "trigger": "start",
      "steps": [
       {
-       "action": "topUnit"
+       "action": "topUnit",
+       "bottom": true
       }
      ]
     }
