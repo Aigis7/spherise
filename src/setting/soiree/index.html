@@ -75,6 +75,11 @@ textarea{width:100%;font-family:var(--f-body);font-size:.8rem;line-height:1.65;b
 .pitem small{color:var(--muted);font-size:.74rem}
 .pitem textarea{background:var(--surface-2);min-height:0}
 .done{font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);margin-left:6px}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.ref img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.ref .rcap{padding:6px 12px 10px;display:grid;gap:2px}
+.ref .rcap small{color:var(--muted);font-size:.76rem}
 </style>
 
 <div class="wrap">
@@ -278,22 +283,31 @@ textarea{width:100%;font-family:var(--f-body);font-size:.8rem;line-height:1.65;b
 ・背景は暗い紺から金へのグラデーションと、舞う金の光の粒。シンプルに。</textarea>
     <ul class="tips"><li>新しい会話で、レティシアの設定画とカードの絵をいっしょに添付する。</li><li>丸く切り抜いて、対戦中のリーダーとして使う。顔が真ん中に大きいほど映える。</li></ul>
   </section>
+  <section id="refs">
+    <h2>カードの絵（絵柄の見本）</h2>
+    <p class="lead" style="max-width:none;margin-bottom:10px">追加カードの絵を頼むとき、設定画といっしょに添付して「この絵と同じ絵柄で」と伝える。1枚の絵につき、添付は2〜3枚まで。</p>
+    <div class="refs">
+      <article class="ref"><img src="card_letizia.jpg" alt="レティシアのカードの絵。白いスーツで、トランプを扇のように持って座っている。"><div class="rcap"><p class="name" style="font-size:1.1rem">レティシア</p><small>3枚とも添付する</small></div></article>
+      <article class="ref"><img src="card_lucielle.jpg" alt="ルシエラ〈宵の支配人〉のカードの絵。カウンターでトランプを扇に広げている。"><div class="rcap"><p class="name" style="font-size:1.1rem">ルシエラ〈宵の支配人〉</p><small>「堕ちるまで、楽しみましょう」に添付する</small></div></article>
+      <article class="ref"><img src="card_sweep.jpg" alt="総取りのカードの絵。両手でチップをかき集めている。"><div class="rcap"><p class="name" style="font-size:1.1rem">総取り</p><small>「ここからが、本番よ」に添付する</small></div></article>
+    </div>
+  </section>
   <section class="copy" id="addprompts">
     <h2 style="margin:0">追加カードの絵のプロンプト</h2>
     <p class="lead" style="max-width:none">1枚ずつ「コピー」してGeminiに貼る。添付と書いてあるものは、その設定画もいっしょに貼る。できた絵は、どのカードの絵か言ってチャットで送る。</p>
     <div class="plist">
-      <div class="pitem"><div class="copyhead"><div><b>まだ、終わってないわ</b><br><small>アーツ　添付：レティシア</small></div><span><button class="btn" type="button" data-copy="a_s_notover">コピー</button> <span class="msg" data-msg="a_s_notover" aria-live="polite"></span></span></div>
+      <div class="pitem"><div class="copyhead"><div><b>まだ、終わってないわ</b><br><small>アーツ　添付：レティシア、カード「レティシア」</small></div><span><button class="btn" type="button" data-copy="a_s_notover">コピー</button> <span class="msg" data-msg="a_s_notover" aria-live="polite"></span></span></div>
         <textarea id="a_s_notover" rows="6" readonly aria-label="まだ、終わってないわのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
 テーマは夜会のカジノ。深い紺と金、ろうそくの光、緑のフェルト。上品だけど危うい空気。
-描くもの：チップがほとんど残っていない緑のフェルトの卓。レティシアが最後の1枚のトランプを指にはさみ、少し身を乗り出して、心から楽しそうに笑っている。目が金色に光る。まわりには崩れたチップの山と散らばったカード。追いつめられているのに、いちばんいい顔をしている。レティシアの見た目は添付した設定画に合わせる。腕は2本だけ。</textarea></div>
-      <div class="pitem"><div class="copyhead"><div><b>堕ちるまで、楽しみましょう</b><br><small>アーツ　添付：レティシア、ルシエラ</small></div><span><button class="btn" type="button" data-copy="a_s_fall">コピー</button> <span class="msg" data-msg="a_s_fall" aria-live="polite"></span></span></div>
+描くもの：追いつめられたレティシアのアップ。斜め下からの角度。卓の上のチップはほとんどなく、1〜2枚だけ。レティシアは最後の1枚のトランプを人さし指と中指にはさんで、顔の横に構えている。額に少し汗、髪が少し乱れているのに、目は金色に光り、口元は楽しくてたまらないように笑っている。顔の半分に影、手元のろうそくの光が下から照らす。卓のフェルトに文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>堕ちるまで、楽しみましょう</b><br><small>アーツ　添付：ルシエラ、カード「レティシア」、カード「ルシエラ」</small></div><span><button class="btn" type="button" data-copy="a_s_fall">コピー</button> <span class="msg" data-msg="a_s_fall" aria-live="polite"></span></span></div>
         <textarea id="a_s_fall" rows="6" readonly aria-label="堕ちるまで、楽しみましょうのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
 テーマは夜会のカジノ。深い紺と金、ろうそくの光、緑のフェルト。上品だけど危うい空気。
-描くもの：緑のフェルトの卓をはさんで向かい合う、レティシアとルシエラ。ルシエラは黒い手袋でトランプを扇のように広げ、レティシアはチップの山を前に押し出している。2人とも、危うくて楽しそうな笑み。上からシャンデリアの光、まわりは暗く、張りつめた空気。2人の見た目は添付した設定画に合わせる。腕はそれぞれ2本だけ。</textarea></div>
-      <div class="pitem"><div class="copyhead"><div><b>ここからが、本番よ</b><br><small>アーツ　添付：レティシア</small></div><span><button class="btn" type="button" data-copy="a_s_raise">コピー</button> <span class="msg" data-msg="a_s_raise" aria-live="polite"></span></span></div>
+描くもの：緑のフェルトの卓をはさんで、正面からにらみ合うレティシアとルシエラ。画面の左右から顔を近づけ、卓の上に身を乗り出している。ルシエラは黒い手袋でトランプを扇に広げ、目を細めて危うく笑う。レティシアはチップの山を押し出し、金色に光る目で笑い返す。2人の間に、張りつめた空気と金色の火花。真上のシャンデリアだけが2人を照らし、まわりは暗い。斜めの構図で、緊張感を強く。卓のフェルトに文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕はそれぞれ2本だけ。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>ここからが、本番よ</b><br><small>アーツ　添付：レティシア、カード「レティシア」、カード「総取り」</small></div><span><button class="btn" type="button" data-copy="a_s_raise">コピー</button> <span class="msg" data-msg="a_s_raise" aria-live="polite"></span></span></div>
         <textarea id="a_s_raise" rows="6" readonly aria-label="ここからが、本番よのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
 テーマは夜会のカジノ。深い紺と金、ろうそくの光、緑のフェルト。上品だけど危うい空気。
-描くもの：レティシアが、高く積み上げたチップの塔を両手で卓の中央へ押し出す瞬間（レイズ）。逆転をねらう強い笑みで、目が金色に光る。押し出したチップから金色の光が走り、何枚かのチップが宙に舞う。レティシアの見た目は添付した設定画に合わせる。腕は2本だけ。</textarea></div>
+描くもの：レティシアが、高く積んだチップの塔を両手で卓の中央へ押し出す瞬間（レイズ）。体ごと前に乗り出して、低い位置から見上げる角度。目は金色に強く光り、勝負に酔ったような強い笑み。押し出したチップから金色の光が走って、何枚かのチップが宙に舞う。背景は暗く、金の光だけが強い。卓のフェルトに文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</textarea></div>
     </div>
   </section>
 </div>
