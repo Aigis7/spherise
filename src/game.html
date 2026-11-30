@@ -342,7 +342,36 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .pkfx-sum{margin:0;font-size:.86rem}
 .pkfx-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.pk-c{width:84px;height:118px}.pkfx.many .pk-c{width:52px;height:72px}}
-/* ストア */
+/* ガチャの画面を1画面に */
+#view-packs .packbox{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:6px 0;min-height:calc(100dvh - 120px)}
+#view-packs .packbox>*{flex:none}
+#view-packs .packbox h2{margin:0;font-size:1.2rem}
+body.lock #view-packs{height:calc(100dvh - 40px);min-height:0;overflow:hidden;touch-action:pan-x;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.lock #view-packs .packbox{min-height:0;height:100%;padding:0}
+#view-packs .gbanner{width:min(560px,100%)}
+#view-packs .gb{min-height:0;height:clamp(84px,15dvh,140px)}
+#view-packs .gb-txt{padding:8px 12px}
+#view-packs .gb-txt b{font-size:1rem}
+#view-packs .gb-txt p{font-size:.74rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#view-packs .gb-q{width:36px;height:50px;font-size:1.2rem}
+#view-packs .gcover{flex:0 1 auto;height:clamp(100px,24dvh,210px);width:auto;aspect-ratio:5/7;min-height:0}
+#view-packs .gc-in{inset:18% 7% 6%}
+#view-packs .pk-btns{flex-wrap:nowrap;width:min(460px,100%)}
+#view-packs .pk-b{flex:1 1 0;min-width:0;padding:10px 8px}
+#view-packs .pk-b span{font-size:.98rem}
+#view-packs .pk-b small{font-size:.62rem}
+#view-packs .gc-in b{font-size:clamp(.68rem,2.3dvh,.95rem)}
+#view-packs .gsub{flex-wrap:nowrap}
+@media (max-height:620px){#view-packs .gb-txt p{-webkit-line-clamp:2}}
+.gsub button{padding:5px 14px;font-weight:600}
+.gsheet{display:grid;gap:8px}
+.gsheet h3{margin:0}
+.gsheet .gtabbody{width:100%;color:inherit}
+.gsheet .gchip{background:rgb(127 127 127 / .12);border-color:rgb(127 127 127 / .3)}
+.gsheet .gtable th,.gsheet .gtable td{border-bottom-color:rgb(127 127 127 / .25)}
+.gsheet .ghist li{background:rgb(127 127 127 / .1)}
+.gsheet .ghist em{background:rgb(127 127 127 / .14)}
+.gsheet .glh{color:#c8902a}
 .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .gift{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-rows:auto 1fr;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,#14112a),#0d0b1c);border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);box-shadow:0 6px 18px rgb(0 0 0 / .35);text-align:left}
 .gift:hover{box-shadow:0 0 18px color-mix(in srgb,var(--cc) 50%,transparent)}
@@ -4268,7 +4297,7 @@ function setTab(t) {
   document.body.classList.toggle('in-game', t === 'game');
   lockZoom(t === 'game');
   document.body.classList.toggle('in-scene', !TOOLS.includes(t));
-  document.body.classList.toggle('lock', t === 'title' || t === 'home');
+  document.body.classList.toggle('lock', t === 'title' || t === 'home' || t === 'packs');
   requestAnimationFrame(fitStage);
   VIEWS.forEach(v => { const el = $('#view-' + v); if (el) el.hidden = v !== t; });
   $('#hdr').hidden = t === 'title' || t === 'home';
@@ -5416,16 +5445,14 @@ function renderPacks() {
       <button class="pk-b" type="button" data-pack="1" ${PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回ひく</span><small>${PACK.cost1}ポイント・5枚</small></button>
       <button class="pk-b gold" type="button" data-pack="10" ${PLAYER.points < PACK.cost10 ? 'disabled' : ''}><span>10回ひく</span><small>${PACK.cost10}ポイント・ゴールド以上1枚確定</small></button>
     </div>
-    <div class="gtabs" role="tablist">${[['rates', '排出率'], ['list', '出現カード'], ['hist', '履歴']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${GTAB === k}" data-gtab="${k}">${n}</button>`).join('')}</div>
-    <div class="gtabbody">${gtabHTML()}</div>
-    <button class="btn" type="button" data-go="home">ホームへ</button>`;
+    <div class="gtabs gsub">${[['rates', '排出率'], ['list', '出現カード'], ['hist', '履歴']].map(([k, n]) => `<button type="button" data-gtab="${k}">${n}</button>`).join('')}</div>`;
   const bn = $('#gBanner');
   if (bn) bn.addEventListener('scroll', () => { const i = Math.round(bn.scrollLeft / bn.clientWidth); box.querySelectorAll('.gb-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
 }
 clearInterval(window.__gbTimer);
 window.__gbTimer = setInterval(() => { const bn = $('#gBanner'); if (!bn || activeTab !== 'packs' || document.hidden || bn.matches(':hover')) return; const n = BANNERS.length, i = (Math.round(bn.scrollLeft / bn.clientWidth) + 1) % n; bn.scrollTo({ left: i * bn.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); }, 5000);
 $('#view-packs').addEventListener('click', async e => {
-  const t = e.target.closest('[data-gtab]'); if (t) { GTAB = t.dataset.gtab; renderPacks(); return; }
+  const t = e.target.closest('[data-gtab]'); if (t) { GTAB = t.dataset.gtab; openSheet(`<div class="gsheet"><h3>${{ rates: '排出率', list: '出現カード', hist: 'ガチャの履歴' }[GTAB]}</h3><div class="gtabbody">${gtabHTML()}</div></div>`, []); return; }
   const b = e.target.closest('[data-pack]'); if (!b || b.disabled) return;
   const n = +b.dataset.pack; b.disabled = true;
   const res = await buyPacks(n);
