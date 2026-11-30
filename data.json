@@ -2338,35 +2338,8 @@
    ],
    "artPrompt": "満月の夜、野外ステージで歌うバンドの後ろ姿。歌声が青い光の波になって客席へ広がり、観客が静かに聴き入っている。人物は後ろ姿かシルエットで、顔は描かない。"
   },
-  "n_light": {
-   "name": "ネオンのステージライト",
-   "set": "ノクティルカ",
-   "color": "青",
-   "type": "object",
-   "cost": 1,
-   "rarity": "SR",
-   "tags": [
-    "ノクティルカ"
-   ],
-   "glyph": "star",
-   "effects": [
-    {
-     "trigger": "start",
-     "steps": [
-      {
-       "action": "draw",
-       "target": "me",
-       "n": 1
-      }
-     ],
-     "when": {
-      "minParts": 2
-     }
-    }
-   ]
-  },
   "n_session": {
-   "name": "路地裏のセッション",
+   "name": "寄り添う調べ",
    "set": "ノクティルカ",
    "color": "青",
    "type": "art",
@@ -3286,6 +3259,32 @@
        "target": "self",
        "n": 1,
        "hp": 1
+      }
+     ]
+    }
+   ]
+  },
+  "n_setlist": {
+   "name": "手書きのセットリスト",
+   "set": "ノクティルカ",
+   "color": "青",
+   "type": "object",
+   "cost": 1,
+   "rarity": "SR",
+   "tags": [
+    "ノクティルカ"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "artUse",
+     "tag": "歌",
+     "once": true,
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
       }
      ]
     }

@@ -1387,6 +1387,7 @@ function effectText(e, card) {
   if (e.season) pre += `${e.season}なら、`;
   const isArtPlay = card && card.type === 'art' && e.trigger === 'play';
   if (e.trigger === 'use') pre += `${e.tag ? `「${e.tag}」の` : ''}カードを使った時、`;
+  else if (e.trigger === 'artUse' && e.tag) pre += `自分が「${e.tag}」のアーツを使った時：`;
   else if (!isArtPlay) pre += (((!card || card.type === 'object') && FIELD_TRIG_LABEL[e.trigger]) || TRIG_LABEL[e.trigger] || '') + (e.lv ? '、' : '：');
   const steps = e.steps || [], flips = e.flips || 0;
   let named = false;
@@ -1965,7 +1966,7 @@ function stepN(g, p, s) {
   if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
   return s.n ?? 1;
 }
-function boardTrigger(g, p, trig) { for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) runTrigger(g, p, u, trig); } }
+function boardTrigger(g, p, trig, card) { for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) runTrigger(g, p, u, trig, null, card ? { usedCard: card } : undefined); } }
 /* 山札の上から1枚えらぶ（ゾディア、運命の分かれ道） */
 function aiPickTop(g, p, cids) {
   const sc = cid => { const c = C[cid]; let v = c.cost; if (c.type === 'unit' && units(p).length < 2) v += 3; if (cost(g, p, c) > p.reserve.length + 1) v -= 4; return v; };
@@ -2108,7 +2109,7 @@ function runEffect(g, p, src, e, chosen, opt) {
   }
 }
 function runTrigger(g, p, inst, trig, chosen, opt) {
-  for (const e of C[inst.cid].effects) if (e.trigger === trig) { runEffect(g, p, inst, e, chosen, opt); if (g.over) return; }
+  for (const e of C[inst.cid].effects) if (e.trigger === trig) { if (e.tag && !(opt && opt.usedCard && has(opt.usedCard, e.tag))) continue; runEffect(g, p, inst, e, chosen, opt); if (g.over) return; }
 }
 const playSteps = c => (c.effects || []).filter(e => e.trigger === 'play').flatMap(e => flatSteps(e.steps));
 const needsRevive = c => playSteps(c).some(s => s.action === 'revive');
@@ -2187,7 +2188,7 @@ function play(g, p, inst, t, opt) {
   progress(g, p, { type: 'use', tags: c.tags, ctype: c.type });
   if (!g.over) fieldTrigger(g, p, 'use', c);
   if (!g.over && c.type === 'unit' && p.board.includes(inst)) fieldTrigger(g, p, 'unit', c, inst);
-  if (!g.over && c.type === 'art') boardTrigger(g, p, 'artUse');
+  if (!g.over && c.type === 'art') boardTrigger(g, p, 'artUse', c);
   cleanup(g);
 }
 function placeReserve(g, p, inst) {
