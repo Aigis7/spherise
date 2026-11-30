@@ -440,6 +440,19 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .card.sec-hidden{display:grid;place-items:center;height:166px;border-radius:10px;background:linear-gradient(160deg,#2a1a4a,#10233a);box-shadow:inset 0 0 0 2px #8a7dff}
 .sh-q{font-size:2.4rem;font-weight:700;color:#fff;text-shadow:0 0 16px #ff8ad8}
 @media (max-width:600px){.card.sec-hidden{height:136px}}
+/* はじめての人 */
+.slide{display:grid;gap:8px;text-align:center}
+.slide small{color:var(--muted,#999);font-size:.74rem}
+.slide h3{margin:0;font-size:1.25rem}
+.slide p{margin:0;line-height:1.8;text-align:left}
+.sl-dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.sl-dots i{width:7px;height:7px;border-radius:50%;background:rgb(127 127 127 / .35)}
+.sl-dots i.on{background:#e8a83a}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;font-size:.8rem;color:inherit;opacity:.8}
+.linkbtn:focus-visible{outline:2px solid #ffd27a}
+.tutbub{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);pointer-events:none;z-index:40;width:min(92%,420px);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgb(255 248 225 / .96);color:#2a1a00;font-size:.84rem;line-height:1.6;box-shadow:0 10px 30px rgb(0 0 0 / .5),0 0 0 2px #ffd27a;animation:hpIn .2s ease-out}
+.tutbub span{flex:1}
+.tutbub .btn{flex:none;pointer-events:auto}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
@@ -2407,7 +2420,7 @@ function newGame({ decks, ai, sim, diffs }) {
   const g = { sim: !!sim, players: [], turnNo: 1, over: false, winner: null, reason: '', log: [], ui: {}, phase: 'mulligan', busy: false };
   for (let i = 0; i < 2; i++) {
     g.players.push({
-      idx: i, name: ai[i] ? (sim ? ['A', 'B'][i] : 'CPU') : 'あなた', isAI: ai[i], diff: (diffs && diffs[i]) || 'normal', deckId: decks[i], deck: shuffle(deckCards(decks[i])), hand: [], board: [null, null, null, null, null], reserve: [], grave: [], life: 25, lifeDraws: 0,
+      idx: i, name: ai[i] ? (sim ? ['A', 'B'][i] : 'CPU') : (PLAYER.name || 'あなた'), isAI: ai[i], diff: (diffs && diffs[i]) || 'normal', deckId: decks[i], deck: shuffle(deckCards(decks[i])), hand: [], board: [null, null, null, null, null], reserve: [], grave: [], life: 25, lifeDraws: 0,
       field: { id: deckField(decks[i]), lv: 1, pending: false, parts: new Set(), count: 0, season: 0, changes: 0, laps: 0 }, tf: {}, bonus: false, noBlock: false, reserveLeft: 0,
     });
   }
@@ -3504,7 +3517,7 @@ function render() {
 }
 function showTurnBanner(p) {
   const b = $('#turnBanner');
-  b.textContent = p.isAI ? 'CPUのターン' : 'あなたのターン';
+  b.textContent = p.isAI ? 'CPUのターン' : `${PLAYER.name || 'あなた'}のターン`;
   b.className = 'turnbanner ' + (p.isAI ? 'opp' : 'me');
   void b.offsetWidth; b.classList.add('show');
   sfx('turn');
@@ -3777,7 +3790,7 @@ async function humanPlay(g, inst, t) {
   if (G.fxq && G.fxq.length) { g.busy = true; render(); await drainGfx(g); g.busy = false; }
   render();
 }
-async function humanAttack(g, a, target) { g.ui = {}; g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
+async function humanAttack(g, a, target) { if (g.tut) g.tut.attacked = true; g.ui = {}; g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
 
 /* 領域の長押し：押している間だけ詳細を出し、はなしたら閉じる。短く押した時は今までどおり */
 const FP = { t: null, shown: false, eat: false };
@@ -4030,14 +4043,16 @@ function deckOptions(sel, prefer, withMine) {
   if (ids.includes(cur)) sel.value = cur; else if (ids.includes(prefer)) sel.value = prefer; else if (ids.length) sel.value = ids[0];
 }
 function refreshDeckSelects() { deckOptions($('#selMe'), deckProblems(getDeck('noctiluca')).length ? 'hajimari' : 'noctiluca', true); deckOptions($('#selCpu'), 'soiree', false); deckOptions($('#simA'), 'noctiluca', true); deckOptions($('#simB'), 'soiree', true); }
-async function startGame() {
+async function startGame(opt) {
+  const tut = !!(opt && opt.tut);
   { const r = $('#result'); if (r) r.remove(); }
   if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
   closeModal(); closeSheet();
-  const a = $('#selMe').value, themes = starterEntries().map(([id]) => id), b = themes[Math.floor(Math.random() * themes.length)];
+  const a = tut ? 'hajimari' : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : themes[Math.floor(Math.random() * themes.length)];
   if (!a || !b) return;
-  const diff = getDiff();
+  const diff = tut ? 'easy' : getDiff();
   const g = newGame({ decks: [a, cpuDeckFor(b, diff)], ai: [false, true], diffs: [null, diff] });
+  if (tut) { g.tut = { done: {}, shown: null }; g.players[1].life = 15; g.players[1].name = '練習相手'; }
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
   render();
@@ -4053,6 +4068,7 @@ async function startGame() {
   render();
   await playFinalBlow(g);
   if (G !== g) return;
+  if (g.tut) { finishTutorial(g); return; }
   let pt = 0;
   if (g.winner != null) {
     saveResult({ first: g.first === 0, won: g.winner === 0, me: a, cpu: b });
@@ -4864,7 +4880,7 @@ async function connectDb() {
 /* ================= 15. 遊ぶ人のデータ（所持カード・ポイント・マイデッキ） ================= */
 const RARITY = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', RR: 'ライズレア' };
 const RAR_ABBR = { C: 'B', R: 'S', SR: 'G', L: 'L', RR: 'RR' };
-const PLAYER = { ready: false, loading: false, mode: 'local', owned: {}, points: 0, shards: 0, decks: {}, testAll: false };
+const PLAYER = { ready: false, loading: false, mode: 'local', owned: {}, points: 0, shards: 0, decks: {}, testAll: false, name: '', tut: false };
 const PKEY = 'sphere-player-v1';
 let PROFILE_REF = null, PDECKS_REF = null;
 try { PLAYER.testAll = localStorage.getItem('sphere-testall') === '1'; } catch (e) { }
@@ -4901,10 +4917,10 @@ function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([,
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
   PLAYER.mode = 'local';
-  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; return; } } catch (e) { }
+  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; return; } } catch (e) { }
   PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.decks = {}; saveLocal();
 }
-function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks })); } catch (e) { } }
+function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut })); } catch (e) { } }
 async function loadPlayer() {
   if (PLAYER.loading) return;
   PLAYER.loading = true;
@@ -4915,7 +4931,7 @@ async function loadPlayer() {
       PROFILE_REF = DB.doc(`data/users/${uid}/profile`);
       PDECKS_REF = PROFILE_REF.collection('decks');
       const s = await PROFILE_REF.get();
-      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; }
+      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; }
       else { PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; await PROFILE_REF.set({ owned: PLAYER.owned, points: START_POINTS, shards: 0 }); }
       PLAYER.mode = 'db';
       PDECKS_REF.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = clone(d.data()); }); PLAYER.decks = o; afterPlayerChange(); }, () => { });
@@ -4925,7 +4941,7 @@ async function loadPlayer() {
   afterPlayerChange();
 }
 async function saveProfile() {
-  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards });
+  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut });
   else saveLocal();
 }
 async function savePlayerDeck(id, deck) {
@@ -5043,6 +5059,7 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
   addEventListener('resize', () => { if (activeTab === 'builder' && !BUILD) layoutCar(bIdx(), 0); });
 })();
 function renderHome() {
+  setTimeout(maybeOnboard, 0);
   $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c) && !c.secretOf).length}種類</span>`;
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
@@ -5490,10 +5507,86 @@ $('#store').addEventListener('click', e => {
 $('#store').addEventListener('change', e => { const m = { sfSet: 'set', sfRar: 'rar' }[e.target.id]; if (m) { SF[m] = e.target.value; renderStore(); } });
 $('#store').addEventListener('input', e => { if (e.target.id === 'sfQ') { SF.q = e.target.value; keepFocus('sfQ', renderStore); } });
 
+
+/* ================= はじめての人：名前・説明・チュートリアル ================= */
+let ONB = false;
+const TUT_POINTS = 200;
+function maybeOnboard() {
+  if (ONB || !PLAYER.ready || activeTab !== 'home') return;
+  if (!PLAYER.name) { ONB = true; askName(() => { ONB = false; if (!PLAYER.tut) showSlides(); }); return; }
+}
+function askName(next, again) {
+  openModal(`<h3>${again ? '名前を変える' : 'ようこそ、スフィアライズへ'}</h3><p>${again ? '' : 'はじめに、あなたの名前を決めてください。'}対戦のときに表示されます（10文字まで）。</p>
+    <input type="text" id="onbName" maxlength="10" value="${esc(PLAYER.name || '')}" placeholder="名前" aria-label="名前" style="width:100%;font:inherit;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid rgb(127 127 127 / .5);margin:6px 0">
+    <p class="note" id="onbMsg"></p><div class="row"><button class="btn primary" type="button" id="onbOk">決める</button>${again ? '<button class="btn" type="button" id="onbNo">やめる</button>' : ''}</div>`);
+  const inp = $('#onbName'); setTimeout(() => inp.focus(), 50);
+  const ok = async () => { const v = inp.value.trim(); if (!v) { $('#onbMsg').textContent = '名前を入れてください。'; return; } PLAYER.name = v.slice(0, 10); try { await saveProfile(); } catch (e) { } closeModal(); afterPlayerChange(); next && next(); };
+  $('#onbOk').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+  if (again) $('#onbNo').onclick = closeModal;
+}
+const SLIDES = [
+  ['勝ち方', '相手のリーダー（画面の上の丸）のライフは25。これを0にしたら勝ち。自分のリーダーは画面の下。'],
+  ['リザーブ', 'ターンのはじめに、手札を1枚「リザーブ」に置ける。リザーブの枚数が、カードを出すためのコストになる。毎ターン1枚ずつ増えていく。'],
+  ['カードを出す', 'カードの左上の数字がコスト。手札のカードを盤面にドラッグすると出せる。ユニット（戦う仲間）、アーツ（1回きりの技）、オブジェクト（場に残る道具）の3種類。'],
+  ['攻撃', 'ユニットを相手のリーダーまでドラッグすると攻撃。出たばかりのユニットは、次の自分のターンまで攻撃できない。攻撃したユニットは眠り、相手に攻撃されることがある。'],
+  ['領域と昇華', 'デッキごとに「領域」がある（画面の左）。条件を満たすと、次のターンのはじめに昇華して効果が強くなる。カードや領域は、長押しで説明が見られる。'],
+];
+function showSlides(i = 0) {
+  const s = SLIDES[i], last = i === SLIDES.length - 1;
+  openModal(`<div class="slide"><small>はじめての人へ　${i + 1} / ${SLIDES.length}</small><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>
+    <div class="sl-dots">${SLIDES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="row">${i ? '<button class="btn" type="button" id="slBack">戻る</button>' : ''}<button class="btn primary" type="button" id="slNext">${last ? '練習の対戦をはじめる' : '次へ'}</button></div>
+    <p class="note" style="text-align:center;margin-top:8px"><button class="linkbtn" type="button" id="slSkip">説明と練習をとばす</button></p>`);
+  if (i) $('#slBack').onclick = () => showSlides(i - 1);
+  $('#slNext').onclick = () => { if (!last) return showSlides(i + 1); closeModal(); setTab('game'); startGame({ tut: true }); };
+  $('#slSkip').onclick = async () => { closeModal(); await completeTutorial(false); };
+}
+async function completeTutorial(played) {
+  const first = !PLAYER.tut; PLAYER.tut = true;
+  if (first && played) PLAYER.points += TUT_POINTS;
+  try { await saveProfile(); } catch (e) { }
+  afterPlayerChange();
+  return first && played;
+}
+async function finishTutorial(g) {
+  const got = await completeTutorial(true), won = g.winner === 0;
+  openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>チュートリアルはこれでおしまい。${got ? `<b>${TUT_POINTS}ポイント</b>もらった。` : ''}</p>
+    <p>${giftTaken() ? 'ガチャでカードを集めて、自分のデッキを作ってみよう。' : '次は、好きなテーマのデッキを1つもらおう。'}</p>
+    <div class="row"><button class="btn primary" type="button" id="tutGo">${giftTaken() ? 'ホームへ' : 'テーマを選ぶ'}</button></div>`);
+  $('#tutGo').onclick = () => { closeModal(); G = null; if (giftTaken()) setTab('home'); else { SF.tab = 'deck'; setTab('store'); } };
+}
+/* 練習の対戦の吹き出し */
+const TUT_STEPS = [
+  { k: 'reserve', cond: g => isMyTurn(g) && g.phase === 'reserve', text: 'リザーブの時間。手札を1枚、自分の盤面にドラッグしてリザーブに置こう。リザーブはカードを出すためのコストになる。' },
+  { k: 'play', cond: g => isMyMain(g) && g.players[0].hand.some(i => C[i.cid].type === 'unit' && canPlay(g, g.players[0], i)), text: 'ユニットを出してみよう。光っている手札のカードを、上の自分の盤面にドラッグ。' },
+  { k: 'attack', cond: g => isMyMain(g) && !g.tut.attacked && g.players[0].board.some(u => u && C[u.cid].type === 'unit' && !u.sleep && !u.sick && getAtk(g, u) > 0), text: '攻撃できるユニットがいる。そのユニットを、相手のリーダー（画面の上の丸）までドラッグして攻撃しよう。' },
+  { k: 'field', cond: g => !g.over && g.players[0].field.pending, text: '領域の条件を満たした！ 次の自分のターンのはじめに「昇華」して、領域の効果が強くなる。' },
+  { k: 'lv3', cond: g => !g.over && g.players[0].field.lv >= 3, text: '第三昇華！ はじまりの灯は、ここで山札から仲間がいっぺんに集まる。このまま相手のライフを0にしよう。' },
+  { k: 'hold', cond: g => isMyMain(g) && g.tut.done.play, text: 'カードを長押しすると、効果の説明が出る。相手のカードも見られる。' },
+  { k: 'end', cond: g => isMyMain(g) && g.tut.done.play, text: 'できることが終わったら、右下の「ターン終了」を押そう。' },
+];
+function tutCoach(g) {
+  const old = $('#tutbub');
+  if (!g || !g.tut || g.over || activeTab !== 'game') { if (old) old.remove(); return; }
+  const t = g.tut;
+  if (t.shown) { const s = TUT_STEPS.find(x => x.k === t.shown); if (s && !s.cond(g)) { t.done[s.k] = true; t.shown = null; } }
+  const s = t.shown ? TUT_STEPS.find(x => x.k === t.shown) : TUT_STEPS.find(x => !t.done[x.k] && x.cond(g));
+  if (!s) { if (old) old.remove(); return; }
+  t.shown = s.k;
+  const st = $('#stage'); if (!st) return;
+  const el = old || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${esc(s.text)}</span><button type="button" class="btn">OK</button>`;
+  el.querySelector('button').onclick = () => { t.done[s.k] = true; t.shown = null; el.remove(); tutCoach(g); };
+  if (!old) st.appendChild(el);
+}
+{ const r0 = render; render = function () { r0.apply(this, arguments); try { tutCoach(G); } catch (e) { } }; }
+
 /* ================= 20. 設定 ================= */
 function renderSettings() {
   $('#settings').innerHTML = `<h2>設定</h2>
     <div class="setlist">
+      <div class="setrow"><span>名前<small>${esc(PLAYER.name || '（まだない）')}</small></span><button class="btn" type="button" id="setName">変える</button></div>
+      <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>CPUの手札を見る<small>対戦中に、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>
       <label class="setrow"><span>テストモード<small>すべてのカードを3枚ずつ持っている扱いにする。カードを試すとき用</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>
@@ -5510,13 +5603,15 @@ $('#settings').addEventListener('change', e => {
   if (e.target.id === 'setTest') { PLAYER.testAll = e.target.checked; try { localStorage.setItem('sphere-testall', PLAYER.testAll ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
 });
 $('#settings').addEventListener('click', async e => {
+  if (e.target.id === 'setName') { askName(() => renderSettings(), true); return; }
+  if (e.target.id === 'setTut') { showSlides(); return; }
   if (e.target.id === 'setReset') { SETTINGS_CONFIRM = true; renderSettings(); }
   if (e.target.id === 'setResetNo') { SETTINGS_CONFIRM = false; renderSettings(); }
   if (e.target.id === 'setResetYes') {
     SETTINGS_CONFIRM = false;
     try {
       for (const id of Object.keys(PLAYER.decks)) await deletePlayerDeck(id);
-      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; await saveProfile();
+      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.name = ''; PLAYER.tut = false; await saveProfile();
       renderSettings(); $('#setMsg').textContent = '最初の状態に戻しました。';
     } catch (err) { renderSettings(); $('#setMsg').textContent = 'うまく戻せませんでした。少し待ってからもう一度試してください。'; }
   }
