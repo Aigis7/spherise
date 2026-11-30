@@ -1408,6 +1408,75 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
   body.in-game .hand .card .name{font-size:.62rem}
 }
 @media (prefers-reduced-motion: reduce){.card,.side{transition:none}.card.can:hover,.hand .card:hover{transform:none}.lifebox.hit,.card.flash,.card.enter,.card.tgt,.fieldbox.lvup,.motes,.float,.fxtext,.orbs i,.tsphere,.tsph,.tcore::before,.tgrid .mer,.tring>i,.scene::after,.tlogo h1,.ttap{animation:none}.float,.fxtext,.turnbanner{display:none}}
+
+/* ===== 画面の見た目（ホーム・デッキ・コレクション・ストア・ガチャ）：夜空に金の細い線 ===== */
+.scene:not(#view-game):not(#view-title){background:radial-gradient(55% 38% at 85% 8%,rgb(120 90 210 / .16),transparent 70%),radial-gradient(50% 34% at 6% 34%,rgb(60 120 210 / .12),transparent 70%),radial-gradient(120% 70% at 50% 115%,#262b44 0%,#121624 40%,#090b13 75%,#05060a 100%)}
+.scene h2{font-family:var(--f-body);font-weight:900;font-size:1.3rem;letter-spacing:.14em;color:#f6f0de;text-shadow:0 2px 10px rgb(0 0 0 / .6)}
+.scene h2::before{display:block;font-family:var(--f-logo);font-weight:700;font-size:.6rem;letter-spacing:.42em;color:#e8c879;margin-bottom:2px;text-shadow:none}
+#view-builder h2::before{content:"DECK"}#view-collection h2::before{content:"COLLECTION"}#view-store h2::before{content:"STORE"}#view-packs h2::before{content:"GACHA"}#view-settings h2::before{content:"SETTINGS"}#view-battle h2::before{content:"BATTLE"}
+.scene h3{font-family:var(--f-body);font-size:.74rem;letter-spacing:.24em;color:#d9c79a;display:flex;align-items:center;gap:10px}
+.scene h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgb(232 200 121 / .45),transparent)}
+.chip2{background:rgb(8 10 20 / .6);border:1px solid rgb(232 200 121 / .3);color:#e6dfc8;box-shadow:inset 0 1px 0 rgb(255 255 255 / .05)}
+.chip2 b{color:#ffe7a6}
+.scene select,.scene input[type=text],.scene input[type=search]{background-color:rgb(8 10 22 / .65);color:#f1ecdc;border:1px solid rgb(232 200 121 / .28);border-radius:10px;padding:7px 12px}
+.scene select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e8c879' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px}
+.scene select:focus-visible,.scene input:focus-visible{outline:1px solid #e8c879;outline-offset:1px}
+.scene .btn:not(.primary):not(.danger){background:rgb(8 10 22 / .55);border-color:rgb(232 200 121 / .4);color:#f1ecdc;border-radius:999px;padding:6px 14px}
+.scene .btn.primary{border-radius:999px;padding:6px 16px;background:linear-gradient(180deg,#fff0c4,#e8c879 55%,#c99a3f);box-shadow:0 0 0 1px rgb(255 240 200 / .5) inset,0 4px 14px rgb(232 200 121 / .25)}
+.gtabs{gap:0;border-bottom:1px solid rgb(232 200 121 / .22);justify-content:center}
+.gtabs button,.gtabs button[aria-selected]{border:0;border-radius:0;background:none;color:#a9a3c4;padding:8px 16px 9px;position:relative;font-weight:700;letter-spacing:.06em}
+.gtabs button[aria-selected="true"]{background:none;color:#ffe7a6}
+.gtabs button[aria-selected="true"]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e8c879,transparent);box-shadow:0 0 8px #e8c879}
+.gsub{border-bottom:0}
+.gsub button{border:1px solid rgb(232 200 121 / .3)!important;border-radius:999px!important;margin:0 3px;padding:5px 14px!important;color:#e6dfc8!important;background:rgb(8 10 22 / .5)!important}
+/* ホーム */
+.hlogo{font-weight:700;font-size:clamp(1.5rem,5.4vw,2.3rem);letter-spacing:.22em;background:linear-gradient(180deg,#fff,#e9dcb8 60%,#c9a25a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 12px rgb(232 200 121 / .25))}
+.hname{display:block;font-size:.72rem;color:#cfc6a8;letter-spacing:.12em;margin-top:2px}
+.hpick b{font-family:var(--f-body);font-weight:900;font-size:1.35rem;letter-spacing:.12em}
+#view-home{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.hpu{all:unset;box-sizing:border-box;cursor:pointer;justify-self:center;width:min(420px,100%);display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:14px;background:linear-gradient(100deg,rgb(40 26 70 / .85),rgb(10 12 26 / .85));border:1px solid rgb(232 200 121 / .35);box-shadow:0 8px 24px rgb(0 0 0 / .45);position:relative;overflow:hidden}
+.hpu::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255 / .12) 50%,transparent 60%);background-size:260% 100%;animation:csheen 5s ease-in-out infinite;pointer-events:none}
+.hpu-art{height:54px;border-radius:9px;background:radial-gradient(ellipse at 50% 100%,rgb(201 160 255 / .55),transparent 70%),#0b0a18;position:relative;overflow:hidden}
+.hpu-art i{position:absolute;bottom:0;width:58%;height:100%;background:center bottom/contain no-repeat;filter:brightness(0) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #c9a0ff)}
+.hpu-art i:first-child{left:-6%}.hpu-art i:last-child{right:-6%}
+.hpu-t small{display:block;font-family:var(--f-logo);font-size:.56rem;letter-spacing:.34em;color:#e8c879}
+.hpu-t b{display:block;font-size:.95rem;color:#fff;letter-spacing:.06em}
+.hpu-t span{display:block;font-size:.68rem;color:#cbc3e6}
+.hpu-go{font-size:.7rem;font-weight:700;color:#2a1a00;background:linear-gradient(180deg,#fff0c4,#e8c879);border-radius:999px;padding:4px 10px}
+.hpu:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
+.hplay{background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);box-shadow:0 0 0 1px rgb(255 245 215 / .7) inset,0 0 26px rgb(232 200 121 / .45),0 10px 24px rgb(0 0 0 / .5)}
+.hplay span{font-family:var(--f-body);font-weight:900;letter-spacing:.3em;margin-left:.3em}
+.hnav{background:linear-gradient(180deg,rgb(16 18 34 / .82),rgb(6 7 14 / .92));border:1px solid rgb(232 200 121 / .28);box-shadow:0 -1px 0 rgb(255 255 255 / .04) inset}
+.hnav button{color:#d8d0b8;font-weight:700;letter-spacing:.04em;position:relative}
+.hnav button svg{width:26px;height:26px;fill:none;stroke:#e8c879;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hnav button+button::before{content:"";position:absolute;left:-3px;top:22%;bottom:22%;width:1px;background:linear-gradient(transparent,rgb(232 200 121 / .25),transparent)}
+/* ガチャ */
+.gcover{background:radial-gradient(circle at 50% 34%,rgb(255 255 255 / .55) 0 1.5%,transparent 2.5%),radial-gradient(circle at 45% 30%,#4a4f8a 0 8%,#0b0c1c 18%,transparent 19%),radial-gradient(circle at 50% 34%,transparent 23%,rgb(232 200 121 / .6) 23.5% 24.3%,transparent 25%),radial-gradient(ellipse at 50% 34%,rgb(140 110 230 / .35),transparent 60%),repeating-linear-gradient(45deg,rgb(232 200 121 / .05) 0 1px,transparent 1px 9px),linear-gradient(165deg,#1d1944,#090816);border:1px solid rgb(232 200 121 / .75);box-shadow:inset 0 0 0 4px #090816,inset 0 0 0 5px rgb(232 200 121 / .35),0 18px 40px rgb(0 0 0 / .55),0 0 30px rgb(140 110 230 / .35)}
+.gcover::before{background:linear-gradient(115deg,transparent 40%,rgb(255 255 255 / .14) 50%,transparent 60%);background-size:260% 100%;animation:csheen 4.5s ease-in-out infinite}
+.gcover::after{display:none}
+.gc-in{border:0;align-content:end;padding-bottom:8%;inset:auto 6% 4% !important;top:auto}
+.gc-in small{font-size:.5rem}
+.gc-in small{font-family:var(--f-logo);color:#e8c879;letter-spacing:.4em}
+.gc-in b{font-family:var(--f-body);font-weight:900;letter-spacing:.12em;color:#fff6dc}
+.gc-in span{color:#cfc6a8}
+.pk-b{background:linear-gradient(180deg,#22204a,#0e0d22);border:1px solid rgb(232 200 121 / .5);box-shadow:0 6px 18px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .08)}
+.pk-b span{letter-spacing:.2em;margin-left:.2em}
+.pk-b.gold{color:#2a1a00;background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);border-color:rgb(255 240 200 / .7)}
+.gb{border-color:rgb(232 200 121 / .35)!important}
+.gb-sec{background:radial-gradient(ellipse at 25% 100%,rgb(150 100 230 / .45),transparent 60%),linear-gradient(120deg,#1a1033,#0b0d1e)}
+.gb-sec .gb-art{background:none;position:relative;overflow:hidden}
+.gb-sil{position:absolute;bottom:0;width:62%;height:92%;background:center bottom/contain no-repeat;filter:brightness(0) drop-shadow(0 0 1px #fff) drop-shadow(0 0 8px #c9a0ff)}
+.gb-sil:first-child{left:-4%}.gb-sil:last-child{right:-4%}
+.gb-dots i.on{background:#e8c879;box-shadow:0 0 6px #e8c879}
+/* コレクション */
+.cprog{display:grid;gap:4px;margin:6px 0 10px}
+.cprog-bar{height:4px;border-radius:4px;background:rgb(255 255 255 / .08);overflow:hidden}
+.cprog-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a3f,#ffe7a6);box-shadow:0 0 8px #e8c879}
+.cprog small{font-size:.68rem;color:#b9b2cf;letter-spacing:.08em}
+/* ストア：受け取ったあとも、テーマを並べる */
+.gift.taken{cursor:default}
+.gift .gf-tag{justify-self:start;font-size:.66rem;font-weight:700;padding:2px 9px;border-radius:999px;background:rgb(8 10 22 / .6);border:1px solid rgb(232 200 121 / .45);color:#ffe7a6}
+.gift.sel .gf-tag{background:linear-gradient(180deg,#fff0c4,#e8c879);color:#2a1a00}
 </style>
 
 <div class="wrap">
@@ -1444,11 +1513,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
   <section id="view-home" class="scene" hidden>
     <div class="orbs" id="homeOrbs" aria-hidden="true"></div>
     <div class="hhead">
-      <div class="hlogo" lang="en">SPHERISE</div>
+      <div><div class="hlogo" lang="en">SPHERISE</div><span class="hname" id="homeName"></span></div>
       <div class="hstat" id="homeStat"></div>
     </div>
     <div class="hbg" id="homeBg" aria-hidden="true"></div>
     <div class="horb" id="homeOrb"></div>
+    <div id="homePu"></div>
     <button class="hplay" type="button" data-go="battle"><span>対戦する</span><small>CPUと戦う</small></button>
     <nav class="hnav" id="homeNav" aria-label="メニュー"></nav>
   </section>
@@ -5250,13 +5320,25 @@ function renderHome() {
     $('#homeOrb').innerHTML = `<button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(d.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button>
       <div class="hpick"><small class="hlabel">使用デッキ</small><b>${esc(d.name || '')}</b><small><span class="cdot" style="--cc:${col}"></span>${esc((STORE.fields[d.field] || {}).name || '')}・タップで変える</small></div>`;
   } else $('#homeOrb').innerHTML = '';
-  const g = k => `<svg viewBox="0 0 100 60" aria-hidden="true">${GLYPH[k]}</svg>`;
+  /* 細い線のアイコン */
+  const IC = {
+    deck: '<rect x="5" y="4" width="11" height="16" rx="2"/><path d="M9 4.5 17.5 3a2 2 0 0 1 2.3 1.6l2 11.5a2 2 0 0 1-1.6 2.3L16 19.2"/><circle cx="10.5" cy="12" r="2"/>',
+    coll: '<path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="m12 10.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3Z"/>',
+    gacha: '<circle cx="12" cy="12" r="6.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/><path d="M9.5 9.5a3.2 3.2 0 0 1 2.5-1.2"/>',
+    store: '<path d="M4 9h16l-1.3 10.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="M12 12.5v4M10 14.5h4"/>',
+    set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  };
+  const g = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   $('#homeNav').innerHTML = `
-    <button type="button" data-go="builder">${g('cards')}<span>デッキ</span></button>
-    <button type="button" data-go="collection">${g('star')}<span>コレクション</span></button>
-    <button type="button" data-go="packs">${g('burst')}<span>ガチャ</span></button>
-    <button type="button" data-go="store">${g('coins')}<span>ストア</span></button>
-    <button type="button" data-go="settings">${g('gear')}<span>設定</span></button>`;
+    <button type="button" data-go="builder">${g('deck')}<span>デッキ</span></button>
+    <button type="button" data-go="collection">${g('coll')}<span>コレクション</span></button>
+    <button type="button" data-go="packs">${g('gacha')}<span>ガチャ</span></button>
+    <button type="button" data-go="store">${g('store')}<span>ストア</span></button>
+    <button type="button" data-go="settings">${g('set')}<span>設定</span></button>`;
+  $('#homeName').textContent = PLAYER.name ? PLAYER.name : '';
+  /* ガチャのお知らせ：シークレットの影 */
+  const sils = Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && c.sil).map(c => /[\/.]/.test(c.sil) ? c.sil : '/_blob/' + c.sil);
+  $('#homePu').innerHTML = `<button type="button" class="hpu" data-go="packs"><span class="hpu-art" aria-hidden="true">${sils.slice(0, 2).map(u => `<i style="background-image:url(${u})"></i>`).join('')}</span><span class="hpu-t"><small lang="en">PICK UP</small><b>スフィアガチャ 第一弾</b><span>シークレット出現中・1回${PACK.cost1}ポイント</span></span><span class="hpu-go">引く</span></button>`;
 }
 
 /* ================= 17. 対戦の準備 ================= */
@@ -5414,7 +5496,7 @@ function renderCollection() {
   const all = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf);
   const nDeckable = all.filter(([, c]) => !noDeck(c)).length;
   const list = all.filter(([id, c]) => !c.token && qMatch(c, CF.q) && (!CF.set || c.set === CF.set) && (!CF.type || c.type === CF.type) && (!CF.rar || (c.rarity || 'C') === CF.rar) && (!CF.own || (CF.own === 'yes' ? ownedCount(id) > 0 : ownedCount(id) === 0)));
-  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
+  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div><div class="cprog"><div class="cprog-bar"><i style="width:${Math.round(kinds() / Math.max(1, nDeckable) * 100)}%"></i></div><small>コンプリートまで あと${Math.max(0, nDeckable - kinds())}種類</small></div>
     <div class="bfilters" style="margin:12px 0">
       <input type="search" id="cfQ" value="${esc(CF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
       <select id="cfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === CF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -5528,7 +5610,7 @@ const BANNERS = [
 let GTAB = 'rates';
 function bannerHTML() {
   return `<div class="gbanner" id="gBanner">${BANNERS.map(b => {
-    if (b.kind === 'secret') return `<div class="gb gb-sec"><div class="gb-art"><span class="gb-q">？</span><span class="gb-q">？</span></div><div class="gb-txt"><b>${esc(b.title)}</b><p>${esc(b.text)}</p></div></div>`;
+    if (b.kind === 'secret') { const sl = Object.keys(SECRETS).map(k => STORE.cards[k]).filter(c => c && c.sil).map(c => /[\/.]/.test(c.sil) ? c.sil : '/_blob/' + c.sil); return `<div class="gb gb-sec"><div class="gb-art">${sl.length ? sl.slice(0, 2).map(u => `<i class="gb-sil" style="background-image:url(${u})"></i>`).join('') : '<span class="gb-q">？</span><span class="gb-q">？</span>'}</div><div class="gb-txt"><b>${esc(b.title)}</b><p>${esc(b.text)}</p></div></div>`; }
     const d = STORE.decks[b.deck], f = d && STORE.fields[d.field], L = Object.values(STORE.cards).find(c => c.set === (f || {}).set && c.rarity === 'L' && !isSecretCard(c)), im = L ? imageUrl(L) : null;
     return `<div class="gb" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}"><div class="gb-art"${im ? ` style="background-image:url(${im})"` : ''}></div><div class="gb-txt"><small>テーマ</small><b>${esc((d || {}).name || b.deck)}</b><p>${esc(b.text)}</p></div></div>`;
   }).join('')}</div><div class="gb-dots">${BANNERS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
@@ -5722,7 +5804,8 @@ function openCraft(id, isField) {
 
 /* ================= ストア ================= */
 /* はじめてのプレゼント：好きなテーマのスターター1つ（カード一式と領域）を1回だけ無料でもらえる */
-const GIFT_THEMES = ['soiree', 'noctiluca', 'yumemakura', 'shiki'].map(t => STORE.decks['gift_' + t] ? 'gift_' + t : t);
+/* データを読みこんだあとで決める（読みこむ前に決めると、配る用のデッキが見つからない） */
+const giftThemes = () => ['soiree', 'noctiluca', 'yumemakura', 'shiki'].map(t => STORE.decks['gift_' + t] ? 'gift_' + t : t);
 const giftDeckId = t => STORE.decks['gift_' + t] ? 'gift_' + t : t;
 const giftTaken = () => (PLAYER.owned || {})['gift:starter'] || null;
 async function takeGift(id) {
@@ -5765,17 +5848,18 @@ function renderStore() {
     yumemakura: { how: 'ユニットが倒れても、墓地から何度でも戻ってくる。墓地がたまるほど強くなる、粘り強いデッキ。', lv: 'むずかしさ：★★' },
     shiki: { how: '春→夏→秋→冬と季節がめぐる。動物は自分の季節の間だけ強く、季節が変わるほど環の技が強くなる。', lv: 'むずかしさ：★★★' },
   };
-  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => {
-    const d = STORE.decks[id], base = d.base || id, b = STORE.decks[base] || d, f = STORE.fields[d.field] || {}, L = Object.values(STORE.cards).find(c => c.set === f.set && c.rarity === 'L' && !c.secretOf), im = L ? imageUrl(L) : null;
+  const giftBase = gift ? ((STORE.decks[gift] || {}).base || gift) : null;
+  const tiles = giftThemes().filter(id => STORE.decks[id]).map(id => {
+    const d = STORE.decks[id], base = d.base || id, mine = giftBase === base, b = STORE.decks[base] || d, f = STORE.fields[d.field] || {}, L = Object.values(STORE.cards).find(c => c.set === f.set && c.rarity === 'L' && !c.secretOf), im = L ? imageUrl(L) : null;
     const bn = BANNERS.find(x => x.deck === base) || {}, info = THEME_INFO[base] || {};
     const rr = Object.entries(STORE.cards).filter(([, c]) => c.set === f.set && c.rarity === 'RR' && !c.token && c.type !== 'object');
-    return `<button type="button" class="gift${gift === id ? ' sel' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift && gift !== id ? 'disabled' : ''}>
+    return `<button type="button" class="gift${mine ? ' sel' : ''}${gift ? ' taken' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift ? 'tabindex="-1" aria-disabled="true"' : ''}>
       <span class="gf-art"${im ? ` style="background-image:url(${im})"` : ''}><span class="gf-col">${esc(fieldColor(f))}</span></span>
-      <span class="gf-body"><b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
+      <span class="gf-body">${gift ? `<span class="gf-tag">${mine ? '受け取りずみ' : 'ガチャで集める'}</span>` : ''}<b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
       <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr">${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}<small>${esc(rrHow(cid))}</small></b><span>${esc(RR_SHORT[cid] || '')}</span></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
   }).join('');
   const giftHTML = gift
-    ? `<p class="note">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。</p>`
+    ? `<p class="note" style="margin:0 0 10px">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。ほかのテーマのカードは、ガチャで集められる。</p><div class="gifts">${tiles}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-go="packs">ガチャへ</button></div>`
     : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは2枚まで入っている。3枚目はガチャで集めて、強くしていこう。あとから変えられないので、よく選んで。</p><div class="gifts">${tiles}</div>`;
   const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
