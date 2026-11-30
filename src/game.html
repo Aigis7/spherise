@@ -526,6 +526,19 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .pk-c.r-L .pk-back,.pk-c.r-SEC .pk-back{border-color:#fff;box-shadow:inset 0 0 0 3px #0a0918,inset 0 0 0 4px rgb(255 255 255 / .5),0 0 20px #d79cff;animation:pkxBackHue 2.4s linear infinite}
 @keyframes pkxBackHue{to{filter:hue-rotate(360deg)}}
 .pk-c.prem .pk-back{outline:1px solid #ffd27a;outline-offset:3px}
+.pk-swap{position:absolute;inset:0;z-index:1;display:grid;border-radius:9px;overflow:hidden;transition:opacity .35s .2s}
+.pk-swap>.card.mini{width:100%;height:100%;box-sizing:border-box}
+.pk-flash{position:absolute;inset:-2px;z-index:3;border-radius:10px;background:#fff;opacity:0;pointer-events:none}
+.pk-c.r-SEC .pk-pre.sec,.pk-c.r-SEC .pk-new{opacity:0;transition:opacity .4s .5s}
+.pk-c.morph .pk-swap{opacity:0}
+.pk-c.morph .pk-pre.sec,.pk-c.morph .pk-new{opacity:1}
+.pk-c.morph .pk-flash{animation:pkMorphFl .8s ease-out}
+.pk-c.morph{animation:pkMorph 1.4s cubic-bezier(.2,1.3,.4,1);position:relative;z-index:2}
+.pk-c.r-SEC.open:not(.morph) .pk-face{box-shadow:0 0 14px #c9a0ff;animation:pkPreMorph .5s ease-in-out .3s infinite alternate}
+@keyframes pkMorphFl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes pkMorph{30%{transform:scale(1.35)}70%{transform:scale(1.3)}100%{transform:none}}
+@keyframes pkPreMorph{to{box-shadow:0 0 26px #fff,0 0 40px #c9a0ff}}
+.pkfx.skipped .pk-c.morph{animation:none}.pkfx.skipped .pk-c.morph .pk-flash{animation:none}
 .gtest{display:grid;gap:6px;justify-items:center;margin:4px 0 8px}.gtest .note{margin:0;font-size:.74rem;text-align:center}.gtest-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.gtest-b span{font-size:.76rem;opacity:.75}.gtest-b .btn{padding:4px 10px;font-size:.78rem}
 .pkfx-bg{background:radial-gradient(ellipse at 50% 42%,#1d1840,#07060f 65%),#07060f}
 .pkfx-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 64% 72%,#fff5,transparent),radial-gradient(1px 1px at 28% 82%,#fff6,transparent),radial-gradient(1px 1px at 88% 56%,#fff5,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff4,transparent),radial-gradient(1px 1px at 8% 60%,#fff5,transparent);opacity:.8}
@@ -5548,7 +5561,10 @@ $('#view-packs').addEventListener('click', async e => {
 function itemFace(it) {
   if (it.kind === 'ticket') return `<div class="pk-ticket"><b>領域<br>交換権</b><small>ストアで好きな領域と交換</small></div>`;
   const c = C[it.id] || STORE.cards[it.id]; if (!c) return '';
-  return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
+  /* シークレットは、めくった時はもとの絵。少しして特別な絵に変わる（.pk-swap が消える） */
+  const base = it.secret ? STORE.cards[baseOf(it.id)] : null;
+  const swap = base ? `<span class="pk-swap"><span class="card ${base.type} mini">${cardFace(C[baseOf(it.id)] || base)}</span></span><span class="pk-flash"></span>` : '';
+  return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${swap}${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
 }
 function playPackOpen(res, n) {
   const old = $('#pkfx'); if (old) old.remove();
@@ -5565,7 +5581,7 @@ function playPackOpen(res, n) {
     <canvas class="pkx-canvas" aria-hidden="true"></canvas>
     <div class="pkx" aria-hidden="true"><div class="pkx-halo"></div><div class="pkx-wave"></div><div class="pkx-orb"><span class="pkx-tint"></span><span class="pkx-core"></span><span class="pkx-gloss"></span><i class="pkx-ring a"></i><i class="pkx-ring b"></i></div></div>
     <div class="pkx-flash" aria-hidden="true"></div>
-    ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-stage">${silImg ? `<div class="pkx-sil${silCut ? '' : ' flat'}" style="background-image:url(${silImg})"></div>` : ''}${secImg ? `<div class="pkx-art" style="background-image:url(${secImg})"></div>` : ''}</div><div class="pkx-word">SECRET</div><div class="pkx-sflash"></div></div>` : ''}
+    ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-stage">${silImg ? `<div class="pkx-sil${silCut ? '' : ' flat'}" style="background-image:url(${silImg})"></div>` : ''}</div><div class="pkx-word">SECRET</div><div class="pkx-sflash"></div></div>` : ''}
     <button type="button" class="pkx-skip">スキップ</button>
     <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
     <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップか、なぞってめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
@@ -5583,8 +5599,7 @@ function playPackOpen(res, n) {
   if (secret) {
     at(t, () => { el.classList.add('sec1'); sfxSafe('lv'); });
     at(t + 600, () => el.classList.add('sec2'));
-    at(t + 2200, () => { el.classList.add('sec3'); sfxSafe('lv'); });
-    t += 3600;
+    t += 2800;
   }
   /* 3. はじけて、カードが飛び出す */
   at(t, () => { el.classList.add('burst'); sfxSafe('lv'); });
@@ -5619,7 +5634,8 @@ function playPackOpen(res, n) {
       c.animate([{ transform: `translate(${dx}px,${dy}px) scale(.15) rotate(${(i % 2 ? 1 : -1) * 40}deg)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * (many ? 14 : 70), easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' });
     });
   }
-  const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (!finished) { if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); } if (cards.every(x => x.classList.contains('open'))) done(); };
+  const morph = (c, now) => { if (now || fast) { c.classList.add('morph'); return; } timers.push(setTimeout(() => { c.classList.add('morph'); sfxSafe('lv'); }, 1100)); };
+  const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.secret) morph(c); if (!finished) { if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); } if (cards.every(x => x.classList.contains('open'))) done(); };
   const done = () => {
     finished = true;
     el.querySelector('.pkx-skip').hidden = true;
@@ -5631,7 +5647,7 @@ function playPackOpen(res, n) {
     el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.testAll || PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10' : '1'}回（${PLAYER.testAll ? '無料' : cost + 'ポイント'}）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
   };
   /* スキップ：演出をとばして、全部めくった状態にする */
-  const skip = () => { timers.forEach(clearTimeout); el.classList.add('charge', 't' + tier, 'burst', 'skipped'); el.classList.remove('sec1', 'sec2', 'sec3'); deal(true); cards.forEach(c => c.classList.add('open')); done(); };
+  const skip = () => { timers.forEach(clearTimeout); el.classList.add('charge', 't' + tier, 'burst', 'skipped'); el.classList.remove('sec1', 'sec2', 'sec3'); deal(true); cards.forEach(c => { c.classList.add('open'); if (all[+c.dataset.i].secret) morph(c, true); }); done(); };
   el.querySelector('.pkx-skip').onclick = skip;
   /* なぞってめくる */
   let swiping = false;
