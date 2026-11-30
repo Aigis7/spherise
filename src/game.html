@@ -4729,7 +4729,7 @@ $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab(
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
 function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if (['cards', 'decks', 'fields', 'data'].includes(t)) return t; } catch (e) { } return 'cards'; }
-const kinds = () => Object.keys(STORE.cards).filter(id => ownedCount(id) > 0).length;
+const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !c.token && ownedCount(id) > 0).length;
 function homeDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ' }));
   const st = starterEntries().map(([id, d]) => ({ id, d, kind: 'スターター' }));
