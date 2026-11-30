@@ -1751,7 +1751,7 @@
    "type": "unit",
    "cost": 1,
    "atk": 1,
-   "hp": 2,
+   "hp": 1,
    "rarity": "C",
    "tags": [],
    "artPrompt": "土から顔を出した、双葉の頭をした小さな精霊。両手で朝露のしずくを抱えている。",
@@ -2343,7 +2343,7 @@
    "set": "ノクティルカ",
    "color": "青",
    "type": "object",
-   "cost": 2,
+   "cost": 1,
    "rarity": "SR",
    "tags": [
     "ノクティルカ"
@@ -2360,7 +2360,7 @@
       }
      ],
      "when": {
-      "minParts": 3
+      "minParts": 2
      }
     }
    ]
@@ -2834,7 +2834,7 @@
    "set": "",
    "color": "黄",
    "type": "object",
-   "cost": 3,
+   "cost": 2,
    "rarity": "SR",
    "tags": [],
    "glyph": "star",
@@ -3260,7 +3260,7 @@
    "set": "",
    "color": "無",
    "type": "unit",
-   "cost": 4,
+   "cost": 5,
    "atk": 3,
    "hp": 4,
    "rarity": "L",
