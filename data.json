@@ -3366,6 +3366,93 @@
    ],
    "artPrompt": "ライブハウスの楽屋の古い机。手書きの曲順の紙が1枚（文字は描かず、線と小さな音符の落書きだけ）、青緑に光るしずく型のピン、ギターのピック、ドラムスティック、のど飴の缶。窓の外のネオンのピンクと紫の光が机を照らす。人物は描かない。",
    "image": "img/n_setlist.jpg"
+  },
+  "n_riora_sec": {
+   "atk": 3,
+   "cost": 4,
+   "costMod": {
+    "n": 1,
+    "tag": "歌"
+   },
+   "epithet": "潮騒の歌姫",
+   "hp": 4,
+   "image": "img/ld_riora.jpg",
+   "name": "リオラ",
+   "part": "ボーカル",
+   "rarity": "L",
+   "set": "ノクティルカ",
+   "tags": [
+    "ノクティルカ"
+   ],
+   "type": "unit",
+   "color": "青",
+   "secretOf": "n_riora"
+  },
+  "s_letizia_sec": {
+   "atk": 4,
+   "cost": 5,
+   "effects": [
+    {
+     "steps": [
+      {
+       "action": "gamble",
+       "game": "poker",
+       "on": {
+        "pair": {
+         "steps": [
+          {
+           "action": "draw",
+           "n": 2,
+           "target": "me"
+          }
+         ]
+        },
+        "straight": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 3,
+           "target": "allEnemies"
+          }
+         ]
+        },
+        "three": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 7,
+           "target": "opponent"
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "trigger": "play"
+    },
+    {
+     "steps": [
+      {
+       "action": "buff",
+       "n": 1,
+       "target": "self"
+      }
+     ],
+     "trigger": "gambleWin"
+    }
+   ],
+   "epithet": "微笑む勝負師",
+   "hp": 5,
+   "image": "img/ld_letizia.jpg",
+   "name": "レティシア",
+   "rarity": "L",
+   "set": "ソワレ",
+   "tags": [
+    "ギャンブラー"
+   ],
+   "type": "unit",
+   "color": "黄",
+   "secretOf": "s_letizia"
   }
  },
  "decks": {

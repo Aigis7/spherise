@@ -363,6 +363,73 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .pk-ticket{width:100%;height:100%;border-radius:9px;display:grid;place-content:center;gap:6px;text-align:center;color:#2a1a00;background:repeating-linear-gradient(135deg,#fff3c4 0 8px,#ffe08a 8px 16px);border:2px dashed #b4801a}
 .pk-ticket b{font-size:.8rem;line-height:1.2}.pk-ticket small{font-size:.5rem}
 .pkfx-orb.r4{box-shadow:0 0 90px #fff,0 0 160px #ff8ad8}
+/* 長押しでコピーの青い選択が出ないように */
+body.in-scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-select:text;user-select:text}
+.pkfx,.holdpeek,#modal .card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ガチャ */
+.gbanner{display:flex;width:min(560px,100%);overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;scrollbar-width:none}
+.gbanner::-webkit-scrollbar{display:none}
+.gb{flex:none;width:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:150px;background:linear-gradient(120deg,color-mix(in srgb,var(--cc,#8a7dff) 35%,#0d0b1c),#0d0b1c);border:1px solid color-mix(in srgb,var(--cc,#8a7dff) 50%,transparent);border-radius:14px;overflow:hidden;text-align:left}
+.gb-art{background-size:cover;background-position:center 20%}
+.gb-txt{padding:12px 14px;display:grid;align-content:center;gap:2px}
+.gb-txt small{font-size:.66rem;color:#cfc9ea;letter-spacing:.1em}
+.gb-txt b{font-size:1.15rem;color:#fff}
+.gb-txt p{margin:4px 0 0;font-size:.78rem;line-height:1.55;color:#e5e0ff}
+.gb-sec{--cc:#ff8ad8;background:linear-gradient(120deg,#3a1a4a,#10233a)}
+.gb-sec .gb-art{display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle,#ff8ad855,transparent 70%)}
+.gb-q{width:46px;height:64px;border-radius:7px;display:grid;place-items:center;font-size:1.6rem;font-weight:700;color:#fff;background:linear-gradient(160deg,#ff6ad5,#8a7dff,#5ad8ff);box-shadow:0 0 14px #ff8ad8}
+.gb-dots{display:flex;gap:6px;justify-content:center}
+.gb-dots i{width:6px;height:6px;border-radius:50%;background:rgb(255 255 255 / .3)}
+.gb-dots i.on{background:#ffd27a}
+.gcover{width:150px;height:210px;border-radius:10px;position:relative;background:linear-gradient(160deg,#6a3df0,#d2457f 55%,#ffb35c);box-shadow:0 18px 40px rgb(0 0 0 / .5),0 0 30px rgb(210 69 127 / .45);overflow:hidden}
+.gcover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,rgb(255 255 255 / .06) 10px 11px)}
+.gcover::after{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:repeating-linear-gradient(90deg,rgb(255 255 255 / .7) 0 6px,transparent 6px 10px)}
+.gc-in{position:absolute;inset:26px 10px 12px;border:2px solid rgb(255 255 255 / .55);border-radius:8px;display:grid;align-content:center;justify-items:center;gap:4px;color:#fff;text-shadow:0 0 10px #000}
+.gc-in small{letter-spacing:.24em;font-size:.62rem}
+.gc-in b{font-family:var(--f-display);font-weight:400;font-size:.95rem;white-space:nowrap}
+.gc-in span{font-size:.72rem;letter-spacing:.2em}
+.gtabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.gtabs button{all:unset;cursor:pointer;padding:6px 16px;border-radius:999px;font-size:.82rem;font-weight:700;color:#d8d3f2;border:1px solid rgb(255 255 255 / .2)}
+.gtabs button[aria-selected="true"]{background:#ffd27a;color:#2a1a00;border-color:#ffd27a}
+.gtabs button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.gtabbody{width:min(560px,100%);text-align:left;font-size:.84rem;color:#e5e0ff}
+.gtable{width:100%;border-collapse:collapse}
+.gtable th,.gtable td{padding:6px;border-bottom:1px solid rgb(255 255 255 / .12);text-align:center}
+.glh{margin:12px 0 6px;font-size:.84rem;color:#ffd27a}
+.glist{display:flex;flex-wrap:wrap;gap:5px}
+.gchip{font-size:.74rem;padding:3px 9px;border-radius:999px;background:rgb(255 255 255 / .08);border:1px solid rgb(255 255 255 / .16)}
+.gchip.tk{background:#ffe7a6;color:#2a1a00}
+.gchip.sec{background:linear-gradient(90deg,#ff6ad5,#8a7dff,#5ad8ff);color:#fff}
+.ghist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ghist li{display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:rgb(255 255 255 / .05)}
+.ghist small{color:#a7a2c8}
+.ghist span{display:flex;flex-wrap:wrap;gap:4px}
+.ghist em{font-style:normal;font-size:.72rem;padding:1px 7px;border-radius:6px;background:rgb(255 255 255 / .08)}
+.ghist em.r-R{color:#cfe0f0}.ghist em.r-SR{color:#ffd27a}.ghist em.r-L{color:#ff9ae0}.ghist em.r-SEC{color:#fff;background:linear-gradient(90deg,#ff6ad5,#8a7dff)}
+.ghist em.pre{box-shadow:inset 0 0 0 1px #ffd27a}
+/* ガチャを開ける：パックが破れる */
+.pkfx-pack{position:fixed;left:50%;top:40%;width:170px;height:238px;margin:-119px 0 0 -85px;pointer-events:none;animation:ppIn .8s cubic-bezier(.2,1.3,.4,1) both}
+.pkfx-pack .pp-body,.pkfx-pack .pp-top{position:absolute;left:0;right:0;background:linear-gradient(160deg,#6a3df0,#d2457f 55%,#ffb35c);box-shadow:0 0 40px rgb(210 69 127 / .6)}
+.pkfx-pack .pp-top{top:0;height:30px;border-radius:10px 10px 0 0;transform-origin:100% 100%}
+.pkfx-pack .pp-body{top:30px;bottom:0;border-radius:0 0 10px 10px;display:grid;align-content:center;justify-items:center;gap:4px;color:#fff;text-shadow:0 0 10px #000}
+.pkfx-pack .pp-body small{letter-spacing:.24em;font-size:.62rem}.pkfx-pack .pp-body b{font-family:var(--f-display);font-weight:400;font-size:1.15rem}.pkfx-pack .pp-body span{font-size:1rem}
+.pkfx-pack .pp-light{position:absolute;left:50%;top:30px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 40px 20px #fff}
+.pkfx-pack.r2 .pp-light{box-shadow:0 0 50px 26px #ffd27a}.pkfx-pack.r3 .pp-light{box-shadow:0 0 60px 30px #ff8ad8}.pkfx-pack.r4 .pp-light{box-shadow:0 0 70px 34px #fff,0 0 120px 60px #8ad8ff}
+@keyframes ppIn{0%{transform:translateY(40px) scale(.6);opacity:0}60%{transform:none;opacity:1}75%{transform:rotate(-3deg)}85%{transform:rotate(3deg)}100%{transform:none}}
+.pkfx.tear .pp-top{animation:ppTear .5s ease-out forwards}
+.pkfx.tear .pp-light{animation:ppLight .5s ease-out forwards}
+@keyframes ppTear{to{transform:translate(90px,-80px) rotate(40deg);opacity:0}}
+@keyframes ppLight{to{opacity:1;transform:scale(3)}}
+.pkfx.burst .pkfx-pack{animation:ppOut .4s ease-in forwards}
+@keyframes ppOut{to{transform:scale(1.4);opacity:0;filter:brightness(2.5)}}
+.pkfx-orb{display:none}
+.pk-pre.sec{background:linear-gradient(90deg,#ff6ad5,#8a7dff,#5ad8ff);color:#fff}
+.pk-new.skin{background:linear-gradient(90deg,#ff6ad5,#8a7dff);}
+.pkfx-sum .sk{color:#ffb0ec}
+.card.sec-hidden{display:grid;place-items:center;height:166px;border-radius:10px;background:linear-gradient(160deg,#2a1a4a,#10233a);box-shadow:inset 0 0 0 2px #8a7dff}
+.sh-q{font-size:2.4rem;font-weight:700;color:#fff;text-shadow:0 0 16px #ff8ad8}
+@media (max-width:600px){.card.sec-hidden{height:136px}}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
@@ -1746,7 +1813,7 @@ function deckField(deckId) { const d = getDeck(deckId); return d && FIELDS[d.fie
 
 /* ================= 4. エンジン ================= */
 let UID = 1;
-function mk(cid, owner) { return { uid: UID++, cid, owner, damage: 0, sleep: false, sick: true, atkMod: 0, hpMod: 0, temp: 0, counter: C[cid].count || 0 }; }
+function mk(cid, owner) { let skin = null; if (C[cid] && C[cid].secretOf && C[C[cid].secretOf]) { skin = cid; cid = C[cid].secretOf; } return { uid: UID++, cid, skin, owner, damage: 0, sleep: false, sick: true, atkMod: 0, hpMod: 0, temp: 0, counter: C[cid].count || 0 }; }
 const other = (g, p) => g.players[1 - p.idx];
 const units = p => p.board.filter(u => u && C[u.cid].type === 'unit');
 const objects = p => p.board.filter(u => u && C[u.cid].type === 'object');
@@ -3266,8 +3333,9 @@ function cardHTML(g, inst, ctx, cls = '') {
     LAST.dmg[inst.uid] = inst.damage;
     if (LAST.ready && !LAST.seen.has(inst.uid)) { cls += ' enter'; LAST.played = true; }
   }
-  const sc = [c.type, ctx === 'board' && inst.sleep ? 'sleep' : '', cls].filter(Boolean).join(' ');
-  return `<button type="button" class="card ${sc}" data-uid="${inst.uid}" aria-label="${esc((c.epithet ? '〈' + c.epithet + '〉' : '') + c.name)}">${cardFace(c, opts)}</button>`;
+  if (inst.skin && C[inst.skin]) opts.prem = true;
+  const sc = [c.type, ctx === 'board' && inst.sleep ? 'sleep' : '', inst.skin ? 'secret' : '', cls].filter(Boolean).join(' ');
+  return `<button type="button" class="card ${sc}" data-uid="${inst.uid}" aria-label="${esc((c.epithet ? '〈' + c.epithet + '〉' : '') + c.name)}">${cardFace(inst.skin && C[inst.skin] ? Object.assign({}, c, { image: C[inst.skin].image }) : c, opts)}</button>`;
 }
 function fieldHTML(g, p) {
   const F = FIELDS[p.field.id], lv = p.field.lv, c = condOf(p);
@@ -3434,7 +3502,8 @@ function detailHTML(inst) {
     pw = `<div class="dstats"><span class="ds atk" title="攻撃力"><i>攻</i>${a}${onB && a !== c.atk ? `<small>（元${c.atk}）</small>` : ''}</span><span class="ds hp" title="体力"><i>体</i>${hp}${onB && hp !== c.hp ? `<small>（元${c.hp}）</small>` : ''}</span>${onB && inst.sleep ? '<span class="ds st">スリープ中</span>' : ''}${onB && inst.sick && !inst.sleep ? '<span class="ds st">出たばかり</span>' : ''}</div>`;
   }
   const txt = fxText(cardText(c));
-  return `<div class="dcard" style="--cc:${COLORS[cardColor(c)] || '#9aa3b8'}"><div class="dart" style="${artStyle(c)}">${artInner(c)}</div><div class="dhead"><span class="dcost">${c.cost}</span><div>${c.epithet ? `<div class="dk">〈${esc(c.epithet)}〉</div>` : ''}<div class="dn">${esc(c.name)}</div></div><span class="drar ${c.rarity || 'C'}">${RARITY[c.rarity || 'C'] || ''}</span></div>${c.quote ? `<div class="dquote">「${esc(c.quote)}」</div>` : ''}<div class="dk dtype">${TYPE[c.type]}${c.part ? '・' + esc(c.part) : ''}${c.tags.length ? '・' + esc(c.tags.join('・')) : ''}・${esc(cardColor(c))}</div>${pw}<div class="dtext">${txt || '<span class="note">効果なし</span>'}</div></div>`;
+  const fc = inst.skin && C[inst.skin] ? C[inst.skin] : c;
+  return `<div class="dcard" style="--cc:${COLORS[cardColor(c)] || '#9aa3b8'}"><div class="dart" style="${artStyle(fc)}">${artInner(fc)}</div><div class="dhead"><span class="dcost">${c.cost}</span><div>${c.epithet ? `<div class="dk">〈${esc(c.epithet)}〉</div>` : ''}<div class="dn">${esc(c.name)}</div></div><span class="drar ${c.rarity || 'C'}">${RARITY[c.rarity || 'C'] || ''}</span></div>${c.quote ? `<div class="dquote">「${esc(c.quote)}」</div>` : ''}<div class="dk dtype">${TYPE[c.type]}${c.part ? '・' + esc(c.part) : ''}${c.tags.length ? '・' + esc(c.tags.join('・')) : ''}・${esc(cardColor(c))}</div>${pw}<div class="dtext">${txt || '<span class="note">効果なし</span>'}</div></div>`;
 }
 function showDetail(inst) { $('#detail').innerHTML = detailHTML(inst); }
 function showPeek(inst) {
@@ -3872,7 +3941,15 @@ document.addEventListener('dragstart', e => { if (e.target.closest && e.target.c
 
 /* 長押ししている間だけ、カードの説明を出す（コレクション・デッキ編集・対戦）。はなすと消える */
 const HOLD = { t: null, id: null, x: 0, y: 0, shown: false };
+function fieldInfoHTML(fid) {
+  const F = FIELDS[fid]; if (!F) return '';
+  const st = F.stages.map((s, i) => `<p><b>${F.cycle ? SEASONS[i] + '・' : ''}${esc(s.name)}${F.cycle ? '' : `（${LV_NAME[i]}）`}</b><br>${fxText(stageText(s))}</p>${F.conds[i] && (F.cycle || i < 2) ? `<div class="dk">${F.cycle ? '次の季節' : '次の昇華'}：${esc(condText(F.conds[i]))}</div>` : ''}`).join('');
+  const f = STORE.fields[fid] || {}, im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null;
+  return `<div class="dcard" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">領域：${esc(F.name)}</div><div class="dk dtype">${esc(fieldColor(f))}${F.cycle ? '・春→夏→秋→冬とめぐる' : ''}</div>${st}</div>`;
+}
 function holdTarget(e) {
+  const hf = e.target.closest('[data-holdfield]'); if (hf && FIELDS[hf.dataset.holdfield]) return { field: hf.dataset.holdfield };
+  const mg = e.target.closest('#modal .card[data-uid]'); if (mg && G) { const inst = findInst(+mg.dataset.uid); if (inst) return inst; }
   const g = e.target.closest('.mat .card[data-uid]');
   if (g && G) { const inst = findInst(+g.dataset.uid); if (inst && (inst.owner === 0 || G.players[inst.owner].board.includes(inst))) return inst; }
   const c = e.target.closest('[data-hold]');
@@ -3880,7 +3957,7 @@ function holdTarget(e) {
   return null;
 }
 function holdEl() { let el = $('#holdpeek'); if (!el) { el = document.createElement('div'); el.id = 'holdpeek'; el.className = 'holdpeek'; el.hidden = true; el.setAttribute('role', 'status'); document.body.appendChild(el); } return el; }
-function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
+function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${inst.field ? fieldInfoHTML(inst.field) : detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
 function hideHold() { clearTimeout(HOLD.t); HOLD.t = null; const was = HOLD.shown; HOLD.shown = false; HOLD.id = null; const el = $('#holdpeek'); if (el) el.hidden = true; return was; }
 document.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
@@ -3899,7 +3976,7 @@ document.addEventListener('pointermove', e => {
   if (hideHold()) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
 }));
 addEventListener('blur', hideHold);
-document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], .mat .card[data-uid]')) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], [data-holdfield], .mat .card[data-uid], #modal .card')) e.preventDefault(); });
 
 /* 戦績 */
 const KEY = 'ryoiki-proto-stats-v1';
@@ -4868,7 +4945,7 @@ $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab(
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
 function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if (['cards', 'decks', 'fields', 'data'].includes(t)) return t; } catch (e) { } return 'cards'; }
-const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && ownedCount(id) > 0).length;
+const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && !c.secretOf && ownedCount(id) > 0).length;
 function homeDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ' }));
   const st = starterEntries().map(([id, d]) => ({ id, d, kind: 'スターター' }));
@@ -4934,7 +5011,7 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
   addEventListener('resize', () => { if (activeTab === 'builder' && !BUILD) layoutCar(bIdx(), 0); });
 })();
 function renderHome() {
-  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c)).length}種類</span>`;
+  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c) && !c.secretOf).length}種類</span>`;
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
   { let s = null; try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { }
@@ -4954,7 +5031,7 @@ function renderHome() {
   $('#homeNav').innerHTML = `
     <button type="button" data-go="builder">${g('cards')}<span>デッキ</span></button>
     <button type="button" data-go="collection">${g('star')}<span>コレクション</span></button>
-    <button type="button" data-go="packs">${g('burst')}<span>パック</span></button>
+    <button type="button" data-go="packs">${g('burst')}<span>ガチャ</span></button>
     <button type="button" data-go="store">${g('coins')}<span>ストア</span></button>
     <button type="button" data-go="settings">${g('gear')}<span>設定</span></button>`;
 }
@@ -5017,6 +5094,7 @@ function renderBuilder() {
   }
   const d = BUILD.deck, n = deckTotal(d);
   const inDeck = id => ((d.list || []).find(x => x.id === id) || { n: 0 }).n;
+  const sameIn = id => (d.list || []).filter(x => baseOf(x.id) === baseOf(id) && x.id !== id).reduce((a, x) => a + x.n, 0);
   const sets = setNames();
   const dcol = deckColor(d);
   const pool = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => ownedCount(id) > 0 && !noDeck(c) && (cardColor(c) === '無' || cardColor(c) === dcol) && (!BF.set || c.set === BF.set) && (!BF.type || c.type === BF.type) && qMatch(c, BF.q) && (BF.cost === '' || (BF.cost === '6' ? c.cost >= 6 : c.cost === +BF.cost)));
@@ -5025,7 +5103,7 @@ function renderBuilder() {
   for (const x of d.list || []) { const c = STORE.cards[x.id]; if (c) curve[Math.min(6, c.cost)] += x.n; }
   const mx = Math.max(1, ...curve);
   const rows = (d.list || []).slice().sort((a, b) => ((STORE.cards[a.id] || {}).cost - (STORE.cards[b.id] || {}).cost) || String((STORE.cards[a.id] || {}).name).localeCompare(String((STORE.cards[b.id] || {}).name)));
-  const fields = Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null; const own = fieldOwned(fid); return `<button class="fcard${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="パックで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">パックで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('');
+  const fields = Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null; const own = fieldOwned(fid); return `<button class="fcard${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" data-holdfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="ガチャで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('');
   box.innerHTML = `<div class="bbar">
       <button class="btn" type="button" data-bback>← 一覧へ</button>
       <input type="text" id="bName" value="${esc(d.name || '')}" aria-label="デッキの名前" placeholder="デッキの名前">
@@ -5043,7 +5121,7 @@ function renderBuilder() {
           <select id="bfType" aria-label="種類"><option value="">すべての種類</option>${Object.entries(TYPE).map(([k, v]) => `<option value="${k}"${k === BF.type ? ' selected' : ''}>${v}</option>`).join('')}</select>
           <span class="cchips" role="group" aria-label="コスト">${['', '0', '1', '2', '3', '4', '5', '6'].map(c => `<button class="cchip${BF.cost === c ? ' sel' : ''}" type="button" data-bcost="${c}">${c === '' ? '全' : c === '6' ? '6+' : c}</button>`).join('')}</span>
         </div>
-        <div class="pgrid">${pool.map(([id, c]) => { const own = ownedCount(id), k = inDeck(id), full = k >= Math.min(3, own); return `<button class="pcard${full ? ' full' : ''}" type="button" data-badd="${esc(id)}" data-hold="${esc(id)}" aria-label="${esc(c.name)}を入れる"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">デッキ <b>${k}</b> ／ 所持 ${PLAYER.testAll ? '∞' : own}</span></button>`; }).join('') || '<p class="note">条件に合うカードを持っていません。</p>'}</div>
+        <div class="pgrid">${pool.map(([id, c]) => { const own = ownedCount(id), k = inDeck(id), full = k >= Math.min(3 - sameIn(id), own); return `<button class="pcard${full ? ' full' : ''}" type="button" data-badd="${esc(id)}" data-hold="${esc(id)}" aria-label="${esc(c.name)}を入れる"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">デッキ <b>${k}</b> ／ 所持 ${PLAYER.testAll ? '∞' : own}</span></button>`; }).join('') || '<p class="note">条件に合うカードを持っていません。</p>'}</div>
       </div>
       <div class="bdeck">
         <div class="curve" aria-label="コストごとの枚数">${curve.map((v, i) => `<div><em>${v || ''}</em><i style="height:${Math.round(v / mx * 48)}px"></i><span>${i === 6 ? '6+' : i}</span></div>`).join('')}</div>
@@ -5056,13 +5134,13 @@ function builderIssues(d) {
   const out = [], n = deckTotal(d);
   if (n !== 40) out.push(`40枚にしてください（いま${n}枚）`);
   if (!STORE.fields[d.field]) out.push('領域を選んでください');
-  else if (!fieldOwned(d.field)) out.push(`領域「${STORE.fields[d.field].name}」を持っていません（パックで手に入る）`);
+  else if (!fieldOwned(d.field)) out.push(`領域「${STORE.fields[d.field].name}」を持っていません（ガチャで手に入る）`);
   { const col = deckColor(d); for (const x of d.list || []) { const c = STORE.cards[x.id]; const cc = cardColor(c); if (c && cc !== '無' && cc !== col) out.push(`${c.name}は${cc}のカード（このデッキは${col}）`); } }
   for (const x of d.list || []) {
     const c = STORE.cards[x.id];
     if (!c) { out.push('消されたカードが入っています'); continue; }
     if (noDeck(c)) { out.push(`${c.name}はデッキに入れられないカード（${grantSource(x.id) || '効果'}で手に入る）。−で外してください`); continue; }
-    if (x.n > 3) out.push(`${c.name}は3枚まで`);
+    if (x.n > 3 || (d.list || []).filter(y => baseOf(y.id) === baseOf(x.id)).reduce((a, y) => a + y.n, 0) > 3) out.push(`${c.name}は3枚まで（シークレットとあわせて）`);
     else if (x.n > ownedCount(x.id)) out.push(`${c.name}は${ownedCount(x.id)}枚しか持っていません`);
   }
   return out;
@@ -5071,7 +5149,8 @@ function bChange(id, delta) {
   const d = BUILD.deck; d.list = d.list || [];
   let x = d.list.find(y => y.id === id);
   if (!x) { x = { id, n: 0 }; d.list.push(x); }
-  const cap = noDeck(STORE.cards[id]) ? 0 : Math.min(3, ownedCount(id));
+  const other = d.list.filter(y => y.id !== id && baseOf(y.id) === baseOf(id)).reduce((a, y) => a + y.n, 0);
+  const cap = noDeck(STORE.cards[id]) ? 0 : Math.max(0, Math.min(3 - other, ownedCount(id)));
   x.n = Math.max(0, Math.min(cap, x.n + delta));
   d.list = d.list.filter(y => y.n > 0);
   BUILD.dirty = true; BUILD.msg = '';
@@ -5109,7 +5188,7 @@ $('#builder').addEventListener('input', e => { if (e.target.id === 'bfQ') { BF.q
 /* ================= 19. コレクション ================= */
 const CF = { set: '', type: '', rar: '', own: '', q: '' };
 function renderCollection() {
-  const all = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token);
+  const all = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf);
   const nDeckable = all.filter(([, c]) => !noDeck(c)).length;
   const list = all.filter(([id, c]) => !c.token && qMatch(c, CF.q) && (!CF.set || c.set === CF.set) && (!CF.type || c.type === CF.type) && (!CF.rar || (c.rarity || 'C') === CF.rar) && (!CF.own || (CF.own === 'yes' ? ownedCount(id) > 0 : ownedCount(id) === 0)));
   $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
@@ -5121,8 +5200,8 @@ function renderCollection() {
       <select id="cfOwn" aria-label="持っているか"><option value="">持っていないカードも</option><option value="yes"${CF.own === 'yes' ? ' selected' : ''}>持っているカードだけ</option><option value="no"${CF.own === 'no' ? ' selected' : ''}>持っていないカードだけ</option></select>
     </div>
     <div class="cgrid">${list.map(([id, c]) => { const o = ownedCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}" data-hold="${esc(id)}"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
-    <h3 style="margin:22px 0 8px">シークレット</h3><div class="cgrid">${Object.keys(SECRETS).filter(id => STORE.cards[id]).map(id => { const o = secretOwned(id); return `<div class="ccard${o ? '' : ' none'}"><span class="card ${STORE.cards[id].type} secret">${cardFace(Object.assign({}, C[id] || STORE.cards[id], { image: (LEADERS[SECRETS[id]] || {}).image || STORE.cards[id].image }), { prem: true })}<span class="sec-tag">SECRET</span></span><span class="own">${o ? '持っている・リーダーとして使える' : 'まだ持っていない'}</span></div>`; }).join('')}</div>
-    <h3 style="margin:22px 0 8px">領域</h3><div class="bfields">${Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-cfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : '<span class="fc-lock">パックで手に入る</span>'}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
+    <h3 style="margin:22px 0 8px">シークレット</h3><p class="note" style="margin:0 0 8px">ガチャのスフィアのわくから、まれに出る特別なカード。手に入れると、そのキャラのリーダースキンが使えるようになる。</p><div class="cgrid">${Object.keys(SECRETS).filter(b => STORE.cards[secId(b)]).map(b => { const id = secId(b), c = STORE.cards[id], o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0); return o ? `<div class="ccard" data-hold="${esc(id)}"><span class="card ${c.type} secret">${cardFace(C[id] || c, { prem: true })}</span><span class="own">持っている：${o}枚・リーダーとして使える</span></div>` : `<div class="ccard"><span class="card sec-hidden"><span class="sh-q">？</span></span><span class="own">？？？（まだ持っていない）</span></div>`; }).join('')}</div>
+    <h3 style="margin:22px 0 8px">領域</h3><div class="bfields">${Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-cfield="${esc(fid)}" data-holdfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
     <p class="note" style="margin-top:16px">カードをタップすると、かけらで作れる。長押しで説明が出る。</p>`;
 }
 $('#collection').addEventListener('change', e => {
@@ -5132,24 +5211,28 @@ $('#collection').addEventListener('change', e => {
 $('#collection').addEventListener('click', e => {
   const f = e.target.closest('[data-cfield]'); if (f) { if (!fieldOwned(f.dataset.cfield)) openCraft(f.dataset.cfield, true); return; }
   const c = e.target.closest('.ccard[data-hold]'); if (!c) return;
-  const card = STORE.cards[c.dataset.hold]; if (!card || noDeck(card)) return;
+  const card = STORE.cards[c.dataset.hold]; if (!card || noDeck(card) || card.secretOf) return;
   openCraft(c.dataset.hold, false);
 });
 $('#collection').addEventListener('input', e => { if (e.target.id === 'cfQ') { CF.q = e.target.value; keepFocus('cfQ', renderCollection); } });
 
 
-/* ================= パック（ガチャ） ================= */
+/* ================= ガチャ ================= */
 const PACK = { cost1: 100, cost10: 1000, rates: { C: .62, R: .26, SR: .08, L: .04 }, shard: { C: 5, R: 15, SR: 50, L: 200, SEC: 400 }, craft: { C: 20, R: 60, SR: 200, L: 800 }, secret: .1, premium: .05 };
-/* シークレット：引くとリーダースキンが使えるようになる特別版。効果はもとのカードと同じ */
+/* シークレット：もとのカード → リーダー。シークレットのカードは「もとのID_sec」で、もとのカードと同じ効果。引くとリーダースキンが使えるようになる */
 const SECRETS = { n_riora: 'ld_riora', s_letizia: 'ld_letizia' };
+const secId = base => base + '_sec';
+const isSecretCard = c => !!(c && c.secretOf);
+const baseOf = id => (STORE.cards[id] && STORE.cards[id].secretOf) || id;
 const premOwned = id => !!(PLAYER.owned && PLAYER.owned['pre:' + id]);
-const secretOwned = id => !!(PLAYER.owned && PLAYER.owned['secret:' + id]);
+const secretOwned = base => !!(PLAYER.owned && ((PLAYER.owned[secId(base)] || 0) > 0 || PLAYER.owned['secret:' + base]));
 const ticketCount = () => (PLAYER.owned && PLAYER.owned['ticket:field']) || 0;
 const missingFields = () => PACK_FIELDS.filter(f => STORE.fields[f] && !fieldOwned(f));
 const RORDER = ['C', 'R', 'SR', 'L'];
+const RNAME = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', SEC: 'シークレット' };
 function packPool() {
   const by = { C: [], R: [], SR: [], L: [] };
-  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || c.set === 'はじまりの灯') continue; const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
+  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || isSecretCard(c) || c.set === 'はじまりの灯') continue; const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
   if (missingFields().length > ticketCount()) by.L.push({ kind: 'ticket', id: 'field' });
   return by;
 }
@@ -5158,11 +5241,11 @@ function rollRarity(min) {
   let x = Math.random() * tot; for (const r of cand) { x -= PACK.rates[r]; if (x < 0) return r; } return cand[cand.length - 1];
 }
 function pickFrom(pool, r) {
-  if (r === 'L' && Math.random() < PACK.secret) { const ids = Object.keys(SECRETS).filter(id => STORE.cards[id]); if (ids.length) return { r: 'SEC', kind: 'secret', id: ids[Math.floor(Math.random() * ids.length)] }; }
+  if (r === 'L' && Math.random() < PACK.secret) { const ids = Object.keys(SECRETS).filter(b => STORE.cards[secId(b)]); if (ids.length) return { r: 'SEC', kind: 'card', secret: true, id: secId(ids[Math.floor(Math.random() * ids.length)]) }; }
   let rr = r; while (!pool[rr].length && RORDER.indexOf(rr) > 0) rr = RORDER[RORDER.indexOf(rr) - 1];
   const a = pool[rr], it = Object.assign({ r: rr }, a[Math.floor(Math.random() * a.length)]);
   if (it.kind === 'card' && Math.random() < PACK.premium) it.premium = true;
-  if (it.kind === 'ticket') { const i = pool.L.indexOf(a.find(x => x.kind === 'ticket')); if (i >= 0 && missingFields().length <= ticketCount() + 1) pool.L.splice(i, 1); }
+  if (it.kind === 'ticket') { const i = pool.L.findIndex(x => x.kind === 'ticket'); if (i >= 0 && missingFields().length <= ticketCount() + 1) pool.L.splice(i, 1); }
   return it;
 }
 function openPacks(n) {
@@ -5173,90 +5256,132 @@ function openPacks(n) {
 }
 function grantItem(it) {
   if (it.kind === 'ticket') { PLAYER.owned['ticket:field'] = ticketCount() + 1; return { isNew: true, shards: 0 }; }
-  if (it.kind === 'secret') {
-    if (secretOwned(it.id)) { PLAYER.shards += PACK.shard.SEC; return { isNew: false, shards: PACK.shard.SEC }; }
-    PLAYER.owned['secret:' + it.id] = 1; PLAYER.owned['leader:' + SECRETS[it.id]] = 1;
-    if ((PLAYER.owned[it.id] || 0) < 3) PLAYER.owned[it.id] = (PLAYER.owned[it.id] || 0) + 1;
-    return { isNew: true, shards: 0 };
+  if (it.secret) {
+    const base = baseOf(it.id), first = !secretOwned(base), own = PLAYER.owned[it.id] || 0;
+    PLAYER.owned['leader:' + SECRETS[base]] = 1;
+    if (own >= 3) { PLAYER.shards += PACK.shard.SEC; return { isNew: false, shards: PACK.shard.SEC }; }
+    PLAYER.owned[it.id] = own + 1; return { isNew: first, shards: 0, skin: first };
   }
-  if (it.kind === 'card' && it.premium) { const k = 'pre:' + it.id, first = !PLAYER.owned[k]; PLAYER.owned[k] = (PLAYER.owned[k] || 0) + 1; const g = grantCard(it); return { isNew: g.isNew || first, shards: g.shards, premNew: first }; }
+  if (it.premium) { const k = 'pre:' + it.id, first = !PLAYER.owned[k]; PLAYER.owned[k] = (PLAYER.owned[k] || 0) + 1; const g = grantCard(it); return { isNew: g.isNew || first, shards: g.shards }; }
   return grantCard(it);
 }
 function grantCard(it) {
-  if (it.kind === 'field') { const k = 'field:' + it.id; if (PLAYER.owned[k]) { PLAYER.shards += PACK.shard.L; return { isNew: false, shards: PACK.shard.L }; } PLAYER.owned[k] = 1; return { isNew: true, shards: 0 }; }
   const c = STORE.cards[it.id], r = c.rarity && PACK.shard[c.rarity] ? c.rarity : 'C', own = PLAYER.owned[it.id] || 0;
   if (own >= 3) { PLAYER.shards += PACK.shard[r]; return { isNew: false, shards: PACK.shard[r] }; }
   PLAYER.owned[it.id] = own + 1; return { isNew: own === 0, shards: 0 };
 }
+/* ガチャの履歴（このブラウザに、新しい50回分） */
+const GH_KEY = 'sphere-gacha-history';
+function gachaHistory() { try { return JSON.parse(localStorage.getItem(GH_KEY)) || []; } catch (e) { return []; } }
+function addHistory(res) { const h = gachaHistory(); res.forEach(p => h.unshift({ t: Date.now(), items: p.map(x => ({ kind: x.kind, id: x.id, r: x.r, premium: !!x.premium, secret: !!x.secret })) })); try { localStorage.setItem(GH_KEY, JSON.stringify(h.slice(0, 50))); } catch (e) { } }
 async function buyPacks(n) {
   const cost = n >= 10 ? PACK.cost10 : PACK.cost1;
   if (PLAYER.points < cost) return null;
   PLAYER.points -= cost;
   const res = openPacks(n).map(p => p.map(it => Object.assign(it, grantItem(it))));
   try { await saveProfile(); } catch (e) { }
+  addHistory(res);
   return res;
 }
-const RNAME = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', SEC: 'シークレット' };
+/* バナー：テーマの紹介と、シークレットのお知らせ */
+const BANNERS = [
+  { kind: 'secret', title: 'シークレット', text: 'スフィアのわくから、まれに「シークレット」が出る。手に入れると、そのキャラのリーダースキンが使えるようになる。だれが出るかは、引いてからのお楽しみ。', col: '#ff8ad8' },
+  { deck: 'soiree', text: '命も人生も賭ける、夜のカジノのギャンブラーたち。サイコロとカードで勝負して、勝つほど強くなる。' },
+  { deck: 'noctiluca', text: '夜にだけ光る、亜人の少女たちのバンド。歌のアーツで味方を強くして、相手を押し流す。' },
+  { deck: 'yumemakura', text: '眠り続ける少女の夢の中。倒れても終わらない。墓地から何度でも戻ってくる。' },
+  { deck: 'shiki', text: '季節をめぐる剣士と、4匹の相棒。季節が変わるほど強くなる。' },
+];
+let GTAB = 'rates';
+function bannerHTML() {
+  return `<div class="gbanner" id="gBanner">${BANNERS.map(b => {
+    if (b.kind === 'secret') return `<div class="gb gb-sec"><div class="gb-art"><span class="gb-q">？</span><span class="gb-q">？</span></div><div class="gb-txt"><b>${esc(b.title)}</b><p>${esc(b.text)}</p></div></div>`;
+    const d = STORE.decks[b.deck], f = d && STORE.fields[d.field], L = Object.values(STORE.cards).find(c => c.set === (f || {}).set && c.rarity === 'L' && !isSecretCard(c)), im = L ? imageUrl(L) : null;
+    return `<div class="gb" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}"><div class="gb-art"${im ? ` style="background-image:url(${im})"` : ''}></div><div class="gb-txt"><small>テーマ</small><b>${esc((d || {}).name || b.deck)}</b><p>${esc(b.text)}</p></div></div>`;
+  }).join('')}</div><div class="gb-dots">${BANNERS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+}
+function itemLabel(x) {
+  if (x.kind === 'ticket') return '領域交換権';
+  const c = STORE.cards[x.id] || {}; return (c.name || x.id) + (x.secret ? '（シークレット）' : '');
+}
+function gtabHTML() {
+  if (GTAB === 'rates') {
+    const L = PACK.rates.L, rows = [['ブロンズ', PACK.rates.C], ['シルバー', PACK.rates.R], ['ゴールド', PACK.rates.SR], ['スフィア', L * (1 - PACK.secret)], ['シークレット', L * PACK.secret]];
+    return `<table class="gtable"><tr><th>レア度</th><th>排出率</th></tr>${rows.map(([n, v]) => `<tr><td>${n}</td><td>${(v * 100).toFixed(1)}%</td></tr>`).join('')}</table>
+      <p class="note">5枚目はシルバー以上。10回まとめて引くと、ゴールド以上が1枚は出る。どのカードも${Math.round(PACK.premium * 100)}%で、文字が金色に光るプレミアムになる。</p>`;
+  }
+  if (GTAB === 'list') {
+    const pool = packPool();
+    const sec = Object.keys(SECRETS).filter(b => STORE.cards[secId(b)]);
+    return RORDER.slice().reverse().map(r => `<h4 class="glh">${RNAME[r]}（${pool[r].length + (r === 'L' ? 0 : 0)}種類）</h4><div class="glist">${pool[r].map(x => x.kind === 'ticket' ? '<span class="gchip tk">領域交換権</span>' : `<span class="gchip" data-hold="${esc(x.id)}">${esc(STORE.cards[x.id].name)}</span>`).join('')}</div>`).join('')
+      + `<h4 class="glh">シークレット（${sec.length}種類）</h4><div class="glist">${sec.map(b => `<span class="gchip sec">${secretOwned(b) ? esc(STORE.cards[b].name) : '？？？'}</span>`).join('')}</div><p class="note">長押しでカードの説明。はじまりの灯のカードは出ない。</p>`;
+  }
+  const hs = gachaHistory();
+  if (!hs.length) return '<p class="note">まだ引いていない。</p>';
+  return `<ol class="ghist">${hs.map(h => { const d = new Date(h.t); return `<li><small>${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</small><span>${h.items.map(x => `<em class="r-${x.r}${x.premium ? ' pre' : ''}">${esc(itemLabel(x))}</em>`).join('')}</span></li>`; }).join('')}</ol><p class="note">このブラウザに、新しい50回分を残している。</p>`;
+}
 function renderPacks() {
   const box = $('#packbox'); if (!box) return;
-  const pc = r => Math.round(PACK.rates[r] * 100);
-  box.innerHTML = `<div class="pk-orb" aria-hidden="true"><i></i><b></b></div>
-    <h2>スフィアパック</h2>
-    <p class="lead" style="max-width:34em">1回で5枚。5枚目はシルバー以上。テーマの領域も出る。</p>
+  box.innerHTML = `<h2>ガチャ</h2>${bannerHTML()}
+    <div class="gcover" aria-hidden="true"><div class="gc-in"><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
     <div class="hstat" style="justify-content:center"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div>
     <div class="pk-btns">
-      <button class="pk-b" type="button" data-pack="1" ${PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回ひく</span><small>${PACK.cost1}ポイント</small></button>
+      <button class="pk-b" type="button" data-pack="1" ${PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回ひく</span><small>${PACK.cost1}ポイント・5枚</small></button>
       <button class="pk-b gold" type="button" data-pack="10" ${PLAYER.points < PACK.cost10 ? 'disabled' : ''}><span>10回ひく</span><small>${PACK.cost10}ポイント・ゴールド以上1枚確定</small></button>
     </div>
-    <details class="pk-rates"><summary>出る確率と、かけら</summary>
-      <table><tr><th>レア度</th><th>1枚ごと</th><th>4枚目から</th><th>作る</th></tr>
-      ${RORDER.map(r => `<tr><td>${RNAME[r]}</td><td>${pc(r)}%</td><td>かけら${PACK.shard[r]}</td><td>かけら${PACK.craft[r]}</td></tr>`).join('')}</table>
-      <p class="note">はじまりの灯のカードは出ない。同じカードは3枚まで持てて、4枚目からはかけらになる。スフィアのわくから「領域交換権」が出る（持っていないテーマの領域がある間だけ）。ストアで好きな領域と交換できる。スフィアのうち${Math.round(PACK.secret * 100)}%は「シークレット」（リオラかレティシアの特別版。リーダーとして使えるようになる。2枚目からはかけら${PACK.shard.SEC}）。どのカードも${Math.round(PACK.premium * 100)}%で、文字の枠が金色に光る「プレミアム」になる。</p>
-    </details>
+    <div class="gtabs" role="tablist">${[['rates', '排出率'], ['list', '出現カード'], ['hist', '履歴']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${GTAB === k}" data-gtab="${k}">${n}</button>`).join('')}</div>
+    <div class="gtabbody">${gtabHTML()}</div>
     <button class="btn" type="button" data-go="home">ホームへ</button>`;
+  const bn = $('#gBanner');
+  if (bn) bn.addEventListener('scroll', () => { const i = Math.round(bn.scrollLeft / bn.clientWidth); box.querySelectorAll('.gb-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
 }
+clearInterval(window.__gbTimer);
+window.__gbTimer = setInterval(() => { const bn = $('#gBanner'); if (!bn || activeTab !== 'packs' || document.hidden || bn.matches(':hover')) return; const n = BANNERS.length, i = (Math.round(bn.scrollLeft / bn.clientWidth) + 1) % n; bn.scrollTo({ left: i * bn.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); }, 5000);
 $('#view-packs').addEventListener('click', async e => {
+  const t = e.target.closest('[data-gtab]'); if (t) { GTAB = t.dataset.gtab; renderPacks(); return; }
   const b = e.target.closest('[data-pack]'); if (!b || b.disabled) return;
   const n = +b.dataset.pack; b.disabled = true;
   const res = await buyPacks(n);
   renderPacks();
   if (res) playPackOpen(res, n);
 });
-function secretFace(id) { const c = STORE.cards[id], L = LEADERS[SECRETS[id]] || {}; if (!c) return ''; const fake = Object.assign({}, C[id] || c, { image: L.image || c.image }); return `<div class="card ${c.type} mini secret">${cardFace(fake, { prem: true })}</div><span class="sec-tag" style="bottom:auto;top:-8px">SECRET</span>`; }
 function itemFace(it) {
   if (it.kind === 'ticket') return `<div class="pk-ticket"><b>領域<br>交換権</b><small>ストアで好きな領域と交換</small></div>`;
-  if (it.kind === 'secret') return secretFace(it.id);
-  if (it.kind === 'field') { const f = STORE.fields[it.id] || {}, st = (f.stages || [])[0] || {}, im = st.image ? imageUrl(st) : null;
-    return `<div class="pk-field" style="--cc:${COLORS[fieldColor(f)]}${im ? `;background-image:url(${im})` : ''}"><span><b>${esc(f.name || '')}</b><small>領域</small></span></div>`; }
-  const c = C[it.id] || STORE.cards[it.id]; return c ? `<div class="card ${c.type} mini">${cardFace(c, { prem: !!it.premium })}</div>${it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}` : '';
+  const c = C[it.id] || STORE.cards[it.id]; if (!c) return '';
+  return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
 }
-function itemName(it) { if (it.kind === 'ticket') return '領域交換権'; if (it.kind === 'secret') return (STORE.cards[it.id] || {}).name + '（シークレット）'; return it.kind === 'field' ? (STORE.fields[it.id] || {}).name : (STORE.cards[it.id] || {}).name; }
 function playPackOpen(res, n) {
   const old = $('#pkfx'); if (old) old.remove();
   const all = res.flat(), many = n >= 10;
   const el = document.createElement('div'); el.id = 'pkfx'; el.className = 'pkfx' + (many ? ' many' : '');
   const best = all.reduce((m, x) => Math.max(m, x.r === 'SEC' ? 4 : RORDER.indexOf(x.r)), 0);
-  el.innerHTML = `<div class="pkfx-bg"></div><div class="pkfx-orb r${best}"><i></i><b></b><s></s></div>
-    <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
-    <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップでめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
+  el.innerHTML = `<div class="pkfx-bg"></div><div class="pkfx-pack r${best}"><div class="pp-top"></div><div class="pp-body"><small lang="en">SPHERISE</small><b>スフィアガチャ</b>${many ? '<span>×10</span>' : ''}</div><div class="pp-light"></div></div>
+    <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
+    <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップか、なぞってめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
   document.body.appendChild(el);
   const fast = reduceMotion.matches;
   sfxSafe('play');
-  setTimeout(() => { el.classList.add('burst'); sfxSafe('lv'); }, fast ? 0 : 900);
-  setTimeout(() => el.classList.add('deal'), fast ? 0 : 1350);
+  setTimeout(() => { el.classList.add('tear'); sfxSafe('play'); }, fast ? 0 : 800);
+  setTimeout(() => { el.classList.add('burst'); sfxSafe('lv'); }, fast ? 0 : 1250);
+  setTimeout(() => el.classList.add('deal'), fast ? 0 : 1600);
   const cards = [...el.querySelectorAll('.pk-c')];
-  const flip = c => { if (c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); if (cards.every(x => x.classList.contains('open'))) done(); };
+  const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); if (cards.every(x => x.classList.contains('open'))) done(); };
   const done = () => {
     const nw = all.filter(x => x.isNew).length, sh = all.reduce((a, x) => a + (x.shards || 0), 0);
-    const top = all.filter(x => x.r === 'SEC' || RORDER.indexOf(x.r) >= 2 || x.premium).map(x => `${x.premium ? 'プレミアム・' : ''}${RNAME[x.r]}「${esc(itemName(x))}」`);
-    el.querySelector('.pkfx-sum').innerHTML = `新しいカード ${nw}枚${sh ? `・かけら +${sh}` : ''}${top.length ? `<br>${top.slice(0, 6).join('、')}${top.length > 6 ? ' ほか' : ''}` : ''}`;
+    const top = all.filter(x => x.r === 'SEC' || RORDER.indexOf(x.r) >= 2 || x.premium).map(x => `${x.premium ? 'プレミアム・' : ''}${RNAME[x.r]}「${esc(itemLabel(x))}」`);
+    const skins = all.filter(x => x.skin).map(x => esc(STORE.cards[baseOf(x.id)].name));
+    el.querySelector('.pkfx-sum').innerHTML = `${skins.length ? `<b class="sk">リーダースキン「${skins.join('」「')}」を手に入れた！</b><br>` : ''}新しいカード ${nw}枚${sh ? `・かけら +${sh}` : ''}${top.length ? `<br>${top.slice(0, 6).join('、')}${top.length > 6 ? ' ほか' : ''}` : ''}`;
     const cost = many ? PACK.cost10 : PACK.cost1;
     el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10' : '1'}回（${cost}ポイント）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
   };
+  /* なぞってめくる */
+  let swiping = false;
+  el.addEventListener('pointerdown', e => { if (!el.classList.contains('deal')) return; if (e.target.closest('.pk-c')) { swiping = true; flip(e.target.closest('.pk-c')); } });
+  el.addEventListener('pointermove', e => { if (!swiping) return; const t = document.elementFromPoint(e.clientX, e.clientY); flip(t && t.closest && t.closest('.pk-c')); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => { swiping = false; }));
   el.addEventListener('click', async e => {
-    const c = e.target.closest('.pk-c'); if (c) { if (!el.classList.contains('deal')) return; flip(c); return; }
-    const a = e.target.closest('[data-pk]'); if (!a) { if (!el.classList.contains('deal')) { el.classList.add('burst', 'deal'); } return; }
-    if (a.dataset.pk === 'all') { el.classList.add('burst', 'deal'); cards.forEach((x, i) => setTimeout(() => flip(x), fast ? 0 : i * (many ? 25 : 120))); }
+    if (e.target.closest('.pk-c')) return;
+    const a = e.target.closest('[data-pk]'); if (!a) { if (!el.classList.contains('deal')) el.classList.add('tear', 'burst', 'deal'); return; }
+    if (a.dataset.pk === 'all') { el.classList.add('tear', 'burst', 'deal'); cards.forEach((x, i) => setTimeout(() => flip(x), fast ? 0 : i * (many ? 25 : 120))); }
     if (a.dataset.pk === 'close') { el.remove(); renderPacks(); }
     if (a.dataset.pk === 'again') { const r2 = await buyPacks(many ? 10 : 1); renderPacks(); if (r2) playPackOpen(r2, many ? 10 : 1); }
   });
@@ -5294,7 +5419,7 @@ async function takeGift(id) {
   $('#selMe').value = id;
   afterPlayerChange();
 }
-const SF = { set: '', rar: '', q: '' };
+const SF = { set: '', rar: '', q: '', tab: 'deck' };
 function renderStore() {
   const box = $('#store'); if (!box) return;
   const gift = giftTaken();
@@ -5302,24 +5427,27 @@ function renderStore() {
   const giftHTML = gift
     ? `<p class="note">受け取りずみ：「${esc((STORE.decks[gift] || {}).name || gift)}」のデッキ。</p>`
     : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。カード一式（40枚ぶん）と、そのテーマの領域がもらえる。あとから変えられないので、よく選んで。</p><div class="tiles">${tiles}</div>`;
-  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
+  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
-    <section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>
-    <section class="st-sec"><h3>かけらで交換</h3>
-      <p class="note" style="margin:0 0 8px">かけらは、パックで4枚目以上のカードや2つ目の領域が出ると手に入る。カードをタップすると交換できる。長押しで説明。</p>
-      <h4 class="st-sub">領域（かけら${PACK.craft.L}、または領域交換権）<small style="font-weight:400;margin-left:8px">領域交換権 ${ticketCount()}枚</small></h4>
-      <div class="bfields">${fields.map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-sfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : `<span class="fc-lock">かけら${PACK.craft.L}</span>`}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
-      <h4 class="st-sub">カード</h4>
+    <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
+    ${SF.tab === 'deck' ? `<section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>` : ''}
+    ${SF.tab === 'field' ? `<section class="st-sec"><h3>領域交換</h3>
+      <p class="note" style="margin:0">ガチャで出る「領域交換権」1枚か、かけら${PACK.craft.L}で、持っていないテーマの領域と交換できる。長押しで領域の説明。</p>
+      <div class="hstat"><span class="chip2">領域交換権 <b>${ticketCount()}</b>枚</span></div>
+      <div class="bfields">${fields.map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-sfield="${esc(fid)}" data-holdfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : `<span class="fc-lock">かけら${PACK.craft.L}</span>`}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div></section>` : ''}
+    ${SF.tab === 'shard' ? `<section class="st-sec"><h3>かけら交換</h3>
+      <p class="note" style="margin:0 0 8px">かけらは、ガチャで4枚目以上のカードが出ると手に入る。カードをタップすると交換できる。長押しで説明。</p>
       <div class="bfilters" style="margin:6px 0 10px">
         <input type="search" id="sfQ" value="${esc(SF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
         <select id="sfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === SF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         <select id="sfRar" aria-label="レア度"><option value="">すべてのレア度</option>${RORDER.map(r => `<option value="${r}"${r === SF.rar ? ' selected' : ''}>${RNAME[r]}（かけら${PACK.craft[r]}）</option>`).join('')}</select>
       </div>
       <div class="cgrid">${items.map(([id, c]) => { const o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0), cost = craftCost(id, false), full = o >= 3; return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(id)}" data-scraft="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `かけら <b>${cost}</b>・持っている${o}枚`}</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
-    </section>`;
+    </section>` : ''}`;
 }
 $('#store').addEventListener('click', e => {
+  const st = e.target.closest('[data-stab]'); if (st) { SF.tab = st.dataset.stab; renderStore(); return; }
   const t = e.target.closest('[data-gift]');
   if (t) { if (giftTaken()) return; const id = t.dataset.gift, d = STORE.decks[id];
     openModal(`<h3>「${esc(d.name || id)}」をもらう？</h3><p>このテーマのカード一式と、領域「${esc((STORE.fields[d.field] || {}).name || '')}」がもらえる。プレゼントは1回だけで、あとから変えられない。</p><div class="row"><button class="btn primary" type="button" id="giftOk">もらう</button><button class="btn" type="button" id="giftNo">やめる</button></div>`);
