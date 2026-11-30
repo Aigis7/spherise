@@ -56,6 +56,11 @@ textarea{width:100%;min-height:340px;font-family:var(--f-body);font-size:.8rem;l
 .imgbar button:hover{border-color:#ffd27a}
 .imgbar button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .imgbar .imsg{font-size:.72rem;opacity:.8;align-self:center}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pitem{display:grid;gap:6px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pitem small{color:var(--muted);font-size:.74rem}
+.pitem textarea{background:var(--surface-2);min-height:0}
+.done{font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--glow) 18%,transparent);color:var(--glow);margin-left:6px}
 </style>
 
 <div class="wrap">
@@ -223,6 +228,28 @@ textarea{width:100%;min-height:340px;font-family:var(--f-body);font-size:.8rem;l
 ・胸元の青緑のしずく型のピンが光る。
 ・背景は深い青と青緑のグラデーションと、水の光の粒。シンプルに。</textarea>
     <ul class="tips"><li>新しい会話で、リオラの設定画とカードの絵をいっしょに添付する。</li><li>丸く切り抜いて、対戦中のリーダーとして使う。顔が真ん中に大きいほど映える。</li></ul>
+  </section>
+  <section class="copy" id="addprompts">
+    <h2 style="margin:0">追加カードの絵のプロンプト</h2>
+    <p class="lead" style="max-width:none">1枚ずつ「コピー」してGeminiに貼る。添付と書いてあるものは、その設定画もいっしょに貼る。できた絵は、どのカードの絵か言ってチャットで送る。</p>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>月夜のアンセム</b><br><small>アーツ　添付なし</small></div><span><button class="btn" type="button" data-copy="a_n_anthem">コピー</button> <span class="msg" data-msg="a_n_anthem" aria-live="polite"></span></span></div>
+        <textarea id="a_n_anthem" rows="6" readonly aria-label="月夜のアンセムのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+ゴシックな尖塔がそびえる夜の現代の街。人ではない特徴を少しだけ持つ亜人の少女5人のガールズバンド「ノクティルカ」（リオラ、ウルカ、ノクス、ガルナ、フィーネ）。色は夜の青紫、ネオンのピンク、赤い光。演奏すると音が光や影になってあふれ出す。全員、ほのかに光る青緑のしずく型のピンを付けている。メンバーの見た目は、添付した設定画に合わせる。
+描くもの：満月の夜の野外ステージ。誰もいないマイクスタンドを中心に、歌声が青い光の波になって客席へ広がっていく。客席の観客は小さなシルエットで、手にした光が静かに揺れている。音が光になってあふれ、会場が月の光と同じ色にしずまっていく。人物は描かない（観客は遠くの小さなシルエットだけ）。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>手書きのセットリスト</b><br><small>オブジェクト　添付なし</small></div><span><button class="btn" type="button" data-copy="a_n_setlist">コピー</button> <span class="msg" data-msg="a_n_setlist" aria-live="polite"></span></span></div>
+        <textarea id="a_n_setlist" rows="6" readonly aria-label="手書きのセットリストのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+ゴシックな尖塔がそびえる夜の現代の街。人ではない特徴を少しだけ持つ亜人の少女5人のガールズバンド「ノクティルカ」（リオラ、ウルカ、ノクス、ガルナ、フィーネ）。色は夜の青紫、ネオンのピンク、赤い光。演奏すると音が光や影になってあふれ出す。全員、ほのかに光る青緑のしずく型のピンを付けている。メンバーの見た目は、添付した設定画に合わせる。
+描くもの：ライブハウスの楽屋の古い机。手書きの曲順の紙が1枚（文字は描かず、線と小さな音符の落書きだけ）、青緑に光るしずく型のピン、ギターのピック、ドラムスティック、のど飴の缶。窓の外のネオンのピンクと紫の光が机を照らす。人物は描かない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>寄り添う調べ</b><br><small>アーツ　添付：リオラ、ウルカ</small></div><span><button class="btn" type="button" data-copy="a_n_session">コピー</button> <span class="msg" data-msg="a_n_session" aria-live="polite"></span></span></div>
+        <textarea id="a_n_session" rows="6" readonly aria-label="寄り添う調べのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+ゴシックな尖塔がそびえる夜の現代の街。人ではない特徴を少しだけ持つ亜人の少女5人のガールズバンド「ノクティルカ」（リオラ、ウルカ、ノクス、ガルナ、フィーネ）。色は夜の青紫、ネオンのピンク、赤い光。演奏すると音が光や影になってあふれ出す。全員、ほのかに光る青緑のしずく型のピンを付けている。メンバーの見た目は、添付した設定画に合わせる。
+描くもの：夜の路地裏の階段に、2人が並んで座っている。1人がアコースティックギターを静かに弾き、もう1人がその肩に寄りかかって小さく歌う。歌声がやさしい青い光の粒になって、2人のまわりをゆっくり包む。遠くにネオンの光。2人の見た目は添付した設定画に合わせる。腕はそれぞれ2本だけ。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>残響のメロディ</b><br><small>アーツ　添付なし</small></div><span><button class="btn" type="button" data-copy="a_n_echo">コピー</button> <span class="msg" data-msg="a_n_echo" aria-live="polite"></span></span></div>
+        <textarea id="a_n_echo" rows="6" readonly aria-label="残響のメロディのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+ゴシックな尖塔がそびえる夜の現代の街。人ではない特徴を少しだけ持つ亜人の少女5人のガールズバンド「ノクティルカ」（リオラ、ウルカ、ノクス、ガルナ、フィーネ）。色は夜の青紫、ネオンのピンク、赤い光。演奏すると音が光や影になってあふれ出す。全員、ほのかに光る青緑のしずく型のピンを付けている。メンバーの見た目は、添付した設定画に合わせる。
+描くもの：ライブが終わって誰もいなくなったライブハウスのステージ。消えかけたスポットライトの中、空中に光の音符と五線譜の残像がゆっくりただよい、また鳴り出しそうにふるえている。床にピックが1枚落ちている。人物は描かない。</textarea></div>
+    </div>
   </section>
 </div>
 <script>
