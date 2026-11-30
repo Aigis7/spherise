@@ -353,6 +353,20 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .pkfx-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.pk-c{width:84px;height:118px}.pkfx.many .pk-c{width:52px;height:72px}}
 /* ストア */
+.gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.gift{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-rows:auto 1fr;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,#14112a),#0d0b1c);border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);box-shadow:0 6px 18px rgb(0 0 0 / .35);text-align:left}
+.gift:hover{box-shadow:0 0 18px color-mix(in srgb,var(--cc) 50%,transparent)}
+.gift:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.gift.sel{border-color:#ffd27a;box-shadow:0 0 18px rgb(255 210 122 / .5)}
+.gift:disabled{opacity:.45;cursor:default}
+.gf-art{position:relative;height:130px;background:linear-gradient(160deg,var(--cc),#111);background-size:cover;background-position:center 20%}
+.gf-col{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#fff;background:var(--cc);box-shadow:0 0 0 2px rgb(255 255 255 / .6)}
+.gf-body{display:grid;gap:5px;padding:10px 12px 12px;color:#e5e0ff}
+.gf-body b{font-size:1.1rem;color:#fff}
+.gf-body small{font-size:.72rem;color:#b9b3da}
+.gf-txt{font-size:.82rem;line-height:1.6;color:#fff}
+.gf-how{font-size:.78rem;line-height:1.6;color:#d8d3f2}
+.gf-lv{font-size:.72rem;color:#ffd27a}
 .hnav button span{white-space:nowrap;letter-spacing:-.02em}
 @media (max-width:420px){.hnav button span{font-size:.62rem}}
 .st-sec{display:grid;gap:8px;margin-top:18px}
@@ -5504,10 +5518,23 @@ const SF = { set: '', rar: '', q: '', tab: 'deck' };
 function renderStore() {
   const box = $('#store'); if (!box) return;
   const gift = giftTaken();
-  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => deckTileHTML(id, Object.assign({}, STORE.decks[id], { name: (STORE.decks[STORE.decks[id].base] || STORE.decks[id]).name }), 'プレゼント', gift === id, 'data-gift')).join('');
+  const THEME_INFO = {
+    soiree: { how: 'サイコロ・ブラックジャック・ポーカーで勝負する。勝てば相手を消したり大ダメージ。負けると自分が傷つくこともある、運と度胸のデッキ。', lv: 'むずかしさ：★★★' },
+    noctiluca: { how: '歌のアーツを何度も使って、味方を強くしながら相手を押し流す。メンバーを並べるほど歌が安くなる。', lv: 'むずかしさ：★★' },
+    yumemakura: { how: 'ユニットが倒れても、墓地から何度でも戻ってくる。墓地がたまるほど強くなる、粘り強いデッキ。', lv: 'むずかしさ：★★' },
+    shiki: { how: '春→夏→秋→冬と季節がめぐる。動物は自分の季節の間だけ強く、季節が変わるほど環の技が強くなる。', lv: 'むずかしさ：★★★' },
+  };
+  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => {
+    const d = STORE.decks[id], base = d.base || id, b = STORE.decks[base] || d, f = STORE.fields[d.field] || {}, L = Object.values(STORE.cards).find(c => c.set === f.set && c.rarity === 'L' && !c.secretOf), im = L ? imageUrl(L) : null;
+    const bn = BANNERS.find(x => x.deck === base) || {}, info = THEME_INFO[base] || {};
+    return `<button type="button" class="gift${gift === id ? ' sel' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift && gift !== id ? 'disabled' : ''}>
+      <span class="gf-art"${im ? ` style="background-image:url(${im})"` : ''}><span class="gf-col">${esc(fieldColor(f))}</span></span>
+      <span class="gf-body"><b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
+      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span><span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
+  }).join('');
   const giftHTML = gift
     ? `<p class="note">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。</p>`
-    : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは1枚ずつだから、ガチャで集めて強くしていこう。あとから変えられないので、よく選んで。</p><div class="tiles">${tiles}</div>`;
+    : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは2枚まで入っている。3枚目はガチャで集めて、強くしていこう。あとから変えられないので、よく選んで。</p><div class="gifts">${tiles}</div>`;
   const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
