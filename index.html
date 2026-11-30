@@ -1458,7 +1458,7 @@ function newId(prefix) { return prefix + Date.now().toString(36) + Math.random()
 
 /* ================= 1. 文章の自動生成 ================= */
 const TRIG_LABEL = { artUse: '自分がアーツを使った時', ascend: '自分の領域が昇華した時', play: '場に出た時', death: '破壊された時', start: '自分のターン開始時', end: '自分のターン終了時', countdownEnd: 'カウントが0になった時', use: 'カードを使った時', gambleWin: '自分が勝負に勝った時', gambleLose: '自分が勝負に負けた時', gamble: '自分が勝負をするたび', unit: '自分がユニットを出した時', allyDeath: '自分のほかのユニットが破壊された時', seasonChange: '自分の季節が変わった時' };
-const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時' };
+const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時', enter: 'この段階になった時' };
 const ACT_LABEL = { reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', fixNext: '次の勝負をいちばん強い結果にする' };
 const GAME_LABEL = { dice: 'サイコロ', blackjack: 'ブラックジャック', poker: 'ポーカー' };
 const BRANCH_LABEL = { win: '勝ち', lose: '負け', seven: 'ちょうど7で勝ち', three: '3枚そろい', straight: '階段', pair: '2枚そろい', red: '赤（奇数）', black: '黒（偶数）', yes: '払ったら' };
@@ -1467,7 +1467,7 @@ function branchesOf(s) { if (s.action === 'roulette') return ['red', 'black']; i
 const TGT_LABEL = { allUnits: '場のユニット全部（自分のも相手のも）', chosen: '選んだ対象', self: 'このユニット', allAllies: '自分のユニット全員', otherAllies: '自分のほかのユニット全員', allEnemies: '相手のユニット全員', randomAlly: 'ランダムな自分のユニット1体', randomEnemy: 'ランダムな相手のユニット1体', opponent: '相手', me: '自分' };
 const CHOSEN_LABEL = { enemyUnit: '相手のユニット1体', allyUnit: '自分のユニット1体', anyUnit: 'ユニット1体', enemyObject: '相手のオブジェクト1つ' };
 const ACT_TARGETS = {
-  bounce: ['chosen'], recall: [], pick: [], topUnit: [], ramp: [], raise: [], offSeason: [],
+  bounce: ['chosen'], recall: [], deploy: [], drawTo: [], pick: [], topUnit: [], ramp: [], raise: [], offSeason: [],
   draw: ['me', 'opponent'],
   damage: ['chosen', 'allEnemies', 'randomEnemy', 'opponent', 'allAllies', 'otherAllies', 'self', 'me'],
   heal: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly', 'me'],
@@ -1538,6 +1538,8 @@ function stepText(s, card, again) {
     case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}`;
     case 'topUnit': return `山札の上を1枚見る。それがユニットなら手札に加える${s.bottom ? '。ユニットでなければ山札の下に送る' : ''}`;
     case 'ramp': return '山札の上を1枚、リザーブに置く（次のターンから使える）';
+    case 'deploy': return `自分の山札からユニットをランダムに${n}体まで、場の空いているところに出す（場に出た時の効果は起きない）`;
+    case 'drawTo': return `手札が${n}枚になるまで引く`;
     case 'raise': return 'このターン、次に勝負に勝った時、その勝ちの効果がもう1回起きる';
     case 'offSeason': return 'このターン、自分の動物は全員「今が自分の季節」として強くなる';
     case 'bounce': return `${T}を、持ち主の手札に戻す`;
@@ -2174,6 +2176,21 @@ function doStep(g, p, src, s, chosen, opt) {
     const cid = p.deck.length ? p.deck.pop() : null; if (cid == null) return;
     p.reserve.push({ cid, tapped: true }); log(g, `${p.name}が山札の上を1枚リザーブに置いた（${p.reserve.length}）`); return;
   }
+  if (s.action === 'deploy') {
+    const k = Math.min(n, p.board.filter(x => !x).length);
+    let put = 0;
+    for (let i = 0; i < k; i++) {
+      const idx = p.deck.map((cid, j) => C[cid] && C[cid].type === 'unit' ? j : -1).filter(j => j >= 0);
+      if (!idx.length) break;
+      const j = idx[Math.floor(Math.random() * idx.length)], cid = p.deck.splice(j, 1)[0];
+      const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++;
+    }
+    seasonSync(g, p);
+    log(g, `${p.name}の山札から、ユニットが${put}体場に出た`, 't');
+    if (put && !g.sim && g === G) fxText(`仲間が集まった（${put}体）`, '#ffd27a', true);
+    return;
+  }
+  if (s.action === 'drawTo') { const k = Math.max(0, n - p.hand.length); if (k) draw(g, p, k); return; }
   if (s.action === 'raise') { p.tf = p.tf || {}; p.tf.raise = true; log(g, `${p.name}のレイズ：次に勝負に勝った時、その効果がもう1回起きる`); if (!g.sim && g === G) fxText('レイズ', '#ffd27a', true); return; }
   if (s.action === 'offSeason') { p.allSeason = g.turnNo; seasonSync(g, p); log(g, `このターン、${p.name}の動物は全員、自分の季節になった`); return; }
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
@@ -2427,6 +2444,7 @@ async function runTurn(g) {
     p.field.lv++; p.field.pending = false; p.field.parts = new Set(); p.field.count = 0;
     placeDealer(g, p);
     boardTrigger(g, p, 'ascend'); cleanup(g);
+    fieldTrigger(g, p, 'enter'); cleanup(g);
     log(g, `${p.name}の領域が昇華：${stageOf(p).name}（${LV_NAME[p.field.lv - 1]}）`, 't');
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
     if (!g.sim && g === G && p.field.lv === 3) { rerender(g); await riseCut(p); }
