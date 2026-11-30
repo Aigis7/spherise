@@ -370,8 +370,9 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .gf-rr{display:grid;gap:5px;padding:8px 10px;border-radius:10px;background:rgb(0 0 0 / .25);border:1px solid color-mix(in srgb,var(--cc) 40%,transparent)}
 .gf-rr em{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.14em;color:#ff9ac0}
 .gf-rc{display:grid;gap:0}
-.gf-rc b{font-size:.86rem;color:#fff}
-.gf-rc small{font-size:.7rem;color:#b9b3da}
+.gf-rc b{font-size:.86rem;color:#fff;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.gf-rc b small{font-size:.66rem;font-weight:400;color:#ff9ac0}
+.gf-rc>span{font-size:.76rem;line-height:1.5;color:#d8d3f2}
 .hnav button span{white-space:nowrap;letter-spacing:-.02em}
 @media (max-width:420px){.hnav button span{font-size:.62rem}}
 .st-sec{display:grid;gap:8px;margin-top:18px}
@@ -5520,6 +5521,15 @@ async function takeGift(id) {
   afterPlayerChange();
 }
 const SF = { set: '', rar: '', q: '', tab: 'deck' };
+const RR_SHORT = {
+  s_ring: 'レティシアの勝負を、もう一度。今度は全部の当たりが出る',
+  n_last: 'リザーブを全部使って、その枚数ぶん相手にダメージ',
+  y_lullaby: '倒れた仲間を1体、墓地から呼び戻す',
+  y_still: '墓地の仲間を、場がうまるまで一気に呼び戻す',
+  y_end: '相手のユニットを全部破壊する',
+  k_meguri: '季節が変わった回数ぶん、相手に直接ダメージ',
+  k_senbon: '大きな桜。毎ターン、味方全員を強くする',
+};
 /* 大技（RR）がどうやって手に入るか */
 function rrHow(cid) {
   for (const [fid, f] of Object.entries(STORE.fields)) {
@@ -5546,7 +5556,7 @@ function renderStore() {
     return `<button type="button" class="gift${gift === id ? ' sel' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift && gift !== id ? 'disabled' : ''}>
       <span class="gf-art"${im ? ` style="background-image:url(${im})"` : ''}><span class="gf-col">${esc(fieldColor(f))}</span></span>
       <span class="gf-body"><b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
-      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr"><em>大技<small style="font-weight:400;letter-spacing:0;color:#b9b3da;margin-left:6px">長押しで効果</small></em>${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}</b><small>${esc(rrHow(cid))}</small></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
+      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr">${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}<small>${esc(rrHow(cid))}</small></b><span>${esc(RR_SHORT[cid] || '')}</span></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
   }).join('');
   const giftHTML = gift
     ? `<p class="note">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。</p>`
