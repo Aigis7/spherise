@@ -448,6 +448,7 @@ body.menu-open .side{transform:none;visibility:visible}
 .dcost{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;color:#fff;background:radial-gradient(circle at 35% 30%,#7fb0ff,#1f3f9a);box-shadow:0 0 0 2px rgb(255 255 255 / .5)}
 .drar{flex:none;font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;color:#b98a5a}
 .drar.R{color:#9fb3c8}.drar.SR{color:#e8b84a}.drar.L{color:#b88cff}.drar.RR{color:#ff7a9a}
+.dquote{font-size:.82rem;font-style:italic;color:color-mix(in srgb,var(--cc) 70%,currentColor);padding-left:8px;border-left:2px solid var(--cc)}
 .dtype{border-bottom:1px solid color-mix(in srgb,var(--cc) 45%,transparent);padding-bottom:4px}
 .dstats{display:flex;flex-wrap:wrap;gap:6px}
 .ds{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-weight:700;font-size:.9rem;padding:2px 10px 2px 3px;border-radius:999px;background:rgb(127 127 127 / .14)}
@@ -1300,21 +1301,22 @@ const has = (c, t) => (c.tags || []).includes(t);
 function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 /* ================= 1. 文章の自動生成 ================= */
-const TRIG_LABEL = { play: '場に出た時', death: '破壊された時', start: '自分のターン開始時', end: '自分のターン終了時', countdownEnd: 'カウントが0になった時', use: 'カードを使った時', gambleWin: '自分が勝負に勝った時', gambleLose: '自分が勝負に負けた時', gamble: '自分が勝負をするたび', unit: '自分がユニットを出した時', allyDeath: '自分のほかのユニットが破壊された時', seasonChange: '自分の季節が変わった時' };
+const TRIG_LABEL = { artUse: '自分がアーツを使った時', ascend: '自分の領域が昇華した時', play: '場に出た時', death: '破壊された時', start: '自分のターン開始時', end: '自分のターン終了時', countdownEnd: 'カウントが0になった時', use: 'カードを使った時', gambleWin: '自分が勝負に勝った時', gambleLose: '自分が勝負に負けた時', gamble: '自分が勝負をするたび', unit: '自分がユニットを出した時', allyDeath: '自分のほかのユニットが破壊された時', seasonChange: '自分の季節が変わった時' };
 const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時' };
 const ACT_LABEL = { reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', fixNext: '次の勝負をいちばん強い結果にする' };
 const GAME_LABEL = { dice: 'サイコロ', blackjack: 'ブラックジャック', poker: 'ポーカー' };
 const BRANCH_LABEL = { win: '勝ち', lose: '負け', seven: 'ちょうど7で勝ち', three: '3枚そろい', straight: '階段', pair: '2枚そろい', red: '赤（奇数）', black: '黒（偶数）', yes: '払ったら' };
 const RANK_NAME = { three: '3枚そろい', straight: '階段', pair: '2枚そろい', none: 'ばらばら' };
 function branchesOf(s) { if (s.action === 'roulette') return ['red', 'black']; if (s.action === 'optPay') return ['yes']; if (s.action !== 'gamble') return []; if (s.game === 'poker') return ['three', 'straight', 'pair', 'lose']; if (s.game === 'blackjack') return ['win', 'seven', 'lose']; return ['win', 'lose']; }
-const TGT_LABEL = { chosen: '選んだ対象', self: 'このユニット', allAllies: '自分のユニット全員', otherAllies: '自分のほかのユニット全員', allEnemies: '相手のユニット全員', randomAlly: 'ランダムな自分のユニット1体', randomEnemy: 'ランダムな相手のユニット1体', opponent: '相手', me: '自分' };
+const TGT_LABEL = { allUnits: '場のユニット全部（自分のも相手のも）', chosen: '選んだ対象', self: 'このユニット', allAllies: '自分のユニット全員', otherAllies: '自分のほかのユニット全員', allEnemies: '相手のユニット全員', randomAlly: 'ランダムな自分のユニット1体', randomEnemy: 'ランダムな相手のユニット1体', opponent: '相手', me: '自分' };
 const CHOSEN_LABEL = { enemyUnit: '相手のユニット1体', allyUnit: '自分のユニット1体', anyUnit: 'ユニット1体', enemyObject: '相手のオブジェクト1つ' };
 const ACT_TARGETS = {
+  bounce: ['chosen'], recall: [], pick: [], topUnit: [], ramp: [], raise: [], offSeason: [],
   draw: ['me', 'opponent'],
   damage: ['chosen', 'allEnemies', 'randomEnemy', 'opponent', 'allAllies', 'otherAllies', 'self', 'me'],
   heal: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly', 'me'],
   buff: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly'],
-  destroy: ['chosen', 'randomEnemy', 'randomAlly'],
+  destroy: ['chosen', 'randomEnemy', 'randomAlly', 'allEnemies', 'allUnits'],
   gamble: [], roulette: [], optPay: [], payLife: [], peek: [], fixNext: [], replay: [],
   search: [],
   revive: [],
@@ -1334,7 +1336,7 @@ function stepText(s, card, again) {
   const n = s.n ?? 1, T = tgtText(s, card, again);
   switch (s.action) {
     case 'draw': return (s.target === 'opponent' ? '相手はカードを' : 'カードを') + n + '枚引く';
-    case 'damage': return s.season ? `${T}に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ${s.max ? `（最大${s.max}）` : ''}` : `${T}に${n}ダメージ`;
+    case 'damage': return s.count ? `${T}に、${COUNT_LABEL[s.count]}${n > 1 ? '×' + n : ''}ぶんダメージ${s.max ? `（最大${s.max}）` : ''}` : s.season ? `${T}に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ${s.max ? `（最大${s.max}）` : ''}` : `${T}に${n}ダメージ`;
     case 'heal':
       if (s.target === 'me') return `自分のライフを${n}回復`;
       return n >= 99 ? `${T}のダメージを全回復` : `${T}のダメージを${n}回復`;
@@ -1347,14 +1349,15 @@ function stepText(s, card, again) {
     case 'destroy': return `${T}を破壊`;
     case 'search': {
       const f = s.filter || {}; let d = '';
+      if (f.season === 'now') d += '今の季節の';
       if (f.tag) d += `「${f.tag}」の`;
       if (f.part) d += `${f.part}の`;
       d += f.type ? TYPE[f.type] : 'カード';
       return `山札から${d}を1枚手札に加える`;
     }
-    case 'revive': return `自分の墓地の${s.excludeSelf && card ? '「' + card.name + '」以外の' : ''}ユニット1体を選んで、場に出す`;
+    case 'revive': return `自分の墓地の${s.excludeSelf && card ? '「' + card.name + '」以外の' : ''}${s.maxCost != null ? `コスト${s.maxCost}以下の` : ''}ユニット1体を選んで、場に出す`;
     case 'payLife': return `ライフを${n}払う`;
-    case 'peek': return `山札の上を${n}枚見て、好きな順番で戻す`;
+    case 'peek': return n === 1 ? '山札の上を1枚見る' : `山札の上を${n}枚見て、好きな順番で戻す`;
     case 'replay': return `${card && card.needs ? '「' + cardName(card.needs) + '」' : '自分のユニット'}の「場に出た時」の効果をもう一度起こす。その勝負は結果に関係なく、勝ちの効果が全部起きる（勝ちとして数える）`;
     case 'fixNext': return 'このターン、自分の次の勝負は、結果に関係なくいちばん強い結果で勝ちになる（ポーカーは3枚そろい、ブラックジャックはちょうど7）';
     case 'optPay': return `ライフを${n}払ってもいい。払ったら、${subText(s, 'yes', card) || '何もしない'}`;
@@ -1363,11 +1366,11 @@ function stepText(s, card, again) {
       const g = s.game || 'dice', parts = [];
       const head = g === 'dice' ? `サイコロで勝負（${s.need || 4}以上で勝ち）` : g === 'blackjack' ? 'ブラックジャックで勝負' : 'ポーカーで勝負';
       for (const b of branchesOf(s)) { const t = subText(s, b, card); if (t) parts.push(`${b === 'lose' && g === 'poker' ? 'ばらばら（負け）' : BRANCH_LABEL[b]}：${t}`); }
-      return head + (parts.length ? '。' + parts.join('／') : '');
+      return head + (parts.length ? '。' + parts.join('／') : '') + (s.drawWinsWith ? `。自分の場に「${cardName(s.drawWinsWith)}」がいれば、引き分けも勝ち` : '');
     }
     case 'advanceSeason': return '季節を1つ進める';
     case 'reviveAll': {
-      let t = (s.clearObjects ? '自分の場のオブジェクトを全部破壊し、' : '') + '自分の墓地のユニットを、場が埋まるまでコストの高い順に場に出す（場に出た時の効果は起きない）';
+      let t = (s.clearObjects ? '自分の場のオブジェクトを全部破壊し、' : '') + (s.limit ? `自分の墓地の${s.maxCost != null ? `コスト${s.maxCost}以下の` : ''}ユニットを${s.limit}体まで、コストの高い順に場に出す（場に出た時の効果は起きない）${s.hp1 ? '。出したユニットは体力1になる' : ''}` : '自分の墓地のユニットを、場が埋まるまでコストの高い順に場に出す（場に出た時の効果は起きない）');
       if (s.per) t += `。出したユニットは、自分の墓地${s.per}枚ごとに攻撃力+1、体力+1`;
       if (s.grantOn && s.grantOn.id) t += `。出した「${cardName(s.grantOn.id)}」は「破壊された時、『${cardName(s.grantOn.grant)}』を手札に加える」を得る`;
       return t;
@@ -1375,6 +1378,13 @@ function stepText(s, card, again) {
     case 'seasonStrike': return `相手に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ`;
     case 'freeze': return `${T}を眠らせる（次の相手のターンも起きない）`;
     case 'summon': return `「${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す`;
+    case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
+    case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}`;
+    case 'topUnit': return '山札の上を1枚見る。それがユニットなら手札に加える';
+    case 'ramp': return '山札の上を1枚、リザーブに置く（次のターンから使える）';
+    case 'raise': return 'このターン、次に勝負に勝った時、その勝ちの効果がもう1回起きる';
+    case 'offSeason': return 'このターン、自分の動物は全員「今が自分の季節」として強くなる';
+    case 'bounce': return `${T}を、持ち主の手札に戻す`;
     case 'reserveBlast': return `リザーブをすべて墓地に送る。送った枚数${n > 1 ? `×${n}` : ''}ぶん、相手にダメージ`;
   }
   return '';
@@ -1390,7 +1400,8 @@ function effectText(e, card) {
   else if (!isArtPlay) pre += (((!card || card.type === 'object') && FIELD_TRIG_LABEL[e.trigger]) || TRIG_LABEL[e.trigger] || '') + (e.lv ? '、' : '：');
   const steps = e.steps || [], flips = e.flips || 0;
   let named = false;
-  const join = arr => arr.map(s => { const t = stepText(s, card, named && s.target === 'chosen'); if (s.target === 'chosen') named = true; return t; }).join('、');
+  const join = arr => arr.map(s => { let t = stepText(s, card, named && s.target === 'chosen'); if (s.when) t = `${whenText(s.when)}なら、${t}`; if (s.target === 'chosen') named = true; return t; }).join('、');
+  if (e.when) pre += `${whenText(e.when)}なら、`;
   let body;
   if (!flips) body = join(steps);
   else {
@@ -1402,7 +1413,7 @@ function effectText(e, card) {
     if (T.length) seg.push((flips > 1 ? '裏1回につき' : '裏なら') + join(T));
     body += seg.join('、');
   }
-  return pre + (body || '（処理なし）') + '。';
+  return pre + (body || '（処理なし）') + (e.once ? '（1ターンに1回）' : '') + '。';
 }
 function cardText(c) {
   const out = [], kw = [];
@@ -1421,6 +1432,7 @@ function cardText(c) {
   if (c.dealerStand) out.push(`場にいる間、ブラックジャックでディーラーは合計${c.dealerStand}で止まる。`);
   if (c.lvAtk && c.lvAtk.n) out.push(`昇華${c.lvAtk.lv}：攻撃力+${c.lvAtk.n}。`);
   if (c.seasonal) out.push(`${c.seasonal}の間、攻撃力+1、体力+1。`);
+  if (c.playWhen) out.push(`${whenText(c.playWhen)}時だけ使える。`);
   for (const e of c.effects || []) out.push(effectText(e, c));
   if (c.extra) out.push(c.extra);
   return out.join(' ');
@@ -1668,7 +1680,8 @@ const stageIdx = p => isCycle(p) ? (p.field.season || 0) : p.field.lv - 1;
 const stageOf = p => FIELDS[p.field.id].stages[stageIdx(p)];
 const seasonOf = p => isCycle(p) ? SEASONS[p.field.season || 0] : null;
 /* 「◯の間」のユニットの体力を、今の季節に合わせる */
-function seasonSync(g, p) { const s = seasonOf(p); for (const u of p.board) if (u) u.sbH = C[u.cid].seasonal && C[u.cid].seasonal === s ? 1 : 0; }
+const inSeason = (g, p, c) => !!c.seasonal && (c.seasonal === seasonOf(p) || (g && p.allSeason === g.turnNo));
+function seasonSync(g, p) { for (const u of p.board) if (u) u.sbH = inSeason(g, p, C[u.cid]) ? 1 : 0; }
 /* 季節を1つ進める。冬から春に戻ったら昇華（1周目→2周目→3周目以降） */
 function advanceSeason(g, p, keepPending) {
   if (!isCycle(p)) return false;
@@ -1679,7 +1692,7 @@ function advanceSeason(g, p, keepPending) {
   log(g, `${p.name}の季節が${SEASONS[f.season]}になった：${stageOf(p).name}（${f.changes}回目）`, 't');
   if (f.season === 0) {
     f.laps = (f.laps || 0) + 1;
-    if (f.lv < 3) { f.lv++; log(g, `${p.name}の領域が昇華（${LV_NAME[f.lv - 1]}）`, 't'); }
+    if (f.lv < 3) { f.lv++; log(g, `${p.name}の領域が昇華（${LV_NAME[f.lv - 1]}）`, 't'); boardTrigger(g, p, 'ascend'); }
     const gid = F.lapGrant['l' + f.laps];
     if (gid && C[gid]) { p.hand.push(mk(gid, p.idx)); log(g, `${p.name}の手札に「${C[gid].name}」が加わった`); }
   }
@@ -1693,7 +1706,7 @@ function getAtk(g, u) {
   let a = c.atk + u.atkMod + u.temp;
   for (const o of p.board) if (o && o !== u && C[o.cid].aura) a += +C[o.cid].aura;
   if (c.lvAtk && c.lvAtk.n && p.field.lv >= c.lvAtk.lv) a += +c.lvAtk.n;
-  if (c.seasonal && c.seasonal === seasonOf(p)) a += 1;
+  if (inSeason(g, p, c)) a += 1;
   return Math.max(0, a);
 }
 const getHp = u => C[u.cid].hp + u.hpMod + (u.sbH || 0);
@@ -1717,9 +1730,9 @@ function draw(g, p, n, why) {
   }
   if (got) log(g, `${p.name}がカードを${got}枚引いた${why ? '（' + why + '）' : ''}`);
 }
-function cardMatch(c, f) { f = f || {}; return (!f.type || c.type === f.type) && (!f.tag || has(c, f.tag)) && (!f.part || c.part === f.part); }
+function cardMatch(c, f, p) { f = f || {}; return (!f.type || c.type === f.type) && (!f.tag || has(c, f.tag)) && (!f.part || c.part === f.part) && (!f.season || (f.season === 'now' ? !!p && !!c.seasonal && c.seasonal === seasonOf(p) : c.seasonal === f.season)) && (f.maxCost == null || c.cost <= f.maxCost); }
 function search(g, p, f) {
-  const idx = p.deck.map((cid, i) => cardMatch(C[cid], f) ? i : -1).filter(i => i >= 0);
+  const idx = p.deck.map((cid, i) => cardMatch(C[cid], f, p) ? i : -1).filter(i => i >= 0);
   if (!idx.length) { log(g, '山札に対象がなかった'); return; }
   const i = idx[Math.floor(Math.random() * idx.length)];
   const cid = p.deck.splice(i, 1)[0];
@@ -1791,6 +1804,7 @@ function resolveTargets(g, p, src, t, chosen) {
     case 'allAllies': return units(p);
     case 'otherAllies': return units(p).filter(u => u !== src);
     case 'allEnemies': return units(o);
+    case 'allUnits': return [...units(p), ...units(o)];
     case 'randomAlly': return pick(units(p));
     case 'randomEnemy': return pick(units(o));
     case 'opponent': return [o];
@@ -1883,6 +1897,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   }
   if (outcome === 'draw') {
     if (stageOf(p).drawWins) { outcome = 'win'; log(g, '引き分けは勝ちになる（宿命の決戦場）'); }
+    else if (s.drawWinsWith && p.board.some(u => u && u.cid === s.drawWinsWith)) { outcome = 'win'; log(g, `引き分けは勝ちになる（${C[s.drawWinsWith].name}）`); }
     else log(g, '引き分け');
   }
   let cheated = null;
@@ -1897,8 +1912,8 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   if (outcome === 'win') progress(g, p, { type: 'win' });
   if (all) {
     for (const b of (game === 'poker' ? ['pair', 'straight', 'three'] : ['win', 'seven'])) { if (g.over) return; runBranch(g, p, src, s, b, chosen, opt); }
-  } else if (game === 'poker') { if (rank !== 'none' && outcome === 'win' && !cheated) runBranch(g, p, src, s, rank, chosen, opt); else if (cheated) runBranch(g, p, src, s, 'pair', chosen, opt); else runBranch(g, p, src, s, 'lose', chosen, opt); }
-  else if (outcome === 'win') { runBranch(g, p, src, s, 'win', chosen, opt); if (game === 'blackjack' && res && res.seven) runBranch(g, p, src, s, 'seven', chosen, opt); }
+  } else if (game === 'poker') { if (rank !== 'none' && outcome === 'win' && !cheated) { const reps = p.tf && p.tf.raise ? 2 : 1; if (reps > 1) { p.tf.raise = false; log(g, 'レイズ：勝ちの効果がもう1回起きる'); } for (let r = 0; r < reps && !g.over; r++) runBranch(g, p, src, s, rank, chosen, opt); } else if (cheated) runBranch(g, p, src, s, 'pair', chosen, opt); else runBranch(g, p, src, s, 'lose', chosen, opt); }
+  else if (outcome === 'win') { const reps = p.tf && p.tf.raise ? 2 : 1; if (reps > 1) { p.tf.raise = false; log(g, 'レイズ：勝ちの効果がもう1回起きる'); } for (let r = 0; r < reps && !g.over; r++) { runBranch(g, p, src, s, 'win', chosen, opt); if (game === 'blackjack' && res && res.seven) runBranch(g, p, src, s, 'seven', chosen, opt); } }
   else if (outcome === 'lose') runBranch(g, p, src, s, 'lose', chosen, opt);
   if (g.over) return;
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
@@ -1921,10 +1936,88 @@ const flatSteps = steps => (steps || []).flatMap(s => [s, ...Object.values(s.on 
 const graveUnits = p => [...new Set(p.grave.filter(cid => C[cid] && C[cid].type === 'unit'))];
 function bestGrave(p, ex) { return graveUnits(p).filter(x => x !== ex).sort((a, b) => C[b].cost - C[a].cost)[0] || null; }
 const reviveEx = (s, src) => s.excludeSelf && src ? src.cid : null;
+
+/* 効果や手順の条件（when）。カードのデータに { when: { lifeBehind: true } } のように書く */
+function whenOk(g, p, w) {
+  if (!w) return true;
+  const o = other(g, p);
+  if (w.lifeBehind && !(p.life < o.life)) return false;
+  if (w.minAllies != null && units(p).length < w.minAllies) return false;
+  if (w.minParts != null && new Set(units(p).map(u => C[u.cid].part).filter(Boolean)).size < w.minParts) return false;
+  if (w.maxHand != null && p.hand.length > w.maxHand) return false;
+  if (w.minGraveUnits != null && p.grave.filter(cid => C[cid] && C[cid].type === 'unit').length < w.minGraveUnits) return false;
+  if (w.hasTag && !units(p).some(u => has(C[u.cid], w.hasTag))) return false;
+  if (w.hasCard && !p.board.some(u => u && u.cid === w.hasCard)) return false;
+  if (w.boardFull != null && (emptySlot(p) < 0) !== !!w.boardFull) return false;
+  if (w.minArts != null && ((p.tf && p.tf.arts) || 0) < w.minArts) return false;
+  return true;
+}
+function whenText(w) {
+  if (!w) return '';
+  const t = [];
+  if (w.lifeBehind) t.push('自分のライフが相手より少ない');
+  if (w.minAllies != null) t.push(`自分のユニットが${w.minAllies}体以上いる`);
+  if (w.minParts != null) t.push(`自分の場のパートが${w.minParts}種類以上`);
+  if (w.maxHand != null) t.push(`手札が${w.maxHand}枚以下`);
+  if (w.minGraveUnits != null) t.push(`墓地のユニットが${w.minGraveUnits}体以上`);
+  if (w.hasTag) t.push(`自分の場に「${w.hasTag}」のユニットがいる`);
+  if (w.hasCard) t.push(`自分の場に「${cardName(w.hasCard)}」がいる`);
+  if (w.boardFull === true) t.push('自分の場がいっぱい');
+  if (w.boardFull === false) t.push('自分の場に空きがある');
+  if (w.minArts != null) t.push(`このターンに使ったアーツが${w.minArts}枚以上`);
+  return t.join('、');
+}
+/* 数で決まる量（count）：墓地の枚数、このターンに使ったアーツの数 */
+function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; return 0; }
+const COUNT_LABEL = { grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数' };
+function stepN(g, p, s) {
+  if (s.season) return Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1));
+  if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
+  return s.n ?? 1;
+}
+function boardTrigger(g, p, trig) { for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) runTrigger(g, p, u, trig); } }
+/* 山札の上から1枚えらぶ（ゾディア、運命の分かれ道） */
+function aiPickTop(g, p, cids) {
+  const sc = cid => { const c = C[cid]; let v = c.cost; if (c.type === 'unit' && units(p).length < 2) v += 3; if (cost(g, p, c) > p.reserve.length + 1) v -= 4; return v; };
+  let best = 0; cids.forEach((cid, i) => { if (sc(cid) > sc(cids[best])) best = i; }); return best;
+}
 function doStep(g, p, src, s, chosen, opt) {
   if (g.over) return;
-  const n = s.season ? Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1)) : s.n ?? 1;
+  if (s.when && !whenOk(g, p, s.when)) return;
+  const n = stepN(g, p, s);
   if (s.season) log(g, `季節が変わった回数：${p.field.changes || 0}`);
+  if (s.count) log(g, `${COUNT_LABEL[s.count]}：${countOf(g, p, s.count)}`);
+  if (s.action === 'recall') {
+    const f = s.filter || {};
+    const ids = [...new Set(p.grave.filter(cid => C[cid] && cardMatch(C[cid], f, p)))].sort((a, b) => C[b].cost - C[a].cost);
+    const cid = ids[0]; if (!cid) { log(g, '墓地に対象がなかった'); return; }
+    p.grave.splice(p.grave.lastIndexOf(cid), 1); p.hand.push(mk(cid, p.idx));
+    log(g, `${p.name}が墓地の「${C[cid].name}」を手札に戻した`); return;
+  }
+  if (s.action === 'pick') {
+    const k = Math.min(n, p.deck.length); if (!k) return;
+    const top = p.deck.slice(p.deck.length - k).reverse();
+    let i = opt && opt.picks && opt.picks.length ? opt.picks.shift() : aiPickTop(g, p, top);
+    if (!(i >= 0 && i < k)) i = 0;
+    p.deck.splice(p.deck.length - k, k);
+    const got = top[i], rest = top.filter((_, j) => j !== i);
+    p.hand.push(mk(got, p.idx));
+    if (s.rest === 'grave') { p.grave.push(...rest); log(g, `${p.name}が山札の上${k}枚から1枚を手札に加え、残りを墓地に送った`); }
+    else { p.deck.push(...rest.slice().reverse()); log(g, `${p.name}が山札の上${k}枚から1枚を手札に加えた`); }
+    return;
+  }
+  if (s.action === 'topUnit') {
+    const cid = p.deck[p.deck.length - 1]; if (cid == null) return;
+    if (C[cid] && C[cid].type === 'unit') { p.deck.pop(); p.hand.push(mk(cid, p.idx)); log(g, `${p.name}が山札の上の${p.isAI ? 'ユニット' : '「' + C[cid].name + '」'}を手札に加えた`); }
+    else log(g, `${p.name}が山札の上を1枚見た`);
+    return;
+  }
+  if (s.action === 'ramp') {
+    const cid = p.deck.length ? p.deck.pop() : null; if (cid == null) return;
+    p.reserve.push({ cid, tapped: true }); log(g, `${p.name}が山札の上を1枚リザーブに置いた（${p.reserve.length}）`); return;
+  }
+  if (s.action === 'raise') { p.tf = p.tf || {}; p.tf.raise = true; log(g, `${p.name}のレイズ：次に勝負に勝った時、その効果がもう1回起きる`); if (!g.sim && g === G) fxText('レイズ', '#ffd27a', true); return; }
+  if (s.action === 'offSeason') { p.allSeason = g.turnNo; seasonSync(g, p); log(g, `このターン、${p.name}の動物は全員、自分の季節になった`); return; }
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
   if (s.action === 'summon') { summon(g, p, s.id, n); return; }
@@ -1932,12 +2025,13 @@ function doStep(g, p, src, s, chosen, opt) {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
     const k = s.per ? Math.floor(p.grave.length / s.per) : 0;
     if (k) log(g, `墓地${p.grave.length}枚：戻すユニットは攻撃力+${k}、体力+${k}`);
-    for (let guard = 0; guard < 5 && !g.over; guard++) {
+    for (let guard = 0; guard < (s.limit || 5) && !g.over; guard++) {
       const slot = emptySlot(p); if (slot < 0) break;
-      const cid = bestGrave(p); if (!cid) break;
+      const cid = graveUnits(p).filter(x => s.maxCost == null || C[x].cost <= s.maxCost).sort((a, b) => C[b].cost - C[a].cost)[0]; if (!cid) break;
       p.grave.splice(p.grave.lastIndexOf(cid), 1);
       const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; u.atkMod += k; u.hpMod += k;
       if (s.grantOn && s.grantOn.id === cid) u.deathGrant = s.grantOn.grant;
+      if (s.hp1) u.damage = Math.max(0, getHp(u) - 1);
       seasonSync(g, p);
       log(g, `${p.name}の「${C[cid].name}」が墓地から戻ってきた`);
     }
@@ -1976,7 +2070,7 @@ function doStep(g, p, src, s, chosen, opt) {
     const order = opt && opt.peeks && opt.peeks.length ? opt.peeks.shift() : null;
     const ord = order && order.length === k ? order : (p.isAI && p.diff !== 'easy' && k > 1 ? aiPeekOrder(g, p, k) : null);
     if (ord && ord.length === k) { p.deck.splice(p.deck.length - k, k); p.deck.push(...ord.slice().reverse()); log(g, `${p.name}が山札の上${k}枚を並べ替えた`); }
-    else log(g, `${p.name}が山札の上${k}枚を見た`);
+    else { log(g, `${p.name}が山札の上${k}枚を見た`); if (k === 1 && p.idx === 0 && !p.isAI && !g.sim && g === G) gq(g, { kind: 'note', who: 'あなた', title: '山札の上', text: `いちばん上は「${C[p.deck[p.deck.length - 1]].name}」`, outcome: 'win' }); }
     return;
   }
   if (s.action === 'reserveBlast') {
@@ -1990,8 +2084,9 @@ function doStep(g, p, src, s, chosen, opt) {
     const slot = emptySlot(p);
     if (slot < 0) { log(g, '盤面に空きがない'); return; }
     const ex = reviveEx(s, src);
+    const okc = x => s.maxCost == null || C[x].cost <= s.maxCost;
     let cid = opt && opt.grave;
-    if (!cid || cid === ex || !graveUnits(p).includes(cid)) cid = bestGrave(p, ex);
+    if (!cid || cid === ex || !graveUnits(p).includes(cid) || !okc(cid)) cid = graveUnits(p).filter(x => x !== ex && okc(x)).sort((a, b) => C[b].cost - C[a].cost)[0] || null;
     if (!cid) { log(g, '墓地にユニットがいない'); return; }
     p.grave.splice(p.grave.lastIndexOf(cid), 1);
     const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; seasonSync(g, p);
@@ -2005,12 +2100,15 @@ function doStep(g, p, src, s, chosen, opt) {
     else if (s.action === 'heal') { if (isPlayer(t)) { t.life = Math.min(25, t.life + n); log(g, `${t.name}のライフが${n}回復`); } else t.damage = n >= 99 ? 0 : Math.max(0, t.damage - n); }
     else if (s.action === 'buff' && !isPlayer(t)) { if (s.temp) t.temp += n; else { t.atkMod += n; t.hpMod += (s.hp || 0); } }
     else if (s.action === 'freeze' && !isPlayer(t)) { t.sleep = true; t.frozen = true; log(g, `${C[t.cid].name}が眠った`); }
+    else if (s.action === 'bounce' && !isPlayer(t)) { const q = g.players[t.owner]; const i = q.board.indexOf(t); if (i >= 0 && !C[t.cid].fixed) { q.board[i] = null; if (!C[t.cid].token) q.hand.push(mk(t.cid, q.idx)); log(g, `${C[t.cid].name}が${q.name}の手札に戻った`); } }
     else if (s.action === 'destroy' && !isPlayer(t)) { if (C[t.cid].type === 'unit') { t.damage = Math.max(t.damage, getHp(t)); log(g, `${C[t.cid].name}を破壊`); } else destroy(g, t); }
   }
 }
 function runEffect(g, p, src, e, chosen, opt) {
   if (g.over) return;
   if (e.lv && p.field.lv < e.lv) return;
+  if (e.when && !whenOk(g, p, e.when)) return;
+  if (e.once) { p.tf = p.tf || {}; const k = 'once' + (src ? src.uid : '') + (C[src && src.cid] || {}).effects?.indexOf(e); if (p.tf[k]) return; p.tf[k] = true; }
   if (e.season && e.season !== seasonOf(p)) return;
   const steps = e.steps || [], flips = e.flips || 0;
   if (!flips) { for (const s of steps) if (!s.if) doStep(g, p, src, s, chosen, opt); }
@@ -2076,6 +2174,7 @@ function canPlay(g, p, inst) {
   if (c.type !== 'art' && emptySlot(p) < 0) return false;
   if (mustTarget(c) && !targets(g, p, c.target).length) return false;
   if (lifeCost(c) && p.life <= lifeCost(c)) return false;
+  if (c.playWhen && !whenOk(g, p, c.playWhen)) return false;
   if (c.needs && !p.board.some(u => u && u.cid === c.needs)) return false;
   if (playSteps(c).some(s => s.action === 'fixNext') && p.tf && p.tf.fix) return false;
   if (c.type === 'art' && needsRevive(c) && (!graveUnits(p).length || emptySlot(p) < 0)) return false;
@@ -2090,7 +2189,7 @@ function play(g, p, inst, t, opt) {
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
-  if (c.type === 'art') log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`);
+  if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
   else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
   if (c.type === 'art') p.grave.push(c.id);
@@ -2098,6 +2197,7 @@ function play(g, p, inst, t, opt) {
   progress(g, p, { type: 'use', tags: c.tags, ctype: c.type });
   if (!g.over) fieldTrigger(g, p, 'use', c);
   if (!g.over && c.type === 'unit' && p.board.includes(inst)) fieldTrigger(g, p, 'unit', c, inst);
+  if (!g.over && c.type === 'art') boardTrigger(g, p, 'artUse');
   cleanup(g);
 }
 function placeReserve(g, p, inst) {
@@ -2154,6 +2254,7 @@ function mulligan(g, p, list) {
 async function runTurn(g) {
   const p = g.players[g.cur], o = other(g, p);
   p.noBlock = false; o.noBlock = false; g.ui = {}; p.tf = {}; g.fxq = []; o.tf = o.tf || {};
+  seasonSync(g, p); seasonSync(g, o);
   log(g, `第${Math.ceil(g.turnNo / 2)}ターン ${p.name}`, 't');
   if (!g.sim && g === G && activeTab === 'game') showTurnBanner(p);
   for (const u of p.board) if (u) { if (u.frozen) { u.frozen = false; u.sleep = true; } else u.sleep = false; u.sick = false; }
@@ -2167,6 +2268,7 @@ async function runTurn(g) {
   } else if (p.field.pending) {
     p.field.lv++; p.field.pending = false; p.field.parts = new Set(); p.field.count = 0;
     placeDealer(g, p);
+    boardTrigger(g, p, 'ascend'); cleanup(g);
     log(g, `${p.name}の領域が昇華：${stageOf(p).name}（${LV_NAME[p.field.lv - 1]}）`, 't');
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
     if (!g.sim && g === G && p.field.lv === 3) { rerender(g); await riseCut(p); }
@@ -2225,7 +2327,8 @@ async function gameLoop(g) {
 function killValue(g, t, d) { if (rem(t) <= d) return 6 + getAtk(g, t) * 2 + C[t.cid].cost; return 1 + Math.min(d, rem(t)) * 0.4; }
 const readyCount = p => units(p).filter(u => !u.sleep && !u.sick).length;
 function stepValue(g, p, s, t, card) {
-  const n = s.season ? Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1)) : s.n ?? 1, o = other(g, p);
+  if (s.when && !whenOk(g, p, s.when)) return 0;
+  const n = s.count === 'arts' ? Math.min(s.max || 99, (((p.tf && p.tf.arts) || 0) + (card && card.type === 'art' ? 1 : 0)) * (s.n ?? 1)) : stepN(g, p, s), o = other(g, p);
   const enemy = s.target === 'chosen' && t && t.owner !== p.idx;
   switch (s.action) {
     case 'draw': return s.target === 'opponent' ? -n : n * (p.hand.length <= 3 ? 3 : 1.2);
@@ -2253,6 +2356,7 @@ function stepValue(g, p, s, t, card) {
       if (s.target === 'chosen' && t && !enemy && C[t.cid].type === 'unit') return deathValue(g, p, t) - (C[t.cid].cost * 1.5 + getAtk(g, t) + rem(t) * 0.5);
       if (s.target === 'chosen') return t ? (C[t.cid].type === 'unit' ? 6 + getAtk(g, t) * 2 + C[t.cid].cost : 6) * (enemy ? 1 : -1) : 0;
       if (s.target === 'allEnemies') { const us = units(o); return us.length >= 2 ? us.reduce((a, u) => a + 6 + getAtk(g, u) * 2 + C[u.cid].cost, 0) : us.length * 4; }
+      if (s.target === 'allUnits') { const val = u => 6 + getAtk(g, u) * 2 + C[u.cid].cost; return units(o).reduce((a, u) => a + val(u), 0) - units(p).reduce((a, u) => a + val(u), 0) * 1.1; }
       return units(o).length ? 7 : 0;
     case 'advanceSeason': return isCycle(p) ? 2 : 0;
     case 'reviveAll': {
@@ -2268,6 +2372,13 @@ function stepValue(g, p, s, t, card) {
     case 'revive': { const b = bestGrave(p, s.excludeSelf && card ? card.id : null); return b && emptySlot(p) >= 0 ? 8 + C[b].cost * 2 : 0; }
     case 'payLife': return -n * (p.life <= 10 ? 3 : 1.2);
     case 'peek': return 1.5;
+    case 'recall': return p.grave.some(cid => C[cid] && cardMatch(C[cid], s.filter || {}, p)) ? 4 : 0;
+    case 'pick': return p.deck.length ? 4 : 0;
+    case 'topUnit': return 1.5;
+    case 'ramp': return p.reserve.length < 8 ? 5 : 1;
+    case 'raise': { let best = 0; for (const h of p.hand) { const hc = C[h.cid]; if (hc === card) continue; for (const x of playSteps(hc)) if (x.action === 'gamble') best = Math.max(best, x.game === 'poker' ? branchValue(g, p, x, 'pair', null, hc) : branchValue(g, p, x, 'win', null, hc)); } return best * 0.4; }
+    case 'offSeason': return units(p).filter(u => C[u.cid].seasonal && !inSeason(g, p, C[u.cid]) && !u.sleep && !u.sick).length * 2.5;
+    case 'bounce': return t && enemy ? 3 + C[t.cid].cost * 1.5 + (t.atkMod + t.hpMod) * 2 : 0;
     case 'replay': {
       const u = p.board.find(x => x && card && x.cid === card.needs);
       if (!u) return 0;
@@ -2323,6 +2434,7 @@ function effectsValue(g, p, card, trig, t) {
     if (e.trigger !== trig) continue;
     if (e.lv && p.field.lv < e.lv) continue;
     if (e.season && e.season !== seasonOf(p)) continue;
+    if (e.when && !whenOk(g, p, e.when)) continue;
     const flips = e.flips || 0;
     for (const s of e.steps || []) {
       const sv = stepValue(g, p, s, t, card);
@@ -3245,7 +3357,7 @@ function detailHTML(inst) {
     pw = `<div class="dstats"><span class="ds atk" title="攻撃力"><i>攻</i>${a}${onB && a !== c.atk ? `<small>（元${c.atk}）</small>` : ''}</span><span class="ds hp" title="体力"><i>体</i>${hp}${onB && hp !== c.hp ? `<small>（元${c.hp}）</small>` : ''}</span>${onB && inst.sleep ? '<span class="ds st">スリープ中</span>' : ''}${onB && inst.sick && !inst.sleep ? '<span class="ds st">出たばかり</span>' : ''}</div>`;
   }
   const txt = fxText(cardText(c));
-  return `<div class="dcard" style="--cc:${COLORS[cardColor(c)] || '#9aa3b8'}"><div class="dart" style="${artStyle(c)}">${artInner(c)}</div><div class="dhead"><span class="dcost">${c.cost}</span><div>${c.epithet ? `<div class="dk">〈${esc(c.epithet)}〉</div>` : ''}<div class="dn">${esc(c.name)}</div></div><span class="drar ${c.rarity || 'C'}">${RARITY[c.rarity || 'C'] || ''}</span></div><div class="dk dtype">${TYPE[c.type]}${c.part ? '・' + esc(c.part) : ''}${c.tags.length ? '・' + esc(c.tags.join('・')) : ''}・${esc(cardColor(c))}</div>${pw}<div class="dtext">${txt || '<span class="note">効果なし</span>'}</div></div>`;
+  return `<div class="dcard" style="--cc:${COLORS[cardColor(c)] || '#9aa3b8'}"><div class="dart" style="${artStyle(c)}">${artInner(c)}</div><div class="dhead"><span class="dcost">${c.cost}</span><div>${c.epithet ? `<div class="dk">〈${esc(c.epithet)}〉</div>` : ''}<div class="dn">${esc(c.name)}</div></div><span class="drar ${c.rarity || 'C'}">${RARITY[c.rarity || 'C'] || ''}</span></div>${c.quote ? `<div class="dquote">「${esc(c.quote)}」</div>` : ''}<div class="dk dtype">${TYPE[c.type]}${c.part ? '・' + esc(c.part) : ''}${c.tags.length ? '・' + esc(c.tags.join('・')) : ''}・${esc(cardColor(c))}</div>${pw}<div class="dtext">${txt || '<span class="note">効果なし</span>'}</div></div>`;
 }
 function showDetail(inst) { $('#detail').innerHTML = detailHTML(inst); }
 function showPeek(inst) {
@@ -3354,14 +3466,24 @@ function cardActions(g, inst) {
   return acts;
 }
 const p_free = (p, c) => p.board.filter(x => !x).length > (c.type === 'art' ? 0 : 1);
-function humanPickGrave(g, p, ex) {
+function humanPickGrave(g, p, ex, maxCost) {
   return new Promise(resolve => {
-    const ids = graveUnits(p).filter(x => x !== ex);
+    const ids = graveUnits(p).filter(x => x !== ex && (maxCost == null || C[x].cost <= maxCost));
     openModal(`<h3>墓地から場に出すユニット</h3><p class="note">1体選んでください。</p>
       <div class="cards">${ids.map(cid => `<button type="button" class="card unit" data-g="${esc(cid)}">${cardFace(C[cid])}</button>`).join('')}</div>
       <div class="row"><button class="btn" type="button" id="gCancel">やめる</button></div>`);
     $('#modalBox').querySelectorAll('[data-g]').forEach(el => el.onclick = () => { closeModal(); resolve(el.dataset.g); });
     $('#gCancel').onclick = () => { closeModal(); resolve(null); };
+  });
+}
+/* 山札の上から1枚えらぶ（人の番） */
+function humanPick(g, p, n, rest) {
+  return new Promise(resolve => {
+    const k = Math.min(n, p.deck.length); if (!k) return resolve(0);
+    const top = p.deck.slice(p.deck.length - k).reverse();
+    openModal(`<h3>山札の上${k}枚</h3><p class="note">手札に加えるカードを1枚選ぶ。残りは${rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}。</p>
+      <div class="felt velvet"><div class="peekrow">${top.map((cid, i) => `<button type="button" class="peekc pickc" data-pk="${i}">${miniFace(cid)}<span class="pk-n">${i ? i + 1 + '枚目' : 'いちばん上'}</span></button>`).join('')}</div></div>`);
+    $('#modalBox').querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { closeModal(); resolve(+el.dataset.pk); });
   });
 }
 /* 勝負の画面（人の番） */
@@ -3453,20 +3575,22 @@ async function humanPlay(g, inst, t) {
   const opt = {};
   if (isCutin(c) && canPlay(g, me, inst) && !g.sim) { g.busy = true; render(); await playCutin({ cid: c.id, opp: false }); g.busy = false; opt.cutDone = true; }
   const rex = playSteps(c).some(s => s.action === 'revive' && s.excludeSelf) ? c.id : null;
-  if (needsRevive(c) && graveUnits(me).filter(x => x !== rex).length && p_free(me, c)) { const cid = await humanPickGrave(g, me, rex); if (!cid) { render(); return; } opt.grave = cid; }
+  const rmax = (playSteps(c).find(s => s.action === 'revive') || {}).maxCost;
+  if (needsRevive(c) && graveUnits(me).filter(x => x !== rex && (rmax == null || C[x].cost <= rmax)).length && p_free(me, c)) { const cid = await humanPickGrave(g, me, rex, rmax); if (!cid) { render(); return; } opt.grave = cid; }
   if (!me.hand.includes(inst) || !canPlay(g, me, inst)) { render(); return; }
   /* 先に決める選択（場に出た時の、いちばん外側の手順だけ） */
   const top = (c.effects || []).filter(e => e.trigger === 'play' && !(e.lv && me.field.lv < e.lv)).flatMap(e => e.steps || []);
-  if (top.some(s => s.action === 'gamble' && s.game === 'blackjack' || s.action === 'peek' || s.action === 'optPay')) {
+  if (top.some(s => s.action === 'gamble' && s.game === 'blackjack' || s.action === 'peek' || s.action === 'optPay' || s.action === 'pick')) {
     g.busy = true; render();
     pay(me, cost(g, me, c)); me.hand.splice(me.hand.indexOf(inst), 1);
-    opt.bj = []; opt.peeks = []; opt.pays = []; opt.bjShown = true; opt.prepaid = true;
+    opt.bj = []; opt.peeks = []; opt.pays = []; opt.picks = []; opt.bjShown = true; opt.prepaid = true;
     let fixed = !!(me.tf && me.tf.fix);
     for (const s of top) {
       if (s.action === 'payLife') continue;
       if (s.action === 'gamble' && fixed) { fixed = false; continue; }
       if (s.action === 'optPay') opt.pays.push(await humanPay(g, me, s));
       if (s.action === 'peek') opt.peeks.push(await humanPeek(g, me, s.n ?? 1));
+      if (s.action === 'pick') opt.picks.push(await humanPick(g, me, s.n ?? 1, s.rest));
       if (s.action === 'gamble' && s.game === 'blackjack') opt.bj.push(await humanBJ(g, me));
     }
     g.busy = false;

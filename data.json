@@ -1757,13 +1757,12 @@
    "artPrompt": "土から顔を出した、双葉の頭をした小さな精霊。両手で朝露のしずくを抱えている。",
    "effects": [
     {
-     "trigger": "start",
+     "trigger": "play",
      "steps": [
       {
-       "action": "buff",
-       "target": "self",
-       "n": 0,
-       "hp": 1
+       "action": "summon",
+       "id": "o_sapling",
+       "n": 1
       }
      ]
     }
@@ -1777,18 +1776,18 @@
    "type": "unit",
    "cost": 4,
    "atk": 2,
-   "hp": 6,
+   "hp": 5,
    "rarity": "C",
    "tags": [],
    "artPrompt": "苔むした大きな古木に、やさしい顔が浮かんでいる。枝には四季の葉が一度に茂っている。",
    "effects": [
     {
-     "trigger": "end",
+     "trigger": "death",
      "steps": [
       {
-       "action": "heal",
-       "target": "allAllies",
-       "n": 1
+       "action": "summon",
+       "id": "o_sapling",
+       "n": 2
       }
      ]
     }
@@ -2338,6 +2337,959 @@
     }
    ],
    "artPrompt": "満月の夜、野外ステージで歌うバンドの後ろ姿。歌声が青い光の波になって客席へ広がり、観客が静かに聴き入っている。人物は後ろ姿かシルエットで、顔は描かない。"
+  },
+  "n_light": {
+   "name": "ネオンのステージライト",
+   "set": "ノクティルカ",
+   "color": "青",
+   "type": "object",
+   "cost": 2,
+   "rarity": "SR",
+   "tags": [
+    "ノクティルカ"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ],
+     "when": {
+      "minParts": 3
+     }
+    }
+   ]
+  },
+  "n_session": {
+   "name": "路地裏のセッション",
+   "set": "ノクティルカ",
+   "color": "青",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [
+    "歌"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      },
+      {
+       "action": "heal",
+       "target": "randomAlly",
+       "n": 2,
+       "when": {
+        "minAllies": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "n_echo": {
+   "name": "残響のメロディ",
+   "set": "ノクティルカ",
+   "color": "青",
+   "type": "art",
+   "cost": 1,
+   "rarity": "R",
+   "tags": [
+    "歌"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "recall",
+       "filter": {
+        "type": "art",
+        "tag": "歌"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "s_notover": {
+   "name": "まだ、終わってないわ",
+   "set": "ソワレ",
+   "color": "黄",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [],
+   "glyph": "star",
+   "quote": "まだ終わってない。勝負は何があるか分からないもの",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1,
+       "when": {
+        "lifeBehind": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "s_fall": {
+   "name": "堕ちるまで、楽しみましょう",
+   "set": "ソワレ",
+   "color": "黄",
+   "type": "art",
+   "cost": 3,
+   "rarity": "SR",
+   "tags": [
+    "賭け"
+   ],
+   "glyph": "coins",
+   "quote": "どちらかが堕ちるまで、楽しみましょう",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "gamble",
+       "game": "blackjack",
+       "drawWinsWith": "s_letizia",
+       "on": {
+        "win": {
+         "steps": [
+          {
+           "action": "damage",
+           "target": "opponent",
+           "n": 5
+          }
+         ]
+        },
+        "lose": {
+         "steps": [
+          {
+           "action": "damage",
+           "target": "me",
+           "n": 5
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "s_raise": {
+   "name": "ここからが、本番よ",
+   "set": "ソワレ",
+   "color": "黄",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [
+    "レイズ"
+   ],
+   "glyph": "coin",
+   "playWhen": {
+    "lifeBehind": true
+   },
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "payLife",
+       "n": 2
+      },
+      {
+       "action": "raise"
+      }
+     ]
+    }
+   ]
+  },
+  "k_cord": {
+   "name": "四色の組紐",
+   "set": "四季ノ環",
+   "color": "緑",
+   "type": "object",
+   "cost": 2,
+   "rarity": "SR",
+   "tags": [
+    "四季ノ環"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "seasonChange",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ],
+     "once": true
+    }
+   ]
+  },
+  "k_tracks": {
+   "name": "四つの足跡",
+   "set": "四季ノ環",
+   "color": "緑",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [
+    "四季ノ環"
+   ],
+   "glyph": "search",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "search",
+       "filter": {
+        "type": "unit",
+        "season": "now"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "k_bloom": {
+   "name": "季節はずれの花",
+   "set": "四季ノ環",
+   "color": "緑",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [
+    "四季ノ環"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "offSeason"
+      }
+     ]
+    }
+   ]
+  },
+  "y_remember": {
+   "name": "ぜんぶ、おぼえてるよ",
+   "set": "夢枕",
+   "color": "紫",
+   "type": "art",
+   "cost": 10,
+   "rarity": "SR",
+   "tags": [
+    "悪夢"
+   ],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "opponent",
+       "count": "grave"
+      }
+     ]
+    }
+   ]
+  },
+  "y_fivemin": {
+   "name": "あと五分だけ……",
+   "set": "夢枕",
+   "color": "紫",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [
+    "良夢"
+   ],
+   "glyph": "star",
+   "target": "enemyUnit",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "freeze",
+       "target": "chosen"
+      },
+      {
+       "action": "freeze",
+       "target": "randomEnemy",
+       "when": {
+        "hasTag": "良夢"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "o_ripple": {
+   "name": "さざなみの精",
+   "set": "",
+   "color": "青",
+   "type": "unit",
+   "cost": 2,
+   "atk": 1,
+   "hp": 3,
+   "rarity": "C",
+   "tags": [],
+   "effects": [
+    {
+     "trigger": "artUse",
+     "steps": [
+      {
+       "action": "buff",
+       "target": "self",
+       "n": 1,
+       "temp": true
+      }
+     ]
+    }
+   ]
+  },
+  "o_wave": {
+   "name": "共鳴の波",
+   "set": "",
+   "color": "青",
+   "type": "art",
+   "cost": 2,
+   "rarity": "C",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1,
+       "when": {
+        "minArts": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "o_reverb": {
+   "name": "蒼い反響",
+   "set": "",
+   "color": "青",
+   "type": "art",
+   "cost": 3,
+   "rarity": "R",
+   "tags": [],
+   "glyph": "burst",
+   "target": "enemyUnit",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "chosen",
+       "count": "arts",
+       "max": 4
+      }
+     ]
+    }
+   ]
+  },
+  "o_lighthouse": {
+   "name": "潮見の灯台",
+   "set": "",
+   "color": "青",
+   "type": "object",
+   "cost": 2,
+   "rarity": "SR",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ],
+     "when": {
+      "maxHand": 3
+     }
+    }
+   ]
+  },
+  "o_cat": {
+   "name": "星見の黒猫",
+   "set": "",
+   "color": "黄",
+   "type": "unit",
+   "cost": 1,
+   "atk": 1,
+   "hp": 2,
+   "rarity": "C",
+   "tags": [],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "peek",
+       "n": 2
+      }
+     ]
+    }
+   ]
+  },
+  "o_tomorrow": {
+   "name": "明日をのぞく",
+   "set": "",
+   "color": "黄",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [],
+   "glyph": "search",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "peek",
+       "n": 3
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "o_crossroad": {
+   "name": "運命の分かれ道",
+   "set": "",
+   "color": "黄",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [],
+   "glyph": "search",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "pick",
+       "n": 2,
+       "rest": "grave"
+      }
+     ]
+    }
+   ]
+  },
+  "o_orrery": {
+   "name": "金の天球儀",
+   "set": "",
+   "color": "黄",
+   "type": "object",
+   "cost": 3,
+   "rarity": "SR",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "topUnit"
+      }
+     ]
+    }
+   ]
+  },
+  "o_shard": {
+   "name": "影のかけら",
+   "set": "",
+   "color": "紫",
+   "type": "unit",
+   "cost": 1,
+   "atk": 1,
+   "hp": 1,
+   "rarity": "C",
+   "tags": [],
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "randomEnemy",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "o_memory": {
+   "name": "遠い記憶",
+   "set": "",
+   "color": "紫",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "payLife",
+       "n": 2
+      },
+      {
+       "action": "recall",
+       "filter": {
+        "type": "unit"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "o_ghost": {
+   "name": "鏡の亡霊",
+   "set": "",
+   "color": "紫",
+   "type": "unit",
+   "cost": 3,
+   "atk": 2,
+   "hp": 3,
+   "rarity": "R",
+   "tags": [],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "buff",
+       "target": "self",
+       "n": 2
+      }
+     ],
+     "when": {
+      "minGraveUnits": 5
+     }
+    }
+   ]
+  },
+  "o_call": {
+   "name": "残影の呼び声",
+   "set": "",
+   "color": "紫",
+   "type": "art",
+   "cost": 4,
+   "rarity": "SR",
+   "tags": [],
+   "glyph": "star",
+   "target": "enemyUnit",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "revive",
+       "maxCost": 3
+      },
+      {
+       "action": "damage",
+       "target": "chosen",
+       "n": 2
+      }
+     ]
+    }
+   ]
+  },
+  "o_seed": {
+   "name": "種まき",
+   "set": "",
+   "color": "緑",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1,
+       "when": {
+        "boardFull": true
+       }
+      },
+      {
+       "action": "summon",
+       "id": "o_sapling",
+       "n": 2,
+       "when": {
+        "boardFull": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "o_awaken": {
+   "name": "大地の目覚め",
+   "set": "",
+   "color": "緑",
+   "type": "art",
+   "cost": 3,
+   "rarity": "SR",
+   "tags": [],
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "ramp"
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "o_sapling": {
+   "name": "芽吹きの若木",
+   "set": "",
+   "color": "緑",
+   "type": "unit",
+   "cost": 0,
+   "atk": 1,
+   "hp": 2,
+   "rarity": "C",
+   "tags": [],
+   "token": true
+  },
+  "o_comet": {
+   "name": "ほうき星のかけら",
+   "set": "",
+   "color": "無",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "tags": [],
+   "glyph": "burst",
+   "target": "enemyUnit",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "chosen",
+       "n": 1
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "o_starchild": {
+   "name": "流れ星の子",
+   "set": "",
+   "color": "無",
+   "type": "unit",
+   "cost": 2,
+   "atk": 2,
+   "hp": 1,
+   "quick": true,
+   "rarity": "C",
+   "tags": [],
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "o_mist": {
+   "name": "狭間の霧",
+   "set": "",
+   "color": "無",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "tags": [],
+   "glyph": "star",
+   "target": "enemyUnit",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "bounce",
+       "target": "chosen"
+      }
+     ]
+    }
+   ]
+  },
+  "o_collapse": {
+   "name": "天球の崩壊",
+   "set": "",
+   "color": "無",
+   "type": "art",
+   "cost": 8,
+   "rarity": "SR",
+   "tags": [],
+   "glyph": "burst",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "destroy",
+       "target": "allUnits"
+      }
+     ]
+    }
+   ]
+  },
+  "d_muryue": {
+   "name": "ミュリュエ",
+   "epithet": "星海の響竜",
+   "set": "",
+   "color": "青",
+   "type": "unit",
+   "cost": 6,
+   "atk": 4,
+   "hp": 5,
+   "rarity": "L",
+   "tags": [
+    "竜"
+   ],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "trigger": "artUse",
+     "steps": [
+      {
+       "action": "buff",
+       "target": "self",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "d_zodia": {
+   "name": "ゾディア",
+   "epithet": "金環の運命竜",
+   "set": "",
+   "color": "黄",
+   "type": "unit",
+   "cost": 5,
+   "atk": 3,
+   "hp": 5,
+   "rarity": "L",
+   "tags": [
+    "竜"
+   ],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "pick",
+       "n": 3,
+       "rest": "top"
+      }
+     ]
+    },
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "peek",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "d_mira": {
+   "name": "ミラ",
+   "epithet": "残影の鏡竜",
+   "set": "",
+   "color": "紫",
+   "type": "unit",
+   "cost": 6,
+   "atk": 4,
+   "hp": 4,
+   "rarity": "L",
+   "tags": [
+    "竜"
+   ],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "reviveAll",
+       "limit": 2,
+       "maxCost": 2,
+       "hp1": true
+      }
+     ]
+    }
+   ]
+  },
+  "d_silva": {
+   "name": "シルヴァ",
+   "epithet": "芽吹きの森竜",
+   "set": "",
+   "color": "緑",
+   "type": "unit",
+   "cost": 6,
+   "atk": 4,
+   "hp": 6,
+   "rarity": "L",
+   "tags": [
+    "竜"
+   ],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "summon",
+       "id": "o_sapling",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "summon",
+       "id": "o_sapling",
+       "n": 1,
+       "when": {
+        "boardFull": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "d_tomori": {
+   "name": "トモリ",
+   "epithet": "灯をいだく竜",
+   "set": "",
+   "color": "無",
+   "type": "unit",
+   "cost": 4,
+   "atk": 3,
+   "hp": 4,
+   "rarity": "L",
+   "tags": [
+    "竜"
+   ],
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "trigger": "ascend",
+     "steps": [
+      {
+       "action": "buff",
+       "target": "self",
+       "n": 1,
+       "hp": 1
+      }
+     ]
+    }
+   ]
   }
  },
  "decks": {
