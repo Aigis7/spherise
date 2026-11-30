@@ -4673,10 +4673,10 @@
    "conds": [
     {
      "type": "units",
-     "n": 3
+     "n": 2
     },
     {
-     "type": "arts",
+     "type": "units",
      "n": 3
     }
    ]
