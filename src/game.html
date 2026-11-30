@@ -284,6 +284,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
+.holdpeek.bottom{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
 @keyframes hpIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}}
 .ccard,.pcard,.drow,.mat .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* 決着の一撃 */
@@ -3800,7 +3801,7 @@ function holdTarget(e) {
   return null;
 }
 function holdEl() { let el = $('#holdpeek'); if (!el) { el = document.createElement('div'); el.id = 'holdpeek'; el.className = 'holdpeek'; el.hidden = true; el.setAttribute('role', 'status'); document.body.appendChild(el); } return el; }
-function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${detailHTML(inst)}</div>`; el.hidden = false; HOLD.shown = true; hidePeek(); }
+function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
 function hideHold() { clearTimeout(HOLD.t); HOLD.t = null; const was = HOLD.shown; HOLD.shown = false; HOLD.id = null; const el = $('#holdpeek'); if (el) el.hidden = true; return was; }
 document.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
