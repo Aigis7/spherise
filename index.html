@@ -361,10 +361,10 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .st-card.full .card{filter:grayscale(.6) brightness(.6)}
 .st-card .own b{color:#ffd27a;font-family:var(--f-mono)}
 /* プレミアム・シークレット */
-.plate.prem{background:linear-gradient(110deg,#5a3a08,#c8902a 20%,#fff3c4 32%,#e8b84a 44%,#7a5410 60%,#e8b84a 80%,#fff3c4 90%,#c8902a);background-size:300% 100%;animation:premShine 3.2s linear infinite;box-shadow:0 0 10px rgb(255 210 122 / .7),inset 0 0 0 1px #fff3c4;color:#2a1a00}
-.plate.prem .name,.plate.prem .epi,.plate.prem .kind,.plate.prem .text{color:#2a1a00;text-shadow:0 1px 0 rgb(255 255 255 / .4)}
-@keyframes premShine{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){.plate.prem{animation:none}}
+.plate.prem{box-shadow:0 0 10px rgb(255 210 122 / .55),inset 0 0 0 1px rgb(255 226 150 / .8)}
+.plate.prem .name,.plate.prem .epi,.plate.prem .kind,.plate.prem .text{background:linear-gradient(100deg,#b8862a,#ffe9a8 25%,#fff8dc 35%,#e8b84a 50%,#a8761a 65%,#ffe9a8 85%,#e8b84a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:premShine 3s linear infinite;text-shadow:none;filter:drop-shadow(0 0 3px rgb(255 200 90 / .5))}
+@keyframes premShine{to{background-position:-250% 0}}
+@media (prefers-reduced-motion:reduce){.plate.prem .name,.plate.prem .epi,.plate.prem .kind,.plate.prem .text{animation:none}}
 .card.secret{position:relative;box-shadow:0 0 0 2px #fff,0 0 16px #ff8ad8,0 0 30px #8ad8ff;animation:pkGlow 1.4s ease-in-out infinite alternate}
 .sec-tag{position:absolute;top:auto;bottom:-7px;left:50%;transform:translateX(-50%);font-size:.55rem;font-weight:700;letter-spacing:.14em;padding:1px 8px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#ff6ad5,#8a7dff,#5ad8ff);z-index:2}
 .pk-pre{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-style:normal;font-size:.55rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#ffd27a;color:#2a1a00;white-space:nowrap;z-index:2}
