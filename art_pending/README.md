@@ -4,3 +4,4 @@
 ファイル名はカードの id。
 
 - OK：n_anthem, n_setlist, n_session, n_echo, s_notover, s_fall, s_raise, k_cord, k_tracks, k_bloom, y_fivemin, y_remember, o_ripple, o_reverb, o_lighthouse, o_cat, o_tomorrow, o_crossroad, o_orrery, o_wave, o_ghost, o_call, o_seed, o_awaken, o_collapse, o_sapling, o_starchild, o_shard, o_memory, o_comet, o_mist, d_muryue, d_silva, d_tomori, d_zodia
+- 保留：d_mira_v1（ミラ。横向き。作り直すか相談中）
