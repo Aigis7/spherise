@@ -520,46 +520,78 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .tutbub .btn{flex:none;pointer-events:auto}
 .pkfx-pack{display:none}
 /* ガチャ：スフィアからカードが飛び出す */
-.pkx{position:fixed;left:50%;top:42%;width:0;height:0;pointer-events:none;z-index:1}
-.pkx-orb{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 5%,#dfe8ff 12%,#8aa8ff 40%,#2a2a7a 72%,#0e0c24);box-shadow:0 0 40px rgb(140 170 255 / .6),inset 0 -14px 30px rgb(0 0 0 / .45);animation:pkxIn .5s cubic-bezier(.2,1.3,.4,1) both;transition:box-shadow .4s,filter .4s}
-.pkx-ring{position:absolute;inset:-16%;border-radius:50%;border:2px solid rgb(200 215 255 / .55);transform:rotateX(72deg)}
-.pkx-ring.b{inset:-28%;border-color:rgb(200 215 255 / .3);transform:rotateX(72deg) rotateY(30deg)}
-.pkx-core{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#fff,transparent 70%);opacity:.3}
-.pkx-rays{position:absolute;left:-220px;top:-220px;width:440px;height:440px;border-radius:50%;background:repeating-conic-gradient(rgb(255 255 255 / .16) 0 6deg,transparent 6deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
-@keyframes pkxIn{from{transform:scale(.2);opacity:0}}
-.pkfx.charge .pkx-orb{animation:pkxCharge .16s linear infinite}
-.pkfx.charge .pkx-core{opacity:.9;animation:pkxPulse .5s ease-in-out infinite alternate}
-.pkfx.charge .pkx-rays{opacity:1;animation:pkSpin 4s linear infinite}
-@keyframes pkxCharge{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}}
-@keyframes pkxPulse{to{transform:scale(1.35)}}
-.pkfx.t1 .pkx-orb{box-shadow:0 0 50px #cfe0f0,0 0 90px rgb(200 220 255 / .5)}
-.pkfx.t2 .pkx-orb{background:radial-gradient(circle at 34% 28%,#fff 0 5%,#fff3c4 14%,#ffd27a 40%,#a8761a 72%,#2a1a00);box-shadow:0 0 60px #ffd27a,0 0 120px rgb(255 200 90 / .6)}
-.pkfx.t2 .pkx-ring{border-color:#ffe7a6}
-.pkfx.t3 .pkx-orb,.pkfx.t4 .pkx-orb{background:conic-gradient(from 0deg,#ff6ad5,#ffd27a,#7dffb0,#5ad8ff,#8a7dff,#ff6ad5);box-shadow:0 0 70px #ff8ad8,0 0 140px #8ad8ff;filter:saturate(1.3)}
-.pkfx.t3 .pkx-ring,.pkfx.t4 .pkx-ring{border-color:#fff}
-.pkfx.t2 .pkx-rays{background:repeating-conic-gradient(rgb(255 210 122 / .3) 0 6deg,transparent 6deg 18deg)}
-.pkfx.t3 .pkx-rays,.pkfx.t4 .pkx-rays{background:repeating-conic-gradient(rgb(255 138 216 / .3) 0 6deg,rgb(138 216 255 / .3) 6deg 12deg,transparent 12deg 18deg)}
-.pkfx.burst .pkx-orb{animation:pkxBurst .35s ease-out forwards}
-.pkfx.burst .pkx-rays{animation:pkxBurst .5s ease-out forwards}
-@keyframes pkxBurst{to{transform:scale(3);opacity:0;filter:brightness(3)}}
+.pk-back{background:radial-gradient(circle at 50% 46%,rgb(255 255 255 / .5) 0 2%,transparent 3%),radial-gradient(circle at 44% 40%,#4a4f8a 0 10%,#0b0c1c 22%,transparent 23%),radial-gradient(circle at 50% 46%,transparent 27%,rgb(232 200 121 / .55) 27.5% 28.5%,transparent 29%),repeating-linear-gradient(45deg,rgb(232 200 121 / .05) 0 1px,transparent 1px 8px),linear-gradient(165deg,#1b1840,#0a0918);border:1px solid rgb(232 200 121 / .7);box-shadow:inset 0 0 0 3px #0a0918,inset 0 0 0 4px rgb(232 200 121 / .35),0 6px 14px rgb(0 0 0 / .55)}
+.pk-c.r-R .pk-back{border-color:#dfe8ff;box-shadow:inset 0 0 0 3px #0a0918,inset 0 0 0 4px rgb(200 214 255 / .4),0 0 12px rgb(200 214 255 / .5)}
+.pk-c.r-SR .pk-back{border-color:#ffe2a0;box-shadow:inset 0 0 0 3px #0a0918,inset 0 0 0 4px rgb(242 198 109 / .6),0 0 18px rgb(242 198 109 / .7)}
+.pk-c.r-L .pk-back,.pk-c.r-SEC .pk-back{border-color:#fff;box-shadow:inset 0 0 0 3px #0a0918,inset 0 0 0 4px rgb(255 255 255 / .5),0 0 20px #d79cff;animation:pkxBackHue 2.4s linear infinite}
+@keyframes pkxBackHue{to{filter:hue-rotate(360deg)}}
+.pk-c.prem .pk-back{outline:1px solid #ffd27a;outline-offset:3px}
+.pkfx-bg{background:radial-gradient(ellipse at 50% 42%,#1d1840,#07060f 65%),#07060f}
+.pkfx-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 64% 72%,#fff5,transparent),radial-gradient(1px 1px at 28% 82%,#fff6,transparent),radial-gradient(1px 1px at 88% 56%,#fff5,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff4,transparent),radial-gradient(1px 1px at 8% 60%,#fff5,transparent);opacity:.8}
+.pkx{position:fixed;left:50%;top:42%;width:0;height:0;pointer-events:none;z-index:1;--tc:#8fa6e8}
+.pkfx.t2 .pkx{--tc:#f2c66d}
+.pkfx.t3 .pkx,.pkfx.t4 .pkx{--tc:#d79cff}
+.pkx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pkx-halo{position:absolute;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--tc),transparent 62%);opacity:.3;transition:background-color .6s,opacity .6s,transform 1.2s ease-in}
+.pkx-orb{position:absolute;left:-84px;top:-84px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3f7a,#05060b 78%);box-shadow:0 0 0 1.5px rgb(232 200 121 / .55),0 0 30px rgb(0 0 0 / .6);animation:pkxIn .7s cubic-bezier(.2,1.1,.3,1) both,pkxFloat 4s ease-in-out .7s infinite;transition:transform 1.2s ease-in,box-shadow .6s}
+.pkx-tint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 55%,var(--tc),transparent 70%);opacity:.35;mix-blend-mode:screen;transition:opacity .6s}
+.pkx-core{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#fff,var(--tc) 40%,transparent 72%);opacity:.25;transition:opacity .8s,transform 1.2s ease-in}
+.pkx-gloss{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgb(255 255 255 / .5),transparent 26%),radial-gradient(circle at 50% 50%,transparent 55%,rgb(0 0 0 / .5) 100%);box-shadow:inset -14px -18px 40px rgb(0 0 0 / .55),inset 8px 8px 24px rgb(255 255 255 / .12)}
+.pkx-ring{position:absolute;inset:-18%;border-radius:50%;border:1px solid rgb(232 200 121 / .55);box-shadow:0 0 12px rgb(232 200 121 / .25);transform:rotateX(74deg) rotateZ(-18deg)}
+.pkx-ring.b{inset:-34%;border-color:rgb(232 200 121 / .22);transform:rotateX(74deg) rotateZ(14deg)}
+.pkx-ring::after{content:"";position:absolute;left:50%;top:-3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ffe7a6;box-shadow:0 0 8px #ffe7a6}
+.pkx-wave{position:absolute;left:-84px;top:-84px;width:168px;height:168px;border-radius:50%;border:2px solid #fff;opacity:0}
+.pkx-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+@keyframes pkxIn{from{transform:scale(.3);opacity:0;filter:blur(8px)}}
+@keyframes pkxFloat{50%{translate:0 -6px}}
+@keyframes pkxSpinR{to{rotate:360deg}}
+.pkx-ring{animation:pkxSpinR 14s linear infinite}
+.pkx-ring.b{animation-duration:22s;animation-direction:reverse}
+.pkfx.charge .pkx-orb{transform:scale(1.1);box-shadow:0 0 0 1.5px rgb(232 200 121 / .8),0 0 50px var(--tc)}
+.pkfx.charge .pkx-halo{opacity:.4;transform:scale(1.15)}
+.pkfx.charge .pkx-core{opacity:.9;transform:scale(1.5)}
+.pkfx.charge .pkx-tint{opacity:.7}
+.pkfx.charge .pkx-ring{animation-duration:3s}
+.pkfx.charge .pkx-ring.b{animation-duration:5s}
+.pkfx.t3 .pkx-halo,.pkfx.t4 .pkx-halo,.pkfx.t3 .pkx-tint,.pkfx.t4 .pkx-tint,.pkfx.t3 .pkx-core,.pkfx.t4 .pkx-core{animation:pkxHue 2.4s linear infinite}
+@keyframes pkxHue{to{filter:hue-rotate(360deg)}}
+.pkfx.t3 .pkx-halo,.pkfx.t4 .pkx-halo{opacity:.55}
+.pkfx.burst .pkx-orb{animation:pkxPop .35s ease-in forwards}
+.pkfx.burst .pkx-halo{animation:pkxFade .6s ease-out forwards}
+.pkfx.burst .pkx-wave{animation:pkxWave .7s cubic-bezier(.1,.6,.3,1) forwards}
+.pkfx.burst .pkx-flash{animation:pkxFlash .55s ease-out}
+@keyframes pkxPop{to{transform:scale(1.6);opacity:0;filter:brightness(2.5)}}
+@keyframes pkxFade{to{opacity:0;transform:scale(2.2)}}
+@keyframes pkxWave{0%{opacity:.9;transform:scale(.6);border-width:6px}100%{opacity:0;transform:scale(5);border-width:1px}}
+@keyframes pkxFlash{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
 .pkfx-cards{opacity:0;pointer-events:none}
 .pkfx.deal .pkfx-cards{opacity:1;transform:none;pointer-events:auto;transition:none}
 .pkfx:not(.deal) .pkfx-bar{visibility:hidden}
-.pkx-skip{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:5;font:inherit;font-size:.82rem;font-weight:700;padding:6px 14px;border-radius:999px;color:#e5e0ff;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .3);cursor:pointer}
+.pkx-skip{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6;font:inherit;font-size:.78rem;letter-spacing:.1em;padding:6px 14px;border-radius:999px;color:#e8dcc0;background:rgb(10 8 24 / .5);border:1px solid rgb(232 200 121 / .45);cursor:pointer}
 .pkx-skip:focus-visible{outline:2px solid #ffd27a}
-/* シークレット */
-.pkx-sec{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0;background:#000;transition:opacity .4s}
+/* シークレット：暗転→通常イラストの影→SECRET→光ってシークレットの絵 */
+.pkx-sec{position:fixed;inset:0;z-index:3;display:grid;place-items:center;align-content:center;gap:22px;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#140c24,#000 70%);transition:opacity .5s}
 .pkfx.sec1 .pkx-sec,.pkfx.sec2 .pkx-sec,.pkfx.sec3 .pkx-sec{opacity:1}
-.pkfx.burst .pkx-sec{opacity:0;transition:opacity .5s}
-.pkx-sec-rays{position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(#ff6ad5 0 8deg,#ffd27a 8deg 16deg,#7dffb0 16deg 24deg,#5ad8ff 24deg 32deg,#8a7dff 32deg 40deg);opacity:0;animation:pkSpin 6s linear infinite;-webkit-mask:radial-gradient(circle,#000,transparent 60%);mask:radial-gradient(circle,#000,transparent 60%)}
-.pkfx.sec1 .pkx-sec-rays{opacity:.28;transition:opacity .6s}
-.pkx-sil{position:relative;width:min(60vw,260px);aspect-ratio:1;border-radius:50%;background-size:cover;background-position:center 20%;filter:brightness(0);opacity:0;transform:scale(.8);transition:opacity .6s,transform .8s cubic-bezier(.2,1.2,.4,1),filter .25s;box-shadow:0 0 0 3px #fff,0 0 40px #ff8ad8,0 0 80px #8ad8ff}
+.pkfx.burst .pkx-sec{opacity:0;transition:opacity .4s}
+.pkx-stage{position:relative;width:min(62vw,250px);aspect-ratio:5/7;display:grid;place-items:end center}
+.pkx-sil{position:absolute;inset:-10% -20% 0;background:center bottom/contain no-repeat;filter:brightness(0) drop-shadow(0 0 1px #fff) drop-shadow(0 0 14px #c9a0ff);opacity:0;transform:translateY(12px);transition:opacity .8s,transform 1.2s ease-out}
+.pkx-sil.flat{inset:0;background-size:cover;border-radius:10px;filter:brightness(.06) drop-shadow(0 0 14px #c9a0ff)}
 .pkfx.sec2 .pkx-sil{opacity:1;transform:none}
-.pkfx.sec3 .pkx-sil{filter:none}
-.pkx-sec b{position:absolute;bottom:22%;font-family:var(--f-logo,serif);font-size:clamp(2rem,9vw,3.4rem);letter-spacing:.3em;margin-left:.3em;color:#fff;opacity:0;transform:scale(1.6);transition:opacity .4s,transform .5s cubic-bezier(.2,1.3,.4,1);text-shadow:0 0 18px #ff6ad5,0 0 36px #5ad8ff}
-.pkfx.sec1 .pkx-sec b{opacity:1;transform:none}
-.pkfx.skipped .pkx-sec,.pkfx.skipped .pkx{display:none}
-@media (prefers-reduced-motion:reduce){.pkx-orb,.pkx-rays,.pkx-sec-rays,.pkx-core{animation:none !important}}
+.pkfx.sec3 .pkx-sil{opacity:0;transition:opacity .2s}
+.pkx-art{position:absolute;inset:0;border-radius:10px;background:center 20%/cover no-repeat;opacity:0;transform:scale(.92);box-shadow:0 0 0 1.5px #e8c879,0 0 40px rgb(201 160 255 / .7);overflow:hidden;transition:opacity .4s .15s,transform .8s cubic-bezier(.2,1.2,.4,1) .15s}
+.pkx-art::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255 / .55) 50%,transparent 60%);transform:translateX(-60%)}
+.pkfx.sec3 .pkx-art{opacity:1;transform:none}
+.pkfx.sec3 .pkx-art::after{animation:pkxSheen 1s ease-out .5s forwards}
+@keyframes pkxSheen{to{transform:translateX(60%)}}
+.pkx-sflash{position:fixed;inset:0;background:#fff;opacity:0}
+.pkfx.sec3 .pkx-sflash{animation:pkxFlash .6s ease-out}
+.pkx-word{display:flex;align-items:center;gap:14px;font-family:var(--f-logo,serif);font-weight:700;font-size:clamp(1.4rem,6vw,2.2rem);letter-spacing:.6em;margin-left:.6em;color:transparent;background:linear-gradient(180deg,#fff6d8,#e8c879 55%,#a8823a);-webkit-background-clip:text;background-clip:text;opacity:0;transition:opacity .8s,letter-spacing 1.6s cubic-bezier(.2,.8,.3,1)}
+.pkx-word::before,.pkx-word::after{content:"";width:0;height:1px;background:linear-gradient(90deg,transparent,#e8c879);transition:width 1.2s .2s}
+.pkx-word::after{background:linear-gradient(270deg,transparent,#e8c879)}
+.pkfx.sec2 .pkx-word,.pkfx.sec3 .pkx-word{opacity:1;letter-spacing:.32em;margin-left:.32em}
+.pkfx.sec2 .pkx-word::before,.pkfx.sec2 .pkx-word::after,.pkfx.sec3 .pkx-word::before,.pkfx.sec3 .pkx-word::after{width:clamp(30px,12vw,70px)}
+.pkfx.skipped .pkx-sec,.pkfx.skipped .pkx,.pkfx.skipped .pkx-canvas,.pkfx.skipped .pkx-flash{display:none}
+@media (prefers-reduced-motion:reduce){.pkx-orb,.pkx-ring,.pkx-halo,.pkx-tint,.pkx-core,.pkx-art::after{animation:none !important}.pkx-flash,.pkx-sflash{display:none}}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
@@ -5513,9 +5545,15 @@ function playPackOpen(res, n) {
   const secret = all.find(x => x.secret);
   const el = document.createElement('div'); el.id = 'pkfx'; el.className = 'pkfx' + (many ? ' many' : '');
   const secImg = secret ? imageUrl(C[secret.id] || STORE.cards[secret.id]) : null;
+  /* シークレットの影：もとのカードの切り抜き（sil：透明PNG）。なければ、もとの絵を暗くして使う */
+  const secBase = secret ? STORE.cards[baseOf(secret.id)] : null;
+  const silCut = secBase && secBase.sil ? (/[\/.]/.test(secBase.sil) ? secBase.sil : '/_blob/' + secBase.sil) : null;
+  const silImg = silCut || (secBase ? imageUrl(secBase) : null);
   el.innerHTML = `<div class="pkfx-bg"></div>
-    <div class="pkx" aria-hidden="true"><div class="pkx-rays"></div><div class="pkx-orb"><i class="pkx-ring a"></i><i class="pkx-ring b"></i><span class="pkx-core"></span></div></div>
-    ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-sec-rays"></div>${secImg ? `<div class="pkx-sil" style="background-image:url(${secImg})"></div>` : ''}<b>SECRET</b></div>` : ''}
+    <canvas class="pkx-canvas" aria-hidden="true"></canvas>
+    <div class="pkx" aria-hidden="true"><div class="pkx-halo"></div><div class="pkx-wave"></div><div class="pkx-orb"><span class="pkx-tint"></span><span class="pkx-core"></span><span class="pkx-gloss"></span><i class="pkx-ring a"></i><i class="pkx-ring b"></i></div></div>
+    <div class="pkx-flash" aria-hidden="true"></div>
+    ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-stage">${silImg ? `<div class="pkx-sil${silCut ? '' : ' flat'}" style="background-image:url(${silImg})"></div>` : ''}${secImg ? `<div class="pkx-art" style="background-image:url(${secImg})"></div>` : ''}</div><div class="pkx-word">SECRET</div><div class="pkx-sflash"></div></div>` : ''}
     <button type="button" class="pkx-skip">スキップ</button>
     <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
     <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップか、なぞってめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
@@ -5524,21 +5562,40 @@ function playPackOpen(res, n) {
   const cards = [...el.querySelectorAll('.pk-c')];
   let dealt = false, finished = false;
   /* 1. スフィアが現れて、力をためる。いちばんいいカードで光り方とためる長さが変わる */
-  const charge = [700, 800, 1200, 1600, 1600][tier];
+  const charge = [1000, 1100, 1500, 1900, 1900][tier];
   sfxSafe('play');
-  at(500, () => el.classList.add('charge'));
+  at(500, () => { el.classList.add('charge'); particles(charge); });
   at(500 + charge * .55, () => { el.classList.add('t' + tier); if (tier >= 2) sfxSafe('lv'); });
   let t = 500 + charge;
   /* 2. シークレットの特別演出 */
   if (secret) {
     at(t, () => { el.classList.add('sec1'); sfxSafe('lv'); });
-    at(t + 700, () => el.classList.add('sec2'));
-    at(t + 1500, () => { el.classList.add('sec3'); sfxSafe('lv'); });
-    t += 2300;
+    at(t + 600, () => el.classList.add('sec2'));
+    at(t + 2200, () => { el.classList.add('sec3'); sfxSafe('lv'); });
+    t += 3600;
   }
   /* 3. はじけて、カードが飛び出す */
   at(t, () => { el.classList.add('burst'); sfxSafe('lv'); });
   at(t + 250, () => deal(false));
+  /* ためる時の光の粒：まわりからスフィアへ吸いこまれる */
+  function particles(ms) {
+    const cv = el.querySelector('.pkx-canvas'); if (!cv || fast) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, g = cv.getContext('2d');
+    const cx = W / 2, cy = H * .42, ps = [], t0 = performance.now(), cols = [['#c8d6ff', '#ffffff'], ['#c8d6ff', '#ffffff'], ['#ffe7a6', '#f2c66d']];
+    const add = () => { const a = Math.random() * Math.PI * 2, r = (140 + Math.random() * 160) * dpr; ps.push({ a, r, v: (1.2 + Math.random() * 1.8) * dpr, s: (.5 + Math.random() * 1.1) * dpr, h: Math.random() * 360 }); };
+    const step = now => {
+      if (!el.isConnected || el.classList.contains('burst') || el.classList.contains('sec1')) { g.clearRect(0, 0, W, H); return; }
+      const k = Math.min(1, (now - t0) / ms); for (let i = 0; i < 1 + k * 3; i++) add();
+      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      const tc = el.classList.contains('t' + tier) ? tier : Math.min(tier, 1);
+      for (let i = ps.length - 1; i >= 0; i--) { const p = ps[i]; p.r -= p.v * (1 + k * 2); p.a += .012; if (p.r < 30 * dpr) { ps.splice(i, 1); continue; }
+        const x = cx + Math.cos(p.a) * p.r, y = cy + Math.sin(p.a) * p.r, al = Math.min(1, (300 * dpr - p.r) / (80 * dpr));
+        g.fillStyle = tc >= 3 ? `hsla(${(p.h + now / 6) % 360},90%,75%,${al})` : (cols[tc] || cols[0])[i % 2]; g.globalAlpha = tc >= 3 ? 1 : al;
+        g.beginPath(); g.arc(x, y, p.s, 0, 7); g.fill(); }
+      g.globalAlpha = 1; requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function deal(instant) {
     if (dealt) return; dealt = true;
     el.classList.add('deal', 'burst');
