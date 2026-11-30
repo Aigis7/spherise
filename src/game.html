@@ -342,6 +342,14 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .pkfx-sum{margin:0;font-size:.86rem}
 .pkfx-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.pk-c{width:84px;height:118px}.pkfx.many .pk-c{width:52px;height:72px}}
+/* ストア */
+.hnav button span{white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:420px){.hnav button span{font-size:.62rem}}
+.st-sec{display:grid;gap:8px;margin-top:18px}
+.st-sec h3{margin:0}
+.st-sub{margin:10px 0 0;font-size:.9rem;color:#d8d3f2}
+.st-card.full .card{filter:grayscale(.6) brightness(.6)}
+.st-card .own b{color:#ffd27a;font-family:var(--f-mono)}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
@@ -819,7 +827,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .horb .sph{position:relative;left:auto;top:auto;transform:none;width:min(62vw,260px,30dvh)}
 .horb .sph:focus-visible{outline:2px solid #ffd27a;outline-offset:6px}
 .hlabel{font-size:.66rem!important;letter-spacing:.3em;color:#e8c879!important;font-weight:700}
-.hnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:16px;background:linear-gradient(180deg,rgb(20 26 46 / .75),rgb(7 8 14 / .85));border:1px solid rgb(232 200 121 / .3);backdrop-filter:blur(6px)}
+.hnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:16px;background:linear-gradient(180deg,rgb(20 26 46 / .75),rgb(7 8 14 / .85));border:1px solid rgb(232 200 121 / .3);backdrop-filter:blur(6px)}
 .hnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:10px;font-size:.72rem;font-weight:700;color:#e3e6f0}
 .hnav button svg{width:34px;height:auto;fill:#f3d995}
 .hnav button:hover,.hnav button:focus-visible{background:rgb(255 255 255 / .08);outline:none}
@@ -1189,6 +1197,9 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
   </section>
 
   <!-- 設定 -->
+  <!-- ストア -->
+  <section id="view-store" class="scene" hidden><div id="store"></div></section>
+
   <section id="view-settings" class="scene" hidden><div id="settings"></div></section>
 
   <!-- 対戦 -->
@@ -4048,7 +4059,7 @@ $('#btnSim').addEventListener('click', async () => {
 
 /* ================= 7. タブ ================= */
 let activeTab = 'title';
-const VIEWS = ['title', 'home', 'battle', 'builder', 'collection', 'packs', 'settings', 'game', 'cards', 'decks', 'fields', 'data'];
+const VIEWS = ['title', 'home', 'battle', 'builder', 'collection', 'packs', 'store', 'settings', 'game', 'cards', 'decks', 'fields', 'data'];
 const TOOLS = ['cards', 'decks', 'fields', 'data'];
 
 /* スマホの対戦画面：見えている高さにぴったり合わせる（アプリの中で開いた時も） */
@@ -4100,6 +4111,7 @@ function setTab(t) {
   if (t === 'collection') renderCollection();
   if (t === 'settings') renderSettings();
   if (t === 'packs') renderPacks();
+  if (t === 'store') renderStore();
   if (t === 'game' && pendingMulligan) { const r = pendingMulligan; pendingMulligan = null; r(); }
   if (TOOLS.includes(t)) { try { localStorage.setItem('ryoiki-tool', t); } catch (e) { } renderBanner(); }
   window.scrollTo(0, 0);
@@ -4816,6 +4828,7 @@ function afterPlayerChange() {
   if (activeTab === 'collection') renderCollection();
   if (activeTab === 'settings') renderSettings();
   if (activeTab === 'packs') renderPacks();
+  if (activeTab === 'store') renderStore();
 }
 const playerStore = () => PLAYER.mode === 'db' ? 'このページの保存先（あなた専用）' : 'このブラウザの中だけ';
 
@@ -4842,7 +4855,7 @@ $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab(
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
 function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if (['cards', 'decks', 'fields', 'data'].includes(t)) return t; } catch (e) { } return 'cards'; }
-const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !c.token && ownedCount(id) > 0).length;
+const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && ownedCount(id) > 0).length;
 function homeDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ' }));
   const st = starterEntries().map(([id, d]) => ({ id, d, kind: 'スターター' }));
@@ -4908,7 +4921,7 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
   addEventListener('resize', () => { if (activeTab === 'builder' && !BUILD) layoutCar(bIdx(), 0); });
 })();
 function renderHome() {
-  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.keys(STORE.cards).length}種類</span>`;
+  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c)).length}種類</span>`;
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
   { let s = null; try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { }
@@ -4929,6 +4942,7 @@ function renderHome() {
     <button type="button" data-go="builder">${g('cards')}<span>デッキ</span></button>
     <button type="button" data-go="collection">${g('star')}<span>コレクション</span></button>
     <button type="button" data-go="packs">${g('burst')}<span>パック</span></button>
+    <button type="button" data-go="store">${g('coins')}<span>ストア</span></button>
     <button type="button" data-go="settings">${g('gear')}<span>設定</span></button>`;
 }
 
@@ -5083,8 +5097,9 @@ $('#builder').addEventListener('input', e => { if (e.target.id === 'bfQ') { BF.q
 const CF = { set: '', type: '', rar: '', own: '', q: '' };
 function renderCollection() {
   const all = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token);
+  const nDeckable = all.filter(([, c]) => !noDeck(c)).length;
   const list = all.filter(([id, c]) => !c.token && qMatch(c, CF.q) && (!CF.set || c.set === CF.set) && (!CF.type || c.type === CF.type) && (!CF.rar || (c.rarity || 'C') === CF.rar) && (!CF.own || (CF.own === 'yes' ? ownedCount(id) > 0 : ownedCount(id) === 0)));
-  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${all.length}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
+  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
     <div class="bfilters" style="margin:12px 0">
       <input type="search" id="cfQ" value="${esc(CF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
       <select id="cfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === CF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -5217,6 +5232,56 @@ function openCraft(id, isField) {
   $('#craftNo').onclick = closeModal;
   $('#craftOk').onclick = async () => { if (!can) return; PLAYER.shards -= cost; if (isField) PLAYER.owned['field:' + id] = 1; else PLAYER.owned[id] = own + 1; try { await saveProfile(); } catch (e) { } closeModal(); sfxSafe('lv'); afterPlayerChange(); };
 }
+
+
+/* ================= ストア ================= */
+/* はじめてのプレゼント：好きなテーマのスターター1つ（カード一式と領域）を1回だけ無料でもらえる */
+const GIFT_THEMES = ['soiree', 'noctiluca', 'yumemakura', 'shiki'];
+const giftTaken = () => (PLAYER.owned || {})['gift:starter'] || null;
+async function takeGift(id) {
+  const d = STORE.decks[id]; if (!d || giftTaken()) return;
+  for (const x of d.list || []) { const c = STORE.cards[x.id]; if (!c || noDeck(c)) continue; PLAYER.owned[x.id] = Math.min(3, Math.max(PLAYER.owned[x.id] || 0, x.n)); }
+  if (d.field) PLAYER.owned['field:' + d.field] = 1;
+  PLAYER.owned['gift:starter'] = id;
+  try { await saveProfile(); } catch (e) { }
+  $('#selMe').value = id;
+  afterPlayerChange();
+}
+const SF = { set: '', rar: '', q: '' };
+function renderStore() {
+  const box = $('#store'); if (!box) return;
+  const gift = giftTaken();
+  const tiles = GIFT_THEMES.filter(id => STORE.decks[id]).map(id => deckTileHTML(id, STORE.decks[id], 'スターター', gift === id, 'data-gift')).join('');
+  const giftHTML = gift
+    ? `<p class="note">受け取りずみ：「${esc((STORE.decks[gift] || {}).name || gift)}」のデッキ。</p>`
+    : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。カード一式（40枚ぶん）と、そのテーマの領域がもらえる。あとから変えられないので、よく選んで。</p><div class="tiles">${tiles}</div>`;
+  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
+  const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
+  box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
+    <section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>
+    <section class="st-sec"><h3>かけらで交換</h3>
+      <p class="note" style="margin:0 0 8px">かけらは、パックで4枚目以上のカードや2つ目の領域が出ると手に入る。カードをタップすると交換できる。長押しで説明。</p>
+      <h4 class="st-sub">領域（かけら${PACK.craft.L}）</h4>
+      <div class="bfields">${fields.map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-sfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : `<span class="fc-lock">かけら${PACK.craft.L}</span>`}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
+      <h4 class="st-sub">カード</h4>
+      <div class="bfilters" style="margin:6px 0 10px">
+        <input type="search" id="sfQ" value="${esc(SF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
+        <select id="sfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === SF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        <select id="sfRar" aria-label="レア度"><option value="">すべてのレア度</option>${RORDER.map(r => `<option value="${r}"${r === SF.rar ? ' selected' : ''}>${RNAME[r]}（かけら${PACK.craft[r]}）</option>`).join('')}</select>
+      </div>
+      <div class="cgrid">${items.map(([id, c]) => { const o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0), cost = craftCost(id, false), full = o >= 3; return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(id)}" data-scraft="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `かけら <b>${cost}</b>・持っている${o}枚`}</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
+    </section>`;
+}
+$('#store').addEventListener('click', e => {
+  const t = e.target.closest('[data-gift]');
+  if (t) { if (giftTaken()) return; const id = t.dataset.gift, d = STORE.decks[id];
+    openModal(`<h3>「${esc(d.name || id)}」をもらう？</h3><p>このテーマのカード一式と、領域「${esc((STORE.fields[d.field] || {}).name || '')}」がもらえる。プレゼントは1回だけで、あとから変えられない。</p><div class="row"><button class="btn primary" type="button" id="giftOk">もらう</button><button class="btn" type="button" id="giftNo">やめる</button></div>`);
+    $('#giftNo').onclick = closeModal; $('#giftOk').onclick = async () => { closeModal(); await takeGift(id); sfxSafe('lv'); }; return; }
+  const f = e.target.closest('[data-sfield]'); if (f) { if (!fieldOwned(f.dataset.sfield)) openCraft(f.dataset.sfield, true); return; }
+  const c = e.target.closest('[data-scraft]'); if (c) openCraft(c.dataset.scraft, false);
+});
+$('#store').addEventListener('change', e => { const m = { sfSet: 'set', sfRar: 'rar' }[e.target.id]; if (m) { SF[m] = e.target.value; renderStore(); } });
+$('#store').addEventListener('input', e => { if (e.target.id === 'sfQ') { SF.q = e.target.value; keepFocus('sfQ', renderStore); } });
 
 /* ================= 20. 設定 ================= */
 function renderSettings() {
