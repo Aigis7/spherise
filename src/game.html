@@ -5642,9 +5642,9 @@ function playPackOpen(res, n) {
     const r = c.getBoundingClientRect(), dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * .45 - (r.top + r.height / 2);
     const s = Math.min(innerWidth * .66 / r.width, innerHeight * .58 / r.height), up = `translate(${dx}px,${dy}px) scale(${s})`;
     c.classList.add('zoom');
-    timers.push(setTimeout(() => { el.classList.add('zooming'); c.animate([{ transform: 'none' }, { transform: up }], { duration: 550, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }); }, 350));
-    timers.push(setTimeout(() => { c.classList.add('morph'); sfxSafe('lv'); c.animate([{ transform: up }, { transform: up + ' scale(1.06)', offset: .25 }, { transform: up }], { duration: 700, easing: 'ease-out', fill: 'forwards' }); }, 1500));
-    timers.push(setTimeout(() => { el.classList.remove('zooming'); const a = c.animate([{ transform: up }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); a.onfinish = () => { c.getAnimations().forEach(x => x.cancel()); c.classList.remove('zoom'); }; }, 3400));
+    el.classList.add('zooming'); c.animate([{ transform: 'none' }, { transform: up }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+    timers.push(setTimeout(() => { c.classList.add('morph'); sfxSafe('lv'); c.animate([{ transform: up }, { transform: up + ' scale(1.06)', offset: .25 }, { transform: up }], { duration: 700, easing: 'ease-out', fill: 'forwards' }); }, 1300));
+    timers.push(setTimeout(() => { el.classList.remove('zooming'); const a = c.animate([{ transform: up }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); a.onfinish = () => { c.getAnimations().forEach(x => x.cancel()); c.classList.remove('zoom'); }; }, 3200));
   };
   const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.secret) morph(c); if (!finished) { if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); } if (cards.every(x => x.classList.contains('open'))) done(); };
   const done = () => {
