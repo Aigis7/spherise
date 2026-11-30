@@ -518,6 +518,48 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .tutbub{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);pointer-events:none;z-index:40;width:min(92%,420px);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgb(255 248 225 / .96);color:#2a1a00;font-size:.84rem;line-height:1.6;box-shadow:0 10px 30px rgb(0 0 0 / .5),0 0 0 2px #ffd27a;animation:hpIn .2s ease-out}
 .tutbub span{flex:1}
 .tutbub .btn{flex:none;pointer-events:auto}
+.pkfx-pack{display:none}
+/* ガチャ：スフィアからカードが飛び出す */
+.pkx{position:fixed;left:50%;top:42%;width:0;height:0;pointer-events:none;z-index:1}
+.pkx-orb{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 5%,#dfe8ff 12%,#8aa8ff 40%,#2a2a7a 72%,#0e0c24);box-shadow:0 0 40px rgb(140 170 255 / .6),inset 0 -14px 30px rgb(0 0 0 / .45);animation:pkxIn .5s cubic-bezier(.2,1.3,.4,1) both;transition:box-shadow .4s,filter .4s}
+.pkx-ring{position:absolute;inset:-16%;border-radius:50%;border:2px solid rgb(200 215 255 / .55);transform:rotateX(72deg)}
+.pkx-ring.b{inset:-28%;border-color:rgb(200 215 255 / .3);transform:rotateX(72deg) rotateY(30deg)}
+.pkx-core{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#fff,transparent 70%);opacity:.3}
+.pkx-rays{position:absolute;left:-220px;top:-220px;width:440px;height:440px;border-radius:50%;background:repeating-conic-gradient(rgb(255 255 255 / .16) 0 6deg,transparent 6deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+@keyframes pkxIn{from{transform:scale(.2);opacity:0}}
+.pkfx.charge .pkx-orb{animation:pkxCharge .16s linear infinite}
+.pkfx.charge .pkx-core{opacity:.9;animation:pkxPulse .5s ease-in-out infinite alternate}
+.pkfx.charge .pkx-rays{opacity:1;animation:pkSpin 4s linear infinite}
+@keyframes pkxCharge{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}}
+@keyframes pkxPulse{to{transform:scale(1.35)}}
+.pkfx.t1 .pkx-orb{box-shadow:0 0 50px #cfe0f0,0 0 90px rgb(200 220 255 / .5)}
+.pkfx.t2 .pkx-orb{background:radial-gradient(circle at 34% 28%,#fff 0 5%,#fff3c4 14%,#ffd27a 40%,#a8761a 72%,#2a1a00);box-shadow:0 0 60px #ffd27a,0 0 120px rgb(255 200 90 / .6)}
+.pkfx.t2 .pkx-ring{border-color:#ffe7a6}
+.pkfx.t3 .pkx-orb,.pkfx.t4 .pkx-orb{background:conic-gradient(from 0deg,#ff6ad5,#ffd27a,#7dffb0,#5ad8ff,#8a7dff,#ff6ad5);box-shadow:0 0 70px #ff8ad8,0 0 140px #8ad8ff;filter:saturate(1.3)}
+.pkfx.t3 .pkx-ring,.pkfx.t4 .pkx-ring{border-color:#fff}
+.pkfx.t2 .pkx-rays{background:repeating-conic-gradient(rgb(255 210 122 / .3) 0 6deg,transparent 6deg 18deg)}
+.pkfx.t3 .pkx-rays,.pkfx.t4 .pkx-rays{background:repeating-conic-gradient(rgb(255 138 216 / .3) 0 6deg,rgb(138 216 255 / .3) 6deg 12deg,transparent 12deg 18deg)}
+.pkfx.burst .pkx-orb{animation:pkxBurst .35s ease-out forwards}
+.pkfx.burst .pkx-rays{animation:pkxBurst .5s ease-out forwards}
+@keyframes pkxBurst{to{transform:scale(3);opacity:0;filter:brightness(3)}}
+.pkfx-cards{opacity:0;pointer-events:none}
+.pkfx.deal .pkfx-cards{opacity:1;transform:none;pointer-events:auto;transition:none}
+.pkfx:not(.deal) .pkfx-bar{visibility:hidden}
+.pkx-skip{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:5;font:inherit;font-size:.82rem;font-weight:700;padding:6px 14px;border-radius:999px;color:#e5e0ff;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .3);cursor:pointer}
+.pkx-skip:focus-visible{outline:2px solid #ffd27a}
+/* シークレット */
+.pkx-sec{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0;background:#000;transition:opacity .4s}
+.pkfx.sec1 .pkx-sec,.pkfx.sec2 .pkx-sec,.pkfx.sec3 .pkx-sec{opacity:1}
+.pkfx.burst .pkx-sec{opacity:0;transition:opacity .5s}
+.pkx-sec-rays{position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(#ff6ad5 0 8deg,#ffd27a 8deg 16deg,#7dffb0 16deg 24deg,#5ad8ff 24deg 32deg,#8a7dff 32deg 40deg);opacity:0;animation:pkSpin 6s linear infinite;-webkit-mask:radial-gradient(circle,#000,transparent 60%);mask:radial-gradient(circle,#000,transparent 60%)}
+.pkfx.sec1 .pkx-sec-rays{opacity:.28;transition:opacity .6s}
+.pkx-sil{position:relative;width:min(60vw,260px);aspect-ratio:1;border-radius:50%;background-size:cover;background-position:center 20%;filter:brightness(0);opacity:0;transform:scale(.8);transition:opacity .6s,transform .8s cubic-bezier(.2,1.2,.4,1),filter .25s;box-shadow:0 0 0 3px #fff,0 0 40px #ff8ad8,0 0 80px #8ad8ff}
+.pkfx.sec2 .pkx-sil{opacity:1;transform:none}
+.pkfx.sec3 .pkx-sil{filter:none}
+.pkx-sec b{position:absolute;bottom:22%;font-family:var(--f-logo,serif);font-size:clamp(2rem,9vw,3.4rem);letter-spacing:.3em;margin-left:.3em;color:#fff;opacity:0;transform:scale(1.6);transition:opacity .4s,transform .5s cubic-bezier(.2,1.3,.4,1);text-shadow:0 0 18px #ff6ad5,0 0 36px #5ad8ff}
+.pkfx.sec1 .pkx-sec b{opacity:1;transform:none}
+.pkfx.skipped .pkx-sec,.pkfx.skipped .pkx{display:none}
+@media (prefers-reduced-motion:reduce){.pkx-orb,.pkx-rays,.pkx-sec-rays,.pkx-core{animation:none !important}}
 /* 長押しの説明 */
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
 .holdpeek .detail .dart{height:140px}
@@ -5467,20 +5509,51 @@ function itemFace(it) {
 function playPackOpen(res, n) {
   const old = $('#pkfx'); if (old) old.remove();
   const all = res.flat(), many = n >= 10;
+  const tier = all.reduce((m, x) => Math.max(m, x.r === 'SEC' ? 4 : RORDER.indexOf(x.r)), 0);
+  const secret = all.find(x => x.secret);
   const el = document.createElement('div'); el.id = 'pkfx'; el.className = 'pkfx' + (many ? ' many' : '');
-  const best = all.reduce((m, x) => Math.max(m, x.r === 'SEC' ? 4 : RORDER.indexOf(x.r)), 0);
-  el.innerHTML = `<div class="pkfx-bg"></div><div class="pkfx-pack r${best}"><div class="pp-top"></div><div class="pp-body"><small lang="en">SPHERISE</small><b>スフィアガチャ</b>${many ? '<span>×10</span>' : ''}</div><div class="pp-light"></div></div>
+  const secImg = secret ? imageUrl(C[secret.id] || STORE.cards[secret.id]) : null;
+  el.innerHTML = `<div class="pkfx-bg"></div>
+    <div class="pkx" aria-hidden="true"><div class="pkx-rays"></div><div class="pkx-orb"><i class="pkx-ring a"></i><i class="pkx-ring b"></i><span class="pkx-core"></span></div></div>
+    ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-sec-rays"></div>${secImg ? `<div class="pkx-sil" style="background-image:url(${secImg})"></div>` : ''}<b>SECRET</b></div>` : ''}
+    <button type="button" class="pkx-skip">スキップ</button>
     <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
     <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップか、なぞってめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
   document.body.appendChild(el);
-  const fast = reduceMotion.matches;
-  sfxSafe('play');
-  setTimeout(() => { el.classList.add('tear'); sfxSafe('play'); }, fast ? 0 : 800);
-  setTimeout(() => { el.classList.add('burst'); sfxSafe('lv'); }, fast ? 0 : 1250);
-  setTimeout(() => el.classList.add('deal'), fast ? 0 : 1600);
+  const fast = reduceMotion.matches, timers = [], at = (ms, f) => timers.push(setTimeout(f, fast ? 0 : ms));
   const cards = [...el.querySelectorAll('.pk-c')];
-  const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); if (cards.every(x => x.classList.contains('open'))) done(); };
+  let dealt = false, finished = false;
+  /* 1. スフィアが現れて、力をためる。いちばんいいカードで光り方とためる長さが変わる */
+  const charge = [700, 800, 1200, 1600, 1600][tier];
+  sfxSafe('play');
+  at(500, () => el.classList.add('charge'));
+  at(500 + charge * .55, () => { el.classList.add('t' + tier); if (tier >= 2) sfxSafe('lv'); });
+  let t = 500 + charge;
+  /* 2. シークレットの特別演出 */
+  if (secret) {
+    at(t, () => { el.classList.add('sec1'); sfxSafe('lv'); });
+    at(t + 700, () => el.classList.add('sec2'));
+    at(t + 1500, () => { el.classList.add('sec3'); sfxSafe('lv'); });
+    t += 2300;
+  }
+  /* 3. はじけて、カードが飛び出す */
+  at(t, () => { el.classList.add('burst'); sfxSafe('lv'); });
+  at(t + 250, () => deal(false));
+  function deal(instant) {
+    if (dealt) return; dealt = true;
+    el.classList.add('deal', 'burst');
+    const orb = el.querySelector('.pkx-orb'), or = orb ? orb.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+    const cx = or.left + or.width / 2, cy = or.top + or.height / 2;
+    cards.forEach((c, i) => {
+      if (instant || fast) return;
+      const r = c.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      c.animate([{ transform: `translate(${dx}px,${dy}px) scale(.15) rotate(${(i % 2 ? 1 : -1) * 40}deg)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * (many ? 14 : 70), easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' });
+    });
+  }
+  const flip = c => { if (!c || c.classList.contains('open')) return; c.classList.add('open'); const it = all[+c.dataset.i]; if (!finished) { if (it.r === 'SEC' || RORDER.indexOf(it.r) >= 2 || it.premium) sfxSafe('lv'); else sfxSafe('play'); } if (cards.every(x => x.classList.contains('open'))) done(); };
   const done = () => {
+    finished = true;
+    el.querySelector('.pkx-skip').hidden = true;
     const nw = all.filter(x => x.isNew).length, sh = all.reduce((a, x) => a + (x.shards || 0), 0);
     const top = all.filter(x => x.r === 'SEC' || RORDER.indexOf(x.r) >= 2 || x.premium).map(x => `${x.premium ? 'プレミアム・' : ''}${RNAME[x.r]}「${esc(itemLabel(x))}」`);
     const skins = all.filter(x => x.skin).map(x => esc(STORE.cards[baseOf(x.id)].name));
@@ -5488,17 +5561,20 @@ function playPackOpen(res, n) {
     const cost = many ? PACK.cost10 : PACK.cost1;
     el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10' : '1'}回（${cost}ポイント）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
   };
+  /* スキップ：演出をとばして、全部めくった状態にする */
+  const skip = () => { timers.forEach(clearTimeout); el.classList.add('charge', 't' + tier, 'burst', 'skipped'); el.classList.remove('sec1', 'sec2', 'sec3'); deal(true); cards.forEach(c => c.classList.add('open')); done(); };
+  el.querySelector('.pkx-skip').onclick = skip;
   /* なぞってめくる */
   let swiping = false;
-  el.addEventListener('pointerdown', e => { if (!el.classList.contains('deal')) return; if (e.target.closest('.pk-c')) { swiping = true; flip(e.target.closest('.pk-c')); } });
-  el.addEventListener('pointermove', e => { if (!swiping) return; const t = document.elementFromPoint(e.clientX, e.clientY); flip(t && t.closest && t.closest('.pk-c')); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => { swiping = false; }));
+  el.addEventListener('pointerdown', e => { if (!dealt) return; if (e.target.closest('.pk-c')) { swiping = true; flip(e.target.closest('.pk-c')); } });
+  el.addEventListener('pointermove', e => { if (!swiping) return; const tg = document.elementFromPoint(e.clientX, e.clientY); flip(tg && tg.closest && tg.closest('.pk-c')); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(tp => el.addEventListener(tp, () => { swiping = false; }));
   el.addEventListener('click', async e => {
-    if (e.target.closest('.pk-c')) return;
-    const a = e.target.closest('[data-pk]'); if (!a) { if (!el.classList.contains('deal')) el.classList.add('tear', 'burst', 'deal'); return; }
-    if (a.dataset.pk === 'all') { el.classList.add('tear', 'burst', 'deal'); cards.forEach((x, i) => setTimeout(() => flip(x), fast ? 0 : i * (many ? 25 : 120))); }
-    if (a.dataset.pk === 'close') { el.remove(); renderPacks(); }
-    if (a.dataset.pk === 'again') { const r2 = await buyPacks(many ? 10 : 1); renderPacks(); if (r2) playPackOpen(r2, many ? 10 : 1); }
+    if (e.target.closest('.pk-c') || e.target.closest('.pkx-skip')) return;
+    const a = e.target.closest('[data-pk]'); if (!a) return;
+    if (a.dataset.pk === 'all') { if (!dealt) { skip(); return; } cards.forEach((x, i) => setTimeout(() => flip(x), fast ? 0 : i * (many ? 25 : 120))); }
+    if (a.dataset.pk === 'close') { timers.forEach(clearTimeout); el.remove(); renderPacks(); }
+    if (a.dataset.pk === 'again') { timers.forEach(clearTimeout); const r2 = await buyPacks(many ? 10 : 1); renderPacks(); if (r2) playPackOpen(r2, many ? 10 : 1); }
   });
 }
 /* かけらで作る（コレクション） */
