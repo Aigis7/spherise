@@ -1006,13 +1006,17 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .curve span{font-family:var(--f-mono);font-size:.6rem;color:#b9b3da}
 .curve em{font-style:normal;font-family:var(--f-mono);font-size:.6rem;color:#fff}
 .drows{display:grid;gap:3px;max-height:52vh;overflow-y:auto}
-.drow{display:grid;grid-template-columns:30px 22px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:3px 4px;border-radius:7px;background:rgb(255 255 255 / .04);font-size:.78rem}
-.drow .mini{height:22px;border-radius:4px;background-size:cover;background-position:center top}
-.drow .dc{font-family:var(--f-mono);font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;background:radial-gradient(circle at 35% 30%,#9fdcff,#1d5ba8 70%)}
+.drow{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;background:rgb(255 255 255 / .05);font-size:.86rem;min-height:48px}
+.drow .mini{height:32px;border-radius:5px;background-size:cover;background-position:center top}
+.drow .dc{font-family:var(--f-mono);font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;background:radial-gradient(circle at 35% 30%,#9fdcff,#1d5ba8 70%)}
 .drow .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drow .dx{font-family:var(--f-mono);color:#ffd27a}
-.drow button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255 / .1);font-weight:700}
+.drow .dx{font-family:var(--f-mono);color:#ffd27a;font-size:.95rem;min-width:2.2em;text-align:center}
+.drow button{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1.3rem;font-weight:700;line-height:1;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .2);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.drow button[data-bsub]{color:#ffb0b0}
+.drow button[data-badd]{color:#a8f0c0}
 .drow button:hover{background:rgb(255 255 255 / .22)}
+.drow button:active{transform:scale(.92);background:rgb(255 255 255 / .28)}
+.drow button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .drow button:disabled{opacity:.3;cursor:default}
 .issues{font-size:.74rem;color:#ff9d9d;margin:0}
 .issues.ok{color:#7dffa8}
