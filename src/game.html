@@ -6385,7 +6385,7 @@ function renderBuilder() {
   for (const x of d.list || []) { const c = STORE.cards[x.id]; if (c) curve[Math.min(6, c.cost)] += x.n; }
   const mx = Math.max(1, ...curve);
   const rows = (d.list || []).slice().sort((a, b) => ((STORE.cards[a.id] || {}).cost - (STORE.cards[b.id] || {}).cost) || String((STORE.cards[a.id] || {}).name).localeCompare(String((STORE.cards[b.id] || {}).name)));
-  const fcard = ([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null; const own = fieldOwned(fid); return `<button class="fcard${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" data-holdfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="ガチャで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; };
+  const fcard = ([fid, f]) => { const st = (f.stages || []).slice().reverse().find(x => x && x.image), im = st ? imageUrl(st) : null; const own = fieldOwned(fid); return `<button class="fcard${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" data-holdfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="ガチャで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; };
   const fields = Object.entries(STORE.fields).map(fcard).join('');
   /* 新しいデッキ：まず領域を選ぶ（持っているものが先） */
   if (BUILD.pickField) {
@@ -6404,7 +6404,7 @@ function renderBuilder() {
       <button class="btn primary" type="button" data-bsave>保存</button>
       ${BUILD.isNew ? '' : (BUILD.confirmDel ? '<button class="btn danger" type="button" data-bdelyes>本当に消す</button><button class="btn" type="button" data-bdelno>やめる</button>' : '<button class="btn danger" type="button" data-bdel>削除</button>')}
     </div>
-    <p class="note" id="bMsg" style="margin:6px 0 0">${esc(BUILD.msg || '')}</p>
+    <p class="note" id="bMsg" style="margin:6px 0 0">${esc(BUILD.msg || '')}${BUILD.undo ? ' <button class="linkbtn" type="button" data-bundo>元に戻す</button>' : ''}</p>
     <h3>領域</h3><p class="note" style="margin:0 0 6px">デッキの色は領域で決まる。入れられるのは、同じ色のカードと無色のカードだけ。</p><div class="bfields">${fields}</div>
     ${leaderPickHTML(d)}
     <div class="bmain">
@@ -6447,7 +6447,7 @@ function bChange(id, delta) {
   const cap = noDeck(STORE.cards[id]) ? 0 : Math.max(0, Math.min(3 - other, ownedCount(id)));
   x.n = Math.max(0, Math.min(cap, x.n + delta));
   d.list = d.list.filter(y => y.n > 0);
-  BUILD.dirty = true; BUILD.msg = '';
+  BUILD.dirty = true; BUILD.msg = ''; BUILD.undo = null;
 }
 $('#builder').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -6460,7 +6460,14 @@ $('#builder').addEventListener('click', async e => {
   if (ds.bcopy) { const src = clone(STORE.decks[ds.bcopy]); src.name = (src.name || '') + '（マイデッキ）'; src.list = (src.list || []).map(x => ({ id: x.id, n: Math.min(x.n, ownedCount(x.id)) })).filter(x => x.n > 0); BUILD = { id: newId('p'), isNew: true, deck: src }; return renderBuilder(); }
   if (!BUILD) return;
   if (ds.bback != null) { BUILD = null; return renderBuilder(); }
-  if (ds.bfield) { BUILD.deck.field = ds.bfield; BUILD.dirty = true; if (BUILD.pickField) { BUILD.pickField = false; sfx('play'); window.scrollTo(0, 0); } return renderBuilder(); }
+  if (ds.bfield) {
+    const d = BUILD.deck, before = { field: d.field, list: clone(d.list || []) }; d.field = ds.bfield; BUILD.dirty = true;
+    /* 色が合わなくなったカードは外す（無色はそのまま） */
+    const col = deckColor(d), keep = (d.list || []).filter(x => { const c = STORE.cards[x.id]; return !c || cardColor(c) === '無' || cardColor(c) === col; });
+    const gone = (d.list || []).reduce((a, x) => a + x.n, 0) - keep.reduce((a, x) => a + x.n, 0);
+    d.list = keep; BUILD.msg = gone ? `色が合わないカードを${gone}枚外した。` : ''; BUILD.undo = gone ? before : null;
+    if (BUILD.pickField) { BUILD.pickField = false; sfx('play'); window.scrollTo(0, 0); } return renderBuilder(); }
+  if (ds.bundo != null && BUILD.undo) { BUILD.deck.field = BUILD.undo.field; BUILD.deck.list = BUILD.undo.list; BUILD.undo = null; BUILD.msg = '元に戻した。'; return renderBuilder(); }
   if (ds.bcost != null) { BF.cost = ds.bcost; return renderBuilder(); }
   if (ds.badd) { bChange(ds.badd, 1); sfx('play'); return renderBuilder(); }
   if (ds.bsub) { bChange(ds.bsub, -1); return renderBuilder(); }
