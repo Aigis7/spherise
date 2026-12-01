@@ -5716,8 +5716,8 @@ async function issueAccount() {
   await fbLoad();
   for (let tries = 0; tries < 5; tries++) {
     const pid = randCode(8), code = randCode(12), key = await sha256Hex(code);
-    const r = await FB.db.ref('ids/' + pid).transaction(cur => cur ? undefined : { key, at: Date.now() });
-    if (!r.committed) continue;
+    /* ids は読めない（管理者だけ）ので、そのまま書く。同じIDがもうあればルールではじかれるので、作り直す */
+    try { await FB.db.ref('ids/' + pid).set({ key, at: Date.now() }); } catch (e) { continue; }
     await FB.db.ref('saves/' + key).set({ pid, data: savePayload(), updated: firebase.database.ServerValue.TIMESTAMP });
     PLAYER.acct = { pid, code };
     try { await saveProfile(); } catch (e) { }
