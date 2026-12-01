@@ -1169,6 +1169,10 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fcard.sel{border-color:#ffd27a;box-shadow:0 0 16px rgb(255 210 122 / .55)}
 .fcard:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 @media (max-width:600px){.fcard{width:128px}.fcard small{display:none}}
+/* デッキ作りの領域（最終昇華のイラスト）：暗くするのは下の文字のところだけ。名前は最後の領域名、下に小さくテーマ */
+.fcard.fin .fc-img::after{background:linear-gradient(180deg,transparent 62%,rgb(6 5 14 / .55) 82%,rgb(6 5 14 / .8))}
+.fcard.fin b{text-shadow:0 1px 3px rgb(0 0 0 / .9),0 0 10px rgb(0 0 0 / .6)}
+.fcard.fin small{display:block;color:#e6e0ff;text-shadow:0 1px 3px rgb(0 0 0 / .9)}
 .fchip{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 12px;border-radius:10px;border:1px solid rgb(255 255 255 / .2);background:rgb(10 8 24 / .55);font-size:.82rem;display:grid}
 .fchip small{font-size:.64rem;color:#b9b3da}
 .fchip.sel{border-color:#ffd27a;box-shadow:0 0 14px rgb(255 210 122 / .35)}
@@ -6395,7 +6399,7 @@ function renderBuilder() {
   for (const x of d.list || []) { const c = STORE.cards[x.id]; if (c) curve[Math.min(6, c.cost)] += x.n; }
   const mx = Math.max(1, ...curve);
   const rows = (d.list || []).slice().sort((a, b) => ((STORE.cards[a.id] || {}).cost - (STORE.cards[b.id] || {}).cost) || String((STORE.cards[a.id] || {}).name).localeCompare(String((STORE.cards[b.id] || {}).name)));
-  const fcard = ([fid, f]) => { const st = (f.stages || []).slice().reverse().find(x => x && x.image), im = st ? imageUrl(st) : null; const own = fieldOwned(fid); return `<button class="fcard${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" data-holdfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="ガチャで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; };
+  const fcard = ([fid, f]) => { const st = (f.stages || []).slice().reverse().find(x => x && x.image), im = st ? imageUrl(st) : null; const own = fieldOwned(fid); return `<button class="fcard fin${d.field === fid ? ' sel' : ''}${own ? '' : ' lock'}" type="button" data-bfield="${esc(fid)}" data-holdfield="${esc(fid)}" aria-pressed="${d.field === fid}" ${own ? '' : 'disabled title="ガチャで手に入る"'} style="--cc:${COLORS[fieldColor(f)]}">${own ? '' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${d.field === fid ? '<span class="fc-on">使用中</span>' : ''}<span class="fc-body"><b>${esc(((f.stages || [])[(f.stages || []).length - 1] || {}).name || f.name)}</b><small>${esc(f.name)}</small></span></button>`; };
   const fields = Object.entries(STORE.fields).map(fcard).join('');
   /* 新しいデッキ：まず領域を選ぶ（持っているものが先） */
   if (BUILD.pickField) {
