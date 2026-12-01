@@ -5803,8 +5803,8 @@ const NETDECKS = {};  /* オンラインの相手のデッキ（その対戦の�
 const getDeck = id => PLAYER.decks[id] || STORE.decks[id] || NETDECKS[id];
 /* CPU専用のデッキ（cpu: 'easy' か 'hard'、base: もとのデッキ）は、遊ぶ人の一覧には出さない */
 const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu && !d.gift);
-/* 自分で使うデッキの一覧に出すスターター：はじまりの灯と、カードと領域がそろっているものだけ。テストモードなら全部 */
-const myStarters = () => starterEntries().filter(([id, d]) => PLAYER.testAll || id === 'hajimari' || !deckProblems(d).length);
+/* 自分で使うデッキの一覧に出すスターター：はじまりの灯だけ。テストモードなら全部 */
+const myStarters = () => starterEntries().filter(([id]) => PLAYER.testAll || id === 'hajimari');
 function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([, d]) => d && d.cpu === diff && d.base === base); return e ? e[0] : base; }
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
