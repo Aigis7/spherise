@@ -7093,7 +7093,6 @@ function renderSettings() {
       ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
-      <label class="setrow"><span>CPUの手札を見る<small>対戦中に、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>
       <label class="setrow"><span>テストモード<small>すべてのカードを3枚ずつ持っている扱いにする。カードを試すとき用</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>
       <div class="setrow"><span>自分のデータ<small>ポイント${PLAYER.points}・カード${kinds()}種類・マイデッキ${Object.keys(PLAYER.decks).length}個。保存先：${playerStore()}</small></span>
         ${SETTINGS_CONFIRM ? '<span><button class="btn danger" type="button" id="setResetYes">消して最初から</button> <button class="btn" type="button" id="setResetNo">やめる</button></span>' : '<button class="btn" type="button" id="setReset">最初からやり直す</button>'}</div>
