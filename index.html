@@ -6475,7 +6475,7 @@ function askName(next, again) {
 }
 const SLIDE_ICON = ['star', 'leaf', 'cards'];
 const SLIDES = [
-  ['勝ち方', '相手のライフを0にしたら勝ち。ユニットで攻撃したり、アーツ（1回きりの技）を使ったりして、相手のライフをけずっていく。'],
+  ['勝ち方', '相手のライフを0にしたら勝ち。ユニットで攻撃したり、アーツを使ったりして、相手のライフをけずっていく。'],
   ['領域と昇華', 'いちばん大事なのが「領域」。デッキごとに1つあって、書いてある条件を満たすと、次のターンのはじめに「昇華」して強くなる。3段階目の「第三昇華」が、そのデッキの切り札。'],
   ['練習してみよう', 'このあと練習の対戦をする。光っているところを、言われたとおりにさわっていけば大丈夫。だいたい5分くらい。'],
 ];
@@ -6568,7 +6568,7 @@ const TUT = [
   { spot: () => $('#meInfo .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
   { spot: g => tutHand(g, 'c_exchange'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
   { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
-  { spot: g => tutHand(g, 'h_ember'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。1回きりの技。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
+  { spot: g => tutHand(g, 'h_ember'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
   { spot: g => tutHand(g, 'x_wanderer'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
   { spot: () => $('#oppInfo .lifebox'), allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '攻撃できるユニットで攻撃して、ターン終了しよう。' },
   { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。' },
