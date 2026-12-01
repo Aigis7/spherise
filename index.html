@@ -5656,7 +5656,6 @@ const MISSIONS = {
   units8: { text: 'ユニットを8体出す', need: 8 },
   lv3: { text: '領域を第三昇華させる', need: 1 },
   hard1: { text: 'エキスパートのCPUに勝つ', need: 1 },
-  online1: { text: '友達と1回対戦する', need: 1 },
   col: { text: '', need: 1 },
 };
 const COLOR_MISSION = ['青', '黄', '紫', '緑', '無'];
@@ -5665,8 +5664,9 @@ function dayHash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ 
 function missionText(m) { if (m.k === 'col') return `${m.col}のデッキで1回勝つ`; return (MISSIONS[m.k] || {}).text || ''; }
 function ensureProg() {
   const day = todayKey(), pr = PLAYER.prog || {};
+  if (pr.day === day && (pr.ms || []).some(m => !MISSIONS[m.k])) pr.day = null;  /* なくしたミッションが入っていたら、その日のを作り直す */
   if (pr.day !== day) {
-    const r = seededRand(dayHash(day)), keys = ['win2', 'play3', 'arts5', 'units8', 'lv3', 'hard1', 'online1', 'col'];
+    const r = seededRand(dayHash(day)), keys = ['win2', 'play3', 'arts5', 'units8', 'lv3', 'hard1', 'col'];
     shuffle(keys, r);
     const ms = keys.slice(0, 3).map(k => ({ k, got: 0, done: false, ...(k === 'col' ? { col: COLOR_MISSION[Math.floor(r() * COLOR_MISSION.length)] } : {}) }));
     PLAYER.prog = { day, first: false, streak: pr.streak || 0, ms, all: false };
@@ -5685,7 +5685,7 @@ async function progressAfterGame(g, deckId, diff, online) {
   const col = deckColor(getDeck(deckId));
   for (const m of pr.ms) {
     if (m.done) continue;
-    const add = { win2: !online && won ? 1 : 0, play3: 1, arts5: st.arts, units8: st.units, lv3: g.players[0].field.lv >= 3 ? 1 : 0, hard1: !online && won && diff === 'hard' ? 1 : 0, online1: online ? 1 : 0, col: won && col === m.col ? 1 : 0 }[m.k] || 0;
+    const add = { win2: !online && won ? 1 : 0, play3: 1, arts5: st.arts, units8: st.units, lv3: g.players[0].field.lv >= 3 ? 1 : 0, hard1: !online && won && diff === 'hard' ? 1 : 0, col: won && col === m.col ? 1 : 0 }[m.k] || 0;
     const need = (MISSIONS[m.k] || {}).need || 1;
     m.got = Math.min(need, (m.got || 0) + add);
     if (m.got >= need) { m.done = true; pt += BONUS.mission; out.push([`ミッション「${missionText(m)}」`, BONUS.mission]); }
