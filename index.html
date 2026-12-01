@@ -4172,9 +4172,9 @@ function humanBlock(g, o, att, target, blockers) {
     }).join('');
     openModal(`<h3>ブロックする？</h3><p>${esc(other(g, o).name)}の<b>${esc(C[att.cid].name)}</b>（攻撃力${atk} / 体力${rem(att)}${C[att.cid].pierce ? '・貫通' : ''}）が<b>${esc(what)}</b>を攻撃。</p>
       <div class="blk">${rows}<button class="btn" type="button" data-b="0"><span>ブロックしない</span><small>${target.kind === 'life' ? atk + 'ダメージを受ける' : ''}</small></button></div>
-      ${g.tut ? '<p class="note tut-note">・<b>ブロックする</b>：自分のユニットが前に出て戦う。ライフは減らない。相手のユニットより強ければ、倒せる。<br>・<b>ブロックしない</b>：ライフで受ける。<br>ボタンの右に、ブロックしたらどうなるか（相手を倒せるか、倒されるか）が出ている。今は、光っている「さすらいの旅人」でブロックしてみよう。</p>' : ''}
+      ${g.tut ? '<p class="note tut-note">・<b>ブロックする</b>：自分のユニットが前に出て戦う。ライフは減らない。相手のユニットより強ければ、倒せる。<br>・<b>ブロックしない</b>：ライフで受ける。<br>ボタンの右に、ブロックしたらどうなるか（相手を倒せるか、倒されるか）が出ている。今は、光っているユニットでブロックしてみよう。</p>' : ''}
       <label class="note"><input type="checkbox" id="noMore"> このターンはもうブロックしない</label>`);
-    if (g.tut) { const pick = blockers.find(b => b.cid === 'x_wanderer'); if (pick) { const bt = $('#modalBox').querySelector(`[data-b="${pick.uid}"]`); if (bt) bt.classList.add('tut-pick'); } }
+    if (g.tut) { const pick = blockers.find(b => b.cid === 'x_wanderer') || blockers.slice().sort((a, b) => (rem(b) > getAtk(g, att)) - (rem(a) > getAtk(g, att)) || getAtk(g, b) - getAtk(g, a))[0]; if (pick) { const bt = $('#modalBox').querySelector(`[data-b="${pick.uid}"]`); if (bt) bt.classList.add('tut-pick'); } }
     $('#modalBox').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
       if ($('#noMore').checked) o.noBlock = true;
       const u = +el.dataset.b; closeModal();
@@ -4395,7 +4395,7 @@ document.addEventListener('click', async e => {
     if (act === 'menu') { setMenu(true); return; }
     if (act === 'new') { if (g.net) { G = null; setTab('battle'); return openOnline(); } return startGame(); }
     if (!isMyTurn(g)) return;
-    if (act === 'skipReserve') { if (g.tut && !(tutStep(g) && (tutStep(g).allow || {}).free)) { tutNudge(); return; } g.phase = 'main'; render(); }
+    if (act === 'skipReserve') { if (g.tut && !(tutStep(g) && (tutStep(g).coach || (tutStep(g).allow || {}).free))) { tutNudge(); return; } g.phase = 'main'; render(); }
     else if (act === 'bonus') { me.bonus = false; me.reserveLeft = 2; log(g, 'あなたが後攻ボーナスを使った（2枚置ける）'); render(); }
     else if (act === 'cancel') { g.ui = {}; render(); }
     else if (act === 'doReserve') { const inst = me.hand.find(i => i.uid === g.ui.rsv); g.ui = {}; if (inst && g.phase === 'reserve') doReserve(g, inst); render(); }
@@ -6836,9 +6836,39 @@ const TUT = [
   { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
   { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meInfo .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
   { spot: () => $('#meInfo .fieldbox'), text: '領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。' },
-  { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは自由に戦って、相手のライフを0にしよう！ 困ったら、カードを長押しして説明を見てね。' },
+  { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは、相手のライフを0にするまで、次にやるといいことを光らせて教える。光っていないことをしてもいい。困ったら、カードを長押しして説明を見てね。' },
+  { coach: true },
 ];
 function tutStep(g) { return g && g.tut ? TUT[g.tut.i] : null; }
+/* 予定とずれて、その段の操作がもうできない時は飛ばす（指示が止まらないように） */
+function tutImpossible(g, s) {
+  const a = s.allow; if (!a || a.free) return false;
+  const me = tutMe(g), op = g.players[1];
+  if (a.reserve && a.reserve !== 'any') return g.phase !== 'reserve' || !me.hand.some(i => i.cid === a.reserve);
+  if (a.play) { const inst = me.hand.find(i => i.cid === a.play); if (!inst || g.phase === 'reserve' || !canPlay(g, me, inst)) return true; if (a.target && !op.board.some(x => x && x.cid === a.target)) return true; }
+  if (a.attack && a.attack !== 'any' && !a.end) return !me.board.some(x => x && x.cid === a.attack && !x.sleep && !x.sick);
+  return false;
+}
+/* 最後の自由な対戦：次にやるといいことを1つ選んで、段の形で返す（さわれるのは全部） */
+function tutSuggest(g) {
+  const me = tutMe(g), op = g.players[1], el = inst => inst ? document.querySelector(`.card[data-uid="${inst.uid}"]`) : null;
+  const allow = { free: true };
+  if (g.phase === 'reserve' && me.hand.length) {
+    const c = me.hand.slice().sort((a, b) => C[b.cid].cost - C[a.cid].cost)[0];
+    return { allow, spot: () => el(c), to: () => $('#meBoard'), text: `リザーブを置こう。今使わない、コストの高いカード（たとえば「${C[c.cid].name}」）がおすすめ。置かないなら「置かずに進む」。` };
+  }
+  const units = me.hand.filter(i => C[i.cid].type === 'unit' && canPlay(g, me, i)).sort((a, b) => C[b.cid].cost - C[a.cid].cost);
+  if (units.length) { const u = units[0]; return { allow, spot: () => el(u), to: () => $('#meBoard'), text: `「${C[u.cid].name}」を出せる。盤面までドラッグしよう。` }; }
+  const arts = me.hand.filter(i => C[i.cid].type !== 'unit' && canPlay(g, me, i));
+  for (const a of arts) {
+    const c = C[a.cid];
+    if (wantsTarget(g, me, c)) { const ts = targets(g, me, c.target); if (!ts.length) continue; const t = ts[0]; return { allow, spot: () => el(a), to: () => el(t), text: `「${c.name}」を使える。対象までドラッグしよう。` }; }
+    return { allow, spot: () => el(a), to: () => $('#meBoard'), text: `「${c.name}」を使える。盤面までドラッグしよう。` };
+  }
+  const atk = me.board.find(x => x && C[x.cid].type === 'unit' && !x.sleep && !x.sick && getAtk(g, x) > 0);
+  if (atk) return { allow, spot: () => el(atk), to: () => $('#oppInfo .lifebox'), text: `「${C[atk.cid].name}」で攻撃できる。相手のライフまでドラッグしよう。` };
+  return { allow, spot: () => document.querySelector('[data-act="endTurn"]'), text: 'もうできることはない。「ターン終了」を押そう。相手のターンのあと、また教える。' };
+}
 /* 攻撃できるユニット（いちばん左） */
 function tutReady(g) { const u = tutMe(g).board.find(x => x && C[x.cid].type === 'unit' && !x.sleep && !x.sick && getAtk(g, x) > 0); return u ? document.querySelector(`.mat .card[data-uid="${u.uid}"]`) : null; }
 /* 領域の3段階を、条件といっしょに1枚で見せる */
@@ -6849,7 +6879,7 @@ function tutFieldPanel(g) {
 }
 function tutAllow(g, kind, cid, tg) {
   if (!g || !g.tut) return true;
-  const s = tutStep(g); if (!s) return true;
+  const s = tutStep(g); if (!s || s.coach) return true;
   const a = s.allow || {};
   let ok = !!a.free;
   if (!ok) {
@@ -6868,7 +6898,8 @@ function tutCoach(g) {
   const clear = () => { if (bub) bub.remove(); clearSpots(); };
   if (!g || !g.tut || g.over || activeTab !== 'game' || g.sim || g.phase === 'mulligan' || document.querySelector('.lcut')) return clear();
   let s = tutStep(g);
-  while (s && s.done && (!s.when || s.when(g)) && s.done(g)) { g.tut.i++; s = tutStep(g); }
+  while (s && ((s.done && (!s.when || s.when(g)) && s.done(g)) || (isMyTurn(g) && (!s.when || s.when(g)) && tutImpossible(g, s)))) { g.tut.i++; s = tutStep(g); }
+  if (s && s.coach) { if (!isMyTurn(g)) return clear(); s = tutSuggest(g); }
   if (!s || (s.when && !s.when(g)) || g.busy) return clear();
   /* 1枚の説明（モーダル） */
   if (s.panel) {
@@ -6883,7 +6914,7 @@ function tutCoach(g) {
   const st = $('#stage'); if (!st) return;
   const el = bub || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub';
   el.setAttribute('role', 'status');
-  const needOk = !s.done;
+  const needOk = !s.done && !s.allow;
   el.innerHTML = `<span>${esc(s.text)}</span>${needOk ? '<button type="button" class="btn primary">OK</button>' : ''}`;
   if (!bub) st.appendChild(el);
   if (needOk) el.querySelector('button').onclick = () => { g.tut.i++; render(); };
