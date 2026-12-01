@@ -2016,7 +2016,9 @@ function leaderDef(id) {
 }
 /* デッキごとのリーダー：選んだもの。なければ、デッキのLからランダム。Lがなければ、デッキのカードからランダム */
 const LDKEY = d => 'sphere-leader-deck-' + d;
-function deckLeaderSaved(deckId) { let v = null; try { v = localStorage.getItem(LDKEY(deckId)); } catch (e) { } return v; }
+function deckLeaderSaved(deckId) { const d = getDeck(deckId); if (d && d.leader) return d.leader; let v = null; try { v = localStorage.getItem(LDKEY(deckId)); } catch (e) { } return v; }
+/* スフィアに出す絵：デッキで選んだリーダー（シークレットならその絵）。なければ、いちばんコストの高いカード */
+function deckCoverImg(d, deckId) { const sv = d && (d.leader || (deckId ? deckLeaderSaved(deckId) : null)); if (sv && leaderChoices(d).includes(sv)) { const L = leaderDef(sv); const im = L && !L.emblem ? leaderImage(L) : null; if (im) return im; } const cv = d ? coverCard(d) : null; return cv ? imageUrl(cv) : null; }
 function setDeckLeader(deckId, id) { try { if (id) localStorage.setItem(LDKEY(deckId), id); else localStorage.removeItem(LDKEY(deckId)); } catch (e) { } }
 function leaderChoices(d) {
   if (!d) return [];
@@ -2735,7 +2737,7 @@ function newGame({ decks, ai, sim, diffs }) {
       field: { id: deckField(decks[i]), lv: 1, pending: false, parts: new Set(), count: 0, season: 0, changes: 0, laps: 0 }, tf: {}, bonus: false, noBlock: false, reserveLeft: 0,
     });
   }
-  g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; p.leader = pickDeckLeader(p.deckId, p.isAI); });
+  g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; const sv = p.isAI ? null : deckLeaderSaved(p.deckId); p.leader = sv && LEADERS[sv] && LEADERS[sv].special && leaderOwned(sv) ? sv : DEFAULT_LEADER[col] || 'em_white'; });
   g.first = Math.random() < 0.5 ? 0 : 1; g.cur = g.first;
   g.players[1 - g.first].bonus = true;
   for (const p of g.players) placeDealer(g, p);
@@ -4441,7 +4443,7 @@ function showResult(g, pt, deckId) {
   const me = g.players[0], op = g.players[1];
   const kind = g.winner === 0 ? 'win' : g.winner === 1 ? 'lose' : 'draw';
   const big = { win: '勝利', lose: '敗北', draw: '引き分け' }[kind], en = { win: 'VICTORY', lose: 'DEFEAT', draw: 'DRAW' }[kind];
-  const d = getDeck(deckId), cv = d ? coverCard(d) : null, img = cv ? imageUrl(cv) : null;
+  const d = getDeck(deckId), img = d ? deckCoverImg(d, deckId) : null;
   const stage = stageOf(me), lv = me.field.lv;
   const el = document.createElement('div');
   el.id = 'result'; el.className = 'result ' + kind; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '対戦の結果');
@@ -5329,7 +5331,7 @@ function bcarHTML() {
   BSEL = list[idx] ? list[idx].id : null;
   const cur = list[idx];
   const orbs = list.map((x, i) => {
-    const col = COLORS[deckColor(x.d)] || '#9aa3b8', cv = coverCard(x.d), img = cv ? imageUrl(cv) : null;
+    const col = COLORS[deckColor(x.d)] || '#9aa3b8', img = deckCoverImg(x.d, x.id);
     return `<button type="button" class="sph" role="option" data-hi="${i}" aria-selected="${i === idx}" aria-label="${esc(x.d.name || '')}" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button>`;
   }).join('');
   const pick = cur ? `<b>${esc(cur.d.name || '')}</b><small><span class="cdot" style="--cc:${COLORS[deckColor(cur.d)]}"></span>${cur.kind}・${esc((STORE.fields[cur.d.field] || {}).name || '')}・${deckTotal(cur.d)}枚</small><span class="hdots">${list.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('')}</span>` : '';
@@ -5388,7 +5390,7 @@ function renderHome() {
   /* 使用デッキの球体 */
   const sel = $('#selMe').value, id = getDeck(sel) ? sel : Object.keys(STORE.decks)[0], d = getDeck(id);
   if (d) {
-    const col = COLORS[deckColor(d)] || '#9aa3b8', cv = coverCard(d), img = cv ? imageUrl(cv) : null;
+    const col = COLORS[deckColor(d)] || '#9aa3b8', img = deckCoverImg(d, id);
     $('#homeOrb').innerHTML = `<button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(d.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button>
       <div class="hpick"><small class="hlabel">使用デッキ</small><b>${esc(d.name || '')}</b><small><span class="cdot" style="--cc:${col}"></span>${esc((STORE.fields[d.field] || {}).name || '')}・タップで変える</small></div>`;
   } else $('#homeOrb').innerHTML = '';
@@ -5437,19 +5439,14 @@ function setDiff(v) { if (!DIFFS[v]) return; try { localStorage.setItem(DIFFKEY,
 function renderBattle() {
   const me = $('#selMe').value, md = getDeck(me), probs = deckProblems(md);
   $('#btnNew').disabled = probs.length > 0;
-  { const col = md ? COLORS[deckColor(md)] || '#9aa3b8' : '#9aa3b8', sv0 = md ? deckLeaderSaved(me) : null, L0 = sv0 && leaderChoices(md).includes(sv0) ? leaderDef(sv0) : null, cv = md ? coverCard(md) : null, img = L0 && !L0.emblem ? leaderImage(L0) : cv ? imageUrl(cv) : null;
+  { const col = md ? COLORS[deckColor(md)] || '#9aa3b8' : '#9aa3b8', img = md ? deckCoverImg(md, me) : null;
     /* あなたのデッキ VS ？？？（相手のテーマは毎回ランダム） */
     $('#btMine').innerHTML = md ? `<div class="btvs">
       <div class="btv me"><button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(md.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button><small>あなた</small><b>${esc(md.name || '')}</b><button class="btn" type="button" data-go="builder">デッキを変える</button></div>
       <div class="btv-mark" aria-hidden="true">VS</div>
       <div class="btv opp"><span class="sph btq" aria-hidden="true"><span class="btq-mark">?</span><span class="sph-gloss"></span></span><small>相手</small><b>？？？</b><span class="btv-note">テーマは毎回ランダム</span></div>
     </div>` : '<p class="note">デッキがありません。</p>'; }
-  { const sv = md ? deckLeaderSaved(me) : null, ids = leaderChoices(md), cur = sv && ids.includes(sv) ? sv : '';
-    const hasL = ids.some(id => id.startsWith('c:') && (STORE.cards[id.slice(2)] || {}).rarity === 'L');
-    const nameOf = id => { const L = leaderDef(id); return L ? (L.special ? L.name + '（シークレット）' : L.name) : ''; };
-    $('#btLeader').innerHTML = md ? `<h3>リーダー<small style="font-weight:400;color:#c2c8d8;margin-left:8px">対戦で出るキャラ</small></h3><div class="ldrpick">
-      <button type="button" data-pick-leader="" class="${cur ? '' : 'sel'}" aria-pressed="${!cur}"><span class="lp auto"><span>おまかせ</span></span>${hasL ? 'Lからランダム' : 'ランダム'}</button>
-      ${ids.map(id => { const L = leaderDef(id); return `<button type="button" data-pick-leader="${id}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp${L.special ? ' sp' : ''}" style="--lc:${COLORS[L.color] || '#9aa3b8'}">${leaderArt(id)}</span>${esc(nameOf(id))}</button>`; }).join('')}</div>` : ''; }
+  $('#btLeader').innerHTML = '';
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
     $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><small>${esc(d.desc)}</small><span>勝ち ${d.win}pt・負け ${d.lose}pt</span></button>`).join('')}</div>`; }
@@ -5466,6 +5463,14 @@ $('#view-battle').addEventListener('click', e => {
 
 /* ================= 18. デッキを作る ================= */
 let BUILD = null;
+/* デッキのリーダー：デッキに入っているカードから選ぶ。選んだ絵がスフィアに出る */
+function leaderPickHTML(d) {
+  const ids = leaderChoices(d), cur = d.leader && ids.includes(d.leader) ? d.leader : '';
+  const nameOf = id => { const L = leaderDef(id); return L ? (L.special ? L.name + '（シークレット）' : L.name) : ''; };
+  return `<h3>リーダー</h3><p class="note" style="margin:0 0 6px">デッキの顔になるキャラ。選んだ絵が、ホームやデッキのスフィアに出る。シークレットを選ぶと、対戦でもその姿で出る。</p><div class="ldrpick">
+    <button type="button" data-bleader="" class="${cur ? '' : 'sel'}" aria-pressed="${!cur}"><span class="lp auto"><span>おまかせ</span></span>おまかせ</button>
+    ${ids.length ? ids.map(id => { const L = leaderDef(id); return `<button type="button" data-bleader="${esc(id)}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp${L.special ? ' sp' : ''}" style="--lc:${COLORS[L.color] || '#9aa3b8'}">${leaderArt(id)}</span>${esc(nameOf(id))}</button>`; }).join('') : '<p class="note" style="margin:0">カードを入れると、ここから選べる。</p>'}</div>`;
+}
 const BF = { set: '', type: '', cost: '', q: '' };
 function renderBuilder() {
   const box = $('#builder');
@@ -5500,6 +5505,7 @@ function renderBuilder() {
     </div>
     <p class="note" id="bMsg" style="margin:6px 0 0">${esc(BUILD.msg || '')}</p>
     <h3>領域</h3><p class="note" style="margin:0 0 6px">デッキの色は領域で決まる。入れられるのは、同じ色のカードと無色のカードだけ。</p><div class="bfields">${fields}</div>
+    ${leaderPickHTML(d)}
     <div class="bmain">
       <div>
         <div class="bfilters">
@@ -5547,6 +5553,7 @@ $('#builder').addEventListener('click', async e => {
   const ds = t.dataset;
   if (ds.buse) { $('#selMe').value = ds.buse; sfx('play'); return renderBuilder(); }
   if (ds.bplay) { $('#selMe').value = ds.bplay; try { localStorage.setItem('sphere-builder-deck', ds.bplay); } catch (e) { } sfx('play'); return setTab('battle'); }
+  if (ds.bleader != null && BUILD) { if (ds.bleader) BUILD.deck.leader = ds.bleader; else delete BUILD.deck.leader; BUILD.dirty = true; sfx('play'); return renderBuilder(); }
   if (ds.bnew != null) { BUILD = { id: newId('p'), isNew: true, deck: { name: '新しいデッキ', field: Object.keys(STORE.fields)[0] || '', list: [] } }; return renderBuilder(); }
   if (ds.bopen) { BUILD = { id: ds.bopen, isNew: false, deck: clone(PLAYER.decks[ds.bopen]) }; return renderBuilder(); }
   if (ds.bcopy) { const src = clone(STORE.decks[ds.bcopy]); src.name = (src.name || '') + '（マイデッキ）'; src.list = (src.list || []).map(x => ({ id: x.id, n: Math.min(x.n, ownedCount(x.id)) })).filter(x => x.n > 0); BUILD = { id: newId('p'), isNew: true, deck: src }; return renderBuilder(); }
