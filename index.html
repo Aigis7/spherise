@@ -1518,6 +1518,19 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ldrpick .lp.auto{display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a3f7a,#05060b 78%);border-color:#e8c879}
 .ldrpick .lp.auto span{font-size:.66rem;font-weight:700;color:#ffe7a6;letter-spacing:.04em}
 .ldrpick .lp.sp{border-color:#fff;box-shadow:0 0 10px #d79cff}
+
+/* ===== ガチャの表紙：主人公4人の絵がゆっくり入れかわる。下に金の札 ===== */
+.gcover.v2{background:#0a0918;overflow:hidden}
+.gcover.v2::before{z-index:3}
+.gc-s{position:absolute;inset:0;background:center 18%/cover no-repeat;opacity:0;animation:gcFade 16s linear infinite}
+.gc-s.s1{animation-delay:4s}.gc-s.s2{animation-delay:8s}.gc-s.s3{animation-delay:12s}
+@keyframes gcFade{0%{opacity:0;transform:scale(1.06)}5%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
+.gcover.v2 .gc-orb{display:block;width:16%;aspect-ratio:1;margin:0 auto 2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4f8a,#05060b 75%);box-shadow:0 0 0 1px #e8c879,0 0 10px rgb(140 110 230 / .6);position:relative}
+.gcover.v2 .gc-orb::after{content:"";position:absolute;inset:-30% -22%;border-radius:50%;border:1px solid rgb(232 200 121 / .8);transform:rotate(-18deg) scaleY(.3)}
+.gcover.v2 .gc-in{z-index:2;background:linear-gradient(180deg,transparent,rgb(6 5 16 / .88) 34%);left:0!important;right:0!important;bottom:0!important;padding:22% 4% 7%;gap:2px}
+.gcover.v2 .gc-in b{text-shadow:0 1px 6px #000}
+.gcover.v2::after{display:block;content:"";position:absolute;inset:4px;height:auto;border:1px solid rgb(232 200 121 / .55);border-radius:7px;background:none;z-index:3;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gc-s{animation:none}.gc-s.s0{opacity:1}}
 </style>
 
 <div class="wrap">
@@ -5727,7 +5740,7 @@ function gtabHTML() {
 function renderPacks() {
   const box = $('#packbox'); if (!box) return;
   box.innerHTML = `<h2>ガチャ</h2>${bannerHTML()}
-    <div class="gcover" aria-hidden="true"><div class="gc-in"><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
+    <div class="gcover v2" aria-hidden="true">${['s_letizia', 'n_riora', 'y_luluna', 'k_tamaki'].map((id, i) => { const c = STORE.cards[id]; const u = c ? imageUrl(c) : null; return u ? `<i class="gc-s s${i}" style="background-image:url(${u})"></i>` : ''; }).join('')}<div class="gc-in"><span class="gc-orb"></span><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
     <div class="hstat" style="justify-content:center"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div>
     <div class="pk-btns">
       <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
