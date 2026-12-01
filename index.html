@@ -735,8 +735,6 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .turnbanner.show{animation:tb 1.2s ease}
 @keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.6)}20%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.1)}}
 
-/* CPUの手札を見る：テストモードの時だけ。オンラインの相手（人）の手札は見せない */
-const seeCpuHand = g => !!(PLAYER.testAll && $('#chkCpuHand').checked && !(g && g.net && g.net.ref));
 /* のぞき見（PCでカードに乗せると大きく出る） */
 .peek{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:40;width:230px;pointer-events:none;display:grid;gap:8px;padding:10px;border-radius:14px;background:rgb(10 8 24 / .92);color:#f1eefc;box-shadow:0 14px 34px rgb(0 0 0 / .45);border:1px solid rgb(255 255 255 / .15)}
 .peek .card{height:300px}
@@ -4669,6 +4667,7 @@ async function startGame(opt) {
   const r32 = () => Math.floor(Math.random() * 4294967296), cpuId = cpuDeckFor(b, diff);
   const seeds = tut ? {} : { rs: [r32(), r32()], ars: [r32(), r32()], first: Math.random() < 0.5 ? 0 : 1 };
   const g = newGame({ decks: [a, cpuId], ai: [false, true], diffs: [null, diff], ...seeds });
+  g.borrow = !tut && borrows(getDeck(a));
   if (!tut) g.rec = { mode: 'cpu', tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
   if (tut) setupTutorial(g);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
@@ -4693,10 +4692,13 @@ async function startGame(opt) {
   let pt = 0, extra = [];
   if (g.winner != null) {
     saveResult({ first: g.first === 0, won: g.winner === 0, me: a, cpu: b });
-    pt = g.winner === 0 ? DIFFS[diff].win : DIFFS[diff].lose;
-    await awardPoints(pt);
-    extra = await progressAfterGame(g, a, diff, false);
-    log(g, `${pt}ポイント手に入れた（合計${PLAYER.points}）`, 't'); render();
+    if (g.borrow) { log(g, 'お試しのカードを使った対戦なので、ポイントとミッションは進まない', 't'); render(); }
+    else {
+      pt = g.winner === 0 ? DIFFS[diff].win : DIFFS[diff].lose;
+      await awardPoints(pt);
+      extra = await progressAfterGame(g, a, diff, false);
+      log(g, `${pt}ポイント手に入れた（合計${PLAYER.points}）`, 't'); render();
+    }
   }
   if (G === g) setTimeout(() => showResult(g, pt, a, extra), 250);
   renderStats();
@@ -4798,7 +4800,7 @@ async function remoteTurn(g, p) {
 /* ずれの確かめ：ターンの終わりに、2台で同じ数（ライフ・枚数・盤面）になっているか */
 function netSum(g) { return seatOrder(g).map(p => [p.life, p.hand.length, p.deck.length, p.grave.length, p.reserve.length, p.field.lv, p.board.map(u => u ? u.cid + ':' + u.damage : '-').join(',')].join('|')).join('/'); }
 function netCheck(g) {
-  const n = g.net; if (!n || g.over) return;
+  const n = g.net; if (!n || !n.ref || g.over) return;
   const k = 't' + g.turnNo, s = netSum(g), r = n.ref.child('sums/' + k);
   r.child(String(n.mySeat)).set(s).catch(() => { });
   r.child(String(1 - n.mySeat)).once('value').then(v => { if (v.exists() && v.val() !== s) log(g, `注意：ターン${Math.ceil(g.turnNo / 2)}で2台の盤面がずれているかもしれない`, 't'); }).catch(() => { });
@@ -4864,6 +4866,7 @@ async function startOnline(info) {
   const a = info.deckId;
   const sd = s => (seed ^ Math.imul(s + 1, 0x9E3779B1)) >>> 0;
   const g = newGame({ decks: [a, 'net:opp'], ai: [false, false], net: { rs: [sd(my), sd(1 - my)], first: firstSeat === my ? 0 : 1, oppName: info.oppName, oppLeader: od.leader } });
+  g.borrow = borrows(getDeck(a));
   g.rec = { mode: 'online', tape: [], rs: [sd(my), sd(1 - my)], first: g.first, decks: [deckPayload(a), { name: od.name || '相手のデッキ', field: od.field, list: od.list }] };
   g.net = { ref: info.ref, mySeat: my, q: [], wake: null, dc: info.dc };
   info.ref.child('moves').on('child_added', snap => { const v = snap.val(); if (!v || v.s === my || !v.a) return; g.net.q.push(v.a); if (g.net.wake) g.net.wake(); });
@@ -4885,7 +4888,7 @@ async function startOnline(info) {
   render();
   await playFinalBlow(g);
   if (G !== g) return;
-  let extra = []; if (g.winner != null || g.over) extra = await progressAfterGame(g, a, null, true);
+  let extra = []; if ((g.winner != null || g.over) && !g.borrow) extra = await progressAfterGame(g, a, null, true);
   if (G === g) setTimeout(() => showResult(g, 0, a, extra), 250);
 }
 
@@ -5040,6 +5043,7 @@ function showResult(g, pt, deckId, extra) {
         <div><small>あなたのライフ</small><b>${Math.max(0, me.life)}</b></div>
         <div><small>相手のライフ</small><b>${Math.max(0, op.life)}</b></div>
         <div class="wide"><small>たどり着いた領域</small><b>${esc(stage.name || '')}<span class="rs-lv">${'◆'.repeat(lv)}${'◇'.repeat(3 - lv)}</span></b></div>
+        ${g.borrow ? '<div class="wide"><small>お試しのカードを使った対戦なので、ポイントとミッションは進まない</small></div>' : ''}
         ${pt || (extra && extra.length) ? `<div class="wide gold"><small>手に入れたポイント</small><b>+${pt + (extra || []).reduce((a, x) => a + x[1], 0)}<span class="rs-sub">合計 ${PLAYER.points}</span></b>${(extra || []).map(x => `<span class="rs-bonus">${esc(x[0])}<em>+${x[1]}</em></span>`).join('')}</div>` : ''}
       </div>
       <div class="rs-btns">
@@ -5781,10 +5785,10 @@ async function connectDb() {
 /* ================= 15. 遊ぶ人のデータ（所持カード・ポイント・マイデッキ） ================= */
 const RARITY = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', RR: 'ライズレア' };
 const RAR_ABBR = { C: 'B', R: 'S', SR: 'G', L: 'L', RR: 'RR' };
-const PLAYER = { ready: false, loading: false, mode: 'local', owned: {}, points: 0, shards: 0, decks: {}, testAll: false, name: '', tut: false };
+const PLAYER = { ready: false, loading: false, mode: 'local', owned: {}, points: 0, shards: 0, decks: {}, testAll: false, trial: false, name: '', tut: false };
 const PKEY = 'sphere-player-v1';
 let PROFILE_REF = null, PDECKS_REF = null;
-try { PLAYER.testAll = localStorage.getItem('sphere-testall') === '1'; } catch (e) { }
+try { PLAYER.testAll = localStorage.getItem('sphere-testall') === '1'; PLAYER.trial = localStorage.getItem('sphere-trial') === '1'; } catch (e) { }
 function starterOwned() {
   /* はじめは、はじまりの灯のカードと、色の共通領域・狭間の旅路だけ */
   const o = {};
@@ -5796,8 +5800,13 @@ const BASE_FIELDS = ['hajimari', 'col_blue', 'col_yellow', 'col_purple', 'col_gr
 const PACK_FIELDS = ['soiree', 'noctiluca', 'yumemakura', 'shiki'];
 const START_POINTS = 500;
 /* 領域を持っているか。前のしくみの保存データ（領域の印がひとつもない）は、全部持っている扱い */
+/* テストモード（管理者だけ）：全部持っている扱い・ガチャ無料・シークレット・CPUの手札。
+   お試し（だれでも）：シークレット以外のカードと領域を持っている扱いでデッキを組める。借りたカードの対戦はポイントなし */
 function fieldOwned(fid) {
-  if (PLAYER.testAll) return true;
+  if (PLAYER.testAll || PLAYER.trial) return true;
+  return fieldOwnedReal(fid);
+}
+function fieldOwnedReal(fid) {
   const o = PLAYER.owned || {};
   if (!Object.keys(o).some(k => k.startsWith('field:'))) return true;
   return !!o['field:' + fid];
@@ -5810,13 +5819,22 @@ function deckProblems(d) {
   if (miss) out.push(`カードが${miss}枚足りない`);
   return out;
 }
-const ownedCount = cid => PLAYER.testAll ? 3 : (PLAYER.owned[cid] || 0);
+/* CPUの手札を見る：テストモードの時だけ。オンラインの相手（人）の手札は見せない */
+const seeCpuHand = g => !!(PLAYER.testAll && $('#chkCpuHand').checked && !(g && g.net && g.net.ref));
+const realCount = cid => PLAYER.testAll ? 3 : (PLAYER.owned[cid] || 0);
+const ownedCount = cid => PLAYER.trial && !(STORE.cards[cid] || {}).secretOf ? 3 : realCount(cid);
+/* お試しで借りたカード・領域が入っているか（入っていたら、ポイントとミッションは進まない） */
+function borrows(d) {
+  if (!d || !PLAYER.trial || PLAYER.testAll) return false;
+  if (d.field && !fieldOwnedReal(d.field)) return true;
+  return (d.list || []).some(x => { const c = STORE.cards[x.id]; return c && !noDeck(c) && x.n > (PLAYER.owned[x.id] || 0); });
+}
 const NETDECKS = {};  /* オンラインの相手のデッキ（その対戦の間だけ） */
 const getDeck = id => PLAYER.decks[id] || STORE.decks[id] || NETDECKS[id];
 /* CPU専用のデッキ（cpu: 'easy' か 'hard'、base: もとのデッキ）は、遊ぶ人の一覧には出さない */
 const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu && !d.gift);
-/* 自分で使うデッキの一覧に出すスターター：はじまりの灯だけ。テストモードなら全部 */
-const myStarters = () => starterEntries().filter(([id]) => PLAYER.testAll || id === 'hajimari');
+/* 自分で使うデッキの一覧に出すスターター：はじまりの灯だけ。テストモードかお試しなら全部 */
+const myStarters = () => starterEntries().filter(([id]) => PLAYER.testAll || PLAYER.trial || id === 'hajimari');
 function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([, d]) => d && d.cpu === diff && d.base === base); return e ? e[0] : base; }
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
@@ -5843,6 +5861,7 @@ async function loadPlayer() {
   } else loadLocal();
   PLAYER.ready = true;
   afterPlayerChange();
+  if (PLAYER.testAll) (fbConfigured() ? isAdmin() : Promise.resolve(false)).then(ok => { if (ok) return; PLAYER.testAll = false; try { localStorage.setItem('sphere-testall', '0'); } catch (e) { } $('#chkCpuHand').checked = false; afterPlayerChange(); });
 }
 async function saveProfile() {
   if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null, acct: PLAYER.acct || null });
@@ -6184,7 +6203,7 @@ $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab(
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
 function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if (['cards', 'decks', 'fields', 'data'].includes(t)) return t; } catch (e) { } return 'cards'; }
-const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && !c.secretOf && ownedCount(id) > 0).length;
+const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && !c.secretOf && realCount(id) > 0).length;
 function homeDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ' }));
   const st = myStarters().map(([id, d]) => ({ id, d, kind: 'スターター' }));
@@ -6472,7 +6491,7 @@ function renderCollection() {
       <select id="cfRar" aria-label="レア度"><option value="">すべてのレア度</option>${Object.entries(RARITY).map(([k, v]) => `<option value="${k}"${k === CF.rar ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <select id="cfOwn" aria-label="持っているか"><option value="">持っていないカードも</option><option value="yes"${CF.own === 'yes' ? ' selected' : ''}>持っているカードだけ</option><option value="no"${CF.own === 'no' ? ' selected' : ''}>持っていないカードだけ</option></select>
     </div>
-    <div class="cgrid">${list.map(([id, c]) => { const o = ownedCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}" data-hold="${esc(id)}"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
+    <div class="cgrid">${list.map(([id, c]) => { const o = realCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}" data-hold="${esc(id)}"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
     <h3 style="margin:22px 0 8px">シークレット</h3><p class="note" style="margin:0 0 8px">ガチャのスフィアのわくから、まれに出る特別なカード。手に入れると、そのキャラのリーダースキンが使えるようになる。</p><div class="cgrid">${Object.keys(SECRETS).filter(b => STORE.cards[secId(b)]).map(b => { const id = secId(b), c = STORE.cards[id], o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0); return o ? `<div class="ccard" data-hold="${esc(id)}"><span class="card ${c.type} secret">${cardFace(C[id] || c, { prem: true })}</span><span class="own">持っている：${o}枚・リーダーとして使える</span></div>` : `<div class="ccard"><span class="card sec-hidden"><span class="sh-q">？</span></span><span class="own">？？？（まだ持っていない）</span></div>`; }).join('')}</div>
     <h3 style="margin:22px 0 8px">領域</h3><div class="bfields">${Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-cfield="${esc(fid)}" data-holdfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
     <p class="note" style="margin-top:16px">長押しで説明が出る。かけらでカードを作るのは、ストアの「かけら交換」から。</p>`;
@@ -7105,7 +7124,8 @@ function renderSettings() {
       ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
-      <label class="setrow"><span>テストモード<small>すべてのカードを3枚ずつ持っている扱いにする。カードを試すとき用</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>
+      <label class="setrow"><span>お試し<small>シークレット以外のすべてのカードと領域を、持っている扱いでデッキに入れられる。持っていないカードを使った対戦では、ポイントとミッションは進まない</small></span><input type="checkbox" id="setTrial" ${PLAYER.trial ? 'checked' : ''}></label>
+      ${ADM.ok || PLAYER.testAll ? `<label class="setrow"><span>テストモード（管理者）<small>すべてのカードを3枚ずつ持っている扱い。ガチャは無料で演出も選べる。シークレットも使える</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>` : ''}
       ${PLAYER.testAll ? `<label class="setrow"><span>CPUの手札を見る<small>テストモードの時だけ。対戦中とリプレイで、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>` : ''}
       <div class="setrow"><span>自分のデータ<small>ポイント${PLAYER.points}・カード${kinds()}種類・マイデッキ${Object.keys(PLAYER.decks).length}個。保存先：${playerStore()}</small></span>
         ${SETTINGS_CONFIRM ? '<span><button class="btn danger" type="button" id="setResetYes">消して最初から</button> <button class="btn" type="button" id="setResetNo">やめる</button></span>' : '<button class="btn" type="button" id="setReset">最初からやり直す</button>'}</div>
@@ -7119,6 +7139,7 @@ let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
 $('#settings').addEventListener('change', e => {
   if (e.target.id === 'setSfx') { $('#chkSfx').checked = e.target.checked; $('#chkSfx').dispatchEvent(new Event('change')); }
   if (e.target.id === 'setCpu') { $('#chkCpuHand').checked = e.target.checked; }
+  if (e.target.id === 'setTrial') { PLAYER.trial = e.target.checked; try { localStorage.setItem('sphere-trial', PLAYER.trial ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
   if (e.target.id === 'setTest') { PLAYER.testAll = e.target.checked; if (!PLAYER.testAll) $('#chkCpuHand').checked = false; try { localStorage.setItem('sphere-testall', PLAYER.testAll ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
 });
 $('#settings').addEventListener('click', async e => {
