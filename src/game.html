@@ -1605,6 +1605,28 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .tutspot{position:absolute;z-index:39;pointer-events:none;border-radius:14px;border:2px solid #ffe7a6;box-shadow:0 0 0 9999px rgb(4 4 12 / .45),0 0 18px #ffd27a,inset 0 0 12px rgb(255 210 122 / .5);animation:tutPulse 1.4s ease-in-out infinite}
 @keyframes tutPulse{50%{box-shadow:0 0 0 9999px rgb(4 4 12 / .45),0 0 30px #ffd27a,inset 0 0 18px rgb(255 210 122 / .7)}}
 .tut-note{background:rgb(255 210 122 / .12);border:1px solid rgb(232 200 121 / .45);border-radius:8px;padding:6px 10px;color:#ffe7a6!important}
+
+#tutdim{position:absolute;inset:0;z-index:38;pointer-events:none}
+#tutdim svg{display:block}
+#tutdim path{fill:rgb(4 4 12 / .5)}
+.tutspot{box-shadow:0 0 18px #ffd27a,inset 0 0 12px rgb(255 210 122 / .5)!important}
+@keyframes tutPulse{50%{box-shadow:0 0 30px #ffd27a,inset 0 0 18px rgb(255 210 122 / .7)}}
+.tutspot.dst{border-style:dashed;border-color:#9fe6ff;box-shadow:0 0 18px #4fd0ff!important}
+.tutspot.sub{border-color:rgb(255 231 166 / .6);animation:none}
+#tuthand{position:absolute;left:-14px;top:-6px;z-index:41;font-size:30px;pointer-events:none;filter:drop-shadow(0 2px 4px rgb(0 0 0 / .7))}
+.tf-panel h3{margin:0 0 4px}
+.tf-ladder{display:grid;gap:4px;margin-top:8px}
+.tf-st{padding:9px 12px;border-radius:10px;border:1px solid rgb(232 200 121 / .3);background:rgb(8 10 22 / .55)}
+.tf-st.now{border-color:#ffe7a6;box-shadow:0 0 12px rgb(255 210 122 / .3)}
+.tf-st.last{background:linear-gradient(90deg,rgb(232 200 121 / .14),rgb(8 10 22 / .55))}
+.tf-st small{display:block;font-size:.66rem;letter-spacing:.12em;color:#e8c879}
+.tf-st b{display:block;font-size:.95rem}
+.tf-st p{margin:3px 0 0;font-size:.76rem;line-height:1.55;color:#d9d3ea}
+.tf-st p *{display:inline!important;margin:0 2px}
+.tf-cond{display:grid;justify-items:center;padding:2px 0;text-align:center}
+.tf-cond span{font-size:.78rem;font-weight:700;color:#9fe6ff}
+.tf-cond small{font-size:.66rem;color:#a9a3c4}
+.btn.tut-pick{border-color:#ffe7a6!important;box-shadow:0 0 0 2px #ffd27a,0 0 16px #ffd27a;animation:tutPulse 1.4s ease-in-out infinite}
 </style>
 
 <div class="wrap">
@@ -4112,8 +4134,9 @@ function humanBlock(g, o, att, target, blockers) {
     }).join('');
     openModal(`<h3>ブロックする？</h3><p>${esc(other(g, o).name)}の<b>${esc(C[att.cid].name)}</b>（攻撃力${atk} / 体力${rem(att)}${C[att.cid].pierce ? '・貫通' : ''}）が<b>${esc(what)}</b>を攻撃。</p>
       <div class="blk">${rows}<button class="btn" type="button" data-b="0"><span>ブロックしない</span><small>${target.kind === 'life' ? atk + 'ダメージを受ける' : ''}</small></button></div>
-      ${g.tut ? '<p class="note tut-note">ブロックすると、ライフの代わりに自分のユニットが戦って受け止める。今は「さすらいの旅人」でブロックしてみよう。</p>' : ''}
+      ${g.tut ? '<p class="note tut-note">・<b>ブロックする</b>：自分のユニットが前に出て戦う。ライフは減らない。相手のユニットより強ければ、倒せる。<br>・<b>ブロックしない</b>：ライフで受ける。<br>ボタンの右に、ブロックしたらどうなるか（相手を倒せるか、倒されるか）が出ている。今は、光っている「さすらいの旅人」でブロックしてみよう。</p>' : ''}
       <label class="note"><input type="checkbox" id="noMore"> このターンはもうブロックしない</label>`);
+    if (g.tut) { const pick = blockers.find(b => b.cid === 'x_wanderer'); if (pick) { const bt = $('#modalBox').querySelector(`[data-b="${pick.uid}"]`); if (bt) bt.classList.add('tut-pick'); } }
     $('#modalBox').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
       if ($('#noMore').checked) o.noBlock = true;
       const u = +el.dataset.b; closeModal();
@@ -6537,39 +6560,48 @@ const TUT = [
   { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習の対戦をはじめよう。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので18）。' },
   { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
   { spot: () => $('#meInfo .fieldbox'), text: 'これが「領域」。このゲームでいちばん大事なところ。デッキごとに1つあって、3段階に育っていく。' },
-  { spot: () => $('#meInfo .fieldbox'), text: '書いてある条件（今は「ユニットを2体出す」）を満たすと、次の自分のターンのはじめに「昇華」して、領域の効果が強くなる。3段階目の「第三昇華」が、そのデッキの切り札。' },
+  { panel: g => tutFieldPanel(g) },
+  { spot: () => $('#meInfo .fieldbox'), text: '今の条件は、ここにも出ている（「次の昇華：ユニットを2体出す」）。満たすと、次の自分のターンのはじめに「昇華」する。' },
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
-  { spot: g => tutHand(g, 'h_tortoise'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
+  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meBoard'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
   { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
-  { spot: g => tutHand(g, 'h_squire'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
+  { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
   { spot: () => $('#meInfo .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。' },
   { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'できることが終わったら「ターン終了」。' },
   { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手もユニットを出してきた。' },
   { spot: () => $('#hand'), text: '自分のターンのはじめに、山札からカードを1枚引く。' },
-  { spot: g => tutHand(g, 'h_mapper'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
-  { spot: g => tutHand(g, 'x_wanderer'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。これで2体目。' },
+  { spot: g => tutHand(g, 'h_mapper'), to: () => $('#meBoard'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
+  { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。これで2体目。' },
   { spot: () => $('#meInfo .fieldbox'), text: '領域の条件を満たした！「昇華待機中」になった。次の自分のターンのはじめに、領域が「昇華」する。' },
-  { spot: g => tutUnit(g, 0, 'h_squire'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフ（上の丸）までドラッグして攻撃しよう。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), to: () => $('#oppInfo .lifebox'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフ（上の丸）までドラッグして攻撃しよう。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '攻撃したユニットは横向き（スリープ）になる。スリープ中は、相手の攻撃をブロックできない。' },
   { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'ターン終了。相手が攻撃してきたら、ブロックするか選べる。' },
   { when: tutMyTurn(3), spot: () => $('#meInfo .fieldbox'), text: '昇華した！ 領域が2段階目「星見の峠」になった。毎ターン、味方1体の攻撃力が上がる。' },
   { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が1枚加わった。' },
   { spot: () => $('#meInfo .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
-  { spot: g => tutHand(g, 'c_exchange'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
+  { spot: g => tutHand(g, 'c_exchange'), to: () => $('#meBoard'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
   { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
-  { spot: g => tutHand(g, 'h_ember'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
-  { spot: g => tutHand(g, 'x_wanderer'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
-  { spot: () => $('#oppInfo .lifebox'), allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '攻撃できるユニットで攻撃して、ターン終了しよう。' },
+  { spot: g => tutHand(g, 'h_ember'), to: g => tutUnit(g, 1, 'h_mapper'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
+  { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
+  { spot: g => tutReady(g), to: () => $('#oppInfo .lifebox'), also: () => [document.querySelector('[data-act="endTurn"]')], allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '光っているユニットを相手のライフまでドラッグして攻撃。攻撃し終わったら「ターン終了」。' },
   { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。' },
   { spot: () => $('#meInfo .fieldbox'), allow: { free: true }, done: g => tutMe(g).field.pending, text: 'あと2体で第三昇華の条件を満たす。リザーブを置いて、ユニットを2体出そう。' },
   { spot: () => $('#meInfo .fieldbox'), text: '第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。' },
-  { allow: { free: true }, done: g => g.cur === 1, spot: () => document.querySelector('[data-act="endTurn"]'), text: '攻撃できるユニットで攻撃して、ターン終了。' },
+  { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
   { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meInfo .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
   { spot: () => $('#meInfo .fieldbox'), text: '領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。' },
   { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは自由に戦って、相手のライフを0にしよう！ 困ったら、カードを長押しして説明を見てね。' },
 ];
 function tutStep(g) { return g && g.tut ? TUT[g.tut.i] : null; }
+/* 攻撃できるユニット（いちばん左） */
+function tutReady(g) { const u = tutMe(g).board.find(x => x && C[x.cid].type === 'unit' && !x.sleep && !x.sick && getAtk(g, x) > 0); return u ? document.querySelector(`.mat .card[data-uid="${u.uid}"]`) : null; }
+/* 領域の3段階を、条件といっしょに1枚で見せる */
+function tutFieldPanel(g) {
+  const p = tutMe(g), F = FIELDS[p.field.id];
+  const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b><p>${fxText(stageText(s))}</p></div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 条件：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに昇華</small></div>` : ''}`).join('');
+  return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">領域は、条件を満たすたびに3段階に育つ。段階が上がるほど、効果が強くなる。</p><div class="tf-ladder">${st}</div>`;
+}
 function tutAllow(g, kind, cid, tg) {
   if (!g || !g.tut) return true;
   const s = tutStep(g); if (!s) return true;
@@ -6586,12 +6618,23 @@ function tutAllow(g, kind, cid, tg) {
 }
 function tutNudge() { const b = $('#tutbub'); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } }
 function tutCoach(g) {
-  const bub = $('#tutbub'), sp = $('#tutspot');
-  const clear = () => { if (bub) bub.remove(); if (sp) sp.remove(); };
+  const bub = $('#tutbub');
+  const clearSpots = () => document.querySelectorAll('.tutspot,#tutdim,#tuthand').forEach(x => x.remove());
+  const clear = () => { if (bub) bub.remove(); clearSpots(); };
   if (!g || !g.tut || g.over || activeTab !== 'game' || g.sim || g.phase === 'mulligan' || document.querySelector('.lcut')) return clear();
   let s = tutStep(g);
   while (s && s.done && (!s.when || s.when(g)) && s.done(g)) { g.tut.i++; s = tutStep(g); }
-  if (!s || (s.when && !s.when(g)) || g.busy || !$('#modal').hidden) return clear();
+  if (!s || (s.when && !s.when(g)) || g.busy) return clear();
+  /* 1枚の説明（モーダル） */
+  if (s.panel) {
+    clear();
+    if (g.tut.panelShown === g.tut.i) return;
+    g.tut.panelShown = g.tut.i;
+    openModal(`<div class="tf-panel">${s.panel(g)}</div><div class="row"><button class="btn primary" type="button" id="tfOk">わかった</button></div>`);
+    $('#tfOk').onclick = () => { closeModal(); g.tut.i++; render(); };
+    return;
+  }
+  if (!$('#modal').hidden) return clear();
   const st = $('#stage'); if (!st) return;
   const el = bub || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub';
   el.setAttribute('role', 'status');
@@ -6599,15 +6642,25 @@ function tutCoach(g) {
   el.innerHTML = `<span>${esc(s.text)}</span>${needOk ? '<button type="button" class="btn primary">OK</button>' : ''}`;
   if (!bub) st.appendChild(el);
   if (needOk) el.querySelector('button').onclick = () => { g.tut.i++; render(); };
-  /* 光らせる所 */
-  const target = s.spot ? s.spot(g) : null;
-  if (target) {
-    const sr = st.getBoundingClientRect(), r = target.getBoundingClientRect();
-    const spot = sp || document.createElement('div'); spot.id = 'tutspot'; spot.className = 'tutspot';
-    spot.style.left = (r.left - sr.left - 6) + 'px'; spot.style.top = (r.top - sr.top - 6) + 'px'; spot.style.width = (r.width + 12) + 'px'; spot.style.height = (r.height + 12) + 'px';
-    if (!sp) st.appendChild(spot);
-    el.classList.toggle('low', r.top - sr.top < sr.height * .45);
-  } else if (sp) sp.remove();
+  /* 光らせる所：まわりを暗くして、動かすカードと動かす先にわく。ドラッグする所は、指のマークが動いて見せる */
+  clearSpots();
+  const sr = st.getBoundingClientRect();
+  const main = s.spot ? s.spot(g) : null, dst = s.to ? s.to(g) : null, extra = s.also ? s.also(g).filter(Boolean) : [];
+  const els = [main, dst, ...extra].filter(Boolean);
+  if (!els.length) return;
+  const rects = els.map(x => { const r = x.getBoundingClientRect(); return { x: r.left - sr.left - 6, y: r.top - sr.top - 6, w: r.width + 12, h: r.height + 12 }; });
+  const W = sr.width, H = sr.height;
+  const dim = document.createElement('div'); dim.id = 'tutdim';
+  dim.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0Z ${rects.map(r => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`).join(' ')}"/></svg>`;
+  st.appendChild(dim);
+  rects.forEach((r, k) => { const d = document.createElement('div'); d.className = 'tutspot' + (k === 1 && dst ? ' dst' : k > (dst ? 1 : 0) ? ' sub' : ''); Object.assign(d.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); st.appendChild(d); });
+  if (main && dst) {
+    const a = rects[0], b = rects[1], hand = document.createElement('div'); hand.id = 'tuthand'; hand.textContent = '👆';
+    st.appendChild(hand);
+    const p0 = [a.x + a.w / 2, a.y + a.h / 2], p1 = [b.x + b.w / 2, b.y + b.h / 2];
+    hand.animate([{ transform: `translate(${p0[0]}px,${p0[1]}px) scale(1)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${p0[0]}px,${p0[1]}px) scale(.85)`, offset: .25 }, { transform: `translate(${p1[0]}px,${p1[1]}px) scale(.85)`, opacity: 1, offset: .75 }, { transform: `translate(${p1[0]}px,${p1[1]}px) scale(1)`, opacity: 0 }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' });
+  }
+  el.classList.toggle('low', rects[0].y < H * .45);
 }
 { const r0 = render; render = function () { r0.apply(this, arguments); try { tutCoach(G); } catch (e) { } }; }
 
