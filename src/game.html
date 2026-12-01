@@ -725,6 +725,8 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .turnbanner.show{animation:tb 1.2s ease}
 @keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.6)}20%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.1)}}
 
+/* CPUの手札を見る：テストモードの時だけ。オンラインの相手（人）の手札は見せない */
+const seeCpuHand = g => !!(PLAYER.testAll && $('#chkCpuHand').checked && !(g && g.net && g.net.ref));
 /* のぞき見（PCでカードに乗せると大きく出る） */
 .peek{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:40;width:230px;pointer-events:none;display:grid;gap:8px;padding:10px;border-radius:14px;background:rgb(10 8 24 / .92);color:#f1eefc;box-shadow:0 14px 34px rgb(0 0 0 / .45);border:1px solid rgb(255 255 255 / .15)}
 .peek .card{height:300px}
@@ -4006,7 +4008,7 @@ function infoHTML(g, p, isOpp) {
   LAST.life[p.idx] = p.life;
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
   const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, p.life)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, p.life)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
-  const backs = isOpp && !$('#chkCpuHand').checked ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
+  const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${fieldHTML(g, p)}${backs}</div>`;
   const bonus = p.bonus ? '<span class="bonus">後攻+1</span>' : '<span>リザーブ</span>';
   const piles = `<div class="piles">${isOpp ? `<div class="pile hand" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></div>` : ''}<div class="pile"><span class="stack">${p.deck.length}</span><span>山札</span></div>
@@ -4097,7 +4099,7 @@ function render() {
   $('#meInfo').innerHTML = infoHTML(g, me, false);
   g.lvFlash = null;
   $('#hand').innerHTML = handHTML(g, me, false);
-  const showCpu = $('#chkCpuHand').checked;
+  const showCpu = seeCpuHand(g);
   $('#cpuHandWrap').hidden = !showCpu;
   if (showCpu) $('#cpuHand').innerHTML = handHTML(g, op, true);
   const last = g.log.length ? g.log[g.log.length - 1].s : '';
@@ -7094,6 +7096,7 @@ function renderSettings() {
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>テストモード<small>すべてのカードを3枚ずつ持っている扱いにする。カードを試すとき用</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>
+      ${PLAYER.testAll ? `<label class="setrow"><span>CPUの手札を見る<small>テストモードの時だけ。対戦中とリプレイで、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>` : ''}
       <div class="setrow"><span>自分のデータ<small>ポイント${PLAYER.points}・カード${kinds()}種類・マイデッキ${Object.keys(PLAYER.decks).length}個。保存先：${playerStore()}</small></span>
         ${SETTINGS_CONFIRM ? '<span><button class="btn danger" type="button" id="setResetYes">消して最初から</button> <button class="btn" type="button" id="setResetNo">やめる</button></span>' : '<button class="btn" type="button" id="setReset">最初からやり直す</button>'}</div>
       ${DATA_STATE.canEdit ? '<div class="setrow"><span>制作ツール<small>カード・デッキ・領域を作る。このページを編集できる人にだけ見えます</small></span><button class="btn" type="button" data-go="tools">開く</button></div>' : ''}
@@ -7106,7 +7109,7 @@ let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
 $('#settings').addEventListener('change', e => {
   if (e.target.id === 'setSfx') { $('#chkSfx').checked = e.target.checked; $('#chkSfx').dispatchEvent(new Event('change')); }
   if (e.target.id === 'setCpu') { $('#chkCpuHand').checked = e.target.checked; }
-  if (e.target.id === 'setTest') { PLAYER.testAll = e.target.checked; try { localStorage.setItem('sphere-testall', PLAYER.testAll ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
+  if (e.target.id === 'setTest') { PLAYER.testAll = e.target.checked; if (!PLAYER.testAll) $('#chkCpuHand').checked = false; try { localStorage.setItem('sphere-testall', PLAYER.testAll ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
 });
 $('#settings').addEventListener('click', async e => {
   if (e.target.id === 'setName') { askName(() => renderSettings(), true); return; }
