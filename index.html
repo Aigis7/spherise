@@ -1587,7 +1587,10 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 /* ガチャの結果：スクロールしない（なぞってめくる時に画面が動かないように）。10連は画面の高さに合わせてカードを小さくし、6列にならべる */
 .pkfx{overflow:hidden;touch-action:none;overscroll-behavior:none}
 .pkfx.many .pkfx-cards{display:grid;grid-template-columns:repeat(6,auto);justify-content:center}
-.pkfx.many .pk-c{height:min(78px,calc((100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 9 - 5px));width:auto;aspect-ratio:52/72}
+.pkfx.many .pkfx-cards{gap:4px}
+.pkfx.many .pk-c{height:min(calc((100vw - 36px) / 6 * 72 / 52),calc((100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 9 - 4px),96px);width:auto;aspect-ratio:52/72}
+.pkfx.many{padding:max(8px,env(safe-area-inset-top,0px)) 6px max(8px,env(safe-area-inset-bottom,0px))}
+.pkfx.many .pkfx-bar{padding-top:8px}
 </style>
 
 <div class="wrap">
@@ -4358,7 +4361,7 @@ $('#chkSfx').checked = SFX.on;
 $('#chkSfx').addEventListener('change', e => { SFX.on = e.target.checked; try { localStorage.setItem('ryoiki-sfx', SFX.on ? 'on' : 'off'); } catch (err) { } if (SFX.on) { audio(); sfx('play'); } });
 
 /* ドラッグ操作 */
-let DRAG = null, suppressClick = false;
+let DRAG = null, suppressClick = false, holdEatUntil = 0;  /* 長押しを離したあとのクリックは、少しの間とばす（スマホは離してから少しおくれてクリックが来る） */
 function dragKind(g, inst) {
   const me = g.players[0], c = C[inst.cid];
   if (!isMyTurn(g) || !$('#modal').hidden || !$('#sheet').hidden || g.ui.mode) return null;
@@ -4471,7 +4474,7 @@ document.addEventListener('pointerup', async e => {
   else if (d.kind === 'attack') await humanAttack(g, d.inst, t.target);
 });
 document.addEventListener('pointercancel', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; const s = d.started; endDrag(); if (s && G) { G.ui = {}; render(); } });
-document.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
+document.addEventListener('click', e => { if (suppressClick || Date.now() < holdEatUntil) { e.stopPropagation(); e.preventDefault(); suppressClick = false; holdEatUntil = 0; } }, true);
 document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.card')) e.preventDefault(); });
 
 /* 長押ししている間だけ、カードの説明を出す（コレクション・デッキ編集・対戦）。はなすと消える */
@@ -4508,7 +4511,7 @@ document.addEventListener('pointermove', e => {
 });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => {
   if (HOLD.id !== e.pointerId) return;
-  if (hideHold()) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+  if (hideHold()) holdEatUntil = Date.now() + 700;
 }));
 addEventListener('blur', hideHold);
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], [data-holdfield], .mat .card[data-uid], #modal .card')) e.preventDefault(); });
@@ -5967,7 +5970,7 @@ function renderCollection() {
     <div class="cgrid">${list.map(([id, c]) => { const o = ownedCount(id), nd = noDeck(c); return `<div class="ccard${o || nd ? '' : ' none'}" data-hold="${esc(id)}"><span class="card ${c.type}">${cardFace(c, { prem: premOwned(id) })}</span><span class="own">${nd ? `デッキには入らない（${esc(grantSource(id) || '効果')}で手に入る）` : o ? `持っている：${PLAYER.testAll ? '∞' : o}枚` : 'まだ持っていない'}・${RARITY[c.rarity || 'C']}（${RAR_ABBR[c.rarity || 'C']}）</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
     <h3 style="margin:22px 0 8px">シークレット</h3><p class="note" style="margin:0 0 8px">ガチャのスフィアのわくから、まれに出る特別なカード。手に入れると、そのキャラのリーダースキンが使えるようになる。</p><div class="cgrid">${Object.keys(SECRETS).filter(b => STORE.cards[secId(b)]).map(b => { const id = secId(b), c = STORE.cards[id], o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0); return o ? `<div class="ccard" data-hold="${esc(id)}"><span class="card ${c.type} secret">${cardFace(C[id] || c, { prem: true })}</span><span class="own">持っている：${o}枚・リーダーとして使える</span></div>` : `<div class="ccard"><span class="card sec-hidden"><span class="sh-q">？</span></span><span class="own">？？？（まだ持っていない）</span></div>`; }).join('')}</div>
     <h3 style="margin:22px 0 8px">領域</h3><div class="bfields">${Object.entries(STORE.fields).map(([fid, f]) => { const im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null, own = fieldOwned(fid); return `<button class="fcard${own ? '' : ' lock'}" type="button" data-cfield="${esc(fid)}" data-holdfield="${esc(fid)}" style="--cc:${COLORS[fieldColor(f)]}"><span class="fc-img"${im ? ` style="background-image:url(${im})"` : ''}></span><span class="fc-col">${esc(fieldColor(f))}</span>${own ? '<span class="fc-on">持っている</span>' : '<span class="fc-lock">ガチャで手に入る</span>'}<span class="fc-body"><b>${esc(f.name)}</b><small>${esc((f.stages || []).map(s => s.name).join(' → '))}</small></span></button>`; }).join('')}</div>
-    <p class="note" style="margin-top:16px">カードをタップすると、かけらで作れる。長押しで説明が出る。</p>`;
+    <p class="note" style="margin-top:16px">長押しで説明が出る。かけらでカードを作るのは、ストアの「かけら交換」から。</p>`;
 }
 $('#collection').addEventListener('change', e => {
   const m = { cfSet: 'set', cfType: 'type', cfRar: 'rar', cfOwn: 'own' }[e.target.id];
@@ -5975,9 +5978,7 @@ $('#collection').addEventListener('change', e => {
 });
 $('#collection').addEventListener('click', e => {
   const f = e.target.closest('[data-cfield]'); if (f) { if (!fieldOwned(f.dataset.cfield)) openCraft(f.dataset.cfield, true); return; }
-  const c = e.target.closest('.ccard[data-hold]'); if (!c) return;
-  const card = STORE.cards[c.dataset.hold]; if (!card || noDeck(card) || card.secretOf) return;
-  openCraft(c.dataset.hold, false);
+  /* カードをかけらで作るのはストアの「かけら交換」だけ。コレクションでは作る画面を出さない */
 });
 $('#collection').addEventListener('input', e => { if (e.target.id === 'cfQ') { CF.q = e.target.value; keepFocus('cfQ', renderCollection); } });
 
