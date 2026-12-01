@@ -6566,6 +6566,7 @@ const TUT = [
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
   { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meBoard'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
   { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
+  { spot: () => $('#oppInfo .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
   { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
   { spot: () => $('#meInfo .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。' },
