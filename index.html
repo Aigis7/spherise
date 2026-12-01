@@ -4650,7 +4650,7 @@ function renderStats() {
 /* 対戦の開始 */
 function deckOptions(sel, prefer, withMine) {
   const cur = sel.value || prefer;
-  const rows = (withMine ? Object.entries(PLAYER.decks).map(([id, d]) => [id, 'マイデッキ：' + (d.name || id)]) : []).concat(starterEntries().map(([id, d]) => [id, (withMine ? 'スターター：' : '') + (d.name || id)]));
+  const rows = (withMine ? Object.entries(PLAYER.decks).map(([id, d]) => [id, 'マイデッキ：' + (d.name || id)]) : []).concat((withMine ? myStarters() : starterEntries()).map(([id, d]) => [id, (withMine ? 'スターター：' : '') + (d.name || id)]));
   sel.innerHTML = rows.map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join('');
   const ids = rows.map(r => r[0]);
   if (ids.includes(cur)) sel.value = cur; else if (ids.includes(prefer)) sel.value = prefer; else if (ids.length) sel.value = ids[0];
@@ -5813,6 +5813,8 @@ const NETDECKS = {};  /* オンラインの相手のデッキ（その対戦の�
 const getDeck = id => PLAYER.decks[id] || STORE.decks[id] || NETDECKS[id];
 /* CPU専用のデッキ（cpu: 'easy' か 'hard'、base: もとのデッキ）は、遊ぶ人の一覧には出さない */
 const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu && !d.gift);
+/* 自分で使うデッキの一覧に出すスターター：はじまりの灯と、カードと領域がそろっているものだけ。テストモードなら全部 */
+const myStarters = () => starterEntries().filter(([id, d]) => PLAYER.testAll || id === 'hajimari' || !deckProblems(d).length);
 function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([, d]) => d && d.cpu === diff && d.base === base); return e ? e[0] : base; }
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
@@ -6183,7 +6185,7 @@ function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if ([
 const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && !c.secretOf && ownedCount(id) > 0).length;
 function homeDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ' }));
-  const st = starterEntries().map(([id, d]) => ({ id, d, kind: 'スターター' }));
+  const st = myStarters().map(([id, d]) => ({ id, d, kind: 'スターター' }));
   return mine.concat(st).filter(x => x.d);
 }
 
@@ -6192,7 +6194,7 @@ function homeDecks() {
 let BSEL = null;
 function builderDecks() {
   const mine = Object.entries(PLAYER.decks).map(([id, d]) => ({ id, d, kind: 'マイデッキ', mine: true }));
-  const st = starterEntries().map(([id, d]) => ({ id, d, kind: 'スターター', mine: false }));
+  const st = myStarters().map(([id, d]) => ({ id, d, kind: 'スターター', mine: false }));
   return mine.concat(st).filter(x => x.d);
 }
 function bcarHTML() {
@@ -6351,7 +6353,7 @@ function renderBuilder() {
   const box = $('#builder');
   if (!BUILD) {
     const mine = Object.entries(PLAYER.decks).map(([id, d]) => deckTileHTML(id, d, 'マイデッキ', false, 'data-bopen')).join('');
-    const st = starterEntries().map(([id, d]) => deckTileHTML(id, d, 'スターター', false, 'data-bcopy')).join('');
+    const st = myStarters().map(([id, d]) => deckTileHTML(id, d, 'スターター', false, 'data-bcopy')).join('');
     box.innerHTML = `<h2>デッキを作る</h2>${bcarHTML()}<p class="lead">持っているカードで、40枚のデッキを組みます。同じカードは3枚まで。</p>
       <h3>マイデッキ</h3><div class="tiles"><button class="dtile new" type="button" data-bnew>＋ 新しいデッキ</button>${mine}</div>
       <h3>スターターデッキをもとに作る</h3><div class="tiles">${st}</div>
