@@ -1573,6 +1573,11 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ent-p.mini-orb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,color-mix(in srgb,var(--c) 40%,#05060b) 85%);box-shadow:0 0 10px var(--c)}
 .ent-p.burst.warm{width:40px;height:40px;background:radial-gradient(circle,#fff6e0,#ffb060 40%,transparent 70%)}
 .ent-p.spark{width:6px;height:6px;border-radius:50%;background:#ffd8a0;box-shadow:0 0 8px #ff9a4a}
+
+/* ガチャの結果：スクロールしない（なぞってめくる時に画面が動かないように）。10連は画面の高さに合わせてカードを小さくし、6列にならべる */
+.pkfx{overflow:hidden;touch-action:none;overscroll-behavior:none}
+.pkfx.many .pkfx-cards{display:grid;grid-template-columns:repeat(6,auto);justify-content:center}
+.pkfx.many .pk-c{height:min(78px,calc((100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 9 - 5px));width:auto;aspect-ratio:52/72}
 </style>
 
 <div class="wrap">
