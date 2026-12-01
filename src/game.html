@@ -1530,7 +1530,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 /* タイトル：キービジュアルを全面に。球体は絵の中にあるので、タイトルの球はかくす。ロゴは下の暗いところ */
 .tart.key .tkey{position:absolute;inset:0;opacity:1;background:center 30%/cover no-repeat;filter:brightness(.82) saturate(1.05);-webkit-mask:linear-gradient(180deg,#000 55%,transparent 92%);mask:linear-gradient(180deg,#000 55%,transparent 92%);animation:tkeyIn 2.4s ease-out both}
 @keyframes tkeyIn{from{opacity:0;transform:scale(1.06)}}
-#view-title.has-key .tsphere,#view-title.has-key .tglow{display:none}
+#view-title.has-key .tglow{display:none}
+#view-title.has-key .tsphere{left:var(--sx,50%);top:var(--sy,42%);width:var(--sw,60vmin);transform:translate(-50%,-50%);animation:tsphKey 2.4s ease-out .4s both;z-index:-1}
+@keyframes tsphKey{from{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+#view-title.has-key .tsph{animation:none}
+#view-title.has-key .tcore{background:radial-gradient(circle at 30% 22%,rgb(255 255 255 / .35) 0,transparent 18%),radial-gradient(circle,transparent 62%,rgb(4 5 10 / .25) 100%);box-shadow:inset 0 0 0 1px rgb(232 200 121 / .35),0 0 40px rgb(232 200 121 / .12)}
+#view-title.has-key .tgrid{opacity:.38}
 #view-title.has-key{place-items:end center}
 #view-title.has-key .tlogo{gap:10px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 #view-title.has-key .tlogo h1{font-size:clamp(2.2rem,11vw,5rem)}
@@ -5305,6 +5310,19 @@ const playerStore = () => PLAYER.mode === 'db' ? 'このページの保存先（
 /* ================= 16. タイトル・ホーム ================= */
 const LASTKEY = 'sphere-last-stage';
 function rememberStage(p) { try { localStorage.setItem(LASTKEY, JSON.stringify({ field: p.field.id, lv: p.field.lv })); } catch (e) { } }
+/* タイトルの天球を、絵の中の球体にぴったり重ねる（絵は 728×1024、球体の中心 364,437・半径 172） */
+function placeTitleSphere() {
+  const el = $('#view-title'), k = el && el.querySelector('.tkey'), s = $('#tMoon');
+  if (!k || !s || !el.classList.contains('has-key')) return;
+  const r = k.getBoundingClientRect(), W = 728, H = 1024, wide = innerWidth >= innerHeight;
+  const sc = wide ? Math.min(r.width / W, r.height / H) : Math.max(r.width / W, r.height / H);
+  const dw = W * sc, dh = H * sc, ox = (r.width - dw) / 2, oy = wide ? 0 : (r.height - dh) * .3;
+  const er = el.getBoundingClientRect();
+  s.style.setProperty('--sx', (r.left - er.left + ox + 364 * sc) + 'px');
+  s.style.setProperty('--sy', (r.top - er.top + oy + 437 * sc) + 'px');
+  s.style.setProperty('--sw', (172 * 2 * sc) + 'px');
+}
+addEventListener('resize', () => requestAnimationFrame(placeTitleSphere));
 function paintTitle() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { s = null; }
@@ -5324,6 +5342,7 @@ function paintTitle() {
   const tb = $('#titleOrbs');
   if (tb) { tb.className = 'tart key'; tb.innerHTML = `<b class="tkey-bg" style="background-image:url(${GACHA_COVER})"></b><i class="tkey" style="background-image:url(${GACHA_COVER})"></i><span class="tdust"></span>`; }
   el.classList.add('has-key');
+  requestAnimationFrame(placeTitleSphere);
 }
 $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab('home'); });
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
