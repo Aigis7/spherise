@@ -1598,6 +1598,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
       <div id="btDiff"></div>
     </div>
     <div class="btstart"><button class="sbtn end" type="button" id="btnNew">対戦開始</button></div>
+    <div class="btstart" style="margin-top:10px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
   </section>
 
@@ -1780,9 +1781,9 @@ const STARTER = JSON.parse($('#starter').textContent);
    オンライン対戦では、2台で同じ種から作った数の並び（seededRand）に切りかえて、同じ試合にする。
    演出の見た目だけのゆれは Math.random のまま（2台でずれても結果は変わらない） */
 let RAND = Math.random;
-const rand = () => RAND();
+const rand = p => (p && p.rng ? p.rng : RAND)();  /* オンラインでは、プレイヤーごとに別の並び（p.rng）を使う。2台で処理の順番が少しちがっても、ずれない */
 function seededRand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function shuffle(a, r = rand) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function shuffle(a, r = () => rand()) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const has = (c, t) => (c.tags || []).includes(t);
 function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -2189,6 +2190,8 @@ function deckField(deckId) { const d = getDeck(deckId); return d && FIELDS[d.fie
 let UID = 1;
 function mk(cid, owner) { let skin = null; if (C[cid] && C[cid].secretOf && C[C[cid].secretOf]) { skin = cid; cid = C[cid].secretOf; } return { uid: UID++, cid, skin, owner, damage: 0, sleep: false, sick: true, atkMod: 0, hpMod: 0, temp: 0, counter: C[cid].count || 0 }; }
 const other = (g, p) => g.players[1 - p.idx];
+/* オンラインでは、2台で同じ順番（部屋を作った人が先）にする */
+const seatOrder = g => g.net && g.net.mySeat === 1 ? [g.players[1], g.players[0]] : g.players;
 const units = p => p.board.filter(u => u && C[u.cid].type === 'unit');
 const objects = p => p.board.filter(u => u && C[u.cid].type === 'object');
 const SEASONS = ['春', '夏', '秋', '冬'];
@@ -2251,7 +2254,7 @@ function cardMatch(c, f, p) { f = f || {}; return (!f.type || c.type === f.type)
 function search(g, p, f) {
   const idx = p.deck.map((cid, i) => cardMatch(C[cid], f, p) ? i : -1).filter(i => i >= 0);
   if (!idx.length) { log(g, '山札に対象がなかった'); return; }
-  const i = idx[Math.floor(rand() * idx.length)];
+  const i = idx[Math.floor(rand(p) * idx.length)];
   const cid = p.deck.splice(i, 1)[0];
   p.hand.push(mk(cid, p.idx));
   log(g, `${p.name}が山札から${p.isAI ? 'カード' : C[cid].name}を手札に加えた`);
@@ -2282,7 +2285,7 @@ function destroy(g, inst) {
 function cleanup(g) {
   for (let loop = 0; loop < 10; loop++) {
     const dead = [];
-    for (const p of g.players) p.board.forEach(u => { if (u && C[u.cid].type === 'unit' && u.damage >= getHp(u)) dead.push(u); });
+    for (const p of seatOrder(g)) p.board.forEach(u => { if (u && C[u.cid].type === 'unit' && u.damage >= getHp(u)) dead.push(u); });
     if (!dead.length) return;
     for (const u of dead) { removeFromBoard(g, u); log(g, `${C[u.cid].name}が破壊された`); }
     for (const u of dead) { if (g.over) return; runTrigger(g, g.players[u.owner], u, 'death'); afterDeath(g, u); }
@@ -2306,15 +2309,15 @@ function summon(g, p, cid, n) {
   }
 }
 function flip(g, p) {
-  let h = rand() < 0.5, re = false;
-  if (!h && stageOf(p).reroll) { h = rand() < 0.5; re = true; }
+  let h = rand(p) < 0.5, re = false;
+  if (!h && stageOf(p).reroll) { h = rand(p) < 0.5; re = true; }
   log(g, `${p.name}のコイントス：${h ? '表' : '裏'}${re ? '（投げ直し）' : ''}`);
   if (!g.sim && g === G) { fxText(`コイン：${h ? '表' : '裏'}`, h ? '#ffd27a' : '#9aa3c8', true); sfx('coin'); }
   if (h) progress(g, p, { type: 'heads' });
   return h;
 }
 function resolveTargets(g, p, src, t, chosen) {
-  const o = other(g, p), pick = a => a.length ? [a[Math.floor(rand() * a.length)]] : [];
+  const o = other(g, p), pick = a => a.length ? [a[Math.floor(rand(p) * a.length)]] : [];
   switch (t) {
     case 'chosen': return chosen && (g.players[chosen.owner].board.includes(chosen)) ? [chosen] : [];
     case 'self': return src && p.board.includes(src) ? [src] : [];
@@ -2393,7 +2396,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
     log(g, `約束が果たされた：${p.name}の${GAME_LABEL[game]}は${game === 'poker' ? '3枚そろい' : game === 'blackjack' ? 'ちょうど7' : '勝ち'}`);
     ev = { kind: 'promise', who, title: GAME_LABEL[game] };
   } else if (game === 'dice') {
-    const roll = 1 + Math.floor(rand() * 6), bonus = boardSum(p, 'diceBonus'), v = roll + bonus, need = s.need || 4;
+    const roll = 1 + Math.floor(rand(p) * 6), bonus = boardSum(p, 'diceBonus'), v = roll + bonus, need = s.need || 4;
     outcome = all || v >= need ? 'win' : 'lose';
     log(g, `${p.name}のサイコロ：${roll}${bonus ? `+${bonus}＝${v}` : ''}（${need}以上で勝ち）`);
     ev = { kind: 'dice', who, title: 'サイコロ', roll, bonus, need };
@@ -2540,7 +2543,7 @@ function doStep(g, p, src, s, chosen, opt) {
     for (let i = 0; i < k; i++) {
       const idx = p.deck.map((cid, j) => C[cid] && C[cid].type === 'unit' ? j : -1).filter(j => j >= 0);
       if (!idx.length) break;
-      const j = idx[Math.floor(rand() * idx.length)], cid = p.deck.splice(j, 1)[0];
+      const j = idx[Math.floor(rand(p) * idx.length)], cid = p.deck.splice(j, 1)[0];
       const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++;
     }
     seasonSync(g, p);
@@ -2574,7 +2577,7 @@ function doStep(g, p, src, s, chosen, opt) {
   if (s.action === 'seasonStrike') { const k = (p.field.changes || 0) * n; log(g, `季節が変わった回数：${p.field.changes || 0}`); dmgPlayer(g, other(g, p), k); return; }
   if (s.action === 'gamble') { resolveGamble(g, p, src, s, chosen, opt); return; }
   if (s.action === 'roulette') {
-    const roll = 1 + Math.floor(rand() * 6) + boardSum(p, 'diceBonus'), red = roll % 2 === 1;
+    const roll = 1 + Math.floor(rand(p) * 6) + boardSum(p, 'diceBonus'), red = roll % 2 === 1;
     log(g, `${p.name}のルーレット：${roll} → ${red ? '赤' : '黒'}`);
     gq(g, { kind: 'roulette', who: p.idx === 0 && !p.isAI ? 'あなた' : p.name, title: 'ルーレット', roll, red });
     runBranch(g, p, src, s, red ? 'red' : 'black', chosen, opt);
@@ -2753,24 +2756,28 @@ async function doAttack(g, p, a, target) {
   log(g, `${p.name}の${C[a.cid].name}が${target.kind === 'life' ? o.name + 'のライフ' : C[target.u.cid].name}を攻撃`);
   const blockers = units(o).filter(u => !u.sleep);
   let b = null;
-  if (blockers.length && !o.noBlock) b = o.isAI ? aiBlock(g, o, a, target, blockers) : await humanBlock(g, o, a, target, blockers);
+  if (blockers.length && !o.noBlock) b = o.isAI ? aiBlock(g, o, a, target, blockers) : o.remote ? await netBlock(g, o) : await humanBlock(g, o, a, target, blockers);
   if (!g.sim && g === G) { rerender(g); await fxLunge(g, a, b ? { kind: 'unit', u: b } : target); }
   if (b) { b.sleep = true; log(g, `${o.name}の${C[b.cid].name}がブロック`); if (!g.sim && g === G) fxText('ブロック', '#7fb0ff', true); fight(g, a, b, true); }
   else if (target.kind === 'life') dmgPlayer(g, o, getAtk(g, a));
   else fight(g, a, target.u, false);
   cleanup(g);
 }
-function newGame({ decks, ai, sim, diffs }) {
+function newGame({ decks, ai, sim, diffs, net }) {
   compile();
   const g = { sim: !!sim, players: [], turnNo: 1, over: false, winner: null, reason: '', log: [], ui: {}, phase: 'mulligan', busy: false };
   for (let i = 0; i < 2; i++) {
     g.players.push({
-      idx: i, name: ai[i] ? (sim ? ['A', 'B'][i] : 'CPU') : (PLAYER.name || 'あなた'), isAI: ai[i], diff: (diffs && diffs[i]) || 'normal', deckId: decks[i], deck: shuffle(deckCards(decks[i])), hand: [], board: [null, null, null, null, null], reserve: [], grave: [], life: 25, lifeDraws: 0,
+      idx: i, name: ai[i] ? (sim ? ['A', 'B'][i] : 'CPU') : (PLAYER.name || 'あなた'), isAI: ai[i], diff: (diffs && diffs[i]) || 'normal', deckId: decks[i], deck: deckCards(decks[i]), hand: [], board: [null, null, null, null, null], reserve: [], grave: [], life: 25, lifeDraws: 0,
       field: { id: deckField(decks[i]), lv: 1, pending: false, parts: new Set(), count: 0, season: 0, changes: 0, laps: 0 }, tf: {}, bonus: false, noBlock: false, reserveLeft: 0,
     });
   }
+  /* オンライン：プレイヤーごとの運の並び、相手の名前とリーダー */
+  if (net) g.players.forEach((p, i) => { p.rng = net.rngs[i]; if (i === 1) { p.remote = true; p.name = net.oppName || '相手'; } });
+  g.players.forEach(p => shuffle(p.deck, () => rand(p)));
   g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; const sv = p.isAI ? null : deckLeaderSaved(p.deckId); p.leader = sv && LEADERS[sv] && LEADERS[sv].special && leaderOwned(sv) ? sv : DEFAULT_LEADER[col] || 'em_white'; });
-  g.first = rand() < 0.5 ? 0 : 1; g.cur = g.first;
+  if (net && net.oppLeader && LEADERS[net.oppLeader] && LEADERS[net.oppLeader].color === g.players[1].color) g.players[1].leader = net.oppLeader;
+  g.first = net ? net.first : rand() < 0.5 ? 0 : 1; g.cur = g.first;
   g.players[1 - g.first].bonus = true;
   for (const p of g.players) placeDealer(g, p);
   for (const p of g.players) for (let i = 0; i < 6 && p.deck.length; i++) p.hand.push(mk(p.deck.pop(), p.idx));
@@ -2780,7 +2787,7 @@ function newGame({ decks, ai, sim, diffs }) {
 function mulligan(g, p, list) {
   if (!list.length) return;
   for (const inst of list) { p.hand.splice(p.hand.indexOf(inst), 1); p.deck.push(inst.cid); }
-  shuffle(p.deck);
+  shuffle(p.deck, () => rand(p));
   for (let i = 0; i < list.length && p.deck.length; i++) p.hand.push(mk(p.deck.pop(), p.idx));
   log(g, `${p.name}が${list.length}枚入れ替えた`);
 }
@@ -2812,7 +2819,8 @@ async function runTurn(g) {
   let fopt;
   if (!p.isAI && !g.sim && g === G) {
     const pk = (stageOf(p).effects || []).filter(e => e.trigger === 'start' && !(e.lv && p.field.lv < e.lv)).flatMap(e => e.steps || []).filter(s => s.action === 'peek');
-    if (pk.length) { render(); fopt = { peeks: [] }; for (const s of pk) fopt.peeks.push(await humanPeek(g, p, s.n ?? 1)); }
+    if (pk.length && p.remote) { const m = await netWait(g, 'fpeek'); fopt = { peeks: (m && m.peeks) || [] }; }
+    else if (pk.length) { render(); fopt = { peeks: [] }; for (const s of pk) fopt.peeks.push(await humanPeek(g, p, s.n ?? 1)); netSend(g, { t: 'fpeek', peeks: fopt.peeks }); }
   }
   p.tf.preDraw = g.turnNo > 1;
   fieldTrigger(g, p, 'start', null, null, fopt); cleanup(g);
@@ -2835,6 +2843,9 @@ async function runTurn(g) {
     await aiMain(g, p); if (g.over) return;
     await aiAttack(g, p); if (g.over) return;
     await aiMain(g, p); if (g.over) return;
+  } else if (p.remote) {
+    await remoteTurn(g, p);
+    if (g.over) return;
   } else {
     p.reserveLeft = 1; g.undoRsv = null;
     g.phase = p.hand.length ? 'reserve' : 'main';
@@ -2852,6 +2863,7 @@ async function gameLoop(g) {
   while (!g.over) {
     await runTurn(g);
     if (g.over) break;
+    if (g.net) netCheck(g);
     g.cur = 1 - g.cur; g.turnNo++;
     if (g.turnNo > 120) end(g, null, '長期戦');
   }
@@ -3801,9 +3813,10 @@ function handHTML(g, p, cpu) {
 function phaseHTML(g) {
   const p = g.players[g.cur], me = g.players[0];
   const turn = `<span class="turn">TURN ${Math.ceil(g.turnNo / 2)}</span>`;
-  if (g.over) return `<div class="msg">${turn}${g.winner === 0 ? 'あなたの勝ち' : g.winner === 1 ? 'CPUの勝ち' : '引き分け'}<span class="hint">${esc(g.reason)}</span></div><button class="sbtn end" type="button" data-act="new">もう一度</button>`;
+  if (g.over) return `<div class="msg">${turn}${g.winner === 0 ? 'あなたの勝ち' : g.winner === 1 ? (g.net ? '相手の勝ち' : 'CPUの勝ち') : '引き分け'}<span class="hint">${esc(g.reason)}</span></div><button class="sbtn end" type="button" data-act="new">もう一度</button>`;
   if (g.phase === 'mulligan') return `<div class="msg">${turn}準備中</div>`;
   if (p.isAI) return `<div class="msg opp">${turn}CPUのターン<span class="hint">CPUが考えています</span></div>`;
+  if (p.remote) return `<div class="msg opp">${turn}${esc(p.name)}のターン<span class="hint">相手が考えています</span></div>`;
   if (g.busy) return `<div class="msg me">${turn}戦闘中</div>`;
   if (g.phase === 'reserve') {
     const left = me.reserveLeft;
@@ -3862,8 +3875,8 @@ function render() {
 }
 function showTurnBanner(p) {
   const b = $('#turnBanner');
-  b.textContent = p.isAI ? 'CPUのターン' : `${PLAYER.name || 'あなた'}のターン`;
-  b.className = 'turnbanner ' + (p.isAI ? 'opp' : 'me');
+  b.textContent = p.isAI ? 'CPUのターン' : p.remote ? `${p.name}のターン` : `${PLAYER.name || 'あなた'}のターン`;
+  b.className = 'turnbanner ' + (p.isAI || p.remote ? 'opp' : 'me');
   void b.offsetWidth; b.classList.add('show');
   sfx('turn');
 }
@@ -3935,7 +3948,7 @@ function humanMulligan(g) {
         <div class="cards">${me.hand.map(i => sel.has(i.uid) ? cardHTML(g, i, 'hand', 'mull').replace(/<\/button>$/, '<span class="mtag">入れ替え</span></button>') : cardHTML(g, i, 'hand', '')).join('')}</div>
         <div class="row"><button class="btn primary" type="button" id="mgo">${sel.size ? sel.size + '枚入れ替える' : 'このままでいく'}</button></div>`);
       $('#modalBox').querySelectorAll('.card').forEach(el => el.onclick = () => { const u = +el.dataset.uid; sel.has(u) ? sel.delete(u) : sel.add(u); draw_(); });
-      $('#mgo').onclick = () => { mulligan(g, me, me.hand.filter(i => sel.has(i.uid))); closeModal(); resolve(); };
+      $('#mgo').onclick = () => { const list = me.hand.filter(i => sel.has(i.uid)); netSend(g, { t: 'mull', idx: list.map(i => me.hand.indexOf(i)) }); mulligan(g, me, list); closeModal(); resolve(); };
     };
     draw_();
   });
@@ -3948,13 +3961,15 @@ function humanBlock(g, o, att, target, blockers) {
       const k = getAtk(g, b) >= rem(att), s = rem(b) > atk;
       return `<button class="btn" type="button" data-b="${b.uid}"><span>${esc(C[b.cid].name)}（${getAtk(g, b)} / ${rem(b)}）</span><small>${k ? '相手を倒す' : '倒せない'}・${s ? '生き残る' : '倒される'}</small></button>`;
     }).join('');
-    openModal(`<h3>ブロックする？</h3><p>CPUの<b>${esc(C[att.cid].name)}</b>（攻撃力${atk} / 体力${rem(att)}${C[att.cid].pierce ? '・貫通' : ''}）が<b>${esc(what)}</b>を攻撃。</p>
+    openModal(`<h3>ブロックする？</h3><p>${esc(other(g, o).name)}の<b>${esc(C[att.cid].name)}</b>（攻撃力${atk} / 体力${rem(att)}${C[att.cid].pierce ? '・貫通' : ''}）が<b>${esc(what)}</b>を攻撃。</p>
       <div class="blk">${rows}<button class="btn" type="button" data-b="0"><span>ブロックしない</span><small>${target.kind === 'life' ? atk + 'ダメージを受ける' : ''}</small></button></div>
       <label class="note"><input type="checkbox" id="noMore"> このターンはもうブロックしない</label>`);
     $('#modalBox').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
       if ($('#noMore').checked) o.noBlock = true;
       const u = +el.dataset.b; closeModal();
-      resolve(u ? blockers.find(b => b.uid === u) : null);
+      const bk = u ? blockers.find(b => b.uid === u) : null;
+      netSend(g, { t: 'blk', i: bk ? o.board.indexOf(bk) : -1, nm: !!o.noBlock });
+      resolve(bk);
     });
   });
 }
@@ -3970,7 +3985,7 @@ $('#gmBack').addEventListener('click', () => gmShow('main'));
 document.querySelectorAll('[data-gmclose]').forEach(b => b.addEventListener('click', () => setMenu(false)));
 $('#gmTitle').addEventListener('click', () => { $('#gmConfirm').hidden = false; $('#gmYes').focus(); });
 $('#gmNo').addEventListener('click', () => { $('#gmConfirm').hidden = true; });
-$('#gmYes').addEventListener('click', () => { setMenu(false); if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); } G = null; setTab('home'); });
+$('#gmYes').addEventListener('click', () => { setMenu(false); if (G && G.net) { netSend(G, { t: 'quit' }); netClose(G); } if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); } G = null; setTab('home'); });
 
 $('#btnMenuClose').addEventListener('click', () => setMenu(false));
 $('#scrim').addEventListener('click', () => setMenu(false));
@@ -3984,10 +3999,10 @@ function openSheet(html, acts) {
   });
 }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-function doReserve(g, inst) { const me = g.players[0]; placeReserve(g, me, inst); me.reserveLeft--; g.undoRsv = { inst, n: me.reserve.length }; if (me.reserveLeft <= 0 || !me.hand.length) g.phase = 'main'; }
+function doReserve(g, inst) { const me = g.players[0]; netSend(g, { t: 'rsv', h: me.hand.indexOf(inst) }); placeReserve(g, me, inst); me.reserveLeft--; g.undoRsv = { inst, n: me.reserve.length }; if (me.reserveLeft <= 0 || !me.hand.length) g.phase = 'main'; }
 /* 置いたすぐあと（まだ何もしていない間）なら、リザーブを手札に戻せる */
 function canUndoReserve(g) { const me = g.players[0], u = g.undoRsv; if (!u || !isMyTurn(g) || g.phase !== 'main' || g.ui.mode) return false; const r = me.reserve[me.reserve.length - 1]; return me.reserve.length === u.n && r && !r.tapped && r.cid === u.inst.cid; }
-function undoReserve(g) { if (!canUndoReserve(g)) return; const me = g.players[0]; me.reserve.pop(); me.hand.push(g.undoRsv.inst); me.reserveLeft++; g.undoRsv = null; g.phase = 'reserve'; g.ui = {}; log(g, 'あなたがリザーブのカードを手札に戻した'); }
+function undoReserve(g) { if (!canUndoReserve(g)) return; netSend(g, { t: 'undo' }); const me = g.players[0]; me.reserve.pop(); me.hand.push(g.undoRsv.inst); me.reserveLeft++; g.undoRsv = null; g.phase = 'reserve'; g.ui = {}; log(g, 'あなたがリザーブのカードを手札に戻した'); }
 function cardActions(g, inst) {
   const me = g.players[0], c = C[inst.cid], acts = [];
   if (!isMyTurn(g)) return acts;
@@ -4086,8 +4101,9 @@ function humanBJ(g, p) {
         <div class="bjrow"><span class="bjl">あなた ${ms}</span>${st.mine.map(miniFace).join('') || '<span class="note">—</span>'}</div>
         ${msg ? `<p class="bjmsg">${esc(msg)}</p>` : ''}</div>
         <div class="row">${done ? '<button class="btn primary" type="button" id="bOk">決着</button>' : '<button class="btn primary" type="button" id="bHit">めくる</button><button class="btn" type="button" id="bStand">止める</button>'}</div>`);
-      if (done) { $('#bOk').onclick = () => { const r = bjResult(st); r.mine = st.mine.slice(); bjFinish(st); closeModal(); resolve(r); }; return; }
+      if (done) { $('#bOk').onclick = () => { const r = bjResult(st); r.mine = st.mine.slice(); r.hits = st.hits || 0; bjFinish(st); closeModal(); resolve(r); }; return; }
       $('#bHit').onclick = () => {
+        st.hits = (st.hits || 0) + 1;
         const cid = bjHit(st); sfx('play');
         if (cid == null) return finish('山札がない');
         if (st.saved && st.undone === cid && !st.savedShown) { st.savedShown = true; return draw(`バースト……を、ディーラーがなかったことにした（${C[cid].name}）`); }
@@ -4107,7 +4123,7 @@ function humanBJ(g, p) {
 }
 async function humanPlay(g, inst, t) {
   g.undoRsv = null;
-  const me = g.players[0], c = C[inst.cid];
+  const me = g.players[0], c = C[inst.cid], h0 = me.hand.indexOf(inst);
   const opt = {};
   if (isCutin(c) && canPlay(g, me, inst) && !g.sim) { g.busy = true; render(); await playCutin({ cid: c.id, opp: false }); g.busy = false; opt.cutDone = true; }
   const rex = playSteps(c).some(s => s.action === 'revive' && s.excludeSelf) ? c.id : null;
@@ -4131,11 +4147,12 @@ async function humanPlay(g, inst, t) {
     }
     g.busy = false;
   }
+  if (g.net) netSend(g, { t: 'play', h: h0, tg: instRef(g, t), opt: { grave: opt.grave || null, pre: !!opt.prepaid, pays: opt.pays || [], peeks: opt.peeks || [], picks: opt.picks || [], bjh: (opt.bj || []).map(r => r.hits || 0) } });
   play(g, me, inst, t, opt);
   if (G.fxq && G.fxq.length) { g.busy = true; render(); await drainGfx(g); g.busy = false; }
   render();
 }
-async function humanAttack(g, a, target) { if (g.tut) g.tut.attacked = true; g.ui = {}; g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
+async function humanAttack(g, a, target) { if (g.tut) g.tut.attacked = true; g.ui = {}; netSend(g, { t: 'atk', b: g.players[0].board.indexOf(a), tg: target.kind === 'life' ? { k: 'life' } : { k: 'unit', i: g.players[1].board.indexOf(target.u) } }); g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
 
 /* 領域の長押し：押している間だけ詳細を出し、はなしたら閉じる。短く押した時は今までどおり */
 const FP = { t: null, shown: false, eat: false };
@@ -4164,14 +4181,14 @@ document.addEventListener('click', async e => {
   if (actEl) {
     const act = actEl.dataset.act;
     if (act === 'menu') { setMenu(true); return; }
-    if (act === 'new') return startGame();
+    if (act === 'new') { if (g.net) { G = null; setTab('battle'); return openOnline(); } return startGame(); }
     if (!isMyTurn(g)) return;
     if (act === 'skipReserve') { g.phase = 'main'; render(); }
     else if (act === 'bonus') { me.bonus = false; me.reserveLeft = 2; log(g, 'あなたが後攻ボーナスを使った（2枚置ける）'); render(); }
     else if (act === 'cancel') { g.ui = {}; render(); }
     else if (act === 'doReserve') { const inst = me.hand.find(i => i.uid === g.ui.rsv); g.ui = {}; if (inst && g.phase === 'reserve') doReserve(g, inst); render(); }
     else if (act === 'undoReserve') { undoReserve(g); render(); }
-    else if (act === 'endTurn') { g.ui = {}; g.undoRsv = null; g.phase = 'cpu'; if (g.turnResolve) g.turnResolve(); }
+    else if (act === 'endTurn') { g.ui = {}; g.undoRsv = null; g.phase = 'cpu'; netSend(g, { t: 'end' }); if (g.turnResolve) g.turnResolve(); }
     else if (act === 'life' && g.ui.mode === 'attack') { const a = me.board.find(u => u && u.uid === g.ui.uid); if (a) await humanAttack(g, a, { kind: 'life' }); }
     return;
   }
@@ -4426,6 +4443,183 @@ async function startGame(opt) {
 }
 
 
+/* ================= オンライン対戦（Firebase Realtime Database） =================
+   合言葉で同じ部屋に入った2人が対戦する。部屋を先に作った人が席0、あとから入った人が席1。
+   2台とも、自分を players[0]、相手を players[1] にして、同じ試合を進める。
+   送るのは「出した手」だけ（rooms/<合言葉>/moves に順番に積む）。運は、部屋の種から作ったプレイヤーごとの並び（p.rng）で決める。
+   カードは「手札の何枚目」「盤面の何番目」で指す（uid は台ごとにちがうので使わない）。 */
+const FB = { ready: null };
+const fbConfigured = () => { const c = window.SPHERISE_FIREBASE; return !!(c && c.apiKey && c.databaseURL && c.appId); };
+function fbLoad() {
+  if (FB.ready) return FB.ready;
+  if (!fbConfigured()) return Promise.reject(new Error('noconfig'));
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+  FB.ready = (async () => {
+    const base = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
+    if (!window.firebase) { await load(base + 'firebase-app-compat.js'); await load(base + 'firebase-auth-compat.js'); await load(base + 'firebase-database-compat.js'); }
+    if (!firebase.apps.length) firebase.initializeApp(window.SPHERISE_FIREBASE);
+    const cred = await firebase.auth().signInAnonymously();
+    FB.uid = cred.user.uid; FB.db = firebase.database();
+    return FB;
+  })();
+  FB.ready.catch(() => { FB.ready = null; });
+  return FB.ready;
+}
+/* 合言葉を部屋の名前にする（Firebase で使えない文字は _ に） */
+function roomKey(code) { return String(code || '').normalize('NFKC').trim().toLowerCase().replace(/[.#$\[\]\/\s]/g, '_').slice(0, 30); }
+function deckPayload(id) { const d = getDeck(id) || {}; return { name: d.name || '', field: d.field || '', list: (d.list || []).map(x => ({ id: x.id, n: x.n })), leader: deckLeaderSaved(id) || null }; }
+function netSend(g, a) { if (!g || !g.net || g.sim) return; try { g.net.ref.child('moves').push({ s: g.net.mySeat, a }); } catch (e) { } }
+/* 相手の次の手を待つ。want とちがう手が来たら、ずれとして止める */
+function netWait(g, want) {
+  const n = g.net; if (!n) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const take = () => {
+      if (!n.q.length) { n.wake = take; return; }
+      n.wake = null; const m = n.q.shift();
+      if (m.t === 'quit') { netGone(g, '相手が対戦をやめた'); return resolve(null); }
+      if (want && m.t !== want) { netDesync(g, `${want} のはずが ${m.t}`); return resolve(null); }
+      resolve(m);
+    };
+    take();
+  });
+}
+function netGone(g, why) { if (g.over) return; log(g, why, 't'); end(g, 0, why); if (g.turnResolve) g.turnResolve(); rerender(g); }
+function netDesync(g, why) { if (g.over) return; log(g, `通信のずれ（${why}）。この対戦は引き分けで終わり`, 't'); end(g, null, '通信のずれ'); if (g.turnResolve) g.turnResolve(); rerender(g); }
+function netClose(g) { const n = g && g.net; if (!n || n.closed) return; n.closed = true; try { n.ref.child('moves').off(); n.ref.off(); if (n.dc) n.dc.cancel(); } catch (e) { } if (n.mySeat === 0) setTimeout(() => { try { n.ref.remove(); } catch (e) { } }, 4000); }
+function instRef(g, t) { if (!t || t.owner == null) return null; const pl = g.players[t.owner], i = pl.board.indexOf(t); return i < 0 ? null : { o: t.owner === 0 ? 's' : 'r', i }; }
+function refInst(g, r) { if (!r) return null; const pl = r.o === 's' ? g.players[1] : g.players[0]; return pl.board[r.i] || null; }
+function replayBJ(p, hits) {
+  const st = bjStart(p);
+  for (let i = 0; i < hits; i++) { const cid = bjHit(st); if (cid == null) break; if (sumCost(st.mine) > 7) break; }
+  if (sumCost(st.mine) <= 7) bjHouse(st);
+  const r = bjResult(st); r.mine = st.mine.slice(); r.houseCards = st.house.slice(); bjFinish(st); return r;
+}
+async function netBlock(g, o) { const m = await netWait(g, 'blk'); if (!m) return null; if (m.nm) o.noBlock = true; return m.i >= 0 ? o.board[m.i] || null : null; }
+async function remotePlay(g, p, m) {
+  const inst = p.hand[m.h]; if (!inst) return netDesync(g, '手札');
+  const c = C[inst.cid], o = m.opt || {}, opt = {};
+  if (o.grave) opt.grave = o.grave;
+  if (o.pre) {
+    pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1);
+    opt.bj = []; opt.peeks = []; opt.pays = []; opt.picks = []; opt.prepaid = true;
+    const top = (c.effects || []).filter(e => e.trigger === 'play' && !(e.lv && p.field.lv < e.lv)).flatMap(e => e.steps || []);
+    let fixed = !!(p.tf && p.tf.fix), a = 0, b = 0, k = 0, j = 0;
+    for (const s of top) {
+      if (s.action === 'payLife') continue;
+      if (s.action === 'gamble' && fixed) { fixed = false; continue; }
+      if (s.action === 'optPay') opt.pays.push(!!(o.pays || [])[a++]);
+      if (s.action === 'peek') opt.peeks.push((o.peeks || [])[b++] || []);
+      if (s.action === 'pick') opt.picks.push((o.picks || [])[k++] || 0);
+      if (s.action === 'gamble' && s.game === 'blackjack') opt.bj.push(replayBJ(p, (o.bjh || [])[j++] || 0));
+    }
+  }
+  play(g, p, inst, refInst(g, m.tg), opt);
+}
+/* 相手のターン：送られてきた手を、同じ順番で進める */
+async function remoteTurn(g, p) {
+  p.reserveLeft = 1; g.phase = 'remote'; rerender(g);
+  while (!g.over) {
+    const m = await netWait(g); if (!m) return;
+    if (m.t === 'rsv') { const inst = p.hand[m.h]; if (!inst) return netDesync(g, 'リザーブ'); g.netRsv = inst; placeReserve(g, p, inst); p.reserveLeft--; }
+    else if (m.t === 'undo') { if (g.netRsv) { p.reserve.pop(); p.hand.push(g.netRsv); p.reserveLeft++; g.netRsv = null; } }
+    else if (m.t === 'play') { g.netRsv = null; await remotePlay(g, p, m); }
+    else if (m.t === 'atk') { g.netRsv = null; const a = p.board[m.b]; if (!a) return netDesync(g, '攻撃'); const tg = m.tg && m.tg.k === 'unit' ? { kind: 'unit', u: g.players[0].board[m.tg.i] } : { kind: 'life' }; if (tg.kind === 'unit' && !tg.u) return netDesync(g, '攻撃先'); g.busy = true; rerender(g); await doAttack(g, p, a, tg); g.busy = false; }
+    else if (m.t === 'end') { g.netRsv = null; return; }
+    else return netDesync(g, m.t);
+    rerender(g);
+    if (g.fxq && g.fxq.length && g === G) { g.busy = true; rerender(g); await drainGfx(g); g.busy = false; rerender(g); }
+  }
+}
+/* ずれの確かめ：ターンの終わりに、2台で同じ数（ライフ・枚数・盤面）になっているか */
+function netSum(g) { return seatOrder(g).map(p => [p.life, p.hand.length, p.deck.length, p.grave.length, p.reserve.length, p.field.lv, p.board.map(u => u ? u.cid + ':' + u.damage : '-').join(',')].join('|')).join('/'); }
+function netCheck(g) {
+  const n = g.net; if (!n || g.over) return;
+  const k = 't' + g.turnNo, s = netSum(g), r = n.ref.child('sums/' + k);
+  r.child(String(n.mySeat)).set(s).catch(() => { });
+  r.child(String(1 - n.mySeat)).once('value').then(v => { if (v.exists() && v.val() !== s) log(g, `注意：ターン${Math.ceil(g.turnNo / 2)}で2台の盤面がずれているかもしれない`, 't'); }).catch(() => { });
+}
+/* 部屋に入る：だれもいなければ作る（席0）、1人いれば入る（席1）。2人いたら入れない */
+async function joinRoom(code, deckId) {
+  await fbLoad();
+  const key = roomKey(code); if (!key) throw new Error('nocode');
+  const ref = FB.db.ref('rooms/' + key);
+  const me = { uid: FB.uid, name: PLAYER.name || 'プレイヤー', deck: deckPayload(deckId) };
+  let seat = null;
+  const res = await ref.transaction(cur => {
+    const now = Date.now();
+    if (!cur || !cur.host || cur.done || now - (cur.created || 0) > 30 * 60 * 1000 || cur.host.uid === FB.uid) { seat = 0; return { created: now, host: me }; }
+    if (!cur.guest) { seat = 1; cur.guest = me; cur.seed = Math.floor(Math.random() * 4294967296); return cur; }
+    seat = null; return;
+  });
+  if (!res.committed || seat == null) throw new Error('full');
+  return { ref, key, seat };
+}
+const ONL = { ref: null, waiting: false };
+function openOnline() {
+  if (!fbConfigured()) { openModal(`<h3>友達と対戦</h3><p class="note">オンライン対戦の準備がまだできていない（設定ファイルが空）。</p><div class="row"><button class="btn" type="button" id="onX">閉じる</button></div>`); $('#onX').onclick = closeModal; return; }
+  const deckId = $('#selMe').value, probs = deckProblems(getDeck(deckId));
+  let last = ''; try { last = localStorage.getItem('sphere-online-code') || ''; } catch (e) { }
+  openModal(`<h3>友達と対戦</h3><p class="note">2人で同じ合言葉を入れると、同じ部屋で対戦できる。先に入った人は、相手が来るまで待つ。</p>
+    <label class="fl">合言葉<input type="text" id="onCode" maxlength="20" autocomplete="off" value="${esc(last)}" placeholder="例：ほしぞら123"></label>
+    <p class="note" id="onMsg">${probs.length ? 'このデッキでは対戦できない：' + esc(probs.join('、')) : '使うデッキ：' + esc((getDeck(deckId) || {}).name || '')}</p>
+    <div class="row"><button class="btn primary" type="button" id="onGo" ${probs.length ? 'disabled' : ''}>部屋に入る</button><button class="btn" type="button" id="onX">やめる</button></div>`);
+  const msg = t => { const el = $('#onMsg'); if (el) el.textContent = t; };
+  $('#onX').onclick = () => { onlineCancel(); closeModal(); };
+  $('#onGo').onclick = async () => {
+    const code = ($('#onCode').value || '').trim(); if (!code) return msg('合言葉を入れて');
+    try { localStorage.setItem('sphere-online-code', code); } catch (e) { }
+    $('#onGo').disabled = true; msg('つないでいる…');
+    let j; try { j = await joinRoom(code, deckId); } catch (e) { $('#onGo').disabled = false; return msg(e.message === 'full' ? 'その部屋はもう2人いる。ちがう合言葉にして' : 'つながらなかった。通信を確かめて、もう一度'); }
+    ONL.ref = j.ref; ONL.waiting = true;
+    if (j.seat === 0) msg(`相手を待っている…（合言葉：${code}）`); else msg('相手が見つかった。始める…');
+    const dc = j.ref.child('moves').push(); dc.onDisconnect().set({ s: j.seat, a: { t: 'quit' } });
+    j.ref.on('value', snap => {
+      const v = snap.val(); if (!v || !ONL.waiting) return;
+      if (v.host && v.guest && v.seed != null) {
+        ONL.waiting = false; j.ref.off('value');
+        const opp = j.seat === 0 ? v.guest : v.host;
+        closeModal();
+        startOnline({ ref: j.ref, mySeat: j.seat, seed: v.seed >>> 0, deckId, oppName: opp.name, oppDeck: opp.deck, dc: dc.onDisconnect() });
+      }
+    });
+  };
+}
+function onlineCancel() { if (ONL.ref && ONL.waiting) { try { ONL.ref.off(); ONL.ref.remove(); } catch (e) { } } ONL.ref = null; ONL.waiting = false; }
+async function startOnline(info) {
+  { const r = $('#result'); if (r) r.remove(); }
+  if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
+  closeModal(); closeSheet();
+  /* 相手のデッキ：このページにないカードがあれば始めない */
+  const od = info.oppDeck || {}, bad = (od.list || []).filter(x => !STORE.cards[x.id]);
+  if (!FIELDS[od.field] || bad.length) { openModal(`<h3>対戦できない</h3><p class="note">相手のデッキに、このページにないカードか領域がある。2人とも、ページを新しく読みこみ直して。</p><div class="row"><button class="btn" type="button" id="onX">閉じる</button></div>`); $('#onX').onclick = closeModal; try { info.ref.remove(); } catch (e) { } return; }
+  NETDECKS['net:opp'] = { name: od.name || '相手のデッキ', field: od.field, list: od.list };
+  const seed = info.seed, main = seededRand(seed), stream = s => seededRand((seed ^ Math.imul(s + 1, 0x9E3779B1)) >>> 0);
+  const my = info.mySeat, firstSeat = main() < 0.5 ? 0 : 1;
+  setTab('game');
+  const a = info.deckId;
+  const g = newGame({ decks: [a, 'net:opp'], ai: [false, false], net: { rngs: [stream(my), stream(1 - my)], first: firstSeat === my ? 0 : 1, oppName: info.oppName, oppLeader: od.leader } });
+  g.net = { ref: info.ref, mySeat: my, q: [], wake: null, dc: info.dc };
+  info.ref.child('moves').on('child_added', snap => { const v = snap.val(); if (!v || v.s === my || !v.a) return; g.net.q.push(v.a); if (g.net.wake) g.net.wake(); });
+  G = g; LAST.life = [null, null]; LAST.dmg = {};
+  try { const c = document.getElementById('chkCpuHand'); if (c) c.checked = false; } catch (e) { }
+  render();
+  log(g, `オンライン対戦：${g.players[1].name}（${g.players[g.first].name}が先攻）`, 't');
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  await humanMulligan(g);
+  if (G !== g) return;
+  const mm = await netWait(g, 'mull');
+  if (mm && !g.over) { const opp = g.players[1]; mulligan(g, opp, (mm.idx || []).map(i => opp.hand[i]).filter(Boolean)); }
+  if (G !== g || g.over) { netClose(g); render(); return; }
+  g.phase = 'start';
+  await gameLoop(g);
+  netClose(g);
+  if (G !== g || g.abandoned) return;
+  render();
+  await playFinalBlow(g);
+  if (G !== g) return;
+  if (G === g) setTimeout(() => showResult(g, 0, a), 250);
+}
+
 /* 決着の一撃：負けた側のリーダーにひびが入り、割れて砕ける */
 async function playFinalBlow(g) {
   if (g.reason !== 'ライフ0' || g.winner == null || activeTab !== 'game' || reduceMotion.matches) return;
@@ -4501,7 +4695,7 @@ function showResult(g, pt, deckId) {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-rs]'); if (!b) return;
     el.remove();
-    if (b.dataset.rs === 'again') startGame();
+    if (b.dataset.rs === 'again') { if (g.net) { G = null; setTab('battle'); openOnline(); } else startGame(); }
     if (b.dataset.rs === 'deck') { G = null; setTab('builder'); }
     if (b.dataset.rs === 'home') { G = null; setTab('home'); }
   });
@@ -4509,6 +4703,7 @@ function showResult(g, pt, deckId) {
 }
 let pendingMulligan = null;
 $('#chkCpuHand').addEventListener('change', () => { if (G) render(); });
+$('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -5255,7 +5450,8 @@ function deckProblems(d) {
   return out;
 }
 const ownedCount = cid => PLAYER.testAll ? 3 : (PLAYER.owned[cid] || 0);
-const getDeck = id => PLAYER.decks[id] || STORE.decks[id];
+const NETDECKS = {};  /* オンラインの相手のデッキ（その対戦の間だけ） */
+const getDeck = id => PLAYER.decks[id] || STORE.decks[id] || NETDECKS[id];
 /* CPU専用のデッキ（cpu: 'easy' か 'hard'、base: もとのデッキ）は、遊ぶ人の一覧には出さない */
 const starterEntries = () => Object.entries(STORE.decks).filter(([, d]) => d && !d.cpu && !d.gift);
 function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([, d]) => d && d.cpu === diff && d.base === base); return e ? e[0] : base; }

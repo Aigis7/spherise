@@ -122,4 +122,10 @@
 - タイトル：色の玉をやめて、主人公4人（レティシア・リオラ・ルルナ・タマキ）の絵がうしろでゆっくり入れかわる（.tart、paintTitle）。金の粒、金のロゴ。対戦の準備：あなたのデッキの球 VS 相手の「？」の球（.btvs）、強さは★と色の線。ホームのカード種類の表示は消した。
 - リーダーはデッキ編集で選ぶ（leaderPickHTML、デッキの leader に保存。古い localStorage の sphere-leader-deck-<ID> も読む）。候補はデッキに入っている絵のあるカード（"c:カードID"、leaderDef）と、持っているシークレットのスキン（そのカードが入っている時だけ）。選んだ絵がホーム・デッキ一覧・対戦の準備・結果のスフィアに出る（deckCoverImg。おまかせはいちばんコストの高いカード）。対戦（VS・ライフの丸・最終昇華）は紋章。ただし、デッキのリーダーがシークレットのスキンなら、その姿で出る。対戦の準備のリーダー欄はなくした。
 - ガチャの表紙（.gcover.v2）とタイトル画面のうしろ（.tart.key、横長の画面ではぼかした絵を左右に敷く。タイトルの天球は絵の球体にぴったり重ね、中を透明にして線と輪だけ見せる。placeTitleSphere：絵の球体は 728×1024 の中心 364,437・半径 172）：ユーザーが作った4人の絵（GACHA_COVER、ページの中に data URI で入れてある。元の大きさは art_pending/gacha_cover_full.jpg、小さい版は img/gacha_cover.jpg）。下に細い字の帯（SPHERISE・スフィアガチャ・第一弾）と金の細い枠。
-- オンライン対戦（作りかけ）：Firebase Realtime Database を使う（シンガポール、匿名ログイン、rooms/$room だけ読み書きできるルール）。準備の手順は docs/ONLINE_SETUP.md。設定はルートの online-config.js（window.SPHERISE_FIREBASE。ユーザーが GitHub で自分で書きこむ。チャットに貼らせない）。ページの最初で <script src="online-config.js"> を読む（アーティファクトにも files で同じファイルを置く）。運の種：試合の結果に関わるランダムは rand()（ふだんは Math.random、オンラインでは seededRand(種) に切りかえ、UID も1から）。見た目だけのゆれ・CPUの考え・ガチャは Math.random のまま。同じ種なら同じ試合になるのを確かめた。送るのは「出した手」だけにする予定。
+- オンライン対戦（合言葉）：対戦の準備の「友達と対戦（合言葉）」（openOnline）。Firebase Realtime Database（シンガポール、匿名ログイン、ルールは rooms/$room だけ）。設定はルートの online-config.js（window.SPHERISE_FIREBASE、ユーザーが自分で書いた。チャットに貼らせない）。手順は docs/ONLINE_SETUP.md。SDK は使う時に jsdelivr の firebase@10.12.2 compat を読む（fbLoad）。
+  - 部屋：rooms/<合言葉を roomKey にしたもの>。transaction で、空なら作る（席0・host）、1人なら入る（席1・guest、seed を決める）、2人なら「いっぱい」。30分たった部屋や done の部屋は作り直す。席0の人が試合のあとに部屋を消す。切れたら onDisconnect で quit を送る。
+  - 2台とも自分を players[0]、相手を players[1]（p.remote）にして同じ試合を進める。送るのは手だけ（moves に push）：mull（手札の何枚目）、rsv、undo、play（手札の番号・対象 instRef・途中の選択 pays/peeks/picks/bjh=ブラックジャックでめくった回数・pre）、atk、blk、fpeek、end、quit。相手のターンは remoteTurn、ブロックは netBlock、出す時の途中の選択は remotePlay で同じ順にやり直す。
+  - 運：rand(p) はプレイヤーごとの並び p.rng（種 ^ 席）。先攻は種の最初の数で決める。cleanup の倒れた順は seatOrder（席0が先）。ターンの終わりに sums/t<ターン>/<席> に盤面の要約（netSum）を書いて、ちがったらログに注意を出す。
+  - 相手のデッキは NETDECKS['net:opp']（getDeck が見る）。このページにないカードがあったら始めない。オンラインの勝ち負けではポイントは入らない。
+  - 2つのブラウザで自動で4組（ソワレ×ノクティルカ、四季ノ環×夢枕、ソワレ×ソワレ、はじまり×四季ノ環）を最後まで対戦させ、2台の最後の盤面が同じになるのを確かめた。3人目は「いっぱい」になる、途中でやめると相手側は「相手が対戦をやめた」で終わるのも確かめた。
+  - Claudeのページ（アーティファクト）から Firebase につながるかは未確認。
