@@ -5292,6 +5292,8 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
   box.addEventListener('keydown', e => { if (!e.target.closest('#bCar')) return; if (e.key === 'ArrowRight') { e.preventDefault(); bSelect(bIdx() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); bSelect(bIdx() - 1); } });
   addEventListener('resize', () => { if (activeTab === 'builder' && !BUILD) layoutCar(bIdx(), 0); });
 })();
+/* バナー用のシークレットの影（bsil：シークレットの絵の形。なければ sil） */
+function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
 function renderHome() {
   setTimeout(maybeOnboard, 0);
   $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c) && !c.secretOf).length}種類</span>`;
@@ -5327,8 +5329,8 @@ function renderHome() {
     <button type="button" data-go="settings">${g('set')}<span>設定</span></button>`;
   $('#homeName').textContent = PLAYER.name ? PLAYER.name : '';
   /* ガチャのお知らせ：シークレットの影 */
-  const sils = Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && c.sil).map(c => /[\/.]/.test(c.sil) ? c.sil : '/_blob/' + c.sil);
-  $('#homePu').innerHTML = `<button type="button" class="hpu" data-go="packs"><span class="hpu-art" aria-hidden="true">${sils.slice(0, 2).map(u => `<i style="background-image:url(${u})"></i>`).join('')}</span><span class="hpu-t"><small lang="en">PICK UP</small><b>スフィアガチャ 第一弾</b><span>シークレット出現中・1回${PACK.cost1}ポイント</span></span><span class="hpu-go">引く</span></button>`;
+  const sils = bannerSils();
+  $('#homePu').innerHTML = `<button type="button" class="hpu" data-go="packs"><span class="hpu-art" aria-hidden="true">${sils.slice(0, 2).map(u => `<i style="background-image:url(${u})"></i>`).join('')}</span><span class="hpu-t"><small lang="en">PICK UP</small><b>スフィアガチャ 第一弾</b><span>1回${PACK.cost1}ポイント・10連${PACK.cost10}ポイント</span></span><span class="hpu-go">引く</span></button>`;
 }
 
 /* ================= 17. 対戦の準備 ================= */
@@ -5600,7 +5602,7 @@ const BANNERS = [
 let GTAB = 'rates';
 function bannerHTML() {
   return `<div class="gbanner" id="gBanner">${BANNERS.map(b => {
-    if (b.kind === 'secret') { const sl = Object.keys(SECRETS).map(k => STORE.cards[k]).filter(c => c && c.sil).map(c => /[\/.]/.test(c.sil) ? c.sil : '/_blob/' + c.sil); return `<div class="gb gb-sec"><div class="gb-art">${sl.length ? sl.slice(0, 2).map(u => `<i class="gb-sil" style="background-image:url(${u})"></i>`).join('') : '<span class="gb-q">？</span><span class="gb-q">？</span>'}</div><div class="gb-txt"><b>${esc(b.title)}</b><p>${esc(b.text)}</p></div></div>`; }
+    if (b.kind === 'secret') { const sl = bannerSils(); return `<div class="gb gb-sec"><div class="gb-art">${sl.length ? sl.slice(0, 2).map(u => `<i class="gb-sil" style="background-image:url(${u})"></i>`).join('') : '<span class="gb-q">？</span><span class="gb-q">？</span>'}</div><div class="gb-txt"><b>${esc(b.title)}</b><p>${esc(b.text)}</p></div></div>`; }
     const d = STORE.decks[b.deck], f = d && STORE.fields[d.field], L = Object.values(STORE.cards).find(c => c.set === (f || {}).set && c.rarity === 'L' && !isSecretCard(c)), im = L ? imageUrl(L) : null;
     return `<div class="gb" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}"><div class="gb-art"${im ? ` style="background-image:url(${im})"` : ''}></div><div class="gb-txt"><small>テーマ</small><b>${esc((d || {}).name || b.deck)}</b><p>${esc(b.text)}</p></div></div>`;
   }).join('')}</div><div class="gb-dots">${BANNERS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
