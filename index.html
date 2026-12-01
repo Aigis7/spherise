@@ -1637,6 +1637,8 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .tf-cond span{font-size:.78rem;font-weight:700;color:#9fe6ff}
 .tf-cond small{font-size:.66rem;color:#a9a3c4}
 .btn.tut-pick{border-color:#ffe7a6!important;box-shadow:0 0 0 2px #ffd27a,0 0 16px #ffd27a;animation:tutPulse 1.4s ease-in-out infinite}
+
+.holdpeek{z-index:130}
 </style>
 
 <div class="wrap">
@@ -4544,6 +4546,7 @@ function holdTarget(e) {
   const g = e.target.closest('.mat .card[data-uid]');
   if (g && G) { const inst = findInst(+g.dataset.uid); if (inst && (inst.owner === 0 || G.players[inst.owner].board.includes(inst))) return inst; }
   const c = e.target.closest('[data-hold]');
+  if (c && c.classList.contains('pk-c') && (!c.classList.contains('open') || c.classList.contains('morph-wait'))) return null;  /* ガチャ：めくる前は見せない */
   if (c && C[c.dataset.hold]) return { cid: c.dataset.hold, owner: -1 };
   return null;
 }
@@ -6267,7 +6270,7 @@ function playPackOpen(res, n) {
     ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-stage">${silImg ? `<div class="pkx-sil${silCut ? '' : ' flat'}" style="background-image:url(${silImg})"></div>` : ''}</div><div class="pkx-sflash"></div></div>` : ''}
     <div class="pkx-dim" aria-hidden="true"></div>
     <button type="button" class="pkx-skip">スキップ</button>
-    <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}" aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
+    <div class="pkfx-cards">${all.map((it, i) => `<button type="button" class="pk-c r-${it.r}${it.premium ? ' prem' : ''}" data-i="${i}"${it.kind === 'card' ? ` data-hold="${esc(it.id)}"` : ''} aria-label="${i + 1}枚目をめくる"><span class="pk-in"><span class="pk-back"></span><span class="pk-face">${itemFace(it)}${it.skin ? '<em class="pk-new skin">スキン獲得</em>' : it.isNew ? '<em class="pk-new">NEW</em>' : ''}${it.shards ? `<em class="pk-sh">かけら+${it.shards}</em>` : ''}</span></span></button>`).join('')}</div>
     <div class="pkfx-bar"><p class="pkfx-sum" aria-live="polite">タップか、なぞってめくる</p><div class="pkfx-btns"><button class="btn primary" type="button" data-pk="all">全部めくる</button></div></div>`;
   document.body.appendChild(el);
   const fast = reduceMotion.matches, timers = [], at = (ms, f) => timers.push(setTimeout(f, fast ? 0 : ms));
