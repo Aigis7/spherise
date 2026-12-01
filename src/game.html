@@ -1542,6 +1542,37 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 #view-title.has-key::before{opacity:.5}
 .tkey-bg{display:none}
 @media (min-aspect-ratio:1/1){.tart.key .tkey{background-size:contain;background-position:center top;-webkit-mask:linear-gradient(180deg,#000 60%,transparent 95%);mask:linear-gradient(180deg,#000 60%,transparent 95%)}.tkey-bg{display:block;position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(28px) brightness(.35) saturate(1.2)}}
+
+/* 竜の登場演出 */
+.ent-p.sea{width:300px;height:110px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgb(120 200 255 / .55),rgb(30 80 160 / .35) 55%,transparent 72%),radial-gradient(1.5px 1.5px at 30% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 55%,#fff,transparent),radial-gradient(1px 1px at 46% 30%,#fff,transparent),radial-gradient(1px 1px at 75% 38%,#fff,transparent);filter:blur(.3px);margin-top:40px}
+.ent-p.stream{width:150px;height:380px;transform:translate(-50%,-88%)}
+.ent-p.stream svg{width:100%;height:100%;overflow:visible}
+.ent-p.stream path{fill:none;stroke:#bff4ff;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 6px #4fd0ff) drop-shadow(0 0 16px #2f8cff)}
+.ent-p.ring.sound{border-color:#9fe6ff;border-width:2px;box-shadow:0 0 14px #4fd0ff}
+.ent-p.zring{width:120px;height:120px}
+.ent-p.zring i{position:absolute;inset:0;border-radius:50%;border:2px solid #ffe7a6;box-shadow:0 0 12px #e8c879,inset 0 0 8px #e8c879}
+.ent-p.zring i::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 10px 3px #ffd27a}
+.ent-p.zodiac{width:220px;height:220px;filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 0 16px #e8a84a)}
+.ent-p.zodiac svg{width:100%;height:100%;overflow:visible}
+.ent-p.zodiac line,.ent-p.zodiac .zc{fill:none;stroke:#ffe7a6;stroke-width:.9}
+.ent-p.zodiac .zs{fill:#fff8e0}
+.ent-p.burst.gold{background:radial-gradient(circle,#fff,#ffd27a 40%,transparent 70%)}
+.ent-p.shard{width:var(--s);height:calc(var(--s) * 1.3);background:linear-gradient(135deg,#fff 0%,#cfd6ee 30%,#8a8fb8 55%,#e8e4ff 75%,#a99ad8 100%);box-shadow:0 0 10px #c69cff;opacity:.95}
+.ent-p.shard.s0{clip-path:polygon(0 0,100% 20%,60% 100%)}.ent-p.shard.s1{clip-path:polygon(20% 0,100% 60%,0 100%)}.ent-p.shard.s2{clip-path:polygon(0 30%,80% 0,100% 100%,30% 80%)}.ent-p.shard.s3{clip-path:polygon(50% 0,100% 100%,0 70%)}
+.ent-p.mirrorpane{width:120px;height:168px;border-radius:60px 60px 8px 8px;background:linear-gradient(160deg,rgb(255 255 255 / .55),rgb(190 180 240 / .35) 40%,rgb(120 100 190 / .45));border:2px solid #e6dcff;box-shadow:0 0 24px #a87cff,inset 0 0 30px rgb(255 255 255 / .35);overflow:hidden}
+.ent-p.mirrorpane::before{content:"";position:absolute;inset:18% 26%;border-radius:40% 40% 10% 10%;background:rgb(30 16 60 / .55);filter:blur(4px)}
+.ent-p.mirrorpane svg{position:absolute;inset:0;width:100%;height:100%}
+.ent-p.mirrorpane path{fill:none;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 0 3px #c69cff)}
+.ent-p.leaf{width:18px;height:28px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,hsl(var(--h) 60% 72%),hsl(var(--h) 55% 38%));box-shadow:0 0 6px hsl(var(--h) 70% 50% / .6)}
+.ent-p.sprout{width:6px;height:46px;border-radius:3px;background:linear-gradient(#b8f0a0,#4a9a4a);transform-origin:50% 100%}
+.ent-p.sprout::before,.ent-p.sprout::after{content:"";position:absolute;top:2px;width:16px;height:10px;border-radius:0 100% 0 100%;background:#8fe07a}
+.ent-p.sprout::before{right:4px;transform:rotate(-20deg) scaleX(-1)}.ent-p.sprout::after{left:4px;transform:rotate(-20deg)}
+.ent-p.ring.greenwave{border-color:#a8f08a;box-shadow:0 0 18px #6ad06a}
+.ent-p.flame{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff6e0 0 12%,#ffc070 26%,#ff8a3a 42%,rgb(255 120 40 / .25) 60%,transparent 72%);filter:blur(.5px);animation:flick .35s ease-in-out infinite alternate}
+@keyframes flick{to{filter:blur(.5px) brightness(1.15)}}
+.ent-p.mini-orb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,color-mix(in srgb,var(--c) 40%,#05060b) 85%);box-shadow:0 0 10px var(--c)}
+.ent-p.burst.warm{width:40px;height:40px;background:radial-gradient(circle,#fff6e0,#ffb060 40%,transparent 70%)}
+.ent-p.spark{width:6px;height:6px;border-radius:50%;background:#ffd8a0;box-shadow:0 0 8px #ff9a4a}
 </style>
 
 <div class="wrap">
@@ -3407,7 +3438,7 @@ async function playGfx(ev) {
 function sfxSafe(k) { try { sfx(k); } catch (e) { } }
 
 /* L（スフィア）のユニットの登場演出：置かれる場所に、キャラらしいものが集まって、光がはじけてカードが現れる */
-const ENTRANCE = { n_riora: 'staff', s_letizia: 'cards', y_luluna: 'dream', k_tamaki: 'seasons' };
+const ENTRANCE = { n_riora: 'staff', s_letizia: 'cards', y_luluna: 'dream', k_tamaki: 'seasons', d_muryue: 'tide', d_zodia: 'zodiac', d_mira: 'mirror', d_silva: 'bloom', d_tomori: 'ember' };
 async function playEntrance(ev) {
   if (activeTab !== 'game' || !G) return;
   render();
@@ -3466,6 +3497,49 @@ async function playEntrance(ev) {
       const ks = [0, .33, .66, 1].map(k => { const a = a0 + k * 3.2, m = 1 - k; return { transform: `translate(-50%,-50%) translate(${Math.cos(a) * rr * m}px,${Math.sin(a) * rr * m}px) rotate(${k * 360}deg) scale(${1.2 - k * .6})`, opacity: k === 0 ? 0 : k === 1 ? 0 : 1 }; });
       anims.push(d.animate(ks, { duration: D, delay: (i % 4) * 60, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }));
     }
+  } else if (kind === 'tide') {
+    /* ミュリュエ：星の映る夜の海が足元に広がり、星と水の粒が渦を巻いて集まる */
+    const sea = part('', 'sea'); anims.push(sea.animate([{ transform: 'translate(-50%,-20%) scale(.2,.1)', opacity: 0 }, { transform: 'translate(-50%,-20%) scale(1,1)', opacity: 1 }], { duration: D, easing: 'ease-out', fill: 'both' }));
+    for (let i = 0; i < 26; i++) {
+      const a0 = i / 26 * Math.PI * 2, rr = R * rnd(.6, 1), star = i % 3 === 0;
+      const d = star ? part('✦', 'glyph') : part('', 'drop'); if (star) d.style.color = '#e8f6ff'; else d.style.setProperty('--s', rnd(7, 12) + 'px');
+      const ks = [0, .5, 1].map(k => { const a = a0 + k * 2.6, m = 1 - k; return { transform: `translate(-50%,-50%) translate(${Math.cos(a) * rr * m}px,${Math.sin(a) * rr * m * .7}px) scale(${1 - k * .5})`, opacity: k === 0 ? 0 : k === 1 ? 0 : 1 }; });
+      anims.push(d.animate(ks, { duration: D, delay: i * 18, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }));
+    }
+  } else if (kind === 'zodiac') {
+    /* ゾディア：金の輪が何本も現れ、ちがう傾きで速く回りながら縮んでいく */
+    for (let i = 0; i < 4; i++) {
+      const d = part('<i></i>', 'zring'), tilt = [-20, 35, 70, 110][i], s0 = 2.6 - i * .35;
+      anims.push(d.animate([{ transform: `translate(-50%,-50%) rotate(${tilt}deg) scale(${s0}) rotateX(70deg) rotateZ(0deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(-50%,-50%) rotate(${tilt}deg) scale(.5) rotateX(70deg) rotateZ(${720 + i * 90}deg)`, opacity: 1 }], { duration: D, delay: i * 50, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }));
+    }
+  } else if (kind === 'mirror') {
+    /* ミラ：割れた鏡のかけらが、まわりからくるくる回りながら集まってくる */
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2 + rnd(-.2, .2), rr = R * rnd(.7, 1), x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+      const d = part('', 'shard s' + (i % 4)); d.style.setProperty('--s', rnd(26, 46) + 'px');
+      anims.push(d.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rnd(-180, 180)}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(-50%,-50%) translate(${x * .12}px,${y * .12}px) rotate(${rnd(-30, 30)}deg) scale(.7)`, opacity: 1, offset: .9 }, { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }], { duration: D, delay: rnd(0, 180), easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }));
+    }
+  } else if (kind === 'bloom') {
+    /* シルヴァ：葉っぱがうずを巻いて集まり、足元から芽がのびる */
+    for (let i = 0; i < 24; i++) {
+      const a0 = i / 24 * Math.PI * 2, rr = R * rnd(.6, 1), d = part('', 'leaf');
+      d.style.setProperty('--h', rnd(95, 140));
+      const ks = [0, .4, .8, 1].map(k => { const a = a0 + k * 3, m = 1 - k; return { transform: `translate(-50%,-50%) translate(${Math.cos(a) * rr * m}px,${Math.sin(a) * rr * m}px) rotate(${k * 540 + i * 15}deg) scale(${1.1 - k * .5})`, opacity: k === 0 ? 0 : k === 1 ? 0 : 1 }; });
+      anims.push(d.animate(ks, { duration: D, delay: (i % 6) * 40, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }));
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (i / 8), x = Math.cos(a) * 95, y = 62 + Math.sin(a) * 18 * (i % 2 ? 1 : -1) , sc = rnd(.5, 1.1), d = part('', 'sprout'); d.style.marginLeft = x + 'px';
+      anims.push(d.animate([{ transform: `translate(-50%,-100%) translateY(${y}px) rotate(${(x / 10).toFixed(0)}deg) scale(${sc},0)`, opacity: 0 }, { transform: `translate(-50%,-100%) translateY(${y}px) rotate(${(x / 10).toFixed(0)}deg) scale(${sc},${sc})`, opacity: 1 }], { duration: D * .7, delay: D * .3 + rnd(0, 250), easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' }));
+    }
+  } else if (kind === 'ember') {
+    /* トモリ：小さなオレンジの灯りがともり、ゆっくり大きくなる。色とりどりの小さな天球がまわりを回る */
+    const fl = part('', 'flame'); anims.push(fl.animate([{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.35)', opacity: 1, offset: .3 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: D * 1.1, easing: 'ease-in', fill: 'both' }));
+    const cols = ['#ff7a6a', '#7d9bff', '#ffd27a', '#c08ad8', '#79c08c', '#e7e9f1'];
+    cols.forEach((cc, i) => {
+      const d = part('', 'mini-orb'); d.style.setProperty('--c', cc);
+      const a0 = i / 6 * Math.PI * 2, ks = [0, .25, .5, .75, 1].map(k => { const a = a0 + k * Math.PI * 2.2, r2 = 90 * (1 - k * .35); return { transform: `translate(-50%,-50%) translate(${Math.cos(a) * r2}px,${Math.sin(a) * r2 * .45}px) scale(${.6 + .4 * Math.sin(a) ** 2})`, opacity: k === 0 ? 0 : 1 }; });
+      anims.push(d.animate(ks, { duration: D * 1.1, easing: 'linear', fill: 'both' }));
+    });
   } else {
     const d = part('', 'pillar');
     anims.push(d.animate([{ transform: 'translate(-50%,-100%) scaleX(0)', opacity: 0 }, { transform: 'translate(-50%,-100%) scaleX(1)', opacity: 1, offset: .5 }, { transform: 'translate(-50%,-100%) scaleX(.2)', opacity: 0 }], { duration: D, fill: 'both' }));
@@ -3473,7 +3547,7 @@ async function playEntrance(ev) {
   wrap.addEventListener('pointerdown', () => anims.forEach(a => { try { a.finish(); } catch (e) { } }));
   sfxSafe('play');
   await Promise.all(anims.map(a => a.finished.catch(() => { })));
-  const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'dream' ? 1150 : 900;
+  const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'dream' || kind === 'mirror' || kind === 'tide' ? 1150 : kind === 'zodiac' ? 1050 : 900;
   for (const el of [circ, core]) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], { duration: 220, fill: 'forwards' });
   if (kind === 'staff') {
     /* リオラ：水しぶきが飛び散り、波紋が広がる */
@@ -3515,6 +3589,45 @@ async function playEntrance(ev) {
       const pt = part('', 'petal');
       pt.animate([{ transform: `translate(-50%,-50%) rotate(${rnd(0, 360)}deg) scale(.4)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: `translate(-50%,-50%) translate(${x}px,${y + 40}px) rotate(${rnd(180, 720)}deg) scale(1)`, opacity: 0 }], { duration: t2, delay: t2 * .3, easing: 'ease-out', fill: 'both' });
     }
+  } else if (kind === 'tide') {
+    /* ミュリュエ：光る水の流れがS字にうねって昇り、鳴き声の輪が何重にも広がる */
+    const sv = part('<svg viewBox="0 0 120 300" aria-hidden="true"><path d="M60 300 C 10 240, 110 200, 60 150 S 10 60, 60 0" /></svg>', 'stream');
+    const path = sv.querySelector('path'), L = 380; path.style.strokeDasharray = L; 
+    path.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0, offset: .45 }, { strokeDashoffset: 0, offset: .75 }, { strokeDashoffset: -L }], { duration: t2, easing: 'ease-in-out', fill: 'both' });
+    sv.animate([{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: t2, fill: 'both' });
+    for (let i = 0; i < 4; i++) { const w = part('', 'ring sound'); w.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(6.5)', opacity: 0 }], { duration: t2 * .6, delay: t2 * (.25 + i * .12), easing: 'ease-out', fill: 'both' }); }
+    for (let i = 0; i < 10; i++) { const s = part('✦', 'glyph'); s.style.color = '#e8f6ff'; s.style.fontSize = rnd(12, 22) + 'px'; const x = rnd(-1, 1) * R * .4, y = -rnd(.3, 1) * R * .6; s.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(-50%,-50%) translate(${x}px,${y - 30}px) scale(.6)`, opacity: 0 }], { duration: t2, delay: t2 * .3, easing: 'ease-out', fill: 'both' }); }
+  } else if (kind === 'zodiac') {
+    /* ゾディア：輪から光の線がのびて星座の円を描き、まん中へ集まってはじける */
+    const n = 12, pts = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2, r2 = 44 + (i % 2) * 10; return [60 + Math.cos(a) * r2, 60 + Math.sin(a) * r2]; });
+    const lines = pts.map((q, i) => { const w = pts[(i + 5) % n]; return `<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${w[0].toFixed(1)}" y2="${w[1].toFixed(1)}"/>`; }).join('');
+    const z = part(`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" class="zc"/>${lines}${pts.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.6" class="zs"/>`).join('')}</svg>`, 'zodiac');
+    z.querySelectorAll('line,.zc').forEach((el, i) => { el.style.strokeDasharray = 400; el.animate([{ strokeDashoffset: 400 }, { strokeDashoffset: 0 }], { duration: t2 * .55, delay: i * 25, easing: 'ease-out', fill: 'both' }); });
+    z.animate([{ transform: 'translate(-50%,-50%) scale(.6) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50%) scale(1.05) rotate(10deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) scale(.2) rotate(40deg)', opacity: 0 }], { duration: t2, easing: 'ease-in-out', fill: 'both' });
+    const gb = part('', 'burst gold'); gb.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1, offset: .72 }, { transform: 'translate(-50%,-50%) scale(8)', opacity: 0 }], { duration: t2, easing: 'ease-out', fill: 'both' });
+  } else if (kind === 'mirror') {
+    /* ミラ：1枚の鏡にカードの影が映り、ひびが走って割れ、かけらが飛び散る */
+    const mr = part(`<svg viewBox="0 0 100 140" aria-hidden="true" class="crack"><path d="M50 70 L38 30 L42 4 M50 70 L70 40 L92 30 M50 70 L80 92 L96 120 M50 70 L44 108 L52 138 M50 70 L18 84 L4 76 M50 70 L24 50 L6 30"/></svg>`, 'mirrorpane');
+    const ck = mr.querySelector('path'); ck.style.strokeDasharray = 420;
+    ck.animate([{ strokeDashoffset: 420 }, { strokeDashoffset: 420, offset: .35 }, { strokeDashoffset: 0, offset: .6 }, { strokeDashoffset: 0 }], { duration: t2, fill: 'both' });
+    mr.animate([{ transform: 'translate(-50%,-50%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .62 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 0, offset: .68 }, { opacity: 0 }], { duration: t2, fill: 'both' });
+    for (let i = 0; i < 18; i++) {
+      const a = rnd(0, Math.PI * 2), sp = rnd(.5, 1) * R * .7, d = part('', 'shard s' + (i % 4)); d.style.setProperty('--s', rnd(14, 34) + 'px');
+      d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0, offset: .64 }, { opacity: 1, offset: .68 }, { transform: `translate(-50%,-50%) translate(${Math.cos(a) * sp}px,${Math.sin(a) * sp + 30}px) rotate(${rnd(-540, 540)}deg) scale(1)`, opacity: 0 }], { duration: t2 * 1.1, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
+    }
+  } else if (kind === 'bloom') {
+    /* シルヴァ：置いた場所のまわりに、花が次々に咲いて広がる */
+    const cols = ['#ffd0e0', '#fff6c0', '#d8f0ff', '#ffe0b0', '#e6d0ff'];
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2 + rnd(-.2, .2), sp = R * rnd(.18, .48), x = Math.cos(a) * sp, y = Math.sin(a) * sp * .6 + 20;
+      const f = part('✿', 'glyph'); f.style.color = cols[i % cols.length]; f.style.fontSize = rnd(18, 32) + 'px';
+      f.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(0) rotate(-90deg)`, opacity: 0 }, { transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(1.2) rotate(0deg)`, opacity: 1, offset: .35 }, { transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(1) rotate(10deg)`, opacity: 1, offset: .8 }, { transform: `translate(-50%,-50%) translate(${x}px,${y - 10}px) scale(.9)`, opacity: 0 }], { duration: t2, delay: (i % 8) * 45, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'both' });
+    }
+    const gw = part('', 'ring greenwave'); gw.animate([{ transform: 'translate(-50%,-50%) scale(.3,.15)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(7,3.2)', opacity: 0 }], { duration: t2 * .8, easing: 'ease-out', fill: 'both' });
+  } else if (kind === 'ember') {
+    /* トモリ：天球が灯りをやさしく包み、あたたかい光がふわっと広がる */
+    const wr = part('', 'burst warm'); wr.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(9)', opacity: 0 }], { duration: t2 * 1.1, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' });
+    for (let i = 0; i < 12; i++) { const a = rnd(-Math.PI, 0), sp = rnd(.3, .8) * R * .6, sk = part('', 'spark'); sk.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${Math.cos(a) * sp}px,${Math.sin(a) * sp}px) scale(.3)`, opacity: 0 }], { duration: t2, delay: rnd(0, 200), easing: 'ease-out', fill: 'both' }); }
   } else {
     const ring = part('', 'ring'), burst = part('', 'burst');
     ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], { duration: t2, easing: 'ease-out', fill: 'both' });
