@@ -1677,6 +1677,10 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .oc-tg{font-size:.76rem;font-weight:700;color:#ffe7a6;background:rgb(8 10 22 / .75);border:1px solid rgb(232 200 121 / .45);border-radius:999px;padding:2px 10px}
 .oc-txt{font-size:.74rem;line-height:1.5;color:#e7e3f4;background:rgb(8 10 22 / .8);border-radius:8px;padding:6px 10px;text-align:center}
 .oc-txt:empty{display:none}
+
+.rpbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:66;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgb(8 10 22 / .8);border:1px solid rgb(232 200 121 / .5)}
+.rpbar span{font-family:var(--f-logo);font-size:.62rem;letter-spacing:.3em;color:#ffe7a6;margin:0 4px}
+.rpbar button{all:unset;cursor:pointer;white-space:nowrap;font-size:.72rem;font-weight:700;color:#f1ecdc;padding:3px 10px;border-radius:999px;border:1px solid rgb(232 200 121 / .4)}
 </style>
 
 <div class="wrap">
@@ -1733,7 +1737,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
       <div id="btDiff"></div>
     </div>
     <div class="btstart"><button class="sbtn end" type="button" id="btnNew">対戦開始</button></div>
-    <div class="btstart" style="margin-top:10px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button></div>
+    <div class="btstart" style="margin-top:10px;gap:8px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button><button class="btn" type="button" id="btnReplays">リプレイ</button></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
   </section>
 
@@ -1916,7 +1920,11 @@ const STARTER = JSON.parse($('#starter').textContent);
    オンライン対戦では、2台で同じ種から作った数の並び（seededRand）に切りかえて、同じ試合にする。
    演出の見た目だけのゆれは Math.random のまま（2台でずれても結果は変わらない） */
 let RAND = Math.random;
-const rand = p => (p && p.rng ? p.rng : RAND)();  /* オンラインでは、プレイヤーごとに別の並び（p.rng）を使う。2台で処理の順番が少しちがっても、ずれない */
+/* 種から作る数の並びを、数字1つ（p.rs など）の中に持つ（複製しても続きから同じに進む） */
+function rngNext(o, k) { const a = (o[k] + 0x6D2B79F5) | 0; o[k] = a; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+const rand = p => p && p.rs != null ? rngNext(p, 'rs') : (p && p.rng ? p.rng : RAND)();
+/* CPUの迷い・ためし読みも、リプレイで同じになるように種から（o.ars があれば） */
+const aiRand = o => o && o.ars != null ? rngNext(o, 'ars') : Math.random();  /* オンラインでは、プレイヤーごとに別の並び（p.rng）を使う。2台で処理の順番が少しちがっても、ずれない */
 function seededRand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffle(a, r = () => rand()) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const has = (c, t) => (c.tags || []).includes(t);
@@ -2900,7 +2908,7 @@ async function doAttack(g, p, a, target) {
   else fight(g, a, target.u, false);
   cleanup(g);
 }
-function newGame({ decks, ai, sim, diffs, net }) {
+function newGame({ decks, ai, sim, diffs, net, rs, ars, first }) {
   compile();
   const g = { sim: !!sim, players: [], turnNo: 1, over: false, winner: null, reason: '', log: [], ui: {}, phase: 'mulligan', busy: false };
   for (let i = 0; i < 2; i++) {
@@ -2910,11 +2918,12 @@ function newGame({ decks, ai, sim, diffs, net }) {
     });
   }
   /* オンライン：プレイヤーごとの運の並び、相手の名前とリーダー */
-  if (net) g.players.forEach((p, i) => { p.rng = net.rngs[i]; if (i === 1) { p.remote = true; p.name = net.oppName || '相手'; } });
+  if (net) g.players.forEach((p, i) => { p.rs = net.rs[i]; if (i === 1) { p.remote = true; p.name = net.oppName || '相手'; } });
+  if (rs) g.players.forEach((p, i) => { p.rs = rs[i] >>> 0; }); if (ars) g.players.forEach((p, i) => { p.ars = ars[i] >>> 0; });
   g.players.forEach(p => shuffle(p.deck, () => rand(p)));
   g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; const sv = p.isAI ? null : deckLeaderSaved(p.deckId); p.leader = sv && LEADERS[sv] && LEADERS[sv].special && leaderOwned(sv) ? sv : DEFAULT_LEADER[col] || 'em_white'; });
   if (net && net.oppLeader && LEADERS[net.oppLeader] && LEADERS[net.oppLeader].color === g.players[1].color) g.players[1].leader = net.oppLeader;
-  g.first = net ? net.first : rand() < 0.5 ? 0 : 1; g.cur = g.first;
+  g.first = net ? net.first : first != null ? first : rand() < 0.5 ? 0 : 1; g.cur = g.first;
   g.players[1 - g.first].bonus = true;
   for (const p of g.players) placeDealer(g, p);
   for (const p of g.players) for (let i = 0; i < 6 && p.deck.length; i++) p.hand.push(mk(p.deck.pop(), p.idx));
@@ -2956,7 +2965,7 @@ async function runTurn(g) {
   let fopt;
   if (!p.isAI && !g.sim && g === G) {
     const pk = (stageOf(p).effects || []).filter(e => e.trigger === 'start' && !(e.lv && p.field.lv < e.lv)).flatMap(e => e.steps || []).filter(s => s.action === 'peek');
-    if (pk.length && p.remote) { const m = await netWait(g, 'fpeek'); fopt = { peeks: (m && m.peeks) || [] }; }
+    if (pk.length && p.remote) { const m = await netWait(g, 'fpeek', p); fopt = { peeks: (m && m.peeks) || [] }; }
     else if (pk.length) { render(); fopt = { peeks: [] }; for (const s of pk) fopt.peeks.push(await humanPeek(g, p, s.n ?? 1)); netSend(g, { t: 'fpeek', peeks: fopt.peeks }); }
   }
   p.tf.preDraw = g.turnNo > 1;
@@ -3174,13 +3183,13 @@ async function aiMain(g, p) {
       continue;
     }
     if (p.diff === 'easy') {
-      if (Math.random() < 0.2) return;
-      if (Math.random() < 0.4) {
+      if (aiRand(p) < 0.2) return;
+      if (aiRand(p) < 0.4) {
         const pool = p.hand.filter(i => canPlay(g, p, i));
         if (pool.length) {
-          const inst = pool[Math.floor(Math.random() * pool.length)], c = C[inst.cid];
+          const inst = pool[Math.floor(aiRand(p) * pool.length)], c = C[inst.cid];
           const ts = wantsTarget(g, p, c) ? targets(g, p, c.target) : [null];
-          const t = ts[Math.floor(Math.random() * ts.length)];
+          const t = ts[Math.floor(aiRand(p) * ts.length)];
           play(g, p, inst, t, { grave: bestGrave(p) }); await drainGfx(g); rerender(g); await W(g, 650);
           continue;
         }
@@ -3208,7 +3217,7 @@ async function aiAttack(g, p) {
     return;
   }
   for (let guard = 0; guard < 12 && !g.over; guard++) {
-    if (p.diff === 'easy' && Math.random() < 0.3) return;
+    if (p.diff === 'easy' && aiRand(p) < 0.3) return;
     const ready = units(p).filter(u => !u.sleep && !u.sick && getAtk(g, u) > 0).sort((x, y) => getAtk(g, y) - getAtk(g, x));
     if (!ready.length) return;
     const blockers = units(o).filter(u => !u.sleep);
@@ -3232,7 +3241,7 @@ async function aiAttack(g, p) {
 function aiBlock(g, o, att, target, blockers) {
   if (g.tut) return null;  /* 練習ではCPUはブロックしない */
   if (o.diff === 'hard' && HARD.block) return hardBlock(g, o, att, target, blockers);
-  if (o.diff === 'easy' && Math.random() < 0.4) return Math.random() < 0.5 ? null : blockers[Math.floor(Math.random() * blockers.length)];
+  if (o.diff === 'easy' && aiRand(o) < 0.4) return aiRand(o) < 0.5 ? null : blockers[Math.floor(aiRand(o) * blockers.length)];
   const atk = getAtk(g, att);
   const kills = b => getAtk(g, b) >= rem(att);
   const survives = b => rem(b) > atk;
@@ -3256,7 +3265,7 @@ function bjShouldHit(p, st) {
   const score = (mine, deck) => { let hs = 0, i = deck.length - 1; while (hs < stand && i >= 0) hs += cardCost(deck[i--]); if (mine > 7) return 0; if (hs > 7 || mine > hs) return mine === 7 ? 1.25 : 1; return mine === hs ? (stageOf(p).drawWins ? 1 : 0.4) : 0; };
   let sStand = 0, sHit = 0; const N = 40;
   for (let k = 0; k < N; k++) {
-    const d = shuffle(pool.slice(), Math.random);
+    const d = shuffle(pool.slice(), () => aiRand(p));
     sStand += score(ms, d);
     const c = d.pop(); let m = ms + cardCost(c);
     if (m > 7 && save) m = ms;
@@ -3309,8 +3318,8 @@ function cloneGame(g, me) {
   c.sim = true; c.ui = {}; c.players.forEach(pl => { pl.isAI = true; pl.diff = 'normal'; });
   /* 見えないものは見ない：山札の順番はシャッフルし、ほかの人の手札は山札に混ぜて引き直したことにする */
   if (me != null) c.players.forEach(pl => {
-    if (pl.idx !== me) { const n = pl.hand.length; for (const x of pl.hand) pl.deck.push(x.cid); pl.hand = []; shuffle(pl.deck, Math.random); for (let i = 0; i < n && pl.deck.length; i++) pl.hand.push(mk(pl.deck.pop(), pl.idx)); }
-    else shuffle(pl.deck, Math.random);
+    if (pl.idx !== me) { const n = pl.hand.length; for (const x of pl.hand) pl.deck.push(x.cid); pl.hand = []; shuffle(pl.deck, () => aiRand(g.players[g.cur])); for (let i = 0; i < n && pl.deck.length; i++) pl.hand.push(mk(pl.deck.pop(), pl.idx)); }
+    else shuffle(pl.deck, () => aiRand(g.players[g.cur]));
   });
   return c;
 }
@@ -4015,7 +4024,7 @@ function infoHTML(g, p, isOpp) {
     <div class="pile grave"><span class="stack">${p.grave.length}</span><span>墓地</span></div></div>`;
   return center + life + piles;
 }
-const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.busy;
+const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
 const isMyMain = g => isMyTurn(g) && g.phase === 'main';
 function boardHTML(g, p, isOpp) {
   const me = g.players[0];
@@ -4055,7 +4064,7 @@ function phaseHTML(g) {
   if (g.over) return `<div class="msg">${turn}${g.winner === 0 ? 'あなたの勝ち' : g.winner === 1 ? (g.net ? '相手の勝ち' : 'CPUの勝ち') : '引き分け'}<span class="hint">${esc(g.reason)}</span></div><button class="sbtn end" type="button" data-act="new">もう一度</button>`;
   if (g.phase === 'mulligan') return `<div class="msg">${turn}準備中</div>`;
   if (p.isAI) return `<div class="msg opp">${turn}CPUのターン<span class="hint">CPUが考えています</span></div>`;
-  if (p.remote) return `<div class="msg opp">${turn}${esc(p.name)}のターン<span class="hint">相手が考えています</span></div>`;
+  if (p.remote) return `<div class="msg ${p.idx === 0 ? 'me' : 'opp'}">${turn}${esc(p.name)}のターン<span class="hint">${g.replay ? 'リプレイ' : '相手が考えています'}</span></div>`;
   if (g.busy) return `<div class="msg me">${turn}戦闘中</div>`;
   if (g.phase === 'reserve') {
     const left = me.reserveLeft;
@@ -4388,7 +4397,7 @@ async function humanPlay(g, inst, t) {
     }
     g.busy = false;
   }
-  if (g.net) netSend(g, { t: 'play', h: h0, tg: instRef(g, t), opt: { grave: opt.grave || null, pre: !!opt.prepaid, pays: opt.pays || [], peeks: opt.peeks || [], picks: opt.picks || [], bjh: (opt.bj || []).map(r => r.hits || 0) } });
+  netSend(g, { t: 'play', h: h0, tg: instRef(g, t), opt: { grave: opt.grave || null, pre: !!opt.prepaid, pays: opt.pays || [], peeks: opt.peeks || [], picks: opt.picks || [], bjh: (opt.bj || []).map(r => r.hits || 0) } });
   play(g, me, inst, t, opt);
   if (G.fxq && G.fxq.length) { g.busy = true; render(); await drainGfx(g); g.busy = false; }
   render();
@@ -4655,7 +4664,10 @@ async function startGame(opt) {
   const a = tut ? 'hajimari' : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : themes[Math.floor(Math.random() * themes.length)];
   if (!a || !b) return;
   const diff = tut ? 'easy' : getDiff();
-  const g = newGame({ decks: [a, cpuDeckFor(b, diff)], ai: [false, true], diffs: [null, diff] });
+  const r32 = () => Math.floor(Math.random() * 4294967296), cpuId = cpuDeckFor(b, diff);
+  const seeds = tut ? {} : { rs: [r32(), r32()], ars: [r32(), r32()], first: Math.random() < 0.5 ? 0 : 1 };
+  const g = newGame({ decks: [a, cpuId], ai: [false, true], diffs: [null, diff], ...seeds });
+  if (!tut) g.rec = { mode: 'cpu', tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
   if (tut) setupTutorial(g);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
@@ -4670,6 +4682,7 @@ async function startGame(opt) {
   if (G !== g) return;
   g.phase = 'start';
   await gameLoop(g);
+  if (!g.abandoned) saveReplay(g);  /* 終わったらすぐ残す（すぐ画面を離れても残るように） */
   if (G !== g || g.abandoned) return;
   render();
   await playFinalBlow(g);
@@ -4713,17 +4726,22 @@ function fbLoad() {
 /* 合言葉を部屋の名前にする（Firebase で使えない文字は _ に） */
 function roomKey(code) { return String(code || '').normalize('NFKC').trim().toLowerCase().replace(/[.#$\[\]\/\s]/g, '_').slice(0, 30); }
 function deckPayload(id) { const d = getDeck(id) || {}; return { name: d.name || '', field: d.field || '', list: (d.list || []).map(x => ({ id: x.id, n: x.n })), leader: deckLeaderSaved(id) || null }; }
-function netSend(g, a) { if (!g || !g.net || g.sim) return; try { g.net.ref.child('moves').push({ s: g.net.mySeat, a }); } catch (e) { } }
+function netSend(g, a) { if (!g || g.sim) return; if (g.rec && !(g.net && g.net.replay)) g.rec.tape.push({ p: 0, a: JSON.parse(JSON.stringify(a)) }); if (!g.net || !g.net.ref) return; try { g.net.ref.child('moves').push({ s: g.net.mySeat, a }); } catch (e) { } }
 /* 相手の次の手を待つ。want とちがう手が来たら、ずれとして止める */
-function netWait(g, want) {
+function netWait(g, want, p) {
   const n = g.net; if (!n) return Promise.resolve(null);
+  const q = n.qs && p ? n.qs[p.idx] : n.q;
   return new Promise(resolve => {
     const take = () => {
-      if (!n.q.length) { n.wake = take; return; }
-      n.wake = null; const m = n.q.shift();
-      if (m.t === 'quit') { netGone(g, '相手が対戦をやめた'); return resolve(null); }
-      if (want && m.t !== want) { netDesync(g, `${want} のはずが ${m.t}`); return resolve(null); }
-      resolve(m);
+      if (!q || !q.length) { if (n.replay) { if (!g.over) { log(g, 'リプレイの記録はここまで', 't'); end(g, null, 'リプレイの記録はここまで'); if (g.turnResolve) g.turnResolve(); } return resolve(null); } n.wake = take; return; }
+      n.wake = null; const m = q.shift();
+      if (g.rec && !n.replay) g.rec.tape.push({ p: p ? p.idx : 1, a: m });
+      const go = () => {
+        if (m.t === 'quit') { netGone(g, (p && p.idx === 0) ? 'あなたが対戦をやめた' : '相手が対戦をやめた'); return resolve(null); }
+        if (want && m.t !== want) { netDesync(g, `${want} のはずが ${m.t}`); return resolve(null); }
+        resolve(m);
+      };
+      if (n.replay && !GFX.fast) setTimeout(go, Math.round(650 / (g.replay ? g.replay.speed : 1))); else go();
     };
     take();
   });
@@ -4732,14 +4750,14 @@ function netGone(g, why) { if (g.over) return; log(g, why, 't'); end(g, 0, why);
 function netDesync(g, why) { if (g.over) return; log(g, `通信のずれ（${why}）。この対戦は引き分けで終わり`, 't'); end(g, null, '通信のずれ'); if (g.turnResolve) g.turnResolve(); rerender(g); }
 function netClose(g) { const n = g && g.net; if (!n || n.closed) return; n.closed = true; try { n.ref.child('moves').off(); n.ref.off(); if (n.dc) n.dc.cancel(); } catch (e) { } if (n.mySeat === 0) setTimeout(() => { try { n.ref.remove(); } catch (e) { } }, 4000); }
 function instRef(g, t) { if (!t || t.owner == null) return null; const pl = g.players[t.owner], i = pl.board.indexOf(t); return i < 0 ? null : { o: t.owner === 0 ? 's' : 'r', i }; }
-function refInst(g, r) { if (!r) return null; const pl = r.o === 's' ? g.players[1] : g.players[0]; return pl.board[r.i] || null; }
+function refInst(g, r, sender) { if (!r) return null; const s = sender || g.players[1], pl = r.o === 's' ? s : other(g, s); return pl.board[r.i] || null; }
 function replayBJ(p, hits) {
   const st = bjStart(p);
   for (let i = 0; i < hits; i++) { const cid = bjHit(st); if (cid == null) break; if (sumCost(st.mine) > 7) break; }
   if (sumCost(st.mine) <= 7) bjHouse(st);
   const r = bjResult(st); r.mine = st.mine.slice(); r.houseCards = st.house.slice(); bjFinish(st); return r;
 }
-async function netBlock(g, o) { const m = await netWait(g, 'blk'); if (!m) return null; if (m.nm) o.noBlock = true; return m.i >= 0 ? o.board[m.i] || null : null; }
+async function netBlock(g, o) { const m = await netWait(g, 'blk', o); if (!m) return null; if (m.nm) o.noBlock = true; return m.i >= 0 ? o.board[m.i] || null : null; }
 async function remotePlay(g, p, m) {
   const inst = p.hand[m.h]; if (!inst) return netDesync(g, '手札');
   const c = C[inst.cid], o = m.opt || {}, opt = {};
@@ -4758,17 +4776,17 @@ async function remotePlay(g, p, m) {
       if (s.action === 'gamble' && s.game === 'blackjack') opt.bj.push(replayBJ(p, (o.bjh || [])[j++] || 0));
     }
   }
-  play(g, p, inst, refInst(g, m.tg), opt);
+  play(g, p, inst, refInst(g, m.tg, p), opt);
 }
 /* 相手のターン：送られてきた手を、同じ順番で進める */
 async function remoteTurn(g, p) {
   p.reserveLeft = 1; g.phase = 'remote'; rerender(g);
   while (!g.over) {
-    const m = await netWait(g); if (!m) return;
+    const m = await netWait(g, null, p); if (!m) return;
     if (m.t === 'rsv') { const inst = p.hand[m.h]; if (!inst) return netDesync(g, 'リザーブ'); g.netRsv = inst; placeReserve(g, p, inst); p.reserveLeft--; }
     else if (m.t === 'undo') { if (g.netRsv) { p.reserve.pop(); p.hand.push(g.netRsv); p.reserveLeft++; g.netRsv = null; } }
     else if (m.t === 'play') { g.netRsv = null; await remotePlay(g, p, m); }
-    else if (m.t === 'atk') { g.netRsv = null; const a = p.board[m.b]; if (!a) return netDesync(g, '攻撃'); const tg = m.tg && m.tg.k === 'unit' ? { kind: 'unit', u: g.players[0].board[m.tg.i] } : { kind: 'life' }; if (tg.kind === 'unit' && !tg.u) return netDesync(g, '攻撃先'); g.busy = true; rerender(g); await doAttack(g, p, a, tg); g.busy = false; }
+    else if (m.t === 'atk') { g.netRsv = null; const a = p.board[m.b]; if (!a) return netDesync(g, '攻撃'); const tg = m.tg && m.tg.k === 'unit' ? { kind: 'unit', u: other(g, p).board[m.tg.i] } : { kind: 'life' }; if (tg.kind === 'unit' && !tg.u) return netDesync(g, '攻撃先'); g.busy = true; rerender(g); await doAttack(g, p, a, tg); g.busy = false; }
     else if (m.t === 'end') { g.netRsv = null; return; }
     else return netDesync(g, m.t);
     rerender(g);
@@ -4842,7 +4860,9 @@ async function startOnline(info) {
   const my = info.mySeat, firstSeat = main() < 0.5 ? 0 : 1;
   setTab('game');
   const a = info.deckId;
-  const g = newGame({ decks: [a, 'net:opp'], ai: [false, false], net: { rngs: [stream(my), stream(1 - my)], first: firstSeat === my ? 0 : 1, oppName: info.oppName, oppLeader: od.leader } });
+  const sd = s => (seed ^ Math.imul(s + 1, 0x9E3779B1)) >>> 0;
+  const g = newGame({ decks: [a, 'net:opp'], ai: [false, false], net: { rs: [sd(my), sd(1 - my)], first: firstSeat === my ? 0 : 1, oppName: info.oppName, oppLeader: od.leader } });
+  g.rec = { mode: 'online', tape: [], rs: [sd(my), sd(1 - my)], first: g.first, decks: [deckPayload(a), { name: od.name || '相手のデッキ', field: od.field, list: od.list }] };
   g.net = { ref: info.ref, mySeat: my, q: [], wake: null, dc: info.dc };
   info.ref.child('moves').on('child_added', snap => { const v = snap.val(); if (!v || v.s === my || !v.a) return; g.net.q.push(v.a); if (g.net.wake) g.net.wake(); });
   G = g; LAST.life = [null, null]; LAST.dmg = {};
@@ -4852,11 +4872,12 @@ async function startOnline(info) {
   if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
   await humanMulligan(g);
   if (G !== g) return;
-  const mm = await netWait(g, 'mull');
+  const mm = await netWait(g, 'mull', g.players[1]);
   if (mm && !g.over) { const opp = g.players[1]; mulligan(g, opp, (mm.idx || []).map(i => opp.hand[i]).filter(Boolean)); }
   if (G !== g || g.over) { netClose(g); render(); return; }
   g.phase = 'start';
   await gameLoop(g);
+  if (!g.abandoned) saveReplay(g);
   netClose(g);
   if (G !== g || g.abandoned) return;
   render();
@@ -4866,6 +4887,95 @@ async function startOnline(info) {
   if (G === g) setTimeout(() => showResult(g, 0, a, extra), 250);
 }
 
+/* ================= リプレイ =================
+   対戦の「種」と「出した手」（あなたの手、オンラインなら相手の手も）を残しておき、同じ試合をもう一度進めて見せる。
+   CPU の手は、CPU の迷いも種から決めているので、もう一度考えさせれば同じになる。
+   この端末に新しい10試合まで。「送る」で Firebase の reports に送ると、管理画面で見られる（CPU の直しに使う）。 */
+const RP_KEY = 'sphere-replays';
+function replays() { try { return JSON.parse(localStorage.getItem(RP_KEY)) || []; } catch (e) { return []; } }
+function saveReplay(g) {
+  if (!g || !g.rec || g.tut || g.replay) return;
+  const r = Object.assign({ v: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now() }, g.rec, {
+    names: g.players.map(p => p.name), leaders: g.players.map(p => p.leader), winner: g.winner, turns: Math.ceil(g.turnNo / 2), reason: g.reason || '' });
+  try { const list = replays(); list.unshift(r); localStorage.setItem(RP_KEY, JSON.stringify(list.slice(0, 10))); } catch (e) { }
+  g.rec.saved = r.id;
+}
+async function startReplay(r) {
+  if (!r) return;
+  { const x = $('#result'); if (x) x.remove(); }
+  if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
+  closeModal(); closeSheet();
+  NETDECKS['rp:0'] = r.decks[0]; NETDECKS['rp:1'] = r.decks[1];
+  setTab('game');
+  const cpu = r.mode === 'cpu';
+  const g = newGame({ decks: ['rp:0', 'rp:1'], ai: [false, cpu], diffs: [null, r.diff], rs: r.rs, ars: r.ars || [0, 0], first: r.first });
+  if (!r.ars) g.players.forEach(p => { delete p.ars; });
+  g.players[0].remote = true; if (!cpu) g.players[1].remote = true;
+  g.players.forEach((p, i) => { p.name = (r.names || [])[i] || p.name; if (r.leaders && r.leaders[i]) p.leader = r.leaders[i]; });
+  g.replay = { speed: 1, r };
+  const qs = { 0: [], 1: [] }; (r.tape || []).forEach(x => (qs[x.p] || (qs[x.p] = [])).push(x.a));
+  g.net = { qs, replay: true };
+  G = g; LAST.life = [null, null]; LAST.dmg = {};
+  render(); replayBar(g);
+  log(g, `リプレイ：${g.players[0].name} 対 ${g.players[1].name}`, 't');
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  const m0 = await netWait(g, 'mull', g.players[0]); if (m0 && !g.over) mulligan(g, g.players[0], (m0.idx || []).map(i => g.players[0].hand[i]).filter(Boolean));
+  if (cpu) aiMulligan(g, g.players[1]);
+  else { const m1 = await netWait(g, 'mull', g.players[1]); if (m1 && !g.over) mulligan(g, g.players[1], (m1.idx || []).map(i => g.players[1].hand[i]).filter(Boolean)); }
+  if (G !== g) return;
+  g.phase = 'start';
+  await gameLoop(g);
+  if (G !== g || g.abandoned) return;
+  render();
+  const same = r.winner === g.winner;
+  openModal(`<h3>リプレイおわり</h3><p>${g.winner === 0 ? esc(g.players[0].name) + 'の勝ち' : g.winner === 1 ? esc(g.players[1].name) + 'の勝ち' : '引き分け'}（${Math.ceil(g.turnNo / 2)}ターン）</p>${same ? '' : '<p class="note">もとの対戦と結果がちがった。記録が足りないか、ゲームの作りが変わったのかもしれない。</p>'}
+    <div class="row"><button class="btn primary" type="button" id="rpAgain">もう一度見る</button><button class="btn" type="button" id="rpHome">閉じる</button></div>`);
+  $('#rpAgain').onclick = () => { closeModal(); startReplay(r); };
+  $('#rpHome').onclick = () => { closeModal(); document.querySelectorAll('.rpbar').forEach(x => x.remove()); G = null; setTab('battle'); };
+}
+function replayBar(g) {
+  document.querySelectorAll('.rpbar').forEach(x => x.remove());
+  const st = $('#stage'); if (!st) return;
+  const el = document.createElement('div'); el.className = 'rpbar';
+  const draw = () => { el.innerHTML = `<span>REPLAY</span><button type="button" data-rps="speed">速さ ×${g.replay.speed}</button><button type="button" data-rps="stop">やめる</button>`; };
+  draw(); st.appendChild(el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-rps]'); if (!b) return;
+    if (b.dataset.rps === 'speed') { g.replay.speed = g.replay.speed >= 4 ? 1 : g.replay.speed * 2; GFX.fast = g.replay.speed >= 4; draw(); }
+    if (b.dataset.rps === 'stop') { g.over = true; g.abandoned = true; if (g.turnResolve) g.turnResolve(); el.remove(); GFX.fast = false; G = null; setTab('battle'); }
+  });
+}
+function replayRowHTML(r, i) {
+  const d = new Date(r.at), when = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const res = r.winner === 0 ? '勝ち' : r.winner === 1 ? '負け' : '引き分け';
+  return `<div class="ib-row"><div><small>${when}・${r.mode === 'cpu' ? 'CPU ' + esc(({ easy: 'ビギナー', normal: 'ノーマル', hard: 'エキスパート' })[r.diff] || '') : '友達'}</small><b>${esc((r.decks[0] || {}).name || '')} 対 ${esc((r.decks[1] || {}).name || '')}</b><small>${res}・${r.turns || '?'}ターン</small></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn primary" type="button" data-rpv="${i}">見る</button>${fbConfigured() ? `<button class="btn" type="button" data-rpsend="${i}">送る</button>` : ''}</span></div>`;
+}
+function openReplays() {
+  const list = replays();
+  openSheet(`<div class="inbox"><h3>リプレイ（この端末の新しい10試合）</h3>${list.length ? list.map(replayRowHTML).join('') : '<p class="note">まだない。対戦すると、ここに残る。</p>'}<p class="note">「送る」：CPU が変な手を打った試合などを、作った人に送る。CPU を強くするのに使う。名前は送らない。</p></div>`, []);
+  const box = document.querySelector('.inbox');
+  if (box) box.addEventListener('click', e => {
+    const v = e.target.closest('[data-rpv]'); if (v) { startReplay(replays()[+v.dataset.rpv]); return; }
+    const s = e.target.closest('[data-rpsend]'); if (s) sendReplay(replays()[+s.dataset.rpsend]);
+  });
+}
+function sendReplay(r) {
+  if (!r) return;
+  closeSheet();
+  openModal(`<h3>この対戦を送る</h3><p class="note">CPU が変だったところや、気になったところを書いて（なくてもいい）。名前は「プレイヤー」に変えて送る。</p>
+    <textarea id="rsNote" rows="3" maxlength="300" style="width:100%;box-sizing:border-box" placeholder="例：8ターン目に、CPUが攻撃しなかった"></textarea>
+    <p class="note" id="rsMsg"></p><div class="row"><button class="btn primary" type="button" id="rsGo">送る</button><button class="btn" type="button" id="rsNo">やめる</button></div>`);
+  $('#rsNo').onclick = closeModal;
+  $('#rsGo').onclick = async () => {
+    $('#rsGo').disabled = true; $('#rsMsg').textContent = '送っている…';
+    try {
+      await fbLoad();
+      const rr = JSON.parse(JSON.stringify(r)); rr.names = rr.mode === 'cpu' ? ['プレイヤー', 'CPU'] : ['プレイヤー', '相手'];
+      await FB.db.ref('reports').push({ replay: rr, note: ($('#rsNote').value || '').trim().slice(0, 300), at: firebase.database.ServerValue.TIMESTAMP, pid: (PLAYER.acct || {}).pid || '' });
+      $('#rsMsg').textContent = '送った。ありがとう！'; setTimeout(closeModal, 1200);
+    } catch (e) { $('#rsGo').disabled = false; $('#rsMsg').textContent = '送れなかった：' + (e.code || e.message); }
+  };
+}
 /* 決着の一撃：負けた側のリーダーにひびが入り、割れて砕ける */
 async function playFinalBlow(g) {
   if (g.reason !== 'ライフ0' || g.winner == null || activeTab !== 'game' || reduceMotion.matches) return;
@@ -4932,6 +5042,7 @@ function showResult(g, pt, deckId, extra) {
       </div>
       <div class="rs-btns">
         <button class="rs-b gold" type="button" data-rs="again">もう一度</button>
+        ${g.rec && g.rec.saved ? '<button class="rs-b" type="button" data-rs="replay">リプレイを見る</button>' : ''}
         <button class="rs-b" type="button" data-rs="deck">デッキを変える</button>
         <button class="rs-b" type="button" data-rs="home">ホームへ</button>
       </div>
@@ -4942,6 +5053,7 @@ function showResult(g, pt, deckId, extra) {
     const b = e.target.closest('[data-rs]'); if (!b) return;
     el.remove();
     if (b.dataset.rs === 'again') { if (g.net) { G = null; setTab('battle'); openOnline(); } else startGame(); }
+    if (b.dataset.rs === 'replay') { const r = replays().find(x => x.id === g.rec.saved); if (r) startReplay(r); }
     if (b.dataset.rs === 'deck') { G = null; setTab('builder'); }
     if (b.dataset.rs === 'home') { G = null; setTab('home'); }
   });
@@ -4950,6 +5062,7 @@ function showResult(g, pt, deckId, extra) {
 let pendingMulligan = null;
 $('#chkCpuHand').addEventListener('change', () => { if (G) render(); });
 $('#btnOnline').addEventListener('click', () => openOnline());
+$('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -5871,6 +5984,7 @@ function adminRules(uid) {
     saves: { '.read': A, $k: { '.read': 'auth != null', '.write': 'auth != null', '.validate': '$k.length === 64' } },
     ids: { $pid: { '.read': A, '.write': 'auth != null && !data.exists()', '.validate': '$pid.length === 8' } },
     news: { '.read': 'auth != null', '.write': A },
+    reports: { '.read': A, $id: { '.write': `(auth != null && !data.exists()) || ${A}` } },
   } }, null, 2);
 }
 async function openAdminSetup() {
@@ -5888,7 +6002,7 @@ const fmtDate = t => { if (!t) return '-'; const d = new Date(t); return `${d.ge
 async function openAdmin() {
   if (!(await isAdmin())) return openAdminSetup();
   openModal(`<h3>管理画面</h3>
-    <div class="adm-tabs gtabs" role="tablist">${[['news', 'お知らせ'], ['gift', 'プレゼント'], ['users', '遊んでいる人'], ['rooms', '部屋']].map(([k, n], i) => `<button type="button" role="tab" data-adt="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>
+    <div class="adm-tabs gtabs" role="tablist">${[['news', 'お知らせ'], ['gift', 'プレゼント'], ['users', '遊んでいる人'], ['reports', '送られた対戦'], ['rooms', '部屋']].map(([k, n], i) => `<button type="button" role="tab" data-adt="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>
     <div id="admBody" class="adm-body"><p class="note">読みこみ中…</p></div>
     <div class="row"><button class="btn" type="button" id="admX">閉じる</button></div>`);
   $('#admX').onclick = closeModal;
@@ -5930,6 +6044,14 @@ async function admShow(tab) {
     const list = Object.values(all).map(s => ({ pid: s.pid || '-', name: (s.data || {}).name || '（名前なし）', pt: (s.data || {}).points || 0, up: +s.updated || 0 })).sort((a, b) => b.up - a.up);
     body.innerHTML = `<p class="note">${list.length}人。新しく遊んだ順。IDを押すと、プレゼントの宛先に入る。</p><div class="adm-users">${list.slice(0, 100).map(u => `<button type="button" class="adm-u" data-apid="${esc(u.pid)}"><b>${esc(u.name)}</b><span class="mono">${esc(u.pid)}</span><small>ポイント ${u.pt}・${fmtDate(u.up)}</small></button>`).join('')}</div>`;
     body.querySelectorAll('[data-apid]').forEach(b => b.onclick = () => { const id = b.dataset.apid; $('#modalBox').querySelector('[data-adt="gift"]').click(); setTimeout(() => { const i = $('#agP'); if (i) i.value = id; }, 50); });
+  }
+  if (tab === 'reports') {
+    let v = {}; try { v = (await FB.db.ref('reports').limitToLast(50).get()).val() || {}; } catch (e) { body.innerHTML = '<p class="note">読めなかった。管理者のルールを貼り直して（「送られた対戦」の分が足された）。</p>'; return; }
+    const list = Object.entries(v).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    body.innerHTML = `<p class="note" id="admMsg">${list.length}件。「書き出す」でコピーした文字を Claude に渡すと、CPU を直すのに使える。</p>${list.map(([id, x]) => { const r = x.replay || {}; return `<div class="ib-row"><div><small>${fmtDate(x.at)}・ID ${esc(x.pid || '-')}・${r.mode === 'cpu' ? 'CPU ' + esc(r.diff || '') : '友達'}</small><b>${esc((r.decks && r.decks[0] && r.decks[0].name) || '')} 対 ${esc((r.decks && r.decks[1] && r.decks[1].name) || '')}</b><p>${esc(x.note || '（コメントなし）')}</p></div><span class="row" style="gap:4px;flex-direction:column"><button class="btn primary" type="button" data-arv="${esc(id)}">見る</button><button class="btn" type="button" data-arx="${esc(id)}">書き出す</button><button class="btn danger" type="button" data-ard="${esc(id)}">消す</button></span></div>`; }).join('')}`;
+    body.querySelectorAll('[data-arv]').forEach(b => b.onclick = () => { const r = (v[b.dataset.arv] || {}).replay; if (r) { r.tape = r.tape || []; startReplay(r); } });
+    body.querySelectorAll('[data-arx]').forEach(b => b.onclick = async () => { const s = JSON.stringify({ note: v[b.dataset.arx].note, replay: v[b.dataset.arx].replay }); try { await navigator.clipboard.writeText(s); msg('コピーした（' + s.length + '文字）。'); } catch (e) { msg('コピーできなかった。'); } });
+    body.querySelectorAll('[data-ard]').forEach(b => b.onclick = async () => { if (!confirm('消す？')) return; await FB.db.ref('reports/' + b.dataset.ard).remove(); admShow('reports'); });
   }
   if (tab === 'rooms') {
     const all = (await FB.db.ref('rooms').get()).val() || {}, now = Date.now();

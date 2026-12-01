@@ -24,6 +24,11 @@
     },
     "news": {
       ".read": "auth != null"
+    },
+    "reports": {
+      "$id": {
+        ".write": "auth != null && !data.exists()"
+      }
     }
   }
 }
