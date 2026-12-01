@@ -5990,7 +5990,7 @@ function adminRules(uid) {
 async function openAdminSetup() {
   try { await fbLoad(); } catch (e) { openModal('<h3>管理者として登録</h3><p class="note">Firebase につながらなかった。</p><div class="row"><button class="btn" type="button" id="adX">閉じる</button></div>'); $('#adX').onclick = closeModal; return; }
   const rules = adminRules(FB.uid);
-  openModal(`<h3>管理者として登録</h3><p class="note">この端末を管理者にする。下のルールを Firebase の Realtime Database →「ルール」に、前のものと入れかえて貼って「公開」する。この端末の番号（<span class="mono">${esc(FB.uid.slice(0, 6))}…</span>）が入っている。</p>
+  openModal(`<h3>管理者として登録</h3><p class="note">この端末を管理者にする（もう管理者なら、ルールを新しくする）。下のルールを Firebase の Realtime Database →「ルール」に、前のものと入れかえて貼って「公開」する。この端末の番号（<span class="mono">${esc(FB.uid.slice(0, 6))}…</span>）が入っている。</p>
     <p class="note">この端末のブラウザのデータを消すと番号が変わる。そのときは、もう一度ここから貼り直す。</p>
     <textarea id="adRules" readonly rows="8" style="width:100%;font-family:var(--f-mono);font-size:.68rem">${esc(rules)}</textarea>
     <div class="row"><button class="btn primary" type="button" id="adCopy">ルールをコピー</button><button class="btn" type="button" id="adCheck">貼ったので確かめる</button><button class="btn" type="button" id="adX">閉じる</button></div><p class="note" id="adMsg"></p>`);
@@ -7098,7 +7098,7 @@ function renderSettings() {
     <div class="setlist">
       <div class="setrow"><span>名前<small>${esc(PLAYER.name || '（まだない）')}</small></span><button class="btn" type="button" id="setName">変える</button></div>
       <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
-      ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・部屋の掃除</small></span><button class="btn primary" type="button" id="setAdmin">開く</button></div>' : ''}
+      ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>CPUの手札を見る<small>対戦中に、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>
