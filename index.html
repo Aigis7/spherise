@@ -2375,7 +2375,7 @@ function advanceSeason(g, p, keepPending) {
   }
   seasonSync(g, p);
   for (const u of [...p.board]) { if (g.over) break; if (u && p.board.includes(u)) runTrigger(g, p, u, 'seasonChange'); }
-  if (!g.sim) { g.lvFlash = p.idx; if (g === G) setTimeout(() => { fxText(`${SEASONS[f.season]}　${stageOf(p).name}`, skyOf(p).glow); sfx('lv'); }, 400); }
+  if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `${SEASONS[f.season]}　${stageOf(p).name}`, skyOf(p).glow, 400); }
   return true;
 }
 function getAtk(g, u) {
@@ -2469,7 +2469,7 @@ function flip(g, p) {
   let h = rand(p) < 0.5, re = false;
   if (!h && stageOf(p).reroll) { h = rand(p) < 0.5; re = true; }
   log(g, `${p.name}のコイントス：${h ? '表' : '裏'}${re ? '（投げ直し）' : ''}`);
-  if (!g.sim && g === G) { fxText(`コイン：${h ? '表' : '裏'}`, h ? '#ffd27a' : '#9aa3c8', true); sfx('coin'); }
+  if (!g.sim && g === G) { fxSay(g, `${p.idx === 0 && !p.isAI ? '' : p.name + 'の'}コイン：${h ? '表' : '裏'}`, h ? '#ffd27a' : '#9aa3c8', true); sfx('coin'); }
   if (h) progress(g, p, { type: 'heads' });
   return h;
 }
@@ -2584,7 +2584,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   }
   if (ev) { ev.outcome = outcome; gq(g, ev); }
   if (cheated) gq(g, { kind: 'note', who, title: 'イカサマ', text: `${cheated}が負けを勝ちにした`, outcome: 'win' });
-  else if (!ev && live) fxText(outcome === 'win' ? '勝ち' : outcome === 'lose' ? '負け' : '引き分け', outcome === 'win' ? '#7dffa8' : '#ff8a8a');
+  else if (!ev && live) fxSay(g, (who === 'あなた' ? '' : who + '：') + (outcome === 'win' ? '勝ち' : outcome === 'lose' ? '負け' : '引き分け'), outcome === 'win' ? '#7dffa8' : '#ff8a8a');
   progress(g, p, { type: 'gamble' });
   if (outcome === 'win') progress(g, p, { type: 'win' });
   if (all) {
@@ -2705,11 +2705,11 @@ function doStep(g, p, src, s, chosen, opt) {
     }
     seasonSync(g, p);
     log(g, `${p.name}の山札から、ユニットが${put}体場に出た`, 't');
-    if (put && !g.sim && g === G) fxText(`仲間が集まった（${put}体）`, '#ffd27a', true);
+    if (put && !g.sim && g === G) fxSay(g, `仲間が集まった（${put}体）`, '#ffd27a', true);
     return;
   }
   if (s.action === 'drawTo') { const k = Math.max(0, n - p.hand.length); if (k) draw(g, p, k); return; }
-  if (s.action === 'raise') { p.tf = p.tf || {}; p.tf.raise = true; log(g, `${p.name}のレイズ：次に勝負に勝った時、その効果がもう1回起きる`); if (!g.sim && g === G) fxText('レイズ', '#ffd27a', true); return; }
+  if (s.action === 'raise') { p.tf = p.tf || {}; p.tf.raise = true; log(g, `${p.name}のレイズ：次に勝負に勝った時、その効果がもう1回起きる`); if (!g.sim && g === G) fxSay(g, 'レイズ', '#ffd27a', true); return; }
   if (s.action === 'offSeason') { p.allSeason = g.turnNo; seasonSync(g, p); log(g, `このターン、${p.name}の動物は全員、自分の季節になった`); return; }
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
@@ -2757,7 +2757,7 @@ function doStep(g, p, src, s, chosen, opt) {
     try { runTrigger(g, p, u, 'play', null, {}); } finally { p.tf.all = false; }
     return;
   }
-  if (s.action === 'fixNext') { p.tf = p.tf || {}; p.tf.fix = true; log(g, `${p.name}の次の勝負は、いちばん強い結果になる`); if (!g.sim && g === G) fxText('約束', '#ffd27a', true); return; }
+  if (s.action === 'fixNext') { p.tf = p.tf || {}; p.tf.fix = true; log(g, `${p.name}の次の勝負は、いちばん強い結果になる`); if (!g.sim && g === G) fxSay(g, '約束', '#ffd27a', true); return; }
   if (s.action === 'peek') {
     const k = Math.min(n, p.deck.length);
     const order = opt && opt.peeks && opt.peeks.length ? opt.peeks.shift() : null;
@@ -2917,7 +2917,7 @@ async function doAttack(g, p, a, target) {
   let b = null;
   if (blockers.length && !o.noBlock) b = o.isAI ? aiBlock(g, o, a, target, blockers) : o.remote ? await netBlock(g, o) : await humanBlock(g, o, a, target, blockers);
   if (!g.sim && g === G) { rerender(g); await fxLunge(g, a, b ? { kind: 'unit', u: b } : target); }
-  if (b) { b.sleep = true; log(g, `${o.name}の${C[b.cid].name}がブロック`); if (!g.sim && g === G) fxText('ブロック', '#7fb0ff', true); fight(g, a, b, true); }
+  if (b) { b.sleep = true; log(g, `${o.name}の${C[b.cid].name}がブロック`); if (!g.sim && g === G) fxSay(g, 'ブロック', '#7fb0ff', true); fight(g, a, b, true); }
   else if (target.kind === 'life') dmgPlayer(g, o, getAtk(g, a));
   else fight(g, a, target.u, false);
   cleanup(g);
@@ -2973,7 +2973,7 @@ async function runTurn(g) {
     log(g, `${p.name}の領域が昇華：${stageOf(p).name}（${LV_NAME[p.field.lv - 1]}）`, 't');
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
     if (!g.sim && g === G && p.field.lv === 3) { rerender(g); await riseCut(p); }
-    if (!g.sim) { g.lvFlash = p.idx; if (g === G) { setTimeout(() => { fxText(`昇華　${stageOf(p).name}`, skyOf(p).glow); sfx('lv'); }, 700); } }
+    if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `昇華　${stageOf(p).name}`, skyOf(p).glow, 700); }
     for (const cid of grantsOf(stageOf(p))) if (C[cid]) { p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
   }
   let fopt;
@@ -3502,6 +3502,10 @@ function fxText(text, color, small) {
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /* 勝負の演出（エンジンは先に結果を決め、画面はあとから順に見せる） */
 function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
+/* 浮く文字：前の演出（ルーレットなど）が待っていれば、その後に出す（結果が先にばれないように） */
+/* 昇華・季節：演出が待っていればその後に。なければ少し待って（ターンの帯とも重ならないように） */
+function fxSayLater(g, text, color, ms) { if (g.sim || g !== G) return; if (g.fxq && g.fxq.length) { gq(g, { kind: 'float', text, color, sfx: 'lv' }); return; } setTimeout(() => { if (G !== g) return; if (g.gfxOn || (g.fxq && g.fxq.length)) { gq(g, { kind: 'float', text, color, sfx: 'lv' }); return; } fxText(text, color); sfx('lv'); }, afterBanner(ms)); }
+function fxSay(g, text, color, small) { if (g.sim || g !== G) return; if (g.fxq && g.fxq.length) gq(g, { kind: 'float', text, color, small }); else fxText(text, color, small); }
 const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 const dieHTML = v => `<div class="gdie">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i${PIPS[v].includes(i) ? ' class="on"' : ''}></i>`).join('')}</div>`;
 const gcard = (cid, cls = '') => `<div class="gcard ${cls}"><div class="gback"></div><div class="gface">${C[cid] ? `<div class="card mini ${C[cid].type}">${cardFace(C[cid])}</div>` : ''}</div></div>`;
@@ -3515,6 +3519,7 @@ function gfxBox(title) {
 }
 function gfxResult(el, text, kind) { const r = el.querySelector('.gres'); r.className = 'gres show ' + kind; r.textContent = text; }
 async function playGfx(ev) {
+  if (ev.kind === 'float') { fxText(ev.text, ev.color, ev.small); if (ev.sfx) sfx(ev.sfx); return gsleep(GFX.fast || reduceMotion.matches ? 150 : 750); }
   if (ev.kind === 'cutin') return playCutin(ev);
   if (ev.kind === 'oppplay') return playOppCard(ev);
   if (ev.kind === 'entrance') return playEntrance(ev);
@@ -3938,7 +3943,8 @@ async function playOppCard(ev) {
 async function drainGfx(g) {
   if (!g || g.sim || g !== G || !g.fxq || !g.fxq.length) return;
   GFX.fast = false;
-  while (g.fxq.length) { const ev = g.fxq.shift(); await playGfx(ev); }
+  g.gfxOn = true;
+  try { while (g.fxq.length) { const ev = g.fxq.shift(); await playGfx(ev); } } finally { g.gfxOn = false; }
   GFX.skip = [];
 }
 
@@ -4134,11 +4140,14 @@ function render() {
   if (LAST.hurt) sfx('hit'); else if (LAST.played) sfx('play');
   mountLeaderVideos();
 }
+const TBAN = { at: 0 };
+/* ターンの帯（1.2秒）と重ならないように、昇華の文字を待つ時間 */
+const afterBanner = ms => Math.max(ms, TBAN.at + 1250 - Date.now());
 function showTurnBanner(p) {
   const b = $('#turnBanner');
   b.textContent = p.isAI ? 'CPUのターン' : p.remote ? `${p.name}のターン` : `${PLAYER.name || 'あなた'}のターン`;
   b.className = 'turnbanner ' + (p.isAI || p.remote ? 'opp' : 'me');
-  void b.offsetWidth; b.classList.add('show');
+  void b.offsetWidth; b.classList.add('show'); TBAN.at = Date.now();
   sfx('turn');
 }
 function findInst(uid) {
@@ -4147,7 +4156,7 @@ function findInst(uid) {
   return null;
 }
 /* 効果の文：「〜時：」のきっかけ、「」のカード名、数字、キーワードに色をつける */
-function fxText(t) {
+function fxHTML(t) {
   if (!t) return '';
   let s = esc(t);
   s = s.replace(/(^|。|\s)([^。：\s]{1,18})：/g, '$1\u0001$2\u0002');
@@ -4194,7 +4203,7 @@ function detailHTML(inst) {
     const a = onB ? getAtk(G, inst) : c.atk, hp = onB ? rem(inst) : c.hp;
     pw = `<div class="dstats"><span class="ds atk" title="攻撃力"><i>攻</i>${a}${onB && a !== c.atk ? `<small>（元${c.atk}）</small>` : ''}</span><span class="ds hp" title="体力"><i>体</i>${hp}${onB && hp !== c.hp ? `<small>（元${c.hp}）</small>` : ''}</span>${onB && inst.sleep ? '<span class="ds st">スリープ中</span>' : ''}${onB && inst.sick && !inst.sleep ? '<span class="ds st">出たばかり</span>' : ''}</div>`;
   }
-  const txt = fxText(cardText(c));
+  const txt = fxHTML(cardText(c));
   const fc = inst.skin && C[inst.skin] ? C[inst.skin] : c;
   return `<div class="dcard" style="--cc:${COLORS[cardColor(c)] || '#9aa3b8'}"><div class="dart" style="${artStyle(fc)}">${artInner(fc)}</div><div class="dhead"><span class="dcost">${c.cost}</span><div>${c.epithet ? `<div class="dk">〈${esc(c.epithet)}〉</div>` : ''}<div class="dn">${esc(c.name)}</div></div><span class="drar ${c.rarity || 'C'}">${RARITY[c.rarity || 'C'] || ''}</span></div>${c.quote ? `<div class="dquote">「${esc(c.quote)}」</div>` : ''}<div class="dk dtype">${TYPE[c.type]}${c.part ? '・' + esc(c.part) : ''}${c.tags.length ? '・' + esc(c.tags.join('・')) : ''}・${esc(cardColor(c))}</div>${pw}<div class="dtext">${txt || '<span class="note">効果なし</span>'}</div></div>`;
 }
@@ -4213,7 +4222,7 @@ function fieldDetailHTML(p) {
     const rows = F.stages.map((s, i) => {
       const cur = i === (p.field.season || 0);
       const cond = F.conds[i] ? `<div class="dk">次の季節に進む条件：${esc(condText(F.conds[i]))}</div>` : '';
-      return `<p${cur ? ' class="fcur"' : ''}><b>${SEASONS[i]}・${esc(s.name)}${cur ? '・いまここ' : ''}</b><br>${fxText(stageText(s))}</p>${cond}`;
+      return `<p${cur ? ' class="fcur"' : ''}><b>${SEASONS[i]}・${esc(s.name)}${cur ? '・いまここ' : ''}</b><br>${fxHTML(stageText(s))}</p>${cond}`;
     }).join('');
     const gr = ['l1', 'l2'].filter(k => F.lapGrant[k]).map((k, i) => `${i + 1}周目で「${esc(cardName(F.lapGrant[k]))}」`).join('、');
     return `<div class="dn">${esc(p.name)}の領域：${esc(F.name)}</div><p class="dk">春→夏→秋→冬→春…と回る。冬から春に戻るたびに昇華（今：${LV_NAME[p.field.lv - 1]}、季節が変わった回数 ${p.field.changes || 0}）。${gr ? '昇華した時に手札に加える：' + gr + '。' : ''}</p>${rows}`;
@@ -4221,7 +4230,7 @@ function fieldDetailHTML(p) {
   const rows = F.stages.map((s, i) => {
     const cur = i === p.field.lv - 1;
     const cond = i < 2 && F.conds[i] ? `<div class="dk">次の昇華：${esc(condText(F.conds[i]))}</div>` : '';
-    return `<p${cur ? ' class="fcur"' : ''}><b>${esc(s.name)}（${LV_NAME[i]}）${cur ? '・いまここ' : ''}</b><br>${fxText(stageText(s))}</p>${cond}`;
+    return `<p${cur ? ' class="fcur"' : ''}><b>${esc(s.name)}（${LV_NAME[i]}）${cur ? '・いまここ' : ''}</b><br>${fxHTML(stageText(s))}</p>${cond}`;
   }).join('');
   return `<div class="dn">${esc(p.name)}の領域：${esc(F.name)}</div>${rows}`;
 }
@@ -4643,7 +4652,7 @@ document.addEventListener('dragstart', e => { if (e.target.closest && e.target.c
 const HOLD = { t: null, id: null, x: 0, y: 0, shown: false };
 function fieldInfoHTML(fid) {
   const F = FIELDS[fid]; if (!F) return '';
-  const st = F.stages.map((s, i) => `<p><b>${F.cycle ? SEASONS[i] + '・' : ''}${esc(s.name)}${F.cycle ? '' : `（${LV_NAME[i]}）`}</b><br>${fxText(stageText(s))}</p>${F.conds[i] && (F.cycle || i < 2) ? `<div class="dk">${F.cycle ? '次の季節' : '次の昇華'}：${esc(condText(F.conds[i]))}</div>` : ''}`).join('');
+  const st = F.stages.map((s, i) => `<p><b>${F.cycle ? SEASONS[i] + '・' : ''}${esc(s.name)}${F.cycle ? '' : `（${LV_NAME[i]}）`}</b><br>${fxHTML(stageText(s))}</p>${F.conds[i] && (F.cycle || i < 2) ? `<div class="dk">${F.cycle ? '次の季節' : '次の昇華'}：${esc(condText(F.conds[i]))}</div>` : ''}`).join('');
   const f = STORE.fields[fid] || {}, im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null;
   return `<div class="dcard" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">領域：${esc(F.name)}</div><div class="dk dtype">${esc(fieldColor(f))}${F.cycle ? '・春→夏→秋→冬とめぐる' : ''}</div>${st}</div>`;
 }
@@ -7111,7 +7120,7 @@ function tutReady(g) { const u = tutMe(g).board.find(x => x && C[x.cid].type ===
 /* 領域の3段階を、条件といっしょに1枚で見せる */
 function tutFieldPanel(g) {
   const p = tutMe(g), F = FIELDS[p.field.id];
-  const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b><p>${fxText(stageText(s))}</p></div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 条件：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに昇華</small></div>` : ''}`).join('');
+  const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 条件：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに昇華</small></div>` : ''}`).join('');
   return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">領域は、条件を満たすたびに3段階に育つ。段階が上がるほど、効果が強くなる。</p><div class="tf-ladder">${st}</div>`;
 }
 function tutAllow(g, kind, cid, tg) {
