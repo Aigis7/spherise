@@ -1595,6 +1595,16 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .msn-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a3f,#ffe7a6)}
 .rs-bonus{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;color:#e6dfc8;margin-top:3px}
 .rs-bonus em{font-style:normal;color:#ffe7a6;font-weight:700}
+
+/* 練習の対戦 */
+.tutbub{pointer-events:none;top:auto;bottom:auto;top:30%;background:linear-gradient(180deg,#fffaf0,#f6ead0);border:1px solid #e8c879;box-shadow:0 10px 30px rgb(0 0 0 / .5),0 0 0 3px rgb(232 200 121 / .25)}
+.tutbub.low{top:auto;bottom:22%;transform:translate(-50%,0)}
+.tutbub .btn{pointer-events:auto}
+.tutbub.nudge{animation:tutNudge .4s ease-in-out}
+@keyframes tutNudge{20%,60%{margin-left:-8px}40%,80%{margin-left:8px}}
+.tutspot{position:absolute;z-index:39;pointer-events:none;border-radius:14px;border:2px solid #ffe7a6;box-shadow:0 0 0 9999px rgb(4 4 12 / .45),0 0 18px #ffd27a,inset 0 0 12px rgb(255 210 122 / .5);animation:tutPulse 1.4s ease-in-out infinite}
+@keyframes tutPulse{50%{box-shadow:0 0 0 9999px rgb(4 4 12 / .45),0 0 30px #ffd27a,inset 0 0 18px rgb(255 210 122 / .7)}}
+.tut-note{background:rgb(255 210 122 / .12);border:1px solid rgb(232 200 121 / .45);border-radius:8px;padding:6px 10px;color:#ffe7a6!important}
 </style>
 
 <div class="wrap">
@@ -2891,7 +2901,10 @@ async function runTurn(g) {
   p.tf.preDraw = false;
   if (g.turnNo > 1) draw(g, p, 1);
   if (g.over) return;
-  if (p.isAI) {
+  if (p.isAI && g.tut && TUT_CPU[g.tut.cpuTurn = (g.tut.cpuTurn || 0) + 1]) {
+    g.phase = 'cpu'; rerender(g); await W(g, 700);
+    await tutCpuTurn(g, p, TUT_CPU[g.tut.cpuTurn]); if (g.over) return;
+  } else if (p.isAI) {
     g.phase = 'cpu'; rerender(g); await W(g, 600);
     aiReserve(g, p); rerender(g); await W(g, 400);
     await aiMain(g, p); if (g.over) return;
@@ -3144,6 +3157,7 @@ async function aiAttack(g, p) {
   }
 }
 function aiBlock(g, o, att, target, blockers) {
+  if (g.tut) return null;  /* 練習ではCPUはブロックしない */
   if (o.diff === 'hard' && HARD.block) return hardBlock(g, o, att, target, blockers);
   if (o.diff === 'easy' && Math.random() < 0.4) return Math.random() < 0.5 ? null : blockers[Math.floor(Math.random() * blockers.length)];
   const atk = getAtk(g, att);
@@ -4098,6 +4112,7 @@ function humanBlock(g, o, att, target, blockers) {
     }).join('');
     openModal(`<h3>ブロックする？</h3><p>${esc(other(g, o).name)}の<b>${esc(C[att.cid].name)}</b>（攻撃力${atk} / 体力${rem(att)}${C[att.cid].pierce ? '・貫通' : ''}）が<b>${esc(what)}</b>を攻撃。</p>
       <div class="blk">${rows}<button class="btn" type="button" data-b="0"><span>ブロックしない</span><small>${target.kind === 'life' ? atk + 'ダメージを受ける' : ''}</small></button></div>
+      ${g.tut ? '<p class="note tut-note">ブロックすると、ライフの代わりに自分のユニットが戦って受け止める。今は「さすらいの旅人」でブロックしてみよう。</p>' : ''}
       <label class="note"><input type="checkbox" id="noMore"> このターンはもうブロックしない</label>`);
     $('#modalBox').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
       if ($('#noMore').checked) o.noBlock = true;
@@ -4134,7 +4149,7 @@ function openSheet(html, acts) {
   });
 }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-function doReserve(g, inst) { const me = g.players[0]; netSend(g, { t: 'rsv', h: me.hand.indexOf(inst) }); placeReserve(g, me, inst); me.reserveLeft--; g.undoRsv = { inst, n: me.reserve.length }; if (me.reserveLeft <= 0 || !me.hand.length) g.phase = 'main'; }
+function doReserve(g, inst) { if (!tutAllow(g, 'reserve', inst.cid)) return; const me = g.players[0]; netSend(g, { t: 'rsv', h: me.hand.indexOf(inst) }); placeReserve(g, me, inst); me.reserveLeft--; g.undoRsv = { inst, n: me.reserve.length }; if (me.reserveLeft <= 0 || !me.hand.length) g.phase = 'main'; }
 /* 置いたすぐあと（まだ何もしていない間）なら、リザーブを手札に戻せる */
 function canUndoReserve(g) { const me = g.players[0], u = g.undoRsv; if (!u || !isMyTurn(g) || g.phase !== 'main' || g.ui.mode) return false; const r = me.reserve[me.reserve.length - 1]; return me.reserve.length === u.n && r && !r.tapped && r.cid === u.inst.cid; }
 function undoReserve(g) { if (!canUndoReserve(g)) return; netSend(g, { t: 'undo' }); const me = g.players[0]; me.reserve.pop(); me.hand.push(g.undoRsv.inst); me.reserveLeft++; g.undoRsv = null; g.phase = 'reserve'; g.ui = {}; log(g, 'あなたがリザーブのカードを手札に戻した'); }
@@ -4257,6 +4272,7 @@ function humanBJ(g, p) {
   });
 }
 async function humanPlay(g, inst, t) {
+  if (!tutAllow(g, 'play', inst.cid, t && t.cid)) { g.ui = {}; render(); return; }
   g.undoRsv = null;
   const me = g.players[0], c = C[inst.cid], h0 = me.hand.indexOf(inst);
   const opt = {};
@@ -4287,7 +4303,7 @@ async function humanPlay(g, inst, t) {
   if (G.fxq && G.fxq.length) { g.busy = true; render(); await drainGfx(g); g.busy = false; }
   render();
 }
-async function humanAttack(g, a, target) { if (g.tut) g.tut.attacked = true; g.ui = {}; netSend(g, { t: 'atk', b: g.players[0].board.indexOf(a), tg: target.kind === 'life' ? { k: 'life' } : { k: 'unit', i: g.players[1].board.indexOf(target.u) } }); g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
+async function humanAttack(g, a, target) { if (!tutAllow(g, 'attack', a.cid, target.kind === 'life' ? 'life' : target.u.cid)) { g.ui = {}; render(); return; } if (g.tut) g.tut.attacked = true; g.ui = {}; netSend(g, { t: 'atk', b: g.players[0].board.indexOf(a), tg: target.kind === 'life' ? { k: 'life' } : { k: 'unit', i: g.players[1].board.indexOf(target.u) } }); g.busy = true; render(); await doAttack(g, g.players[0], a, target); g.busy = false; render(); }
 
 /* 領域の長押し：押している間だけ詳細を出し、はなしたら閉じる。短く押した時は今までどおり */
 const FP = { t: null, shown: false, eat: false };
@@ -4318,12 +4334,12 @@ document.addEventListener('click', async e => {
     if (act === 'menu') { setMenu(true); return; }
     if (act === 'new') { if (g.net) { G = null; setTab('battle'); return openOnline(); } return startGame(); }
     if (!isMyTurn(g)) return;
-    if (act === 'skipReserve') { g.phase = 'main'; render(); }
+    if (act === 'skipReserve') { if (g.tut && !(tutStep(g) && (tutStep(g).allow || {}).free)) { tutNudge(); return; } g.phase = 'main'; render(); }
     else if (act === 'bonus') { me.bonus = false; me.reserveLeft = 2; log(g, 'あなたが後攻ボーナスを使った（2枚置ける）'); render(); }
     else if (act === 'cancel') { g.ui = {}; render(); }
     else if (act === 'doReserve') { const inst = me.hand.find(i => i.uid === g.ui.rsv); g.ui = {}; if (inst && g.phase === 'reserve') doReserve(g, inst); render(); }
     else if (act === 'undoReserve') { undoReserve(g); render(); }
-    else if (act === 'endTurn') { g.ui = {}; g.undoRsv = null; g.phase = 'cpu'; netSend(g, { t: 'end' }); if (g.turnResolve) g.turnResolve(); }
+    else if (act === 'endTurn') { if (!tutAllow(g, 'end')) return; g.ui = {}; g.undoRsv = null; g.phase = 'cpu'; netSend(g, { t: 'end' }); if (g.turnResolve) g.turnResolve(); }
     else if (act === 'life' && g.ui.mode === 'attack') { const a = me.board.find(u => u && u.uid === g.ui.uid); if (a) await humanAttack(g, a, { kind: 'life' }); }
     return;
   }
@@ -4499,7 +4515,7 @@ function holdTarget(e) {
   return null;
 }
 function holdEl() { let el = $('#holdpeek'); if (!el) { el = document.createElement('div'); el.id = 'holdpeek'; el.className = 'holdpeek'; el.hidden = true; el.setAttribute('role', 'status'); document.body.appendChild(el); } return el; }
-function showHold(inst) { const el = holdEl(); el.innerHTML = `<div class="detail">${inst.field ? fieldInfoHTML(inst.field) : detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
+function showHold(inst) { if (G && G.tut && !G.tut.held) { G.tut.held = true; setTimeout(() => { if (G && G.tut) render(); }, 0); } const el = holdEl(); el.innerHTML = `<div class="detail">${inst.field ? fieldInfoHTML(inst.field) : detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
 function hideHold() { clearTimeout(HOLD.t); HOLD.t = null; const was = HOLD.shown; HOLD.shown = false; HOLD.id = null; const el = $('#holdpeek'); if (el) el.hidden = true; return was; }
 document.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
@@ -4549,15 +4565,17 @@ async function startGame(opt) {
   if (!a || !b) return;
   const diff = tut ? 'easy' : getDiff();
   const g = newGame({ decks: [a, cpuDeckFor(b, diff)], ai: [false, true], diffs: [null, diff] });
-  if (tut) { g.tut = { done: {}, shown: null }; g.players[1].life = 15; g.players[1].name = '練習相手'; }
+  if (tut) setupTutorial(g);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
   render();
   const short = [a, b].filter(id => deckCards(id).length !== 40).map(id => (getDeck(id) || {}).name);
   if (short.length) log(g, `注意：${short.join('、')}のデッキが40枚ではありません`, 't');
   if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
-  if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
-  aiMulligan(g, g.players[1]);
+  if (!tut) {
+    if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
+    aiMulligan(g, g.players[1]);
+  }
   if (G !== g) return;
   g.phase = 'start';
   await gameLoop(g);
@@ -6445,13 +6463,11 @@ function askName(next, again) {
   $('#onbOk').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   if (again) $('#onbNo').onclick = closeModal;
 }
-const SLIDE_ICON = ['star', 'coins', 'cards', 'sword', 'leaf'];
+const SLIDE_ICON = ['star', 'leaf', 'cards'];
 const SLIDES = [
-  ['勝ち方', '相手のリーダー（画面の上の丸）のライフは25。これを0にしたら勝ち。自分のリーダーは画面の下。'],
-  ['リザーブ', 'ターンのはじめに、手札を1枚「リザーブ」に置ける。リザーブの枚数が、カードを出すためのコストになる。毎ターン1枚ずつ増えていく。'],
-  ['カードを出す', 'カードの左上の数字がコスト。手札のカードを盤面にドラッグすると出せる。ユニット（戦う仲間）、アーツ（1回きりの技）、オブジェクト（場に残る道具）の3種類。'],
-  ['攻撃', 'ユニットを相手のリーダーまでドラッグすると攻撃。出たばかりのユニットは、次の自分のターンまで攻撃できない。攻撃したユニットは眠り、相手に攻撃されることがある。'],
-  ['領域と昇華', 'デッキごとに「領域」がある（画面の左）。条件を満たすと、次のターンのはじめに昇華して効果が強くなる。カードや領域は、長押しで説明が見られる。'],
+  ['勝ち方', '相手のライフを0にしたら勝ち。ユニットで攻撃したり、アーツ（1回きりの技）を使ったりして、相手のライフをけずっていく。'],
+  ['領域と昇華', 'いちばん大事なのが「領域」。デッキごとに1つあって、書いてある条件を満たすと、次のターンのはじめに「昇華」して強くなる。3段階目の「第三昇華」が、そのデッキの切り札。'],
+  ['練習してみよう', 'このあと練習の対戦をする。光っているところを、言われたとおりにさわっていけば大丈夫。だいたい5分くらい。'],
 ];
 function showSlides(i = 0) {
   const s = SLIDES[i], last = i === SLIDES.length - 1;
@@ -6479,29 +6495,119 @@ async function finishTutorial(g) {
   $('#modal').classList.add('onb');
   $('#tutGo').onclick = () => { closeModal(); G = null; if (giftTaken()) setTab('home'); else { SF.tab = 'deck'; setTab('store'); } };
 }
-/* 練習の対戦の吹き出し */
-const TUT_STEPS = [
-  { k: 'reserve', cond: g => isMyTurn(g) && g.phase === 'reserve', text: 'リザーブの時間。手札を1枚、自分の盤面にドラッグしてリザーブに置こう。リザーブはカードを出すためのコストになる。' },
-  { k: 'play', cond: g => isMyMain(g) && g.players[0].hand.some(i => C[i.cid].type === 'unit' && canPlay(g, g.players[0], i)), text: 'ユニットを出してみよう。光っている手札のカードを、上の自分の盤面にドラッグ。' },
-  { k: 'attack', cond: g => isMyMain(g) && !g.tut.attacked && g.players[0].board.some(u => u && C[u.cid].type === 'unit' && !u.sleep && !u.sick && getAtk(g, u) > 0), text: '攻撃できるユニットがいる。そのユニットを、相手のリーダー（画面の上の丸）までドラッグして攻撃しよう。' },
-  { k: 'field', cond: g => !g.over && g.players[0].field.pending, text: '領域の条件を満たした！ 次の自分のターンのはじめに「昇華」して、領域の効果が強くなる。' },
-  { k: 'lv3', cond: g => !g.over && g.players[0].field.lv >= 3, text: '第三昇華！ はじまりの灯は、ここで山札から仲間がいっぺんに集まる。このまま相手のライフを0にしよう。' },
-  { k: 'hold', cond: g => isMyMain(g) && g.tut.done.play, text: 'カードを長押しすると、効果の説明が出る。相手のカードも見られる。' },
-  { k: 'end', cond: g => isMyMain(g) && g.tut.done.play, text: 'できることが終わったら、右下の「ターン終了」を押そう。' },
+/* ================= 練習の対戦（1本道） =================
+   手札・山札の順番・CPUの動きを決めておき、光っている所だけさわれるようにして、1つずつ進める。
+   いちばん伝えたいのは「領域」：条件→次のターンに昇華→強くなる→第三昇華が切り札。 */
+const TUT_HAND = ['h_squire', 'h_fox', 'h_ember', 'x_wanderer', 'h_tortoise', 'h_mapper'];
+const TUT_DRAWS = ['c_exchange', 'h_bird', 'h_squire', 'h_knight'];  /* ターン2から順に引く */
+const TUT_CPU_HAND = ['h_fox', 'h_mapper', 'h_starfall', 'h_starfall', 'h_tortoise', 'h_knight', 'b_amp', 'h_squire'];
+const TUT_CPU = {
+  1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }],
+  2: [{ rsv: 'h_knight' }, { play: 'h_mapper' }, { atk: 'h_fox' }],
+  3: [{ rsv: 'b_amp' }, { play: 'h_starfall' }],
+  4: [{ rsv: 'h_squire' }, { play: 'h_starfall' }],
+};
+function setupTutorial(g) {
+  const me = g.players[0], op = g.players[1];
+  g.tut = { i: 0, cpuTurn: 0 };
+  op.life = 18; op.name = '練習相手';
+  g.first = 0; g.cur = 0; me.bonus = false; op.bonus = true;
+  const take = (list, pick) => { for (const id of pick) { const k = list.indexOf(id); if (k >= 0) list.splice(k, 1); } return list; };
+  const mine = take(deckCards('hajimari'), [...TUT_HAND, ...TUT_DRAWS]); shuffle(mine, Math.random);
+  me.deck = [...mine, ...TUT_DRAWS.slice().reverse()]; me.hand = TUT_HAND.map(id => mk(id, 0));
+  const theirs = take(deckCards('hajimari'), TUT_CPU_HAND); shuffle(theirs, Math.random);
+  op.deck = theirs; op.hand = TUT_CPU_HAND.map(id => mk(id, 1));
+  g.log = []; log(g, '練習の対戦：あなたが先攻', 't');
+}
+async function tutCpuTurn(g, p, acts) {
+  const me = g.players[0];
+  for (const a of acts) {
+    if (g.over) return;
+    if (a.rsv) { const inst = p.hand.find(i => i.cid === a.rsv); if (inst) { placeReserve(g, p, inst); rerender(g); await W(g, 500); } }
+    if (a.play) { const inst = p.hand.find(i => i.cid === a.play); if (inst && canPlay(g, p, inst)) { play(g, p, inst, null, {}); rerender(g); if (g.fxq && g.fxq.length) await drainGfx(g); await W(g, 600); } }
+    if (a.atk) { const u = p.board.find(x => x && x.cid === a.atk && !x.sleep && !x.sick); if (u) { await doAttack(g, p, u, { kind: 'life' }); rerender(g); await W(g, 500); } }
+  }
+}
+const tutMe = g => g.players[0];
+const tutHand = (g, cid) => { const i = tutMe(g).hand.find(x => x.cid === cid); return i ? document.querySelector(`#hand .card[data-uid="${i.uid}"]`) : null; };
+const tutUnit = (g, owner, cid) => { const u = g.players[owner].board.find(x => x && x.cid === cid); return u ? document.querySelector(`.mat .card[data-uid="${u.uid}"]`) : null; };
+const tutMyTurn = n => g => isMyTurn(g) && Math.ceil(g.turnNo / 2) === n;
+const unitsOn = (g, owner) => g.players[owner].board.filter(Boolean).length;
+const TUT = [
+  { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習の対戦をはじめよう。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので18）。' },
+  { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
+  { spot: () => $('#meInfo .fieldbox'), text: 'これが「領域」。このゲームでいちばん大事なところ。デッキごとに1つあって、3段階に育っていく。' },
+  { spot: () => $('#meInfo .fieldbox'), text: '書いてある条件（今は「ユニットを2体出す」）を満たすと、次の自分のターンのはじめに「昇華」して、領域の効果が強くなる。3段階目の「第三昇華」が、そのデッキの切り札。' },
+  { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
+  { spot: g => tutHand(g, 'h_tortoise'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
+  { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
+  { spot: g => tutHand(g, 'h_squire'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
+  { spot: () => $('#meInfo .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。' },
+  { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'できることが終わったら「ターン終了」。' },
+  { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手もユニットを出してきた。' },
+  { spot: () => $('#hand'), text: '自分のターンのはじめに、山札からカードを1枚引く。' },
+  { spot: g => tutHand(g, 'h_mapper'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
+  { spot: g => tutHand(g, 'x_wanderer'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。これで2体目。' },
+  { spot: () => $('#meInfo .fieldbox'), text: '領域の条件を満たした！「昇華待機中」になった。次の自分のターンのはじめに、領域が「昇華」する。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフ（上の丸）までドラッグして攻撃しよう。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), text: '攻撃したユニットは横向き（スリープ）になる。スリープ中は、相手の攻撃をブロックできない。' },
+  { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'ターン終了。相手が攻撃してきたら、ブロックするか選べる。' },
+  { when: tutMyTurn(3), spot: () => $('#meInfo .fieldbox'), text: '昇華した！ 領域が2段階目「星見の峠」になった。毎ターン、味方1体の攻撃力が上がる。' },
+  { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が1枚加わった。' },
+  { spot: () => $('#meInfo .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
+  { spot: g => tutHand(g, 'c_exchange'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
+  { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
+  { spot: g => tutHand(g, 'h_ember'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。1回きりの技。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
+  { spot: g => tutHand(g, 'x_wanderer'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
+  { spot: () => $('#oppInfo .lifebox'), allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '攻撃できるユニットで攻撃して、ターン終了しよう。' },
+  { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。' },
+  { spot: () => $('#meInfo .fieldbox'), allow: { free: true }, done: g => tutMe(g).field.pending, text: 'あと2体で第三昇華の条件を満たす。リザーブを置いて、ユニットを2体出そう。' },
+  { spot: () => $('#meInfo .fieldbox'), text: '第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。' },
+  { allow: { free: true }, done: g => g.cur === 1, spot: () => document.querySelector('[data-act="endTurn"]'), text: '攻撃できるユニットで攻撃して、ターン終了。' },
+  { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meInfo .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
+  { spot: () => $('#meInfo .fieldbox'), text: '領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。' },
+  { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは自由に戦って、相手のライフを0にしよう！ 困ったら、カードを長押しして説明を見てね。' },
 ];
+function tutStep(g) { return g && g.tut ? TUT[g.tut.i] : null; }
+function tutAllow(g, kind, cid, tg) {
+  if (!g || !g.tut) return true;
+  const s = tutStep(g); if (!s) return true;
+  const a = s.allow || {};
+  let ok = !!a.free;
+  if (!ok) {
+    if (kind === 'reserve') ok = a.reserve === cid || a.reserve === 'any';
+    if (kind === 'play') ok = a.play === cid && (!a.target || a.target === tg);
+    if (kind === 'attack') ok = (a.attack === cid || a.attack === 'any') && (!a.tg || a.tg === tg);
+    if (kind === 'end') ok = !!a.end;
+  }
+  if (!ok) tutNudge();
+  return ok;
+}
+function tutNudge() { const b = $('#tutbub'); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } }
 function tutCoach(g) {
-  const old = $('#tutbub');
-  if (!g || !g.tut || g.over || activeTab !== 'game') { if (old) old.remove(); return; }
-  const t = g.tut;
-  if (t.shown) { const s = TUT_STEPS.find(x => x.k === t.shown); if (s && !s.cond(g)) { t.done[s.k] = true; t.shown = null; } }
-  const s = t.shown ? TUT_STEPS.find(x => x.k === t.shown) : TUT_STEPS.find(x => !t.done[x.k] && x.cond(g));
-  if (!s) { if (old) old.remove(); return; }
-  t.shown = s.k;
+  const bub = $('#tutbub'), sp = $('#tutspot');
+  const clear = () => { if (bub) bub.remove(); if (sp) sp.remove(); };
+  if (!g || !g.tut || g.over || activeTab !== 'game' || g.sim || g.phase === 'mulligan' || document.querySelector('.lcut')) return clear();
+  let s = tutStep(g);
+  while (s && s.done && (!s.when || s.when(g)) && s.done(g)) { g.tut.i++; s = tutStep(g); }
+  if (!s || (s.when && !s.when(g)) || g.busy || !$('#modal').hidden) return clear();
   const st = $('#stage'); if (!st) return;
-  const el = old || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub'; el.setAttribute('role', 'status');
-  el.innerHTML = `<span>${esc(s.text)}</span><button type="button" class="btn">OK</button>`;
-  el.querySelector('button').onclick = () => { t.done[s.k] = true; t.shown = null; el.remove(); tutCoach(g); };
-  if (!old) st.appendChild(el);
+  const el = bub || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub';
+  el.setAttribute('role', 'status');
+  const needOk = !s.done;
+  el.innerHTML = `<span>${esc(s.text)}</span>${needOk ? '<button type="button" class="btn primary">OK</button>' : ''}`;
+  if (!bub) st.appendChild(el);
+  if (needOk) el.querySelector('button').onclick = () => { g.tut.i++; render(); };
+  /* 光らせる所 */
+  const target = s.spot ? s.spot(g) : null;
+  if (target) {
+    const sr = st.getBoundingClientRect(), r = target.getBoundingClientRect();
+    const spot = sp || document.createElement('div'); spot.id = 'tutspot'; spot.className = 'tutspot';
+    spot.style.left = (r.left - sr.left - 6) + 'px'; spot.style.top = (r.top - sr.top - 6) + 'px'; spot.style.width = (r.width + 12) + 'px'; spot.style.height = (r.height + 12) + 'px';
+    if (!sp) st.appendChild(spot);
+    el.classList.toggle('low', r.top - sr.top < sr.height * .45);
+  } else if (sp) sp.remove();
 }
 { const r0 = render; render = function () { r0.apply(this, arguments); try { tutCoach(G); } catch (e) { } }; }
 
