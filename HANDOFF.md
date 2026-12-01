@@ -141,3 +141,4 @@
   - はじめに領域の3段階（効果と条件）を1枚で見せる（tutFieldPanel、panel の段）。動かすカード（spot）と動かす先（to）を光らせ、指のマーク（#tuthand）が動いて見せる。まわりの暗さは #tutdim（SVG で穴をあける）。ブロックの画面では、する／しないの説明と、選ぶボタンを光らせる。
   - 各段は「OK」で進むもの、決まった操作で進むもの（allow：reserve／play＋target／attack＋tg／end／free）。決まった操作以外は tutAllow が止めて、吹き出しがゆれる。光らせる所は #tutspot（まわりを暗く）。
 - ガチャの結果でも、めくったカードは長押しで説明が出る（pk-c に data-hold。めくる前・シークレットが変わる前は出さない）。説明（.holdpeek）はガチャの画面より上（z-index 130）。
+- ID と引き継ぎコード（issueAccount・openTransfer・cloudSaveSoon・loadInbox・openInbox）：はじめて名前を決めた時に発行（すでに名前がある人はホームで自動で発行）。ID は8文字（人に教えていい）、引き継ぎコードは12文字（パスワードと同じ）。PLAYER.acct = { pid, code } をローカル／DB の profile に保存。データは Firebase の saves/<コードのSHA-256> に、変わるたびに1.5秒おいて保存（テストモード中は保存しない）。ids/<ID> に { key }（管理者だけ読める）。設定に「ID と 引き継ぎコード」（コードを見る／引き継ぐ）。ホームに「お知らせ」：news（全員）と saves/<key>/mail（その人だけ。受け取ると claimed、ポイント・かけらが入る）。Firebase のルールは docs/FIREBASE_RULES.json に書きかえが必要。送り方は docs/ADMIN.md。

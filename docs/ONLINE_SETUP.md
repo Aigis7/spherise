@@ -50,3 +50,8 @@
    4 の databaseURL を `databaseURL` の "" の中に書く
 4. 「Commit changes」
 5. 終わったら「書いた」とだけ Claude に言う（中身は貼らない）
+
+## 6. ルールを新しくする（IDと引き継ぎ・お知らせを使うとき）
+Realtime Database →「ルール」タブで、中身を全部消して `docs/FIREBASE_RULES.json` の中身をそのまま貼る →「公開」。
+（対戦の部屋のルールも入っているので、前のルールは消していい）
+お知らせとプレゼントの送り方は `docs/ADMIN.md`。

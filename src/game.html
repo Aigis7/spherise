@@ -1629,6 +1629,23 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .btn.tut-pick{border-color:#ffe7a6!important;box-shadow:0 0 0 2px #ffd27a,0 0 16px #ffd27a;animation:tutPulse 1.4s ease-in-out infinite}
 
 .holdpeek{z-index:130}
+
+/* ID・引き継ぎ・お知らせ */
+.mono{font-family:var(--f-mono);letter-spacing:.08em}
+.acct{display:grid;gap:6px;width:100%;margin:6px 0}
+.acct-row{display:grid;gap:2px;padding:8px 12px;border-radius:10px;background:rgb(8 10 22 / .6);border:1px solid rgb(232 200 121 / .3);text-align:left}
+.acct-row small{font-size:.66rem;color:#b9b2cf}
+.acct-row b{font-size:1.05rem;color:#ffe7a6}
+.acct-row.secret{border-color:rgb(255 122 106 / .45)}
+.setrow.col{flex-direction:column;align-items:stretch}
+.inbox h3{margin:6px 0 8px}
+.ib-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .3)}
+.ib-row.done{opacity:.6}
+.ib-row b{display:block;font-size:.88rem}
+.ib-row p{margin:2px 0;font-size:.78rem;color:#d9d3ea;white-space:pre-wrap}
+.ib-row small{font-size:.7rem;color:#ffe7a6}
+.ib-row.news small{color:#b9b2cf}
+.ib-got{font-size:.72rem;color:#b9b2cf;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -5639,10 +5656,10 @@ function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([,
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
   PLAYER.mode = 'local';
-  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; return; } } catch (e) { }
+  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.acct = d.acct || null; return; } } catch (e) { }
   PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.decks = {}; saveLocal();
 }
-function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut, prog: PLAYER.prog || null })); } catch (e) { } }
+function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut, prog: PLAYER.prog || null, acct: PLAYER.acct || null })); } catch (e) { } cloudSaveSoon(); }
 async function loadPlayer() {
   if (PLAYER.loading) return;
   PLAYER.loading = true;
@@ -5653,7 +5670,7 @@ async function loadPlayer() {
       PROFILE_REF = DB.doc(`data/users/${uid}/profile`);
       PDECKS_REF = PROFILE_REF.collection('decks');
       const s = await PROFILE_REF.get();
-      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; }
+      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.acct = d.acct || null; }
       else { PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; await PROFILE_REF.set({ owned: PLAYER.owned, points: START_POINTS, shards: 0 }); }
       PLAYER.mode = 'db';
       PDECKS_REF.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = clone(d.data()); }); PLAYER.decks = o; afterPlayerChange(); }, () => { });
@@ -5663,18 +5680,134 @@ async function loadPlayer() {
   afterPlayerChange();
 }
 async function saveProfile() {
-  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null });
+  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null, acct: PLAYER.acct || null });
   else saveLocal();
+  cloudSaveSoon();
 }
 async function savePlayerDeck(id, deck) {
   if (PLAYER.mode === 'db' && PDECKS_REF) await PDECKS_REF.doc(id).set(deck);
-  PLAYER.decks[id] = deck; if (PLAYER.mode !== 'db') saveLocal();
+  PLAYER.decks[id] = deck; if (PLAYER.mode !== 'db') saveLocal(); else cloudSaveSoon();
   afterPlayerChange();
 }
 async function deletePlayerDeck(id) {
   if (PLAYER.mode === 'db' && PDECKS_REF) await PDECKS_REF.doc(id).delete();
   delete PLAYER.decks[id]; if (PLAYER.mode !== 'db') saveLocal();
   afterPlayerChange();
+}
+/* ================= ID・引き継ぎコード・お知らせ・プレゼント（Firebase） =================
+   名前を決めたときに発行する。ID（8文字）は人に教えていい番号、引き継ぎコード（12文字）はパスワードと同じ。
+   データは saves/<コードのSHA-256> に保存（コードを知っている人しか場所がわからない）。ids/<ID> に保存場所を書いておく（読めるのは管理者だけ）。
+   お知らせは news/<id> {title, text, at}。プレゼントは saves/<key>/mail/<id> {title, text, points, shards, claimed}。どちらも Firebase の画面から手で書く。 */
+const ACODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function randCode(n) { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, x => ACODE[x % ACODE.length]).join(''); }
+const fmtCode = c => (c || '').replace(/(.{4})(?=.)/g, '$1-');
+async function sha256Hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[O]/g, '0').replace(/[I]/g, '1');
+function savePayload() { return { owned: PLAYER.owned || {}, points: PLAYER.points || 0, shards: PLAYER.shards || 0, decks: PLAYER.decks || {}, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null }; }
+const CLOUD = { t: null, key: null, news: null, mail: null, loaded: false };
+async function acctKey() { const a = PLAYER.acct; if (!a || !a.code) return null; if (CLOUD.key && CLOUD.codeFor === a.code) return CLOUD.key; CLOUD.key = await sha256Hex(a.code); CLOUD.codeFor = a.code; return CLOUD.key; }
+function cloudSaveSoon() {
+  if (!PLAYER.acct || !fbConfigured() || PLAYER.testAll) return;
+  clearTimeout(CLOUD.t);
+  CLOUD.t = setTimeout(async () => { try { await fbLoad(); const k = await acctKey(); if (!k) return; await FB.db.ref('saves/' + k).update({ pid: PLAYER.acct.pid, data: savePayload(), updated: firebase.database.ServerValue.TIMESTAMP }); } catch (e) { } }, 1500);
+}
+async function issueAccount() {
+  if (PLAYER.acct || !fbConfigured()) return PLAYER.acct;
+  await fbLoad();
+  for (let tries = 0; tries < 5; tries++) {
+    const pid = randCode(8), code = randCode(12), key = await sha256Hex(code);
+    const r = await FB.db.ref('ids/' + pid).transaction(cur => cur ? undefined : { key, at: Date.now() });
+    if (!r.committed) continue;
+    await FB.db.ref('saves/' + key).set({ pid, data: savePayload(), updated: firebase.database.ServerValue.TIMESTAMP });
+    PLAYER.acct = { pid, code };
+    try { await saveProfile(); } catch (e) { }
+    return PLAYER.acct;
+  }
+  return null;
+}
+function acctCardHTML(showCode) {
+  const a = PLAYER.acct;
+  if (!a) return '<p class="note">IDはまだ発行されていない（通信できる時に、自動で発行される）。</p>';
+  return `<div class="acct"><div class="acct-row"><small>ID（人に教えていい）</small><b class="mono">${esc(a.pid)}</b></div>
+    <div class="acct-row secret"><small>引き継ぎコード（パスワードと同じ。人に見せない）</small><b class="mono">${showCode ? esc(fmtCode(a.code)) : '••••-••••-••••'}</b></div></div>`;
+}
+function showAccountIssued(next) {
+  openModal(`<div class="onb-head"><span class="onb-orb" aria-hidden="true"></span><h3>あなたのIDができた</h3></div>
+    ${acctCardHTML(true)}
+    <p class="onb-lead">スマホを変えたり、データが消えたりした時は、設定の「引き継ぐ」でこのコードを入れると、カードやポイントが戻る。<b>スクリーンショットを撮るか、メモしておいて。</b>引き継ぎコードは、人に見せないで。あとから設定でも見られる。</p>
+    <div class="row onb-row"><button class="onb-btn onb-sub" type="button" id="acCopy">コードをコピー</button><button class="onb-btn" type="button" id="acOk">メモした</button></div>`);
+  $('#modal').classList.add('onb');
+  $('#acCopy').onclick = async () => { try { await navigator.clipboard.writeText(fmtCode(PLAYER.acct.code)); $('#acCopy').textContent = 'コピーした'; } catch (e) { $('#acCopy').textContent = 'コピーできなかった'; } };
+  $('#acOk').onclick = () => { closeModal(); next && next(); };
+}
+/* 引き継ぎ：コードを入れて、そのデータをこの端末に入れる */
+function openTransfer() {
+  openModal(`<h3>データを引き継ぐ</h3><p class="note">前の端末の「引き継ぎコード」を入れる。今のこの端末のデータは、入れたデータに置きかわる。</p>
+    <input type="text" id="xfCode" class="onb-input" maxlength="16" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase">
+    <p class="note" id="xfMsg" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" type="button" id="xfGo">さがす</button><button class="btn" type="button" id="xfNo">やめる</button></div>`);
+  const msg = t => { $('#xfMsg').textContent = t; };
+  $('#xfNo').onclick = closeModal;
+  $('#xfGo').onclick = async () => {
+    const code = normCode($('#xfCode').value); if (code.length !== 12) return msg('12文字のコードを入れて（ハイフンはなくていい）。');
+    msg('さがしている…');
+    let snap; try { await fbLoad(); snap = await FB.db.ref('saves/' + await sha256Hex(code)).get(); } catch (e) { return msg('つながらなかった。通信を確かめて、もう一度。'); }
+    const v = snap.val(); if (!v || !v.data) return msg('そのコードのデータは見つからなかった。');
+    const d = v.data, nDeck = Object.keys(d.decks || {}).length, nCard = Object.keys(d.owned || {}).filter(k => !k.includes(':')).length;
+    openModal(`<h3>このデータを入れる？</h3><p>名前：<b>${esc(d.name || '（なし）')}</b>・ID：<b class="mono">${esc(v.pid || '')}</b><br>ポイント ${d.points || 0}・かけら ${d.shards || 0}・カード${nCard}種類・マイデッキ${nDeck}個</p>
+      <p class="note">今のこの端末のデータ（ポイント ${PLAYER.points}）は消えて、このデータに置きかわる。</p>
+      <div class="row"><button class="btn danger" type="button" id="xfYes">入れる</button><button class="btn" type="button" id="xfNo2">やめる</button></div>`);
+    $('#xfNo2').onclick = closeModal;
+    $('#xfYes').onclick = async () => {
+      PLAYER.owned = d.owned || starterOwned(); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null;
+      PLAYER.acct = { pid: v.pid, code }; CLOUD.key = null; CLOUD.mail = null;
+      try {
+        if (PLAYER.mode === 'db') { for (const id of Object.keys(PLAYER.decks)) await deletePlayerDeck(id); for (const [id, dk] of Object.entries(d.decks || {})) await savePlayerDeck(id, dk); }
+        else PLAYER.decks = d.decks || {};
+        await saveProfile();
+      } catch (e) { }
+      closeModal(); afterPlayerChange();
+      openModal(`<h3>引き継いだ</h3><p>「${esc(PLAYER.name)}」のデータを入れた。</p><div class="row"><button class="btn primary" type="button" id="xfDone">ホームへ</button></div>`);
+      $('#xfDone').onclick = () => { closeModal(); setTab('home'); };
+    };
+  };
+}
+/* お知らせとプレゼント箱 */
+function newsSeen() { try { return JSON.parse(localStorage.getItem('sphere-news-seen')) || []; } catch (e) { return []; } }
+async function loadInbox(force) {
+  if (!fbConfigured() || (CLOUD.loaded && !force)) return;
+  CLOUD.loaded = true;
+  try {
+    await fbLoad();
+    const ns = await FB.db.ref('news').limitToLast(10).get(); const nv = ns.val() || {};
+    CLOUD.news = Object.entries(nv).map(([id, x]) => ({ id, title: String(x.title || ''), text: String(x.text || ''), at: +x.at || 0 })).sort((a, b) => b.at - a.at);
+    const k = await acctKey();
+    if (k) { const ms = await FB.db.ref('saves/' + k + '/mail').get(); const mv = ms.val() || {}; CLOUD.mail = Object.entries(mv).map(([id, x]) => ({ id, title: String(x.title || 'プレゼント'), text: String(x.text || ''), points: Math.max(0, Math.min(100000, +x.points || 0)), shards: Math.max(0, Math.min(100000, +x.shards || 0)), claimed: !!x.claimed, at: +x.at || 0 })).sort((a, b) => b.at - a.at); }
+  } catch (e) { CLOUD.loaded = false; }
+  if (activeTab === 'home') renderHome();
+}
+function inboxUnread() { const seen = newsSeen(); return (CLOUD.news || []).some(n => !seen.includes(n.id)) || (CLOUD.mail || []).some(m => !m.claimed); }
+function inboxHTML() {
+  const mail = CLOUD.mail || [], news = CLOUD.news || [];
+  const d = t => { if (!t) return ''; const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  return `<div class="inbox"><h3>プレゼント</h3>${mail.length ? mail.map(m => `<div class="ib-row${m.claimed ? ' done' : ''}"><div><b>${esc(m.title)}</b>${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${[m.points ? `ポイント ${m.points}` : '', m.shards ? `かけら ${m.shards}` : ''].filter(Boolean).join('・')}</small></div>${m.claimed ? '<span class="ib-got">受け取りずみ</span>' : `<button class="btn primary" type="button" data-claim="${esc(m.id)}">受け取る</button>`}</div>`).join('') : '<p class="note">今はない。</p>'}
+    <h3>お知らせ</h3>${news.length ? news.map(n => `<div class="ib-row news"><div><small>${d(n.at)}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p></div></div>`).join('') : '<p class="note">今はない。</p>'}</div>`;
+}
+function openInbox() {
+  try { localStorage.setItem('sphere-news-seen', JSON.stringify((CLOUD.news || []).map(n => n.id))); } catch (e) { }
+  openSheet(inboxHTML(), []);
+  const box = document.querySelector('.inbox');
+  if (box) box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-claim]'); if (!b) return;
+    const m = (CLOUD.mail || []).find(x => x.id === b.dataset.claim); if (!m || m.claimed) return;
+    b.disabled = true;
+    try { const k = await acctKey(); const r = await FB.db.ref(`saves/${k}/mail/${m.id}/claimed`).transaction(c => c ? undefined : true); if (!r.committed) { m.claimed = true; return openInbox(); } }
+    catch (err) { b.disabled = false; return; }
+    m.claimed = true; PLAYER.points += m.points; PLAYER.shards += m.shards;
+    try { await saveProfile(); } catch (err) { }
+    sfxSafe('lv'); openInbox(); if (activeTab === 'home') renderHome();
+  });
+  if (activeTab === 'home') renderHome();
 }
 /* ================= 毎日のボーナスとミッション =================
    PLAYER.prog = { day: 'YYYY-MM-DD', first: その日の初勝利をもらったか, streak: 連勝数（ノーマル以上の勝ちだけ数える。負けたら0）, ms: [{ k, got, done }] }
@@ -5863,9 +5996,11 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
 function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
 function renderHome() {
   setTimeout(maybeOnboard, 0);
+  if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
+  if (PLAYER.ready) loadInbox();
   { const pr = ensureProg(), dn = pr.ms.filter(m => m.done).length;
-    $('#homeStat').innerHTML = `<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
-    $('#btnMission').onclick = () => openSheet(missionsHTML(), []); }
+    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+    $('#btnMission').onclick = () => openSheet(missionsHTML(), []); const ib = $('#btnInbox'); if (ib) ib.onclick = () => openInbox(); }
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
   { let s = null; try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { }
@@ -6485,7 +6620,10 @@ function askName(next, again) {
     <p class="onb-msg" id="onbMsg" aria-live="polite"></p><div class="row onb-row"><button class="onb-btn" type="button" id="onbOk">決める</button>${again ? '<button class="onb-btn onb-sub" type="button" id="onbNo">やめる</button>' : ''}</div>`);
   $('#modal').classList.add('onb');
   const inp = $('#onbName'); setTimeout(() => inp.focus(), 50);
-  const ok = async () => { const v = inp.value.trim(); if (!v) { $('#onbMsg').textContent = '名前を入れてください。'; return; } PLAYER.name = v.slice(0, 20); try { await saveProfile(); } catch (e) { } closeModal(); afterPlayerChange(); next && next(); };
+  const ok = async () => { const v = inp.value.trim(); if (!v) { $('#onbMsg').textContent = '名前を入れてください。'; return; } PLAYER.name = v.slice(0, 20); try { await saveProfile(); } catch (e) { }
+    /* はじめて名前を決めた時に、IDと引き継ぎコードを発行する */
+    if (!again && !PLAYER.acct && fbConfigured()) { $('#onbMsg').textContent = 'IDを作っている…'; let ac = null; try { ac = await issueAccount(); } catch (e) { } closeModal(); afterPlayerChange(); if (ac) return showAccountIssued(next); next && next(); return; }
+    closeModal(); afterPlayerChange(); next && next(); };
   $('#onbOk').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   if (again) $('#onbNo').onclick = closeModal;
 }
@@ -6674,6 +6812,7 @@ function renderSettings() {
   $('#settings').innerHTML = `<h2>設定</h2>
     <div class="setlist">
       <div class="setrow"><span>名前<small>${esc(PLAYER.name || '（まだない）')}</small></span><button class="btn" type="button" id="setName">変える</button></div>
+      <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>CPUの手札を見る<small>対戦中に、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>
@@ -6684,7 +6823,7 @@ function renderSettings() {
     </div>
     <p class="note" id="setMsg" style="margin-top:10px"></p>`;
 }
-let SETTINGS_CONFIRM = false;
+let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
 $('#settings').addEventListener('change', e => {
   if (e.target.id === 'setSfx') { $('#chkSfx').checked = e.target.checked; $('#chkSfx').dispatchEvent(new Event('change')); }
   if (e.target.id === 'setCpu') { $('#chkCpuHand').checked = e.target.checked; }
@@ -6693,6 +6832,8 @@ $('#settings').addEventListener('change', e => {
 $('#settings').addEventListener('click', async e => {
   if (e.target.id === 'setName') { askName(() => renderSettings(), true); return; }
   if (e.target.id === 'setTut') { showSlides(); return; }
+  if (e.target.id === 'setShowCode') { SET_SHOWCODE = !SET_SHOWCODE; renderSettings(); return; }
+  if (e.target.id === 'setXfer') { openTransfer(); return; }
   if (e.target.id === 'setReset') { SETTINGS_CONFIRM = true; renderSettings(); }
   if (e.target.id === 'setResetNo') { SETTINGS_CONFIRM = false; renderSettings(); }
   if (e.target.id === 'setResetYes') {
