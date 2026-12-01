@@ -1656,6 +1656,15 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ib-row small{font-size:.7rem;color:#ffe7a6}
 .ib-row.news small{color:#b9b2cf}
 .ib-got{font-size:.72rem;color:#b9b2cf;white-space:nowrap}
+
+/* 管理画面 */
+.adm-body{max-height:60dvh;overflow:auto;margin:8px 0}
+.adm-body h4{margin:14px 0 6px;font-size:.8rem;color:#d9c79a}
+.adm-body textarea,.adm-body input{width:100%;box-sizing:border-box}
+.adm-users{display:grid;gap:6px}
+.adm-u{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .25)}
+.adm-u small{grid-column:1/-1;font-size:.68rem;color:#b9b2cf}
+.adm-u .mono{color:#ffe7a6}
 </style>
 
 <div class="wrap">
@@ -5819,6 +5828,89 @@ function openInbox() {
   });
   if (activeTab === 'home') renderHome();
 }
+/* ================= 管理画面（管理者の端末だけ） =================
+   管理者は、Firebase のルールに書いた匿名ログインの番号（uid）で決まる。admin を読めたら管理者。
+   お知らせを書く／IDあてや全員にプレゼント／古い部屋を消す／遊んでいる人の一覧。 */
+const ADM = { ok: null };
+async function isAdmin() { if (ADM.ok != null) return ADM.ok; try { await fbLoad(); await FB.db.ref('admin').get(); ADM.ok = true; } catch (e) { ADM.ok = false; } return ADM.ok; }
+function adminRules(uid) {
+  const A = `auth.uid === '${uid}'`;
+  return JSON.stringify({ rules: {
+    '.read': false, '.write': false,
+    admin: { '.read': A },
+    rooms: { '.read': A, $room: { '.read': 'auth != null', '.write': 'auth != null', '.validate': '$room.length <= 40' } },
+    saves: { '.read': A, $k: { '.read': 'auth != null', '.write': 'auth != null', '.validate': '$k.length === 64' } },
+    ids: { $pid: { '.read': A, '.write': 'auth != null && !data.exists()', '.validate': '$pid.length === 8' } },
+    news: { '.read': 'auth != null', '.write': A },
+  } }, null, 2);
+}
+async function openAdminSetup() {
+  try { await fbLoad(); } catch (e) { openModal('<h3>管理者として登録</h3><p class="note">Firebase につながらなかった。</p><div class="row"><button class="btn" type="button" id="adX">閉じる</button></div>'); $('#adX').onclick = closeModal; return; }
+  const rules = adminRules(FB.uid);
+  openModal(`<h3>管理者として登録</h3><p class="note">この端末を管理者にする。下のルールを Firebase の Realtime Database →「ルール」に、前のものと入れかえて貼って「公開」する。この端末の番号（<span class="mono">${esc(FB.uid.slice(0, 6))}…</span>）が入っている。</p>
+    <p class="note">この端末のブラウザのデータを消すと番号が変わる。そのときは、もう一度ここから貼り直す。</p>
+    <textarea id="adRules" readonly rows="8" style="width:100%;font-family:var(--f-mono);font-size:.68rem">${esc(rules)}</textarea>
+    <div class="row"><button class="btn primary" type="button" id="adCopy">ルールをコピー</button><button class="btn" type="button" id="adCheck">貼ったので確かめる</button><button class="btn" type="button" id="adX">閉じる</button></div><p class="note" id="adMsg"></p>`);
+  $('#adX').onclick = closeModal;
+  $('#adCopy').onclick = async () => { try { await navigator.clipboard.writeText(rules); $('#adMsg').textContent = 'コピーした。'; } catch (e) { $('#adRules').select(); $('#adMsg').textContent = '選んだので、コピーして。'; } };
+  $('#adCheck').onclick = async () => { ADM.ok = null; const ok = await isAdmin(); $('#adMsg').textContent = ok ? '管理者になった。設定に「管理画面」が出る。' : 'まだ管理者になっていない。ルールが公開されたか確かめて。'; if (ok && activeTab === 'settings') renderSettings(); };
+}
+const fmtDate = t => { if (!t) return '-'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function openAdmin() {
+  if (!(await isAdmin())) return openAdminSetup();
+  openModal(`<h3>管理画面</h3>
+    <div class="adm-tabs gtabs" role="tablist">${[['news', 'お知らせ'], ['gift', 'プレゼント'], ['users', '遊んでいる人'], ['rooms', '部屋']].map(([k, n], i) => `<button type="button" role="tab" data-adt="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>
+    <div id="admBody" class="adm-body"><p class="note">読みこみ中…</p></div>
+    <div class="row"><button class="btn" type="button" id="admX">閉じる</button></div>`);
+  $('#admX').onclick = closeModal;
+  const box = $('#modalBox');
+  box.querySelectorAll('[data-adt]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-adt]').forEach(x => x.setAttribute('aria-selected', String(x === b))); admShow(b.dataset.adt); });
+  admShow('news');
+}
+async function admShow(tab) {
+  const body = $('#admBody'); if (!body) return;
+  const msg = t => { const m = $('#admMsg'); if (m) m.textContent = t; };
+  if (tab === 'news') {
+    const v = (await FB.db.ref('news').get()).val() || {};
+    const list = Object.entries(v).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    body.innerHTML = `<label class="fl">見出し<input type="text" id="anT" maxlength="40"></label><label class="fl">本文<textarea id="anX" rows="4" maxlength="600"></textarea></label>
+      <div class="row"><button class="btn primary" type="button" id="anGo">全員に出す</button></div><p class="note" id="admMsg"></p>
+      <h4>出しているお知らせ</h4>${list.length ? list.map(([id, n]) => `<div class="ib-row news"><div><small>${fmtDate(n.at)}</small><b>${esc(n.title || '')}</b><p>${esc(n.text || '')}</p></div><button class="btn danger" type="button" data-andel="${esc(id)}">消す</button></div>`).join('') : '<p class="note">まだない。</p>'}`;
+    $('#anGo').onclick = async () => { const t = $('#anT').value.trim(), x = $('#anX').value.trim(); if (!t) return msg('見出しを入れて。'); try { await FB.db.ref('news').push({ title: t, text: x, at: firebase.database.ServerValue.TIMESTAMP }); CLOUD.loaded = false; admShow('news'); } catch (e) { msg('出せなかった：' + (e.code || e.message)); } };
+    body.querySelectorAll('[data-andel]').forEach(b => b.onclick = async () => { if (!confirm('このお知らせを消す？')) return; await FB.db.ref('news/' + b.dataset.andel).remove(); CLOUD.loaded = false; admShow('news'); });
+  }
+  if (tab === 'gift') {
+    body.innerHTML = `<label class="fl">送る相手のID（8文字。全員に送るなら空のまま「全員に送る」）<input type="text" id="agP" maxlength="10" style="text-transform:uppercase"></label>
+      <label class="fl">見出し<input type="text" id="agT" maxlength="40" value="プレゼント"></label><label class="fl">ひとこと<input type="text" id="agX" maxlength="200"></label>
+      <div class="row"><label class="fl" style="flex:1">ポイント<input type="number" id="agPt" min="0" max="100000" value="0"></label><label class="fl" style="flex:1">かけら<input type="number" id="agSh" min="0" max="100000" value="0"></label></div>
+      <div class="row"><button class="btn primary" type="button" id="agOne">このIDに送る</button><button class="btn" type="button" id="agAll">全員に送る</button></div><p class="note" id="admMsg"></p>`;
+    const gift = () => ({ title: $('#agT').value.trim() || 'プレゼント', text: $('#agX').value.trim(), points: Math.max(0, Math.min(100000, +$('#agPt').value || 0)), shards: Math.max(0, Math.min(100000, +$('#agSh').value || 0)), at: firebase.database.ServerValue.TIMESTAMP });
+    $('#agOne').onclick = async () => {
+      const pid = normCode($('#agP').value); if (pid.length !== 8) return msg('8文字のIDを入れて。');
+      const g = gift(); if (!g.points && !g.shards && !g.text) return msg('ポイントか、かけらか、ひとことを入れて。');
+      try { const r = (await FB.db.ref('ids/' + pid).get()).val(); if (!r || !r.key) return msg('そのIDは見つからない。'); await FB.db.ref(`saves/${r.key}/mail`).push(g); msg(`${pid} に送った。`); } catch (e) { msg('送れなかった：' + (e.code || e.message)); }
+    };
+    $('#agAll').onclick = async () => {
+      const g = gift(); if (!g.points && !g.shards && !g.text) return msg('ポイントか、かけらか、ひとことを入れて。');
+      if (!confirm('全員に送る？')) return;
+      try { const all = (await FB.db.ref('saves').get()).val() || {}; let n = 0; for (const k of Object.keys(all)) { await FB.db.ref(`saves/${k}/mail`).push(g); n++; } msg(`${n}人に送った。`); } catch (e) { msg('送れなかった：' + (e.code || e.message)); }
+    };
+  }
+  if (tab === 'users') {
+    const all = (await FB.db.ref('saves').get()).val() || {};
+    const list = Object.values(all).map(s => ({ pid: s.pid || '-', name: (s.data || {}).name || '（名前なし）', pt: (s.data || {}).points || 0, up: +s.updated || 0 })).sort((a, b) => b.up - a.up);
+    body.innerHTML = `<p class="note">${list.length}人。新しく遊んだ順。IDを押すと、プレゼントの宛先に入る。</p><div class="adm-users">${list.slice(0, 100).map(u => `<button type="button" class="adm-u" data-apid="${esc(u.pid)}"><b>${esc(u.name)}</b><span class="mono">${esc(u.pid)}</span><small>ポイント ${u.pt}・${fmtDate(u.up)}</small></button>`).join('')}</div>`;
+    body.querySelectorAll('[data-apid]').forEach(b => b.onclick = () => { const id = b.dataset.apid; $('#modalBox').querySelector('[data-adt="gift"]').click(); setTimeout(() => { const i = $('#agP'); if (i) i.value = id; }, 50); });
+  }
+  if (tab === 'rooms') {
+    const all = (await FB.db.ref('rooms').get()).val() || {}, now = Date.now();
+    const list = Object.entries(all).map(([k, r]) => ({ k, at: +r.created || 0, two: !!(r.host && r.guest) }));
+    const old = list.filter(r => now - r.at > 30 * 60 * 1000);
+    body.innerHTML = `<p class="note">部屋 ${list.length}個（30分より前のもの ${old.length}個）。古い部屋は、もう使われていない。</p><div class="row"><button class="btn danger" type="button" id="arOld" ${old.length ? '' : 'disabled'}>古い部屋を消す</button></div><p class="note" id="admMsg"></p>
+      ${list.sort((a, b) => b.at - a.at).slice(0, 30).map(r => `<div class="ib-row"><div><b class="mono">${esc(r.k)}</b><small>${fmtDate(r.at)}・${r.two ? '2人' : '1人'}</small></div></div>`).join('')}`;
+    $('#arOld').onclick = async () => { for (const r of old) await FB.db.ref('rooms/' + r.k).remove(); admShow('rooms'); };
+  }
+}
 /* ================= 毎日のボーナスとミッション =================
    PLAYER.prog = { day: 'YYYY-MM-DD', first: その日の初勝利をもらったか, streak: 連勝数（ノーマル以上の勝ちだけ数える。負けたら0）, ms: [{ k, got, done }] }
    ・その日はじめて CPU に勝つ：+100
@@ -6823,6 +6915,7 @@ function renderSettings() {
     <div class="setlist">
       <div class="setrow"><span>名前<small>${esc(PLAYER.name || '（まだない）')}</small></span><button class="btn" type="button" id="setName">変える</button></div>
       <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
+      ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・部屋の掃除</small></span><button class="btn primary" type="button" id="setAdmin">開く</button></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>CPUの手札を見る<small>対戦中に、CPUの手札が表向きで見える</small></span><input type="checkbox" id="setCpu" ${$('#chkCpuHand').checked ? 'checked' : ''}></label>
@@ -6831,7 +6924,9 @@ function renderSettings() {
         ${SETTINGS_CONFIRM ? '<span><button class="btn danger" type="button" id="setResetYes">消して最初から</button> <button class="btn" type="button" id="setResetNo">やめる</button></span>' : '<button class="btn" type="button" id="setReset">最初からやり直す</button>'}</div>
       ${DATA_STATE.canEdit ? '<div class="setrow"><span>制作ツール<small>カード・デッキ・領域を作る。このページを編集できる人にだけ見えます</small></span><button class="btn" type="button" data-go="tools">開く</button></div>' : ''}
     </div>
-    <p class="note" id="setMsg" style="margin-top:10px"></p>`;
+    <p class="note" id="setMsg" style="margin-top:10px"></p>
+    ${fbConfigured() && !ADM.ok ? '<p style="text-align:right;margin-top:24px"><button class="linkbtn" type="button" id="setAdminReg" style="opacity:.45;font-size:.72rem">管理者として登録</button></p>' : ''}`;
+  if (fbConfigured() && ADM.ok == null) isAdmin().then(ok => { if (ok && activeTab === 'settings') renderSettings(); });
 }
 let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
 $('#settings').addEventListener('change', e => {
@@ -6844,6 +6939,8 @@ $('#settings').addEventListener('click', async e => {
   if (e.target.id === 'setTut') { showSlides(); return; }
   if (e.target.id === 'setShowCode') { SET_SHOWCODE = !SET_SHOWCODE; renderSettings(); return; }
   if (e.target.id === 'setXfer') { openTransfer(); return; }
+  if (e.target.id === 'setAdmin') { openAdmin(); return; }
+  if (e.target.id === 'setAdminReg') { openAdminSetup(); return; }
   if (e.target.id === 'setReset') { SETTINGS_CONFIRM = true; renderSettings(); }
   if (e.target.id === 'setResetNo') { SETTINGS_CONFIRM = false; renderSettings(); }
   if (e.target.id === 'setResetYes') {
