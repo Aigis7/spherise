@@ -1090,12 +1090,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .mlabel small{font-size:.72rem;color:#c2c8d8;display:flex;gap:6px;align-items:center}
 .mlabel .tag{font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#ffd27a;color:#2a1a00}
 #view-home{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,2dvh,18px);min-height:calc(100dvh - 70px)}
-@media (max-width:600px){body.in-scene #view-home{min-height:100dvh;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:600px){body.in-scene #view-home{min-height:100dvh;padding-bottom:max(34px,calc(14px + env(safe-area-inset-bottom,0px)))}}
 .horb{display:grid;align-content:center;justify-items:center;gap:12px;min-height:0}
 .horb .sph{position:relative;left:auto;top:auto;transform:none;width:min(62vw,260px,30dvh)}
 .horb .sph:focus-visible{outline:2px solid #ffd27a;outline-offset:6px}
 .hlabel{font-size:.66rem!important;letter-spacing:.3em;color:#e8c879!important;font-weight:700}
-.hnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:16px;background:linear-gradient(180deg,rgb(20 26 46 / .75),rgb(7 8 14 / .85));border:1px solid rgb(232 200 121 / .3);backdrop-filter:blur(6px)}
+.hnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 6px 6px;border-radius:16px;background:linear-gradient(180deg,rgb(20 26 46 / .75),rgb(7 8 14 / .85));border:1px solid rgb(232 200 121 / .3);backdrop-filter:blur(6px)}
 .hnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:10px;font-size:.72rem;font-weight:700;color:#e3e6f0}
 .hnav button svg{width:34px;height:auto;fill:#f3d995}
 .hnav button:hover,.hnav button:focus-visible{background:rgb(255 255 255 / .08);outline:none}
@@ -6209,7 +6209,8 @@ function playPackOpen(res, n) {
     const nw = all.filter(x => x.isNew).length, sh = all.reduce((a, x) => a + (x.shards || 0), 0);
     const top = all.filter(x => x.r === 'SEC' || RORDER.indexOf(x.r) >= 2 || x.premium).map(x => `${x.premium ? 'プレミアム・' : ''}${RNAME[x.r]}「${esc(itemLabel(x))}」`);
     const skins = all.filter(x => x.skin).map(x => esc(STORE.cards[baseOf(x.id)].name));
-    el.querySelector('.pkfx-sum').innerHTML = `${skins.length ? `<b class="sk">リーダースキン「${skins.join('」「')}」を手に入れた！</b><br>` : ''}新しいカード ${nw}枚${sh ? `・かけら +${sh}` : ''}${top.length ? `<br>${top.slice(0, 6).join('、')}${top.length > 6 ? ' ほか' : ''}` : ''}`;
+    /* 出たカードの一覧は出さない（カードを見ればわかる）。リーダースキンを手に入れた時だけ知らせる */
+    el.querySelector('.pkfx-sum').innerHTML = skins.length ? `<b class="sk">リーダースキン「${skins.join('」「')}」を手に入れた！</b>` : '';
     const cost = many ? PACK.cost10 : PACK.cost1;
     el.querySelector('.pkfx-btns').innerHTML = `${PLAYER.testAll || PLAYER.points >= cost ? `<button class="btn primary" type="button" data-pk="again">もう${many ? '10連' : '1回'}（${PLAYER.testAll ? '無料' : cost + 'ポイント'}）</button>` : ''}<button class="btn" type="button" data-pk="close">閉じる</button>`;
   };
