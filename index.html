@@ -1591,6 +1591,20 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .pkfx.many .pk-c{height:min(calc((100vw - 36px) / 6 * 72 / 52),calc((100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 9 - 4px),96px);width:auto;aspect-ratio:52/72}
 .pkfx.many{padding:max(8px,env(safe-area-inset-top,0px)) 6px max(8px,env(safe-area-inset-bottom,0px))}
 .pkfx.many .pkfx-bar{padding-top:8px}
+
+/* ミッション */
+.msn-chip{font:inherit;font-size:.78rem;cursor:pointer;position:relative}
+.msn-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff7a6a;box-shadow:0 0 6px #ff7a6a}
+.msn h3{margin:6px 0 8px}
+.msn-row{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"t n r" "b b b";gap:4px 10px;align-items:center;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .22)}
+.msn-row.done{border-color:rgb(232 200 121 / .55);background:linear-gradient(90deg,rgb(232 200 121 / .12),rgb(8 10 22 / .55))}
+.msn-t{grid-area:t;font-size:.84rem;font-weight:700;color:#f1ecdc}
+.msn-n{grid-area:n;font-family:var(--f-mono);font-size:.74rem;color:#b9b2cf}
+.msn-r{grid-area:r;font-size:.74rem;font-weight:700;color:#ffe7a6}
+.msn-bar{grid-area:b;height:4px;border-radius:4px;background:rgb(255 255 255 / .08);overflow:hidden}
+.msn-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a3f,#ffe7a6)}
+.rs-bonus{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;color:#e6dfc8;margin-top:3px}
+.rs-bonus em{font-style:normal;color:#ffe7a6;font-weight:700}
 </style>
 
 <div class="wrap">
@@ -2774,6 +2788,7 @@ function play(g, p, inst, t, opt) {
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
+  if (!g.sim && p.idx === 0) { g.stat = g.stat || { arts: 0, units: 0 }; if (c.type === 'art') g.stat.arts++; else if (c.type === 'unit') g.stat.units++; }  /* ミッション用 */
   if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
   else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
@@ -4562,14 +4577,15 @@ async function startGame(opt) {
   await playFinalBlow(g);
   if (G !== g) return;
   if (g.tut) { finishTutorial(g); return; }
-  let pt = 0;
+  let pt = 0, extra = [];
   if (g.winner != null) {
     saveResult({ first: g.first === 0, won: g.winner === 0, me: a, cpu: b });
     pt = g.winner === 0 ? DIFFS[diff].win : DIFFS[diff].lose;
     await awardPoints(pt);
+    extra = await progressAfterGame(g, a, diff, false);
     log(g, `${pt}ポイント手に入れた（合計${PLAYER.points}）`, 't'); render();
   }
-  if (G === g) setTimeout(() => showResult(g, pt, a), 250);
+  if (G === g) setTimeout(() => showResult(g, pt, a, extra), 250);
   renderStats();
 }
 
@@ -4748,7 +4764,8 @@ async function startOnline(info) {
   render();
   await playFinalBlow(g);
   if (G !== g) return;
-  if (G === g) setTimeout(() => showResult(g, 0, a), 250);
+  let extra = []; if (g.winner != null || g.over) extra = await progressAfterGame(g, a, null, true);
+  if (G === g) setTimeout(() => showResult(g, 0, a, extra), 250);
 }
 
 /* 決着の一撃：負けた側のリーダーにひびが入り、割れて砕ける */
@@ -4794,7 +4811,7 @@ async function playFinalBlow(g) {
 }
 
 /* 勝敗の画面 */
-function showResult(g, pt, deckId) {
+function showResult(g, pt, deckId, extra) {
   const st = $('#stage'); if (!st || G !== g) return;
   const old = $('#result'); if (old) old.remove();
   const me = g.players[0], op = g.players[1];
@@ -4813,7 +4830,7 @@ function showResult(g, pt, deckId) {
         <div><small>あなたのライフ</small><b>${Math.max(0, me.life)}</b></div>
         <div><small>相手のライフ</small><b>${Math.max(0, op.life)}</b></div>
         <div class="wide"><small>たどり着いた領域</small><b>${esc(stage.name || '')}<span class="rs-lv">${'◆'.repeat(lv)}${'◇'.repeat(3 - lv)}</span></b></div>
-        ${pt ? `<div class="wide gold"><small>手に入れたポイント</small><b>+${pt}<span class="rs-sub">合計 ${PLAYER.points}</span></b></div>` : ''}
+        ${pt || (extra && extra.length) ? `<div class="wide gold"><small>手に入れたポイント</small><b>+${pt + (extra || []).reduce((a, x) => a + x[1], 0)}<span class="rs-sub">合計 ${PLAYER.points}</span></b>${(extra || []).map(x => `<span class="rs-bonus">${esc(x[0])}<em>+${x[1]}</em></span>`).join('')}</div>` : ''}
       </div>
       <div class="rs-btns">
         <button class="rs-b gold" type="button" data-rs="again">もう一度</button>
@@ -5589,10 +5606,10 @@ function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([,
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
   PLAYER.mode = 'local';
-  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; return; } } catch (e) { }
+  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; return; } } catch (e) { }
   PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.decks = {}; saveLocal();
 }
-function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut })); } catch (e) { } }
+function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut, prog: PLAYER.prog || null })); } catch (e) { } }
 async function loadPlayer() {
   if (PLAYER.loading) return;
   PLAYER.loading = true;
@@ -5603,7 +5620,7 @@ async function loadPlayer() {
       PROFILE_REF = DB.doc(`data/users/${uid}/profile`);
       PDECKS_REF = PROFILE_REF.collection('decks');
       const s = await PROFILE_REF.get();
-      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; }
+      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; }
       else { PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; await PROFILE_REF.set({ owned: PLAYER.owned, points: START_POINTS, shards: 0 }); }
       PLAYER.mode = 'db';
       PDECKS_REF.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = clone(d.data()); }); PLAYER.decks = o; afterPlayerChange(); }, () => { });
@@ -5613,7 +5630,7 @@ async function loadPlayer() {
   afterPlayerChange();
 }
 async function saveProfile() {
-  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut });
+  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null });
   else saveLocal();
 }
 async function savePlayerDeck(id, deck) {
@@ -5625,6 +5642,67 @@ async function deletePlayerDeck(id) {
   if (PLAYER.mode === 'db' && PDECKS_REF) await PDECKS_REF.doc(id).delete();
   delete PLAYER.decks[id]; if (PLAYER.mode !== 'db') saveLocal();
   afterPlayerChange();
+}
+/* ================= 毎日のボーナスとミッション =================
+   PLAYER.prog = { day: 'YYYY-MM-DD', first: その日の初勝利をもらったか, streak: 連勝数（ノーマル以上の勝ちだけ数える。負けたら0）, ms: [{ k, got, done }] }
+   ・その日はじめて CPU に勝つ：+100
+   ・ノーマル以上で10連勝：+500（もらったら連勝は0から数え直し）
+   ・その日のミッション3つ（日付で決まる）：1つ +50、3つ全部で さらに +50。オンライン対戦も数える */
+const BONUS = { first: 100, streak: 500, streakN: 10, mission: 50, allMission: 50 };
+const MISSIONS = {
+  win2: { text: 'CPUに2回勝つ', need: 2 },
+  play3: { text: '対戦を3回する（友達との対戦もふくむ）', need: 3 },
+  arts5: { text: 'アーツを5回使う', need: 5 },
+  units8: { text: 'ユニットを8体出す', need: 8 },
+  lv3: { text: '領域を第三昇華させる', need: 1 },
+  hard1: { text: 'エキスパートのCPUに勝つ', need: 1 },
+  online1: { text: '友達と1回対戦する', need: 1 },
+  col: { text: '', need: 1 },
+};
+const COLOR_MISSION = ['青', '黄', '紫', '緑', '無'];
+function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function dayHash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; }
+function missionText(m) { if (m.k === 'col') return `${m.col}のデッキで1回勝つ`; return (MISSIONS[m.k] || {}).text || ''; }
+function ensureProg() {
+  const day = todayKey(), pr = PLAYER.prog || {};
+  if (pr.day !== day) {
+    const r = seededRand(dayHash(day)), keys = ['win2', 'play3', 'arts5', 'units8', 'lv3', 'hard1', 'online1', 'col'];
+    shuffle(keys, r);
+    const ms = keys.slice(0, 3).map(k => ({ k, got: 0, done: false, ...(k === 'col' ? { col: COLOR_MISSION[Math.floor(r() * COLOR_MISSION.length)] } : {}) }));
+    PLAYER.prog = { day, first: false, streak: pr.streak || 0, ms, all: false };
+  }
+  return PLAYER.prog;
+}
+/* 対戦が終わったら呼ぶ。もらえたものの一覧を返す（結果の画面に出す） */
+async function progressAfterGame(g, deckId, diff, online) {
+  const pr = ensureProg(), out = [], won = g.winner === 0, st = g.stat || { arts: 0, units: 0 };
+  let pt = 0;
+  if (!online && won && !pr.first) { pr.first = true; pt += BONUS.first; out.push(['今日の初勝利', BONUS.first]); }
+  if (!online && g.winner != null && diff !== 'easy') {
+    if (won) { pr.streak = (pr.streak || 0) + 1; if (pr.streak >= BONUS.streakN) { pr.streak = 0; pt += BONUS.streak; out.push([`${BONUS.streakN}連勝`, BONUS.streak]); } }
+    else pr.streak = 0;
+  }
+  const col = deckColor(getDeck(deckId));
+  for (const m of pr.ms) {
+    if (m.done) continue;
+    const add = { win2: !online && won ? 1 : 0, play3: 1, arts5: st.arts, units8: st.units, lv3: g.players[0].field.lv >= 3 ? 1 : 0, hard1: !online && won && diff === 'hard' ? 1 : 0, online1: online ? 1 : 0, col: won && col === m.col ? 1 : 0 }[m.k] || 0;
+    const need = (MISSIONS[m.k] || {}).need || 1;
+    m.got = Math.min(need, (m.got || 0) + add);
+    if (m.got >= need) { m.done = true; pt += BONUS.mission; out.push([`ミッション「${missionText(m)}」`, BONUS.mission]); }
+  }
+  if (!pr.all && pr.ms.every(m => m.done)) { pr.all = true; pt += BONUS.allMission; out.push(['今日のミッションを全部達成', BONUS.allMission]); }
+  PLAYER.points += pt;
+  try { await saveProfile(); } catch (e) { }
+  return out;
+}
+function missionsHTML() {
+  const pr = ensureProg();
+  return `<div class="msn"><h3>今日のミッション</h3>
+    ${pr.ms.map(m => { const need = (MISSIONS[m.k] || {}).need || 1; return `<div class="msn-row${m.done ? ' done' : ''}"><span class="msn-t">${esc(missionText(m))}</span><span class="msn-n">${m.got || 0} / ${need}</span><span class="msn-bar"><i style="width:${Math.round((m.got || 0) / need * 100)}%"></i></span><span class="msn-r">${m.done ? '達成' : '+' + BONUS.mission}</span></div>`; }).join('')}
+    <p class="note">3つ全部で、さらに +${BONUS.allMission}。ミッションは毎日0時に入れかわる。</p>
+    <h3>ボーナス</h3>
+    <div class="msn-row${pr.first ? ' done' : ''}"><span class="msn-t">今日の初勝利（CPU）</span><span class="msn-n">${pr.first ? '1 / 1' : '0 / 1'}</span><span class="msn-bar"><i style="width:${pr.first ? 100 : 0}%"></i></span><span class="msn-r">${pr.first ? 'もらった' : '+' + BONUS.first}</span></div>
+    <div class="msn-row"><span class="msn-t">${BONUS.streakN}連勝（ノーマル以上のCPU。負けると0から）</span><span class="msn-n">${pr.streak || 0} / ${BONUS.streakN}</span><span class="msn-bar"><i style="width:${Math.round((pr.streak || 0) / BONUS.streakN * 100)}%"></i></span><span class="msn-r">+${BONUS.streak}</span></div></div>`;
 }
 async function awardPoints(n) {
   PLAYER.points += n;
@@ -5752,7 +5830,9 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
 function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
 function renderHome() {
   setTimeout(maybeOnboard, 0);
-  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+  { const pr = ensureProg(), dn = pr.ms.filter(m => m.done).length;
+    $('#homeStat').innerHTML = `<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+    $('#btnMission').onclick = () => openSheet(missionsHTML(), []); }
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
   { let s = null; try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { }
@@ -6466,7 +6546,7 @@ $('#settings').addEventListener('click', async e => {
     SETTINGS_CONFIRM = false;
     try {
       for (const id of Object.keys(PLAYER.decks)) await deletePlayerDeck(id);
-      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.name = ''; PLAYER.tut = false; await saveProfile();
+      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.name = ''; PLAYER.tut = false; PLAYER.prog = null; await saveProfile();
       renderSettings(); $('#setMsg').textContent = '最初の状態に戻しました。';
     } catch (err) { renderSettings(); $('#setMsg').textContent = 'うまく戻せませんでした。少し待ってからもう一度試してください。'; }
   }
