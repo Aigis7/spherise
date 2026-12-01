@@ -6831,7 +6831,7 @@ const TUT = [
   { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
   { spot: g => tutReady(g), to: () => $('#oppInfo .lifebox'), also: () => [document.querySelector('[data-act="endTurn"]')], allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '光っているユニットを相手のライフまでドラッグして攻撃。攻撃し終わったら「ターン終了」。' },
   { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。' },
-  { spot: () => $('#meInfo .fieldbox'), allow: { free: true }, done: g => tutMe(g).field.pending, text: 'あと2体で第三昇華の条件を満たす。リザーブを置いて、ユニットを2体出そう。' },
+  { dyn: g => { const c = condOf(tutMe(g)); return c ? `第三昇華まで、ユニットあと${Math.max(0, c.n - condValue(tutMe(g)))}体。` : ''; }, allow: { free: true }, done: g => tutMe(g).field.pending, text: 'あと2体で第三昇華の条件を満たす。リザーブを置いて、ユニットを2体出そう。' },
   { spot: () => $('#meInfo .fieldbox'), text: '第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。' },
   { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
   { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meInfo .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
@@ -6900,6 +6900,7 @@ function tutCoach(g) {
   let s = tutStep(g);
   while (s && ((s.done && (!s.when || s.when(g)) && s.done(g)) || (isMyTurn(g) && (!s.when || s.when(g)) && tutImpossible(g, s)))) { g.tut.i++; s = tutStep(g); }
   if (s && s.coach) { if (!isMyTurn(g)) return clear(); s = tutSuggest(g); }
+  else if (s && s.dyn && isMyTurn(g) && (!s.when || s.when(g))) { const sg = tutSuggest(g); s = Object.assign({}, s, { spot: sg.spot, to: sg.to, text: s.dyn(g) + sg.text }); }
   if (!s || (s.when && !s.when(g)) || g.busy) return clear();
   /* 1枚の説明（モーダル） */
   if (s.panel) {
