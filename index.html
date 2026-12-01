@@ -5863,7 +5863,8 @@ function renderStore() {
   const giftHTML = gift
     ? `<p class="note" style="margin:0 0 10px">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。ほかのテーマのカードは、ガチャで集められる。</p><div class="gifts">${tiles}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-go="packs">ガチャへ</button></div>`
     : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは2枚まで入っている。3枚目はガチャで集めて、強くしていこう。あとから変えられないので、よく選んで。</p><div class="gifts">${tiles}</div>`;
-  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
+  /* かけら交換：もう3枚持っているカードは出さない（テストモードでは全部出す） */
+  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (PLAYER.testAll || (PLAYER.owned[id] || 0) < 3) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
     <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
@@ -5879,7 +5880,7 @@ function renderStore() {
         <select id="sfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === SF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         <select id="sfRar" aria-label="レア度"><option value="">すべてのレア度</option>${RORDER.map(r => `<option value="${r}"${r === SF.rar ? ' selected' : ''}>${RNAME[r]}（かけら${PACK.craft[r]}）</option>`).join('')}</select>
       </div>
-      <div class="cgrid">${items.map(([id, c]) => { const o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0), cost = craftCost(id, false), full = o >= 3; return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(id)}" data-scraft="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `かけら <b>${cost}</b>・持っている${o}枚`}</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません。</p>'}</div>
+      <div class="cgrid">${items.map(([id, c]) => { const o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0), cost = craftCost(id, false), full = o >= 3; return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(id)}" data-scraft="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `かけら <b>${cost}</b>・持っている${o}枚`}</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません（3枚持っているカードは出ません）。</p>'}</div>
     </section>` : ''}`;
 }
 $('#store').addEventListener('click', e => {
