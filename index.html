@@ -3984,7 +3984,6 @@ function phaseHTML(g) {
   if (g.ui.mode === 'art') hint = g.ui.place ? '出したユニットの効果の対象をタップ（もう一度タップで手札に戻す）' : 'アーツの対象をタップ（手札のアーツをもう一度タップでやめる）';
   return `<div class="msg me">${turn}メイン<span class="hint">${hint}</span></div>
     ${g.ui.mode ? '<button class="sbtn" type="button" data-act="cancel">キャンセル</button>' : ''}
-    ${canUndoReserve(g) ? '<button class="sbtn" type="button" data-act="undoReserve">リザーブを手札に戻す</button>' : ''}
     <button class="sbtn end" type="button" data-act="endTurn">ターン終了</button>`;
 }
 function render() {
