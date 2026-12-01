@@ -1468,6 +1468,40 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .gift.taken{cursor:default}
 .gift .gf-tag{justify-self:start;font-size:.66rem;font-weight:700;padding:2px 9px;border-radius:999px;background:rgb(8 10 22 / .6);border:1px solid rgb(232 200 121 / .45);color:#ffe7a6}
 .gift.sel .gf-tag{background:linear-gradient(180deg,#fff0c4,#e8c879);color:#2a1a00}
+
+/* ===== タイトル ===== */
+.tart{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.tart i{position:absolute;inset:-4%;background:center 22%/cover no-repeat;opacity:0;filter:saturate(.9) brightness(.55);-webkit-mask:radial-gradient(75% 60% at 50% 42%,#000 30%,transparent 78%);mask:radial-gradient(75% 60% at 50% 42%,#000 30%,transparent 78%);animation:tartFade calc(var(--n) * 5s) linear infinite;animation-delay:var(--d)}
+@keyframes tartFade{0%{opacity:0;transform:scale(1.08)}6%{opacity:.42}22%{opacity:.42}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
+.tdust{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 30%,#ffe7a6cc,transparent),radial-gradient(1px 1px at 26% 70%,#ffe7a699,transparent),radial-gradient(1.5px 1.5px at 74% 22%,#ffe7a6aa,transparent),radial-gradient(1px 1px at 86% 62%,#ffe7a699,transparent),radial-gradient(1px 1px at 52% 86%,#ffe7a688,transparent),radial-gradient(1.5px 1.5px at 40% 14%,#fff8,transparent),radial-gradient(1px 1px at 64% 48%,#fff6,transparent);animation:tdust 9s ease-in-out infinite alternate}
+@keyframes tdust{to{transform:translateY(-14px);opacity:.6}}
+#view-title::before{opacity:.8}
+.tlogo h1{background:linear-gradient(180deg,#fff,#efe2bd 55%,#c9a25a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px rgb(232 200 121 / .35)) drop-shadow(0 2px 6px rgb(0 0 0 / .6))}
+.tkana{font-family:var(--f-body);font-weight:700;color:#e8d9ae;letter-spacing:.6em}
+.ttap{display:flex;align-items:center;gap:12px;color:#efe6cc;letter-spacing:.32em;font-size:.82rem}
+.ttap::before,.ttap::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,#e8c879)}
+.ttap::after{background:linear-gradient(270deg,transparent,#e8c879)}
+.tver{color:#a59f86;letter-spacing:.2em}
+/* ===== 対戦の準備 ===== */
+.btvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;padding:14px 8px 16px;border-radius:16px;background:radial-gradient(60% 80% at 22% 30%,rgb(120 140 255 / .14),transparent 70%),radial-gradient(60% 80% at 78% 30%,rgb(255 110 120 / .12),transparent 70%),rgb(8 10 22 / .5);border:1px solid rgb(232 200 121 / .3)}
+.btv{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.btv .sph{position:relative;left:auto;top:auto;transform:none;width:min(30vw,128px);margin-bottom:6px}
+.btv small{font-family:var(--f-logo);font-size:.58rem;letter-spacing:.36em;color:#e8c879}
+.btv b{font-size:.95rem;font-weight:900;letter-spacing:.06em;color:#f6f0de;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btv .btn{font-size:.72rem!important;padding:4px 12px!important;margin-top:4px}
+.btv-note{font-size:.68rem;color:#b9b2cf}
+.btv-mark{align-self:center;margin-top:-30px;font-family:var(--f-logo);font-weight:900;font-size:1.7rem;letter-spacing:.1em;background:linear-gradient(180deg,#fff,#e8c879 60%,#a8823a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgb(232 200 121 / .5))}
+.btq{--lc:#7a3346;cursor:default;display:grid;place-items:center;animation:sphFloat 5s ease-in-out -2.5s infinite;box-shadow:0 0 0 2px rgb(255 160 170 / .6),0 0 30px rgb(255 110 120 / .45),0 18px 40px rgb(0 0 0 / .6)}
+.btq-mark{position:relative;z-index:1;font-family:var(--f-logo);font-weight:900;font-size:2.4rem;color:rgb(255 230 230 / .85);text-shadow:0 0 14px #ff7a8a}
+#view-battle .lead{display:none}
+.diffpick button{border-color:rgb(232 200 121 / .25);background:rgb(8 10 22 / .55);position:relative;overflow:hidden;padding-top:12px}
+.diffpick button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dc,#e8c879)}
+.diffpick .d-easy{--dc:#5fcf83}.diffpick .d-normal{--dc:#7d9bff}.diffpick .d-hard{--dc:#ff7a6a}
+.diffpick button b{font-family:var(--f-body);font-weight:900;letter-spacing:.1em}
+.diffpick .dstar{font-style:normal;font-size:.7rem;letter-spacing:.1em;color:var(--dc)}
+.diffpick button.sel{border-color:#e8c879;background:linear-gradient(180deg,rgb(232 200 121 / .14),rgb(8 10 22 / .6));box-shadow:0 0 0 1px #e8c879,0 0 16px rgb(232 200 121 / .3)}
+#view-battle .sbtn.end{font-family:var(--f-body);font-weight:900;letter-spacing:.3em;padding:14px 48px;background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);box-shadow:0 0 0 1px rgb(255 245 215 / .7) inset,0 0 26px rgb(232 200 121 / .45),0 10px 24px rgb(0 0 0 / .5)}
+@media (prefers-reduced-motion:reduce){.tart i{animation:none;opacity:0}.tart i:first-child{opacity:.35}.tdust{animation:none}}
 </style>
 
 <div class="wrap">
@@ -5222,7 +5256,10 @@ function paintTitle() {
     $('#tMoon').classList.remove('bright');
     $('#tStage').textContent = '';
   }
-  paintOrbs($('#titleOrbs'), 5);
+  /* 色の玉はやめて、主人公たちの絵をうしろでゆっくり入れかえる */
+  const tb = $('#titleOrbs');
+  if (tb) { const ids = ['s_letizia', 'n_riora', 'y_luluna', 'k_tamaki'].filter(id => STORE.cards && STORE.cards[id] && imageUrl(STORE.cards[id]));
+    tb.className = 'tart'; tb.innerHTML = ids.map((id, i) => `<i style="background-image:url(${imageUrl(STORE.cards[id])});--d:${-i * 5}s;--n:${ids.length}"></i>`).join('') + '<span class="tdust"></span>'; }
 }
 $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab('home'); });
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
@@ -5297,7 +5334,7 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
 function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
 function renderHome() {
   setTimeout(maybeOnboard, 0);
-  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">カード <b>${kinds()}</b> / ${Object.values(STORE.cards).filter(c => !noDeck(c) && !c.secretOf).length}種類</span>`;
+  $('#homeStat').innerHTML = `<span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
   paintOrbs($('#homeOrbs'), 6);
   /* 背景：最後に遊んだ領域 */
   { let s = null; try { s = JSON.parse(localStorage.getItem(LASTKEY)); } catch (e) { }
@@ -5358,12 +5395,18 @@ function setDiff(v) { if (!DIFFS[v]) return; try { localStorage.setItem(DIFFKEY,
 function renderBattle() {
   const me = $('#selMe').value, md = getDeck(me), probs = deckProblems(md);
   $('#btnNew').disabled = probs.length > 0;
-  $('#btMine').innerHTML = md ? `<div class="btuse"><span class="cdot" style="--cc:${COLORS[deckColor(md)]}"></span><span><small>使用デッキ</small><b>${esc(md.name || '')}</b></span><button class="btn" type="button" data-go="builder">デッキを変える</button></div>` : '<p class="note">デッキがありません。</p>';
+  { const col = md ? COLORS[deckColor(md)] || '#9aa3b8' : '#9aa3b8', cv = md ? coverCard(md) : null, img = cv ? imageUrl(cv) : null;
+    /* あなたのデッキ VS ？？？（相手のテーマは毎回ランダム） */
+    $('#btMine').innerHTML = md ? `<div class="btvs">
+      <div class="btv me"><button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(md.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button><small>あなた</small><b>${esc(md.name || '')}</b><button class="btn" type="button" data-go="builder">デッキを変える</button></div>
+      <div class="btv-mark" aria-hidden="true">VS</div>
+      <div class="btv opp"><span class="sph btq" aria-hidden="true"><span class="btq-mark">?</span><span class="sph-gloss"></span></span><small>相手</small><b>？？？</b><span class="btv-note">テーマは毎回ランダム</span></div>
+    </div>` : '<p class="note">デッキがありません。</p>'; }
   { const col = deckColor(md), cur = chosenLeader(col), ids = md ? leadersFor(col) : [];
     $('#btLeader').innerHTML = md ? `<h3>リーダー<small style="font-weight:400;color:#c2c8d8;margin-left:8px">${col}の色</small></h3><div class="ldrpick">${ids.map(id => `<button type="button" data-pick-leader="${id}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp" style="--lc:${COLORS[col]}">${leaderArt(id)}</span>${esc(LEADERS[id].name)}</button>`).join('')}</div>` : ''; }
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
-    $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''}"><b>${esc(d.name)}</b><small>${esc(d.desc)}</small><span>勝ち ${d.win}pt・負け ${d.lose}pt</span></button>`).join('')}</div>`; }
+    $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><small>${esc(d.desc)}</small><span>勝ち ${d.win}pt・負け ${d.lose}pt</span></button>`).join('')}</div>`; }
 }
 $('#view-battle').addEventListener('click', e => {
   const a = e.target.closest('[data-pick-me]'), b = e.target.closest('[data-pick-cpu]');
