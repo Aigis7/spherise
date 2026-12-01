@@ -1512,6 +1512,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .diffpick button.sel{border-color:#e8c879;background:linear-gradient(180deg,rgb(232 200 121 / .14),rgb(8 10 22 / .6));box-shadow:0 0 0 1px #e8c879,0 0 16px rgb(232 200 121 / .3)}
 #view-battle .sbtn.end{font-family:var(--f-body);font-weight:900;letter-spacing:.3em;padding:14px 48px;background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);box-shadow:0 0 0 1px rgb(255 245 215 / .7) inset,0 0 26px rgb(232 200 121 / .45),0 10px 24px rgb(0 0 0 / .5)}
 @media (prefers-reduced-motion:reduce){.tart i{animation:none;opacity:0}.tart i:first-child{opacity:.35}.tdust{animation:none}}
+
+.ldrpick{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;gap:12px}
+.ldrpick button{flex:none;width:72px;text-align:center;line-height:1.3}
+.ldrpick .lp.auto{display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a3f7a,#05060b 78%);border-color:#e8c879}
+.ldrpick .lp.auto span{font-size:.66rem;font-weight:700;color:#ffe7a6;letter-spacing:.04em}
+.ldrpick .lp.sp{border-color:#fff;box-shadow:0 0 10px #d79cff}
 </style>
 
 <div class="wrap">
@@ -2002,6 +2008,32 @@ const LEADERS = {
   ld_riora: { name: 'リオラ', color: '青', card: 'n_riora', image: 'img/ld_riora.jpg', video: ['img/ld_riora.mp4', 'img/ld_riora.webm'], special: true },
 };
 const DEFAULT_LEADER = { '赤': 'em_red', '青': 'em_blue', '黄': 'em_yellow', '紫': 'em_purple', '緑': 'em_green', '白': 'em_white', '無': 'em_white' };
+/* リーダーは、紋章・シークレットのスキン（LEADERS）か、デッキのカード（'c:カードID'） */
+function leaderDef(id) {
+  if (LEADERS[id]) return LEADERS[id];
+  if (typeof id === 'string' && id.startsWith('c:')) { const c = STORE.cards[id.slice(2)] || C[id.slice(2)]; if (c) return { name: c.name, color: cardColor(c), card: c.id || id.slice(2) }; }
+  return null;
+}
+/* デッキごとのリーダー：選んだもの。なければ、デッキのLからランダム。Lがなければ、デッキのカードからランダム */
+const LDKEY = d => 'sphere-leader-deck-' + d;
+function deckLeaderSaved(deckId) { let v = null; try { v = localStorage.getItem(LDKEY(deckId)); } catch (e) { } return v; }
+function setDeckLeader(deckId, id) { try { if (id) localStorage.setItem(LDKEY(deckId), id); else localStorage.removeItem(LDKEY(deckId)); } catch (e) { } }
+function leaderChoices(d) {
+  if (!d) return [];
+  const RK = { L: 0, RR: 1, SR: 2, R: 3, C: 4 }, seen = new Set(), out = [];
+  const cards = (d.list || []).map(x => [x.id, STORE.cards[x.id]]).filter(([id, c]) => c && !c.token && imageUrl(c) && !seen.has(id) && seen.add(id));
+  cards.sort((a, b) => (a[1].type === 'unit' ? 0 : 1) - (b[1].type === 'unit' ? 0 : 1) || (RK[a[1].rarity] ?? 5) - (RK[b[1].rarity] ?? 5) || b[1].cost - a[1].cost);
+  for (const [id] of cards) { out.push('c:' + id); const sk = Object.keys(LEADERS).find(k => LEADERS[k].special && LEADERS[k].card === id && leaderOwned(k)); if (sk) out.push(sk); }
+  return out;
+}
+function pickDeckLeader(deckId, auto) {
+  const d = getDeck(deckId), ch = leaderChoices(d), sv = auto ? null : deckLeaderSaved(deckId);
+  if (sv && ch.includes(sv)) return sv;
+  if (!auto && !sv) { let old = null; try { old = localStorage.getItem('sphere-leader-' + deckColor(d)); } catch (e) { } if (old && LEADERS[old] && LEADERS[old].special && ch.includes(old)) return old; }
+  const Ls = ch.filter(id => id.startsWith('c:') && (STORE.cards[id.slice(2)] || {}).rarity === 'L');
+  const pool = Ls.length ? Ls : ch.filter(id => id.startsWith('c:'));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : DEFAULT_LEADER[deckColor(d)] || 'em_white';
+}
 function leaderOwned(id) { const L = LEADERS[id]; if (!L) return false; if (!L.special) return true; return !!(PLAYER.testAll || (PLAYER.owned && PLAYER.owned['leader:' + id])); }
 function leadersFor(color) { return Object.keys(LEADERS).filter(id => LEADERS[id].color === color && leaderOwned(id)); }
 function leaderImage(L) { if (L.image) return L.image; const c = L.card && (STORE.cards[L.card] || C[L.card]); return c ? imageUrl(c) : null; }
@@ -2015,7 +2047,7 @@ function leaderVideoHTML(L) {
 const LVID = {};
 function mountLeaderVideos() {
   document.querySelectorAll('.ldr-vslot').forEach(slot => {
-    const key = slot.dataset.key, L = LEADERS[slot.dataset.vid];
+    const key = slot.dataset.key, L = leaderDef(slot.dataset.vid);
     if (!L || !L.video) return;
     let v = LVID[key];
     if (!v) { const t = document.createElement('div'); t.innerHTML = leaderVideoHTML(L); v = t.firstChild; LVID[key] = v; }
@@ -2024,7 +2056,7 @@ function mountLeaderVideos() {
   });
 }
 function leaderArt(id, key) {
-  const L = LEADERS[id] || LEADERS.em_white, col = COLORS[L.color] || '#9aa3b8';
+  const L = leaderDef(id) || LEADERS.em_white, col = COLORS[L.color] || '#9aa3b8';
   const img = L.emblem ? null : leaderImage(L);
   if (img && L.video && key) return `<span class="ldr-img" style="background-image:url(${img})"></span><span class="ldr-vslot" data-vid="${id}" data-key="${key}"></span>`;
   if (img) return `<span class="ldr-img" style="background-image:url(${img})"></span>`;
@@ -2044,7 +2076,7 @@ function leaderFx(color, n) {
   return `<span class="lv-rays" aria-hidden="true"></span><span class="lv-parts ${kind}" aria-hidden="true">${s}</span>`;
 }
 function leaderBig(id) {
-  const L = LEADERS[id] || LEADERS.em_white, col = COLORS[L.color] || '#9aa3b8';
+  const L = leaderDef(id) || LEADERS.em_white, col = COLORS[L.color] || '#9aa3b8';
   const img = L.emblem ? null : leaderImage(L);
   const inner = img ? `<span class="lv-img" style="background-image:url(${img})"></span>${L.video ? leaderVideoHTML(L) : ''}` : `<span class="lv-emb">${leaderArt(id)}</span>`;
   return `<span class="lv-art" style="--lc:${col}">${inner}${leaderFx(L.color, 14)}</span>`;
@@ -2061,14 +2093,14 @@ function leaderCut(html, ms) {
 }
 function vsIntro(g) {
   const me = g.players[0], op = g.players[1];
-  const nm = p => esc((LEADERS[p.leader] || {}).name || '');
+  const nm = p => esc((leaderDef(p.leader) || {}).name || '');
   return leaderCut(`<div class="lc-vs">
     <div class="lc-side opp">${leaderBig(op.leader)}<b>${nm(op)}</b><small>${esc(op.name)}・${esc(op.color || '')}</small></div>
     <div class="lc-mark">VS</div>
     <div class="lc-side me">${leaderBig(me.leader)}<b>${nm(me)}</b><small>${esc(me.name)}・${esc(me.color || '')}</small></div></div>`, 2400);
 }
 function riseCut(p) {
-  const L = LEADERS[p.leader] || {};
+  const L = leaderDef(p.leader) || {};
   return leaderCut(`<div class="lc-rise">${leaderBig(p.leader)}<div class="lc-title">最終昇華</div><b>${esc(stageOf(p).name || '')}</b><small>${esc(L.name || '')}</small></div>`, 2200);
 }
 
@@ -2703,7 +2735,7 @@ function newGame({ decks, ai, sim, diffs }) {
       field: { id: deckField(decks[i]), lv: 1, pending: false, parts: new Set(), count: 0, season: 0, changes: 0, laps: 0 }, tf: {}, bonus: false, noBlock: false, reserveLeft: 0,
     });
   }
-  g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; p.leader = p.isAI ? DEFAULT_LEADER[col] || 'em_white' : chosenLeader(col); });
+  g.players.forEach(p => { const col = deckColor(getDeck(p.deckId)); p.color = col; p.leader = pickDeckLeader(p.deckId, p.isAI); });
   g.first = Math.random() < 0.5 ? 0 : 1; g.cur = g.first;
   g.players[1 - g.first].bonus = true;
   for (const p of g.players) placeDealer(g, p);
@@ -3689,7 +3721,7 @@ function infoHTML(g, p, isOpp) {
   }
   LAST.life[p.idx] = p.life;
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((LEADERS[p.leader] || {}).name || '')}）。ライフ ${Math.max(0, p.life)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, p.life)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, p.life)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, p.life)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !$('#chkCpuHand').checked ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${fieldHTML(g, p)}${backs}</div>`;
   const bonus = p.bonus ? '<span class="bonus">後攻+1</span>' : '<span>リザーブ</span>';
@@ -5405,15 +5437,19 @@ function setDiff(v) { if (!DIFFS[v]) return; try { localStorage.setItem(DIFFKEY,
 function renderBattle() {
   const me = $('#selMe').value, md = getDeck(me), probs = deckProblems(md);
   $('#btnNew').disabled = probs.length > 0;
-  { const col = md ? COLORS[deckColor(md)] || '#9aa3b8' : '#9aa3b8', cv = md ? coverCard(md) : null, img = cv ? imageUrl(cv) : null;
+  { const col = md ? COLORS[deckColor(md)] || '#9aa3b8' : '#9aa3b8', sv0 = md ? deckLeaderSaved(me) : null, L0 = sv0 && leaderChoices(md).includes(sv0) ? leaderDef(sv0) : null, cv = md ? coverCard(md) : null, img = L0 && !L0.emblem ? leaderImage(L0) : cv ? imageUrl(cv) : null;
     /* あなたのデッキ VS ？？？（相手のテーマは毎回ランダム） */
     $('#btMine').innerHTML = md ? `<div class="btvs">
       <div class="btv me"><button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(md.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button><small>あなた</small><b>${esc(md.name || '')}</b><button class="btn" type="button" data-go="builder">デッキを変える</button></div>
       <div class="btv-mark" aria-hidden="true">VS</div>
       <div class="btv opp"><span class="sph btq" aria-hidden="true"><span class="btq-mark">?</span><span class="sph-gloss"></span></span><small>相手</small><b>？？？</b><span class="btv-note">テーマは毎回ランダム</span></div>
     </div>` : '<p class="note">デッキがありません。</p>'; }
-  { const col = deckColor(md), cur = chosenLeader(col), ids = md ? leadersFor(col) : [];
-    $('#btLeader').innerHTML = md ? `<h3>リーダー<small style="font-weight:400;color:#c2c8d8;margin-left:8px">${col}の色</small></h3><div class="ldrpick">${ids.map(id => `<button type="button" data-pick-leader="${id}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp" style="--lc:${COLORS[col]}">${leaderArt(id)}</span>${esc(LEADERS[id].name)}</button>`).join('')}</div>` : ''; }
+  { const sv = md ? deckLeaderSaved(me) : null, ids = leaderChoices(md), cur = sv && ids.includes(sv) ? sv : '';
+    const hasL = ids.some(id => id.startsWith('c:') && (STORE.cards[id.slice(2)] || {}).rarity === 'L');
+    const nameOf = id => { const L = leaderDef(id); return L ? (L.special ? L.name + '（シークレット）' : L.name) : ''; };
+    $('#btLeader').innerHTML = md ? `<h3>リーダー<small style="font-weight:400;color:#c2c8d8;margin-left:8px">対戦で出るキャラ</small></h3><div class="ldrpick">
+      <button type="button" data-pick-leader="" class="${cur ? '' : 'sel'}" aria-pressed="${!cur}"><span class="lp auto"><span>おまかせ</span></span>${hasL ? 'Lからランダム' : 'ランダム'}</button>
+      ${ids.map(id => { const L = leaderDef(id); return `<button type="button" data-pick-leader="${id}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp${L.special ? ' sp' : ''}" style="--lc:${COLORS[L.color] || '#9aa3b8'}">${leaderArt(id)}</span>${esc(nameOf(id))}</button>`; }).join('')}</div>` : ''; }
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
     $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><small>${esc(d.desc)}</small><span>勝ち ${d.win}pt・負け ${d.lose}pt</span></button>`).join('')}</div>`; }
@@ -5425,7 +5461,7 @@ $('#view-battle').addEventListener('click', e => {
   const df = e.target.closest('[data-pick-diff]');
   if (df) { setDiff(df.dataset.pickDiff); sfx('play'); renderBattle(); }
   const l = e.target.closest('[data-pick-leader]');
-  if (l) { setChosenLeader(deckColor(getDeck($('#selMe').value)), l.dataset.pickLeader); sfx('play'); renderBattle(); }
+  if (l) { setDeckLeader($('#selMe').value, l.dataset.pickLeader); sfx('play'); renderBattle(); }
 });
 
 /* ================= 18. デッキを作る ================= */
