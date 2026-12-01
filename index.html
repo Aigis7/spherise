@@ -801,6 +801,14 @@ body.menu-open .side{transform:none;visibility:visible}
 .fx-kw{display:inline-block;font-size:.74rem;font-weight:700;padding:0 7px;border-radius:5px;color:#2a1a00;background:#ffd27a}
 .fx-n{color:#e0a020;font-family:var(--f-mono);font-size:1.02em}
 .fx-q{color:#4a9fe8;font-weight:700}
+.fx-link{all:unset;color:#4a9fe8;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgb(74 159 232 / .5)}
+.fx-link:focus-visible{outline:2px solid #4a9fe8;outline-offset:2px;border-radius:3px}
+.cinfo{position:fixed;inset:0;z-index:140;background:rgb(4 3 12 / .55);display:grid;place-items:center;padding:16px;animation:ciIn .14s ease-out}
+@keyframes ciIn{from{opacity:0}}
+.cinfo[hidden]{display:none}
+.cinfo .cinfo-box{position:relative;left:auto;top:auto;bottom:auto;transform:none;pointer-events:auto;animation:none;max-height:86dvh}
+.cinfo-bar{display:flex;justify-content:space-between;gap:8px;margin:-2px 0 8px}
+.cinfo-bar .btn{padding:4px 12px;font-size:.78rem}
 .detail .dart{height:90px;border-radius:6px;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center top;margin-bottom:6px}
 .detail .dart svg{height:80%;width:auto}
 .detail .dn{font-weight:700;font-size:.9rem}
@@ -4145,10 +4153,39 @@ function fxText(t) {
   s = s.replace(/(^|。|\s)([^。：\s]{1,18})：/g, '$1\u0001$2\u0002');
   s = s.replace(/(クイック|貫通)(?=・|\s|$)/g, '\u0003$1\u0004');
   s = s.replace(/([+＋\-−×]?\d+)/g, '\u0005$1\u0006');
-  s = s.replace(/「([^」]+)」/g, '<span class="fx-q">「$1」</span>');
+  s = s.replace(/「([^」]+)」/g, (m, nm) => { const r = refByName(nm); return r ? `<button type="button" class="fx-q fx-link" ${r.field ? `data-finfo="${esc(r.field)}"` : `data-cinfo="${esc(r.cid)}"`}>「${nm}」</button>` : `<span class="fx-q">「${nm}」</span>`; });
   return s.replace(/\u0001/g, '<span class="fx-trg">').replace(/\u0002/g, '</span>').replace(/\u0003/g, '<span class="fx-kw">').replace(/\u0004/g, '</span>').replace(/\u0005/g, '<b class="fx-n">').replace(/\u0006/g, '</b>')
     .replace(/。 ?/g, '。<br>').replace(/(<br>)+$/, '');
 }
+/* 説明の中の「名前」から、そのカード（か領域）を探す。シークレットより、もとのカード */
+const REFN = { n: -1, m: null };
+function refByName(nm) {
+  const raw = String(nm).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const ids = Object.keys(C);
+  if (REFN.n !== ids.length || !REFN.m) {
+    REFN.n = ids.length; REFN.m = new Map();
+    for (const id of ids) { const c = C[id]; if (!c || !c.name) continue; const was = REFN.m.get(c.name); if (!was || (was.cid && C[was.cid].secretOf && !c.secretOf)) REFN.m.set(c.name, { cid: id }); }
+    for (const [fid, F] of Object.entries(FIELDS)) if (F && F.name && !REFN.m.has(F.name)) REFN.m.set(F.name, { field: fid });
+  }
+  return REFN.m.get(raw) || null;
+}
+/* タップで開く説明欄（閉じるまで残る）。中の青い「名前」を押すと、そのカードの説明へ。← で前に戻る */
+const CINFO = [];
+function cinfoEl() { let el = $('#cinfo'); if (!el) { el = document.createElement('div'); el.id = 'cinfo'; el.className = 'cinfo'; el.hidden = true; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-cix]')) { e.stopPropagation(); closeCardInfo(); } else if (e.target.closest('[data-cback]')) { e.stopPropagation(); CINFO.pop(); drawCardInfo(); } }); } return el; }
+function openCardInfo(t, fresh) { if (!t) return; if (fresh) CINFO.length = 0; CINFO.push(t); drawCardInfo(); }
+function drawCardInfo() {
+  const el = cinfoEl(), t = CINFO[CINFO.length - 1]; if (!t) return closeCardInfo();
+  el.innerHTML = `<div class="holdpeek cinfo-box" role="dialog" aria-label="説明"><div class="cinfo-bar">${CINFO.length > 1 ? '<button type="button" class="btn" data-cback>← 戻る</button>' : '<span></span>'}<button type="button" class="btn" data-cix aria-label="閉じる">閉じる</button></div><div class="detail">${t.field ? fieldInfoHTML(t.field) : detailHTML(t)}</div></div>`;
+  el.hidden = false; const b = el.querySelector('.cinfo-box'); if (b) b.scrollTop = 0;
+}
+function closeCardInfo() { CINFO.length = 0; const el = $('#cinfo'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-cinfo],[data-finfo]'); if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  if (a.dataset.finfo && FIELDS[a.dataset.finfo]) openCardInfo({ field: a.dataset.finfo });
+  else if (C[a.dataset.cinfo]) openCardInfo({ cid: a.dataset.cinfo, owner: -1 });
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && CINFO.length) closeCardInfo(); });
 function detailHTML(inst) {
   const c = C[inst.cid];
   const onB = !!(G && G.players[inst.owner] && G.players[inst.owner].board.includes(inst));
@@ -4627,7 +4664,7 @@ document.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
   const inst = holdTarget(e); if (!inst) return;
   hideHold(); HOLD.id = e.pointerId; HOLD.x = e.clientX; HOLD.y = e.clientY;
-  HOLD.t = setTimeout(() => { if (HOLD.id === e.pointerId) showHold(inst); }, 380);
+  HOLD.inst = inst; HOLD.t = setTimeout(() => { if (HOLD.id === e.pointerId) showHold(inst); }, 380);
 });
 document.addEventListener('pointermove', e => {
   if (HOLD.id !== e.pointerId) return;
@@ -4637,7 +4674,8 @@ document.addEventListener('pointermove', e => {
 });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => {
   if (HOLD.id !== e.pointerId) return;
-  if (hideHold()) holdEatUntil = Date.now() + 700;
+  const t = HOLD.inst;
+  if (hideHold()) { holdEatUntil = Date.now() + 700; if (e.type === 'pointerup' && t) openCardInfo(t, true); }
 }));
 addEventListener('blur', hideHold);
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], [data-holdfield], .mat .card[data-uid], #modal .card')) e.preventDefault(); });
@@ -6525,7 +6563,8 @@ $('#collection').addEventListener('change', e => {
   if (m) { CF[m] = e.target.value; renderCollection(); }
 });
 $('#collection').addEventListener('click', e => {
-  const f = e.target.closest('[data-cfield]'); if (f) { if (!fieldOwned(f.dataset.cfield)) openCraft(f.dataset.cfield, true); return; }
+  const f = e.target.closest('[data-cfield]'); if (f) { if (!fieldOwned(f.dataset.cfield)) openCraft(f.dataset.cfield, true); else if (FIELDS[f.dataset.cfield]) openCardInfo({ field: f.dataset.cfield }, true); return; }
+  const h = e.target.closest('[data-hold]'); if (h && C[h.dataset.hold]) { openCardInfo({ cid: h.dataset.hold, owner: -1 }, true); return; }
   /* カードをかけらで作るのはストアの「かけら交換」だけ。コレクションでは作る画面を出さない */
 });
 $('#collection').addEventListener('input', e => { if (e.target.id === 'cfQ') { CF.q = e.target.value; keepFocus('cfQ', renderCollection); } });
