@@ -438,6 +438,18 @@ body.lock #view-packs .packbox{min-height:0;height:100%;padding:0}
 .gsheet .ghist em{background:rgb(127 127 127 / .14)}
 .gsheet .glh{color:#c8902a}
 .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pzbar{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:min(560px,calc(100% - 16px));box-sizing:border-box;padding:6px 8px 6px 14px;border-radius:14px;background:rgb(14 11 32 / .9);border:1px solid rgb(255 214 130 / .45);box-shadow:0 8px 24px rgb(0 0 0 / .45)}
+.pz-t{display:grid;min-width:0;flex:1 1 220px}.pz-t small{font-family:var(--f-mono);font-size:.58rem;letter-spacing:.14em;color:#d8c38e}.pz-t b{font-size:.74rem;line-height:1.3}
+.pzbar button{all:unset;cursor:pointer;flex:none;font-size:.7rem;padding:5px 9px;border-radius:999px;border:1px solid rgb(255 255 255 / .22);color:#fff;white-space:nowrap}
+.pzbar button:focus-visible{outline:2px solid #ffd27a}
+body.in-game:has(.pzbar) .mat{padding-top:84px}
+@media (min-width:600px){body.in-game:has(.pzbar) .mat{padding-top:56px}}
+.pz-intro{text-align:center}.pz-intro small{font-family:var(--f-mono);letter-spacing:.2em;color:#d8c38e;font-size:.7rem}
+.pz-intro h3{font-family:var(--f-display);font-size:1.6rem;margin:4px 0 8px}.pz-goal{font-weight:700;font-size:.95rem}
+.pz-intro.ok h3{color:#ffd98a;text-shadow:0 0 16px rgb(255 210 122 / .7)}.pz-intro.ng h3{color:#c9c3e0}
+.pz-n{font-family:var(--f-mono);font-size:.8rem;color:#d8c38e;text-align:center}
+.pz-list li{grid-template-columns:22px 1fr auto auto}.pz-list li.on{border-color:rgb(255 214 130 / .3)}
+.pz-list .tt-n small{display:flex;align-items:center;gap:6px}
 .gift-w{display:grid;grid-template-rows:1fr auto;gap:6px;min-width:0}
 .gift-try{width:100%;justify-content:center;font-size:.78rem}
 .tt-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -1869,7 +1881,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
       <div id="btDiff"></div>
     </div>
     <div class="btstart"><button class="sbtn end" type="button" id="btnNew">対戦開始</button></div>
-    <div class="btstart" style="margin-top:10px;gap:8px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button><button class="btn" type="button" id="btnReplays">リプレイ</button><button class="btn" type="button" id="btnTuts">テーマの練習</button></div>
+    <div class="btstart" style="margin-top:10px;gap:8px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button><button class="btn" type="button" id="btnReplays">リプレイ</button><button class="btn" type="button" id="btnTuts">テーマの練習</button><button class="btn" type="button" id="btnPuzzles">詰めスフィア</button></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
   </section>
 
@@ -3455,7 +3467,8 @@ async function aiAttack(g, p) {
   }
 }
 function aiBlock(g, o, att, target, blockers) {
-  if (g.tut) return null;  /* 練習ではCPUはブロックしない */
+  if (g.tut) return null;  
+  if (g.puzzle) return blockers.slice().sort((a, b) => rem(b) - rem(a))[0];  /* 詰めスフィア：必ずブロック */  /* 練習ではCPUはブロックしない */
   if (o.diff === 'hard' && HARD.block) return hardBlock(g, o, att, target, blockers);
   if (o.diff === 'easy' && aiRand(o) < 0.4) return aiRand(o) < 0.5 ? null : blockers[Math.floor(aiRand(o) * blockers.length)];
   const atk = getAtk(g, att);
@@ -5600,6 +5613,7 @@ $('#chkCpuHand').addEventListener('change', () => { if (G) render(); });
 $('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnTuts').addEventListener('click', () => openThemeTuts());
+$('#btnPuzzles').addEventListener('click', () => openPuzzles());
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -7922,6 +7936,103 @@ function tutCoach(g) {
   el.classList.toggle('low', rects[0].y < H * .45);
 }
 { const r0 = render; render = function () { r0.apply(this, arguments); try { tutCoach(G); } catch (e) { } }; }
+
+/* ================= 詰めスフィア（1ターンのパズル） =================
+   決まった盤面から、このターンだけで目標を果たす。運の出ないカードだけ。
+   相手のきまり：ブロックできるユニットがいれば、攻撃されたら必ずブロックする（体力がいちばん多いユニットで） */
+const PZ_POINTS = 50;
+const PUZZLES = [
+  { id: 1, title: 'ふたつの風', goal: 'win', deck: 'hajimari', lv: 1, reserve: 3, myBoard: ['h_squire'], hand: ['x_wanderer', 'h_fox', 'h_mapper', 'h_tortoise'], opLife: 4, opBoard: [],
+    hint: '「クイック」のユニットは、出したターンでも攻撃できる。コスト3で、クイックを2体出せる。' },
+  { id: 2, title: 'ふたりで灯す', goal: 'ascend', deck: 'hajimari', lv: 1, count: 0, reserve: 2, myBoard: [], hand: ['h_campfire', 'h_mapper', 'h_squire', 'h_fox'], opLife: 20, opBoard: [],
+    hint: '条件は「ユニットを2体出す」。コスト2で2体出すには、コスト1のユニットを2体。' },
+  { id: 3, title: '先に盾をはらう', goal: 'win', deck: 'hajimari', lv: 1, reserve: 0, myBoard: ['x_wanderer', 'h_squire'], hand: [], opLife: 2, opBoard: ['h_tortoise'],
+    hint: '相手の大亀は、最初の攻撃を必ずブロックする。ブロックしたユニットはスリープになって、もうブロックできない。弱いほうから攻撃しよう。' },
+  { id: 4, title: '歌は安く', goal: 'ascend', deck: 'noctiluca', lv: 2, count: 1, reserve: 1, myBoard: ['n_garna'], hand: ['n_lesson', 'n_heart', 'n_call', 'n_shout'], opLife: 20, opBoard: ['h_squire'],
+    hint: 'この段階では「歌」のコストが1下がる。コスト1で、歌を2回使う組み合わせは？' },
+  { id: 5, title: '目覚めの一撃', goal: 'win', deck: 'yumemakura', lv: 3, reserve: 1, myBoard: ['y_blanc', 'y_fly'], hand: ['y_wake'], opLife: 4, opBoard: ['h_tortoise'],
+    hint: 'この段階では、味方が倒れるたびに相手に1ダメージ。風船うさぎは倒れた時にも1ダメージ。大亀にブロックさせて倒れるのも、ダメージになる。' },
+  { id: 6, title: '冬を呼べ', goal: 'season', season: 3, deck: 'shiki', lv: 1, reserve: 5, myBoard: ['k_pupil'], hand: ['k_kagero', 'k_sakura', 'k_hyoka', 'k_momiji'], opLife: 20, opBoard: ['h_squire'],
+    hint: '「環流」のカードは、使うと季節を1つ進める。春から冬までは3つ。コスト5で3枚使える組み合わせは？' },
+  { id: 7, title: '貫く騎士', goal: 'win', deck: 'hajimari', lv: 3, reserve: 4, myBoard: ['h_knight', 'h_squire'], hand: ['h_fox', 'h_campfire'], opLife: 6, opBoard: ['x_warden'],
+    hint: '騎士の「貫通」は、ブロックしたユニットの体力をこえたぶんだけ相手に届く。番人の体力は5。番人にブロックさせるのは、騎士じゃないほうがいい。' },
+];
+const PZ_GOAL = pz => pz.goal === 'win' ? `このターンで、相手のライフ（${pz.opLife}）を0にする` : pz.goal === 'season' ? `このターンで、季節を${SEASONS[pz.season]}にする` : 'このターンで、領域の昇華の条件を満たす';
+const pzCleared = id => !!(PLAYER.owned || {})['pz:' + id];
+function openPuzzles() {
+  const rows = PUZZLES.map(pz => { const d = STORE.decks[pz.deck], col = COLORS[fieldColor(STORE.fields[d && d.field])] || '#9aa3b8';
+    return `<li class="${pzCleared(pz.id) ? 'on' : ''}"><span class="pz-n">${pz.id}</span><span class="tt-n"><b>${esc(pz.title)}</b><small><span class="cdot" style="--cc:${col}"></span>${esc(PZ_GOAL(pz))}</small></span>${pzCleared(pz.id) ? '<em class="tt-done">クリア</em>' : `<em class="tt-pt">+${PZ_POINTS}</em>`}<button type="button" class="btn" data-pzgo="${pz.id}">挑戦</button></li>`; }).join('');
+  openSheet(`<div class="tts"><h3>詰めスフィア <small>${PUZZLES.filter(p => pzCleared(p.id)).length} / ${PUZZLES.length}</small></h3><p class="note">決まった盤面から、このターンだけで目標を果たすパズル。運は出ない。相手のユニットは、ブロックできるなら必ずブロックする（体力がいちばん多いユニットで）。</p><ol class="tt-list pz-list">${rows}</ol></div>`, []);
+  document.querySelectorAll('[data-pzgo]').forEach(b => b.onclick = () => { closeSheet(); startPuzzle(+b.dataset.pzgo); });
+}
+function startPuzzle(id) {
+  const pz = PUZZLES.find(p => p.id === id); if (!pz) return;
+  { const r = $('#result'); if (r) r.remove(); }
+  if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
+  closeModal(); closeSheet(); document.querySelectorAll('.pzbar').forEach(x => x.remove());
+  setTab('game');
+  const g = newGame({ decks: [pz.deck, 'hajimari'], ai: [false, true], diffs: [null, 'easy'] });
+  const me = g.players[0], op = g.players[1];
+  g.puzzle = { id, pz, done: false };
+  g.first = 0; g.cur = 0; g.turnNo = 3; me.bonus = false; op.bonus = false; op.name = 'パズル';
+  const place = (p, list) => { p.board = [null, null, null, null, null]; list.forEach((cid, i) => { const u = mk(cid, p.idx); u.sick = false; p.board[i] = u; }); };
+  place(me, pz.myBoard); place(op, pz.opBoard);
+  me.hand = pz.hand.map(cid => mk(cid, 0)); op.hand = [];
+  me.reserve = Array.from({ length: pz.reserve }, () => ({ cid: 'h_squire', tapped: false })); op.reserve = [];
+  me.field.lv = pz.lv; me.field.count = pz.count || 0; me.field.pending = false; me.field.parts = new Set(); me.field.season = 0; me.field.changes = 0;
+  op.life = pz.opLife; me.life = 25; me.lifeDraws = 0; op.lifeDraws = 4;
+  g.log = []; log(g, `詰めスフィア ${id}「${pz.title}」：${PZ_GOAL(pz)}`, 't');
+  G = g; LAST.life = [null, null]; LAST.dmg = {};
+  g.phase = 'main'; me.reserveLeft = 0;
+  render(); pzBar(g);
+  openModal(`<div class="pz-intro"><small>詰めスフィア ${id}</small><h3>${esc(pz.title)}</h3><p class="pz-goal">${esc(PZ_GOAL(pz))}</p><p class="note">相手のユニットは、ブロックできるなら必ずブロックする（体力がいちばん多いユニットで）。カードは長押しで説明が見られる。</p></div><div class="row"><button class="btn primary" type="button" id="pzGo">はじめる</button></div>`);
+  $('#pzGo').onclick = closeModal;
+  puzzleRun(g);
+}
+async function puzzleRun(g) {
+  await new Promise(r => g.turnResolve = r);
+  g.turnResolve = null;
+  if (G !== g || g.abandoned) return;
+  if (g.puzzle.done) return;
+  if (pzReached(g)) { g.puzzle.done = true; setTimeout(() => puzzleEnd(g, true), 900); return; }
+  puzzleEnd(g, false);
+}
+function pzReached(g) {
+  const pz = g.puzzle.pz, me = g.players[0];
+  if (pz.goal === 'win') return g.over && g.winner === 0;
+  if (pz.goal === 'season') return me.field.season === pz.season;
+  return !!me.field.pending;
+}
+function puzzleCheck(g) {
+  if (!g || !g.puzzle || g.puzzle.done || g.abandoned) return;
+  if (!pzReached(g)) return;
+  g.puzzle.done = true;
+  setTimeout(() => puzzleEnd(g, true), 900);
+}
+async function puzzleEnd(g, ok) {
+  if (G !== g) return;
+  const pz = g.puzzle.pz, first = ok && !pzCleared(pz.id), next = PUZZLES.find(p => p.id === pz.id + 1);
+  if (ok) { sfxSafe('lv'); if (first) { PLAYER.owned['pz:' + pz.id] = 1; PLAYER.points += PZ_POINTS; try { await saveProfile(); } catch (e) { } afterPlayerChange(); } }
+  else sfxSafe('hit');
+  openModal(`<div class="pz-intro ${ok ? 'ok' : 'ng'}"><small>詰めスフィア ${pz.id}</small><h3>${ok ? 'クリア！' : 'ざんねん'}</h3><p>${ok ? `「${esc(pz.title)}」を解いた。${first ? `<b>${PZ_POINTS}ポイント</b>もらった。` : ''}` : 'ターンが終わってしまった。もう一度考えてみよう。'}</p>${!ok ? `<p class="note">ヒント：${esc(pz.hint)}</p>` : ''}</div>
+    <div class="row">${ok && next ? `<button class="btn primary" type="button" id="pzNext">次の問題へ</button>` : ''}<button class="btn${ok && next ? '' : ' primary'}" type="button" id="pzAgain">${ok ? 'もう一度' : 'やり直す'}</button><button class="btn" type="button" id="pzList">問題の一覧</button><button class="btn" type="button" id="pzHome">ホームへ</button></div>`);
+  if (ok && next) $('#pzNext').onclick = () => startPuzzle(next.id);
+  $('#pzAgain').onclick = () => startPuzzle(pz.id);
+  $('#pzList').onclick = () => { pzLeave(); setTab('home'); openPuzzles(); };
+  $('#pzHome').onclick = () => { pzLeave(); setTab('home'); };
+}
+function pzLeave() { closeModal(); document.querySelectorAll('.pzbar').forEach(x => x.remove()); if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); } G = null; }
+function pzBar(g) {
+  document.querySelectorAll('.pzbar').forEach(x => x.remove());
+  const pz = g.puzzle.pz, el = document.createElement('div'); el.className = 'pzbar';
+  el.innerHTML = `<span class="pz-t"><small>詰めスフィア ${pz.id}</small><b>${esc(PZ_GOAL(pz))}</b></span><button type="button" data-pzb="hint">ヒント</button><button type="button" data-pzb="retry">やり直す</button><button type="button" data-pzb="quit">やめる</button>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-pzb]'); if (!b) return; const k = b.dataset.pzb;
+    if (k === 'hint') { openModal(`<h3>ヒント</h3><p>${esc(pz.hint)}</p><div class="row"><button class="btn primary" type="button" id="pzHx">わかった</button></div>`); $('#pzHx').onclick = closeModal; }
+    if (k === 'retry') startPuzzle(pz.id);
+    if (k === 'quit') { pzLeave(); setTab('home'); openPuzzles(); } });
+}
+{ const r1 = render; render = function () { r1.apply(this, arguments); try { puzzleCheck(G); } catch (e) { } }; }
 
 /* ================= 20. 設定 ================= */
 function renderSettings() {
