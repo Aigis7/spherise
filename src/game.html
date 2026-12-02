@@ -1018,7 +1018,7 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 .lifebox.ldr.tgt .ldr-face{box-shadow:0 0 0 3px var(--s-red,#ff6b6b),0 0 24px var(--s-red,#ff6b6b)}
 .lifebox.ldr.hit{animation:hit .5s}
 .lifebox.ldr.hit .ldr-face::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgb(255 60 60 / .65),rgb(255 0 0 / .15) 70%);animation:ldrHurt .6s ease-out forwards}
-.ldr-hurt{position:absolute;inset:0;z-index:2;background:center/cover no-repeat;pointer-events:none}
+.ldr-hurtfx{position:fixed;z-index:150;border-radius:50%;background:#05060b center/cover no-repeat;pointer-events:none;border:2px solid rgb(255 120 120 / .85);box-shadow:0 0 18px rgb(255 60 60 / .6);opacity:0}
 .lifebox.ldr.pinch .ldr-face{animation:ldrPinch 1.6s ease-in-out infinite}
 .lifebox.ldr.pinch .ldr-face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 47%,rgb(255 235 235 / .75) 48%,transparent 49.5%),linear-gradient(64deg,transparent 58%,rgb(255 220 220 / .55) 59%,transparent 60.5%),linear-gradient(28deg,transparent 30%,rgb(255 220 220 / .45) 31%,transparent 32%);-webkit-mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%);mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%)}
 @keyframes ldrPinch{0%,100%{box-shadow:0 0 10px rgb(255 60 80 / .45),inset 0 0 12px rgb(0 0 0 / .5);filter:none}45%{box-shadow:0 0 22px rgb(255 60 80 / .85),inset 0 0 18px rgb(120 0 20 / .55);filter:brightness(.82) saturate(.85)}55%{filter:brightness(1.05)}}
@@ -4280,7 +4280,9 @@ function leaderHurt(g, idx, n) {
   const r = face.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, big = n >= 5;
   /* 1. 痛がる顔 */
   const hu = LHURT.hurt[L.image];
-  if (hu) { const h = document.createElement('span'); h.className = 'ldr-hurt'; h.style.backgroundImage = `url(${hu})`; face.appendChild(h); /* 丸が小さいので、顔が見えるように少し大きくする */ face.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: .12 }, { transform: 'scale(1.4)', offset: .78 }, { transform: 'scale(1)' }], { duration: big ? 1400 : 1000, easing: 'ease-out' }); h.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: big ? 1400 : 1000, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
+  /* 画面が描き直されても消えないように、丸の上に重ねる別の層（body直下）に出す */
+  if (hu) { document.querySelectorAll('.ldr-hurtfx[data-i="' + idx + '"]').forEach(e => e.remove()); const h = document.createElement('span'); h.className = 'ldr-hurtfx'; h.dataset.i = idx; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:url(${hu})`; document.body.appendChild(h); const du = big ? 1400 : 1000;
+    h.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.4)', offset: .12 }, { opacity: 1, transform: 'scale(1.4)', offset: .75 }, { opacity: 0, transform: 'scale(1)' }], { duration: du, easing: 'ease-out', fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
   /* 2. 波打つ（絵が読めていれば） */
   const im = LHURT.tex[L.image], gl = fxglOk() && fxglGet();
   if (gl && im && !hu) {
