@@ -8089,6 +8089,10 @@ function tutCoach(g) {
   clearSpots();
   const sr = st.getBoundingClientRect();
   const main = s.spot ? s.spot(g) : null, dst = s.to ? s.to(g) : null, extra = s.also ? s.also(g).filter(Boolean) : [];
+  /* 光らせる手札が端にあったら、手札を横に動かして真ん中に寄せる（手順ごとに1回） */
+  { const hand = $('#hand'), key = g.tut.i + ':' + (main && main.dataset ? main.dataset.uid : '');
+    if (main && hand && hand.contains(main) && g.tut.scrolled !== key) { g.tut.scrolled = key; const hr = hand.getBoundingClientRect(), mr = main.getBoundingClientRect(), d = (mr.left + mr.width / 2) - (hr.left + hr.width / 2);
+      if (Math.abs(d) > 4) { hand.scrollLeft += d; TUTSCROLL.skip = true; requestAnimationFrame(() => { TUTSCROLL.skip = false; tutCoach(g); }); return; } } }
   const els = [main, dst, ...extra].filter(Boolean);
   /* 自分の盤面のカードを光らせる時は、リザーブフェーズの案内をどける（下のカードが見えるように） */
   { const ov = document.querySelector('#meBoard .rsvover'), board = $('#meBoard'); if (ov) ov.classList.toggle('tut-hide', !(s.allow && s.allow.reserve) && els.some(x => x !== board && board && board.contains(x))); }
@@ -8108,6 +8112,10 @@ function tutCoach(g) {
   el.classList.toggle('low', rects[0].y < H * .45);
 }
 { const r0 = render; render = function () { r0.apply(this, arguments); try { tutCoach(G); } catch (e) { } }; }
+/* 手札を横にスライドした時も、光らせる位置をついていかせる */
+const TUTSCROLL = { raf: 0, skip: false };
+document.addEventListener('scroll', e => { if (!G || !G.tut || TUTSCROLL.skip || !(e.target && e.target.id === 'hand')) return; cancelAnimationFrame(TUTSCROLL.raf); TUTSCROLL.raf = requestAnimationFrame(() => { try { tutCoach(G); } catch (err) { } }); }, true);
+addEventListener('resize', () => { if (G && G.tut) requestAnimationFrame(() => { try { tutCoach(G); } catch (err) { } }); });
 
 /* ================= 詰めスフィア（1ターンのパズル） =================
    決まった盤面から、このターンだけで目標を果たす。運の出ないカードだけ。
