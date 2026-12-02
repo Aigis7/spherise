@@ -274,7 +274,6 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 #cpuHandWrap{background:rgb(0 0 0 / .3);border-radius:10px}
 
 /* 演出 */
-.strike-ball{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;z-index:40;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffe08a 35%,rgb(255 120 60 / 0) 70%);box-shadow:0 0 26px 10px rgb(255 170 80 / .75)}
 .strike-num{position:absolute;z-index:42;pointer-events:none;font-family:var(--f-display);font-size:2.2rem;color:#ff7a5c;-webkit-text-stroke:1px #2a0a06;text-shadow:0 0 14px rgb(255 90 60 / .9),0 2px 0 #000;transform:translate(-50%,-50%);animation:stNum 1.05s ease-out forwards;white-space:nowrap}
 .strike-num.big{font-size:3.4rem}
 .strike-flash{position:absolute;z-index:41;pointer-events:none;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;background:radial-gradient(circle,rgb(255 240 200 / .95),rgb(255 120 70 / .45) 40%,transparent 70%);animation:stFlash .55s ease-out forwards}
@@ -2642,8 +2641,7 @@ function dmgPlayer(g, p, n) {
   if (g.over || n <= 0) return;
   p.life -= n;
   /* カードの効果で直接入ったダメージ：演出が当たった時に数字を減らす */
-  /* 大技は専用の演出があるので前のまま（約束の指輪だけは、レティシアの効果に光を出す） */
-  if (!g.sim && g === G && g.playing && !(FINISHER[g.playCid] && g.playCid !== 's_ring')) { g.lifeHold = g.lifeHold || [0, 0]; g.lifeHold[p.idx] += n; gq(g, { kind: 'strike', who: p.idx, n }); }
+  if (!g.sim && g === G && g.playing) { g.lifeHold = g.lifeHold || [0, 0]; g.lifeHold[p.idx] += n; gq(g, { kind: 'strike', who: p.idx, n }); }
   if (!g.sim && p.idx === 0) { const st = gstat(g); st.minLife = Math.min(st.minLife == null ? 99 : st.minLife, p.life); }
   log(g, `${p.name}に${n}ダメージ（ライフ${Math.max(0, p.life)}）`);
   progress(g, other(g, p), { type: 'dealt', n });
@@ -3978,23 +3976,19 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /* 勝負の演出（エンジンは先に結果を決め、画面はあとから順に見せる） */
 async function waitGfx(g) { for (let k = 0; k < 80 && (g.gfxOn || g.busy || (g.fxq && g.fxq.length)); k++) await gsleep(100); }
 function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
-/* 直接ダメージの演出：光がライフの丸に飛んで、当たったら数字が減る */
+/* 直接ダメージの演出：ライフの丸に「-7」が大きく出て、その時に数字が減る（丸がゆれる） */
 async function playStrike(ev) {
   const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.max(0, g.lifeHold[ev.who] - ev.n); if (g) rerender(g); };
   const st = $('#stage'), sel = ev.who === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox', orb = document.querySelector(sel);
-  if (!st || !orb || GFX.fast || reduceMotion.matches || activeTab !== 'game') { done(); return gsleep(GFX.fast ? 60 : 200); }
-  const sr = st.getBoundingClientRect(), r = orb.getBoundingClientRect(), x1 = r.left + r.width / 2 - sr.left, y1 = r.top + r.height / 2 - sr.top;
-  const from = document.querySelector(ev.who === 0 ? '#oppMid' : '#meMid'), fr = from ? from.getBoundingClientRect() : sr, x0 = fr.left + fr.width / 2 - sr.left, y0 = fr.top + fr.height / 2 - sr.top;
-  const ball = document.createElement('div'); ball.className = 'strike-ball'; st.appendChild(ball);
-  const big = ev.n >= 5;
-  await ball.animate([{ transform: `translate(${x0}px,${y0}px) scale(.6)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${x1}px,${y1}px) scale(${big ? 1.6 : 1.1})`, opacity: 1 }], { duration: big ? 520 : 380, easing: 'cubic-bezier(.5,0,.8,.4)' }).finished.catch(() => { });
-  ball.remove(); sfxSafe('hit');
+  if (!st || !orb || GFX.fast || activeTab !== 'game') { done(); return gsleep(GFX.fast ? 60 : 200); }
+  const sr = st.getBoundingClientRect(), r = orb.getBoundingClientRect(), x1 = r.left + r.width / 2 - sr.left, y1 = r.top + r.height / 2 - sr.top, big = ev.n >= 5;
+  sfxSafe('hit');
   const num = document.createElement('div'); num.className = 'strike-num' + (big ? ' big' : ''); num.textContent = '-' + ev.n; Object.assign(num.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(num);
-  const fl = document.createElement('div'); fl.className = 'strike-flash'; Object.assign(fl.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(fl);
+  if (!reduceMotion.matches) { const fl = document.createElement('div'); fl.className = 'strike-flash'; Object.assign(fl.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
   done();
-  const o2 = document.querySelector(sel); if (o2) { o2.classList.remove('struck'); void o2.offsetWidth; o2.classList.add('struck'); }
-  setTimeout(() => { num.remove(); fl.remove(); }, 1100);
-  await gsleep(big ? 750 : 450);
+  const o2 = document.querySelector(sel); if (o2 && !reduceMotion.matches) { o2.classList.remove('struck'); void o2.offsetWidth; o2.classList.add('struck'); }
+  setTimeout(() => num.remove(), 1100);
+  await gsleep(big ? 800 : 500);
 }
 /* 浮く文字：前の演出（ルーレットなど）が待っていれば、その後に出す（結果が先にばれないように） */
 /* 昇華・季節：演出が待っていればその後に。なければ少し待って（ターンの帯とも重ならないように） */
