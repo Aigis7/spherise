@@ -1018,6 +1018,7 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 .lifebox.ldr.tgt .ldr-face{box-shadow:0 0 0 3px var(--s-red,#ff6b6b),0 0 24px var(--s-red,#ff6b6b)}
 .lifebox.ldr.hit{animation:hit .5s}
 .lifebox.ldr.hit .ldr-face::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgb(255 60 60 / .65),rgb(255 0 0 / .15) 70%);animation:ldrHurt .6s ease-out forwards}
+.ldr-hurtnum{position:fixed;z-index:151;pointer-events:none;white-space:nowrap}
 .ldr-hurtfx{position:fixed;z-index:150;border-radius:50%;background:#05060b center/cover no-repeat;pointer-events:none;border:2px solid rgb(255 120 120 / .85);box-shadow:0 0 18px rgb(255 60 60 / .6);opacity:0}
 .lifebox.ldr.pinch .ldr-face{animation:ldrPinch 1.6s ease-in-out infinite}
 .lifebox.ldr.pinch .ldr-face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 47%,rgb(255 235 235 / .75) 48%,transparent 49.5%),linear-gradient(64deg,transparent 58%,rgb(255 220 220 / .55) 59%,transparent 60.5%),linear-gradient(28deg,transparent 30%,rgb(255 220 220 / .45) 31%,transparent 32%);-webkit-mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%);mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%)}
@@ -4272,6 +4273,24 @@ function fxLeaderPrep(L) {
   if (LHURT.tex[u] !== undefined) return;
   LHURT.tex[u] = null; const im = new Image(); im.onload = () => { LHURT.tex[u] = im; }; im.src = u;
 }
+/* ダメージを「ぬるっと」受ける：ライフの数字を少しずつ減らす＋リーダーの丸が押されて、ばねのように戻る */
+const LIFETW = {};
+const pushKF = (k, a) => [{ transform: 'translate(0,0)' }, { transform: `translate(${-3 * k * a}px,${10 * k * a}px) rotate(${-1.2 * k * a}deg)`, offset: .14, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: `translate(${1.5 * k * a}px,${-4 * k * a}px) rotate(${.5 * k * a}deg)`, offset: .38, easing: 'ease-in-out' }, { transform: `translate(0,${1.5 * k * a}px)`, offset: .6, easing: 'ease-in-out' }, { transform: 'translate(0,0)' }];
+function lifeShown(idx, life0) { const t = LIFETW[idx]; if (!t) return life0; const k = Math.min(1, Math.max(0, (performance.now() - t.t0) / t.du)); if (k >= 1) { delete LIFETW[idx]; return life0; } const e = 1 - Math.pow(1 - k, 3); return Math.round(t.from + (t.to - t.from) * e); }
+function lifeTweenStart(g, idx, from, to) {
+  if (!g || g.sim || g !== G || reduceMotion.matches || GFX.fast) { delete LIFETW[idx]; return; }
+  const cur = LIFETW[idx] ? lifeShown(idx, from) : from; /* 減っている途中で、さらにダメージ → 今の表示から続ける */
+  LIFETW[idx] = { from: cur, to, t0: performance.now() + 140, du: Math.min(950, 420 + Math.abs(cur - to) * 60) };
+  const step = () => { const t = LIFETW[idx], el = document.querySelector(`.lifebox .num[data-n="${idx}"]`); const v = t ? lifeShown(idx, to) : to; if (el) el.textContent = Math.max(0, v); document.querySelectorAll(`.ldr-hurtnum[data-i="${idx}"]`).forEach(c => c.textContent = Math.max(0, v)); if (LIFETW[idx]) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function leaderHit(g, idx, n) {
+  if (!g || g.sim || g !== G || activeTab !== 'game' || reduceMotion.matches || GFX.fast) return;
+  /* 相手は上へ、自分は下へ押される。#oppInfo / #meInfo は描き直されても残るので、ここを動かす */
+  const row = document.querySelector(idx === 0 ? '#meInfo' : '#oppInfo'), k = idx === 0 ? 1 : -1, a = Math.min(1.6, .8 + n * .1);
+  if (row) row.animate(pushKF(k, a), { duration: 720 });
+  leaderHurt(g, idx, n);
+}
 const LEADER_HURT = { ld_riora: 'water', ld_letizia: 'cards' };
 function leaderHurt(g, idx, n) {
   if (!g || g.sim || g !== G || activeTab !== 'game' || reduceMotion.matches || GFX.fast) return;
@@ -4281,8 +4300,16 @@ function leaderHurt(g, idx, n) {
   /* 1. 痛がる顔 */
   const hu = LHURT.hurt[L.image];
   /* 画面が描き直されても消えないように、丸の上に重ねる別の層（body直下）に出す */
-  if (hu) { document.querySelectorAll('.ldr-hurtfx[data-i="' + idx + '"]').forEach(e => e.remove()); const h = document.createElement('span'); h.className = 'ldr-hurtfx'; h.dataset.i = idx; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:url(${hu})`; document.body.appendChild(h); const du = big ? 1400 : 1000;
-    h.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.4)', offset: .12 }, { opacity: 1, transform: 'scale(1.4)', offset: .75 }, { opacity: 0, transform: 'scale(1)' }], { duration: du, easing: 'ease-out', fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
+  if (hu) { document.querySelectorAll('.ldr-hurtfx[data-i="' + idx + '"]').forEach(e => e.remove()); const h = document.createElement('span'); h.className = 'ldr-hurtfx'; h.dataset.i = idx; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:url(${hu})`; document.body.appendChild(h); const du = big ? 1500 : 1200;
+    const k = idx === 0 ? 1 : -1, a = Math.min(1.6, .8 + n * .1), f = 720 / du; /* 丸の押され方（leaderHit）に合わせて動かす */
+    h.animate([{ opacity: 0, transform: 'translate(0,0) scale(1)' }, { opacity: 1, transform: `translate(${-3 * k * a}px,${10 * k * a}px) rotate(${-4 * k}deg) scale(1.46)`, offset: .14 * f, easing: 'cubic-bezier(.3,0,.3,1)' }, { opacity: 1, transform: `translate(${1.5 * k * a}px,${-4 * k * a}px) rotate(${1.5 * k}deg) scale(1.36)`, offset: .38 * f, easing: 'ease-in-out' }, { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1.4)', offset: .6 * f, easing: 'ease-in-out' }, { opacity: 1, transform: 'scale(1.4)', offset: .78, easing: 'ease-in' }, { opacity: 0, transform: 'scale(1)' }], { duration: du, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove());
+    /* 大きくした顔でライフの数字が隠れないように、数字だけ上に出し直す（減っていくのが見える） */
+    document.querySelectorAll('.ldr-hurtnum[data-i="' + idx + '"]').forEach(e => e.remove());
+    const nm = box.querySelector('.num');
+    if (nm) { const cs = getComputedStyle(nm), nr = nm.getBoundingClientRect(), c = document.createElement('span'); c.className = 'ldr-hurtnum'; c.dataset.i = idx; c.textContent = nm.textContent;
+      ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'background', 'border', 'borderRadius', 'padding', 'textShadow', 'boxShadow', 'textAlign', 'boxSizing'].forEach(q => c.style[q] = cs[q]);
+      Object.assign(c.style, { left: nr.left + 'px', top: nr.top + 'px', width: nr.width + 'px', height: nr.height + 'px' }); document.body.appendChild(c);
+      c.animate(pushKF(k, a), { duration: 720 }); c.animate([{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: du, fill: 'forwards' }).finished.then(() => c.remove()).catch(() => c.remove()); } }
   /* 2. 波打つ（絵が読めていれば） */
   const im = LHURT.tex[L.image], gl = fxglOk() && fxglGet();
   if (gl && im && !hu) {
@@ -5204,14 +5231,14 @@ function infoHTML(g, p, isOpp) {
   if (prev != null && life0 !== prev) {
     const d = life0 - prev;
     float = `<span class="float${d > 0 ? ' heal' : ''}">${d > 0 ? '+' + d : d}</span>`;
-    if (d < 0) { hit = ' hit'; LAST.hurt = true; const gg = g, ii = p.idx; setTimeout(() => leaderHurt(gg, ii, -d), 0); }
+    if (d < 0) { hit = ' hit'; LAST.hurt = true; lifeTweenStart(g, p.idx, prev, life0); const gg = g, ii = p.idx; setTimeout(() => leaderHit(gg, ii, -d), 0); } else delete LIFETW[p.idx];
   }
   LAST.life[p.idx] = life0;
   const LD = LEADERS[p.leader]; fxLeaderPrep(LD);
   /* シークレットのリーダー：ライフが5以下でピンチの見た目（ひびと、弱く点滅する光） */
   const pinch = LD && LD.special && life0 <= 5 && life0 > 0 && !g.over ? ' pinch' : '';
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, life0)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${backs}</div>`;
   const bonus = '<span>リザーブ</span>';
