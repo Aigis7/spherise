@@ -3558,6 +3558,175 @@ function sfx(kind) {
   if (kind === 'swing') { tone(300, .12, 'sawtooth', .03, 0, 400); }
 }
 document.addEventListener('pointerdown', () => audio(), { once: true });
+/* ================= BGM（プログラムで作る曲）=================
+   領域の色ごとに曲がちがう。昇華するたびに楽器が重なる（1：和音とベース　2：分散和音と軽い打楽器　3：メロディとスネア、少し速く・少し高く）。
+   ホームなどは静かな曲。音のファイルは使わない */
+const BGM = { on: true, vol: 0.5, ctx: null, master: null, bus: {}, song: null, key: '', inten: 0, step: 0, next: 0, timer: null, mel: null, tr: 0 };
+try { BGM.on = localStorage.getItem('sphere-bgm') !== 'off'; const v = parseFloat(localStorage.getItem('sphere-bgmvol')); if (v >= 0 && v <= 1) BGM.vol = v; } catch (e) { }
+const CHORD = { maj: [0, 4, 7], min: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], d7: [0, 4, 7, 10], sus2: [0, 2, 7], sus4: [0, 5, 7], add9: [0, 4, 7, 14] };
+const SCALE = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11], yo: [0, 2, 5, 7, 9] };
+const SONGS = {
+  home: { bpm: 70, key: 50, scale: 'major', prog: [[0, 'maj7'], [9, 'm7'], [5, 'maj7'], [7, 'sus2']], seed: 11, pad: 'triangle', lead: 'sine', arp: 'sine', drums: false, fixed: 2 },
+  '無': { bpm: 94, key: 45, scale: 'dorian', prog: [[0, 'm7'], [5, 'maj'], [10, 'maj'], [0, 'sus2']], seed: 23, pad: 'triangle', lead: 'triangle', arp: 'triangle' },
+  '黄': { bpm: 108, key: 41, scale: 'major', prog: [[0, 'maj7'], [9, 'm7'], [2, 'm7'], [7, 'd7']], seed: 37, pad: 'sine', lead: 'triangle', arp: 'square', swing: true },
+  '青': { bpm: 126, key: 40, scale: 'minor', prog: [[0, 'min'], [8, 'maj'], [3, 'maj'], [10, 'maj']], seed: 41, pad: 'sawtooth', lead: 'square', arp: 'sawtooth', drive: true },
+  '紫': { bpm: 80, key: 44, scale: 'lydian', prog: [[0, 'maj7'], [2, 'maj'], [9, 'm7'], [5, 'maj7']], seed: 53, pad: 'sine', lead: 'sine', arp: 'sine', box: true },
+  '緑': { bpm: 90, key: 50, scale: 'yo', prog: [[0, 'sus2'], [10, 'sus2'], [7, 'sus4'], [5, 'sus2']], seed: 67, pad: 'triangle', lead: 'triangle', arp: 'triangle', pluck: true },
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function bgmCtx() {
+  try { if (!SFX.ctx) SFX.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (SFX.ctx.state === 'suspended' && !document.hidden) SFX.ctx.resume(); return SFX.ctx; } catch (e) { return null; }
+}
+function bgmBus() {
+  const a = bgmCtx(); if (!a) return null;
+  if (BGM.master && BGM.ctx === a) return a;
+  BGM.ctx = a; BGM.master = a.createGain(); BGM.master.gain.value = 0;
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+  BGM.master.connect(comp).connect(a.destination);
+  for (const k of ['pad', 'bass', 'arp', 'drum', 'lead']) { const gn = a.createGain(); gn.gain.value = 0; gn.connect(BGM.master); BGM.bus[k] = gn; }
+  /* 少し響かせる（短いディレイ） */
+  const dl = a.createDelay(1), fb = a.createGain(), wet = a.createGain(); dl.delayTime.value = .27; fb.gain.value = .28; wet.gain.value = .22;
+  dl.connect(fb).connect(dl); dl.connect(wet).connect(BGM.master); BGM.echo = dl;
+  ['lead', 'arp'].forEach(k => BGM.bus[k].connect(dl));
+  return a;
+}
+/* メロディ：曲ごとに決まった形（種から作る）。8小節・8分音符 */
+function makeMelody(sg) {
+  let st = sg.seed * 9973;
+  const r = () => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; };
+  const sc = SCALE[sg.scale], out = [];
+  const RH = [[1, 0, 1, 0, 1, 1, 1, 0], [1, 0, 0, 1, 1, 0, 1, 0], [1, 1, 1, 0, 1, 0, 0, 0], [1, 0, 1, 1, 0, 1, 1, 0], [1, 0, 0, 0, 1, 0, 1, 1]];
+  let deg = 7, motif = null;
+  for (let bar = 0; bar < 8; bar++) {
+    const ch = sg.prog[Math.floor(bar / 2) % sg.prog.length];
+    /* 1・2小節目の形を5・6小節目でくり返す（覚えやすく） */
+    if (bar === 4 || bar === 5) { out.push(...motif[bar - 4].map(n => n == null ? null : n + (bar === 4 ? 0 : 0))); continue; }
+    const rh = RH[Math.floor(r() * RH.length)], barN = [];
+    for (let i = 0; i < 8; i++) {
+      if (!rh[i]) { barN.push(null); continue; }
+      if (i === 0 || i === 4) {
+        /* 強い拍：和音の音にいちばん近い音 */
+        const tones = CHORD[ch[1]].map(x => (ch[0] + x) % 12);
+        let best = deg, bd = 99;
+        for (let d = deg - 4; d <= deg + 4; d++) { const pc = ((sc[((d % sc.length) + sc.length) % sc.length] + 12 * Math.floor(d / sc.length)) % 12 + 12) % 12; if (tones.includes(pc) && Math.abs(d - deg) < bd) { bd = Math.abs(d - deg); best = d; } }
+        deg = best;
+      } else deg += [-1, 1, 1, -1, 2, -2][Math.floor(r() * 6)];
+      deg = Math.max(3, Math.min(12, deg));
+      barN.push(sc[((deg % sc.length) + sc.length) % sc.length] + 12 * Math.floor(deg / sc.length));
+    }
+    if (bar === 7) { barN.fill(null, 3); barN[0] = 0 + 12 * Math.floor(deg / sc.length); }
+    if (bar < 2) { motif = motif || []; motif[bar] = barN.slice(); }
+    out.push(...barN);
+  }
+  return out;
+}
+function note(bus, type, f, t, dur, vol, o = {}) {
+  const a = BGM.ctx, os = a.createOscillator(), gn = a.createGain();
+  os.type = type; os.frequency.setValueAtTime(f, t); if (o.det) os.detune.value = o.det;
+  if (o.slide) os.frequency.exponentialRampToValueAtTime(Math.max(30, f * o.slide), t + dur);
+  let node = os;
+  if (o.lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; os.connect(fl); node = fl; }
+  const at = o.at || .01, rel = o.rel || .08;
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + at);
+  if (o.pluck) gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  else { gn.gain.setValueAtTime(vol, t + Math.max(at, dur - rel)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  node.connect(gn).connect(BGM.bus[bus]); os.start(t); os.stop(t + dur + .05);
+}
+let NOISE = null;
+function noise(t, dur, vol, hp) {
+  const a = BGM.ctx;
+  if (!NOISE) { NOISE = a.createBuffer(1, a.sampleRate * .5, a.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), gn = a.createGain();
+  src.buffer = NOISE; fl.type = 'highpass'; fl.frequency.value = hp;
+  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(fl).connect(gn).connect(BGM.bus.drum); src.start(t); src.stop(t + dur + .02);
+}
+/* 16分音符ひとつぶん */
+function bgmStep(t, step) {
+  const sg = BGM.song; if (!sg) return;
+  const inten = sg.fixed || BGM.inten, bar = Math.floor(step / 16) % 8, s16 = step % 16, tr = BGM.tr;
+  const ch = sg.prog[Math.floor(bar / 2) % sg.prog.length], root = sg.key + ch[0] + tr, tones = CHORD[ch[1]];
+  const spb = 60 / (sg.bpm * (inten >= 3 && !sg.fixed ? 1.06 : 1)), s = spb / 4;
+  /* 和音：2小節ごと */
+  if (s16 === 0 && bar % 2 === 0) tones.forEach((x, i) => { const f = mtof(root + 12 + x); note('pad', sg.pad, f, t, s * 32, sg.pad === 'sawtooth' ? .022 : .04, { at: .6, rel: .9, lp: 1400, det: i % 2 ? 6 : -6 }); });
+  /* ベース */
+  if (sg.drive && inten >= 2) { if (s16 % 2 === 0) note('bass', 'triangle', mtof(root - 12), t, s * 1.8, .11, { rel: .04 }); }
+  else if (s16 === 0 || (s16 === 8 && inten >= 2) || (sg.swing && (s16 === 6 || s16 === 14) && inten >= 2)) note('bass', 'triangle', mtof(root - 12 + (s16 === 8 && sg.swing ? 7 : 0)), t, s * (inten >= 2 ? 6 : 14), .12, { rel: .1 });
+  /* 分散和音 */
+  if (inten >= 2 || sg.fixed) {
+    const every = sg.box ? 2 : sg.fixed ? 4 : 2;
+    if (s16 % every === 0) { const seq = [0, 1, 2, 1, 2, 3, 2, 1], x = tones[seq[(s16 / every) % seq.length] % tones.length], sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0;
+      note('arp', sg.arp, mtof(root + 24 + x + (sg.box ? 12 : 0)), t + sw, s * (sg.box ? 3 : 1.6), sg.arp === 'sine' ? .05 : sg.arp === 'square' ? .018 : .025, { pluck: true, lp: sg.arp === 'sawtooth' ? 2200 : 0 }); }
+  }
+  /* 打楽器 */
+  if (!sg.fixed && sg.drums !== false && inten >= 2) {
+    const sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0;
+    if (s16 === 0 || s16 === 8 || (sg.drive && s16 === 10)) note('drum', 'sine', 110, t, .22, .35, { slide: .35, pluck: true });
+    if (s16 % 2 === 0 && !(sg.box && s16 % 4)) noise(t + sw, .04, s16 % 4 ? .035 : .05, 7000);
+    if (inten >= 3 && (s16 === 4 || s16 === 12)) { noise(t, .14, .12, 1800); note('drum', 'triangle', 190, t, .1, .08, { slide: .6, pluck: true }); }
+  }
+  /* メロディ（第三昇華・ホーム） */
+  if (inten >= 3 || sg.fixed) {
+    if (s16 % 2 === 0) {
+      const m = BGM.mel[bar * 8 + s16 / 2];
+      if (m != null) { const sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0, oct = sg.fixed ? 12 : 24;
+        note('lead', sg.lead, mtof(sg.key + tr + oct + m), t + sw, s * (sg.pluck || sg.box ? 2.5 : 1.9), sg.lead === 'square' ? .03 : .07, { pluck: !!(sg.pluck || sg.box), lp: sg.lead === 'square' ? 2600 : 0, at: .015 }); }
+    }
+  }
+}
+function bgmTick() {
+  const a = BGM.ctx; if (!a || !BGM.song) return;
+  if (BGM.next < a.currentTime) BGM.next = a.currentTime + .05;
+  while (BGM.next < a.currentTime + .25) {
+    const sg = BGM.song, inten = sg.fixed || BGM.inten;
+    bgmStep(BGM.next, BGM.step);
+    BGM.step = (BGM.step + 1) % 128;
+    BGM.next += 60 / (sg.bpm * (inten >= 3 && !sg.fixed ? 1.06 : 1)) / 4;
+  }
+}
+const LAYER = { 1: { pad: 1, bass: .8, arp: 0, drum: 0, lead: 0 }, 2: { pad: .85, bass: 1, arp: .9, drum: .8, lead: 0 }, 3: { pad: .8, bass: 1, arp: .8, drum: 1, lead: 1 } };
+function bgmLayers(fast) {
+  const a = BGM.ctx, sg = BGM.song; if (!a || !sg) return;
+  const L = sg.fixed ? { pad: .9, bass: .7, arp: .7, drum: 0, lead: .55 } : LAYER[BGM.inten] || LAYER[1];
+  for (const k in BGM.bus) { const p = BGM.bus[k].gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(L[k] || 0, a.currentTime + (fast ? .05 : 2.2)); }
+}
+function bgmMasterTo(v, sec) { const a = BGM.ctx; if (!a || !BGM.master) return; const p = BGM.master.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(v, a.currentTime + sec); }
+/* いま流すべき曲と、重ねる段階 */
+function bgmWant() {
+  if (activeTab === 'game' && G && G.players && G.players[0] && !G.sim) {
+    const p = G.players[0], F = FIELDS[p.field.id] || {}, col = fieldColor(STORE.fields[p.field.id]);
+    const inten = F.cycle ? 1 + Math.min(2, Math.floor((p.field.changes || 0) / 2)) : Math.max(1, Math.min(3, p.field.lv || 1));
+    return { key: SONGS[col] ? col : '無', inten, up: !F.cycle && inten >= 3 ? 2 : 0 };
+  }
+  if (activeTab === 'title') return null;
+  return { key: 'home', inten: 2, up: 0 };
+}
+function bgmUpdate() {
+  if (!BGM.on || !SFX.ctx || document.hidden) { if (BGM.song && BGM.ctx) bgmMasterTo(0, .4); return; }
+  const w = bgmWant();
+  if (!w) { if (BGM.song) bgmMasterTo(0, .8); return; }
+  if (!bgmBus()) return;
+  const vol = BGM.vol * .3;
+  if (w.key !== BGM.key) {
+    const first = !BGM.song;
+    bgmMasterTo(0, first ? .01 : .6);
+    clearTimeout(BGM.swap);
+    BGM.swap = setTimeout(() => {
+      BGM.key = w.key; BGM.song = SONGS[w.key]; BGM.mel = makeMelody(BGM.song); BGM.step = 0; BGM.next = 0; BGM.inten = w.inten; BGM.tr = w.up;
+      bgmLayers(true); bgmMasterTo(vol, 1.5);
+      if (!BGM.timer) BGM.timer = setInterval(bgmTick, 60);
+    }, first ? 0 : 650);
+    BGM.key = w.key;
+    return;
+  }
+  if (w.inten !== BGM.inten) { BGM.inten = w.inten; bgmLayers(false); }
+  /* 第三昇華：次の小節から少し高く */
+  if (w.up !== BGM.tr && BGM.step % 16 === 0) BGM.tr = w.up; else if (w.up !== BGM.tr) setTimeout(() => { if (BGM.song) BGM.tr = w.up; }, 400);
+  bgmMasterTo(vol, .3);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (BGM.master) bgmMasterTo(0, .2); } else { if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); bgmUpdate(); } });
+document.addEventListener('pointerdown', () => { bgmCtx(); setTimeout(bgmUpdate, 30); }, { once: true });
+
 
 /* 文字の演出 */
 function fxText(text, color, small) {
@@ -4178,6 +4347,7 @@ function phaseHTML(g) {
     <button class="sbtn end" type="button" data-act="endTurn">ターン終了</button>`;
 }
 function render() {
+  if (G && !G.sim && G.players && G.players[0]) { const f = G.players[0].field, k = f.id + ':' + f.lv + ':' + (f.changes || 0); if (k !== BGM.lastK || G !== BGM.lastG) { BGM.lastK = k; BGM.lastG = G; setTimeout(bgmUpdate, 0); } }
   const g = G; if (!g) return;
   const me = g.players[0], op = g.players[1];
   paintSky($('#skyOpp'), op); paintSky($('#skyMe'), me);
@@ -5268,7 +5438,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => {
 addEventListener('orientationchange', () => setTimeout(fitStage, 300));
 function setTab(t) {
   if (!VIEWS.includes(t)) t = 'home';
-  activeTab = t;
+  activeTab = t; setTimeout(bgmUpdate, 0);
   document.body.classList.toggle('in-game', t === 'game');
   lockZoom(t === 'game');
   document.body.classList.toggle('in-scene', !TOOLS.includes(t));
@@ -7363,6 +7533,8 @@ function renderSettings() {
       <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
       ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
+      <label class="setrow"><span>音楽<small>テーマごとの曲。昇華するたびに楽器が重なって盛り上がる</small></span><input type="checkbox" id="setBgm" ${BGM.on ? 'checked' : ''}></label>
+      <label class="setrow"><span>音楽の大きさ</span><input type="range" id="setBgmVol" min="0" max="100" step="5" value="${Math.round(BGM.vol * 100)}" aria-label="音楽の大きさ" style="width:140px"></label>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
       <label class="setrow"><span>お試し<small>シークレット以外のすべてのカードと領域を、持っている扱いでデッキに入れられる。持っていないカードを使った対戦では、ポイントとミッションは進まない</small></span><input type="checkbox" id="setTrial" ${PLAYER.trial ? 'checked' : ''}></label>
       ${ADM.ok || PLAYER.testAll ? `<label class="setrow"><span>テストモード（管理者）<small>すべてのカードを3枚ずつ持っている扱い。ガチャは無料で演出も選べる。シークレットも使える</small></span><input type="checkbox" id="setTest" ${PLAYER.testAll ? 'checked' : ''}></label>` : ''}
@@ -7377,6 +7549,8 @@ function renderSettings() {
 }
 let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
 $('#settings').addEventListener('change', e => {
+  if (e.target.id === 'setBgm') { BGM.on = e.target.checked; try { localStorage.setItem('sphere-bgm', BGM.on ? 'on' : 'off'); } catch (err) { } bgmCtx(); bgmUpdate(); }
+  if (e.target.id === 'setBgmVol') { BGM.vol = (+e.target.value) / 100; try { localStorage.setItem('sphere-bgmvol', String(BGM.vol)); } catch (err) { } bgmUpdate(); }
   if (e.target.id === 'setSfx') { $('#chkSfx').checked = e.target.checked; $('#chkSfx').dispatchEvent(new Event('change')); }
   if (e.target.id === 'setCpu') { $('#chkCpuHand').checked = e.target.checked; }
   if (e.target.id === 'setTrial') { PLAYER.trial = e.target.checked; try { localStorage.setItem('sphere-trial', PLAYER.trial ? '1' : '0'); } catch (err) { } afterPlayerChange(); }
