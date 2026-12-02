@@ -1347,6 +1347,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .curve span{font-family:var(--f-mono);font-size:.6rem;color:#b9b3da}
 .curve em{font-style:normal;font-family:var(--f-mono);font-size:.6rem;color:#fff}
 .drows{display:grid;gap:3px;max-height:52vh;overflow-y:auto}
+.bsaved{margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:rgb(79 227 208 / .12);border:1px solid rgb(79 227 208 / .45);color:#bff5ec;font-weight:700}
 .drow{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;background:rgb(255 255 255 / .05);font-size:.86rem;min-height:48px}
 .drow .mini{height:32px;border-radius:5px;background-size:cover;background-position:center top}
 .drow .dc{font-family:var(--f-mono);font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;background:radial-gradient(circle at 35% 30%,#9fdcff,#1d5ba8 70%)}
@@ -2722,7 +2723,7 @@ function search(g, p, f) {
 }
 /* 対戦の記録（ミッションと流れ星用）。sim では数えない */
 function gstat(g) { return g.stat = g.stat || { arts: 0, units: 0 }; }
-function noteDeath(g, u) { if (g.sim || !u || C[u.cid].type !== 'unit') return; if (g === G && activeTab === 'game') fxUnitDeath(u); const st = gstat(g); if (u.owner === 0) st.lost = (st.lost || 0) + 1; else st.kills = (st.kills || 0) + 1; }
+function noteDeath(g, u) { if (g.sim || !u || C[u.cid].type !== 'unit') return; if (g === G && activeTab === 'game') fxUnitDeath(u, g); const st = gstat(g); if (u.owner === 0) st.lost = (st.lost || 0) + 1; else st.kills = (st.kills || 0) + 1; }
 function dmgPlayer(g, p, n) {
   if (g.over || n <= 0) return;
   p.life -= n;
@@ -3966,7 +3967,7 @@ function fxBurst(x, y, col, power = 1, o = {}) {
 function fxChroma(el, ms = 260) { if (!el || reduceMotion.matches || GFX.fast) return; el.classList.remove('fx-chroma'); void el.offsetWidth; el.classList.add('fx-chroma'); setTimeout(() => el.classList.remove('fx-chroma'), ms); }
 /* 絵を割る。el の背景の絵（url）を三角のかけらにして、brk 秒後に (bx,by) からはじけ飛ばす */
 function fxShatter(el, url, bx, by, brk = 0, o = {}) {
-  if (!fxglOk() || !el || !url) return Promise.resolve(false);
+  if (!fxglOk() || (!el && !o.rect) || !url) return Promise.resolve(false);
   const gl = fxglGet(); if (!gl) return Promise.resolve(false);
   return new Promise(res => {
     const img = new Image(); let doneF = false;
@@ -3978,7 +3979,7 @@ function fxShatter(el, url, bx, by, brk = 0, o = {}) {
       const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { gl.deleteTexture(tex); return res(false); }
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      const r = el.getBoundingClientRect(), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+      const r = o.rect || el.getBoundingClientRect(), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
       /* background-size:cover; background-position:center と同じ切り取り */
       const k = Math.max(r.width / iw, r.height / ih), dw = iw * k, dh = ih * k, ox = (dw - r.width) / 2, oy = o.top ? 0 : (dh - r.height) / 2;
       const UV = (x, y) => [(x - r.left + ox) / dw, (y - r.top + oy) / dh];
@@ -4029,7 +4030,8 @@ document.addEventListener('pointermove', e => {
    1枚ずつに表と裏があって、斜めの軸で回る。遠近と光の当たり方（明るさ・照り返し）もつける。
    絵は画像ファイルを使わず、ここで描いた1枚の絵（4×4のます）を GPU に渡す。
    ます（4×6）：0 トランプの裏 / 1〜4 A♠ A♥ A♦ A♣ / 5 チップ / 6 桜の花びら / 7 青葉 / 8 紅葉 / 9 雪の結晶 / 10 ♪ / 11 ♫ / 12 ジョーカー（★）
-   竜：13 水のしずく / 14 星 / 15 金の輪 / 16 鏡のかけら / 17 花 / 18 灯の炎 / 19 うろこ（見る角度で色が変わる） */
+   竜：13 水のしずく / 14 星 / 15 金の輪 / 16 鏡のかけら / 17 花 / 18 灯の炎 / 19 うろこ（見る角度で色が変わる）
+   大技：20 約束の指輪 / 21 紫の光のかけら / 22 夢の泡 */
 const FX3_VS = `attribute vec2 crn;attribute vec4 b0;attribute vec4 b1;attribute vec4 b2;attribute vec4 b3;attribute vec4 b4;
 uniform float t;uniform vec2 res;uniform float sc;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;varying float vIr;varying float vIf;
 vec3 rot(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
@@ -4122,6 +4124,14 @@ function fx3Atlas(gl) {
   /* 19 うろこ（白くてすける。色は見る角度でシェーダーがつける） */
   cell(19, () => { x.beginPath(); x.moveTo(0, -100); x.bezierCurveTo(85, -90, 95, 10, 0, 105); x.bezierCurveTo(-95, 10, -85, -90, 0, -100); const g = x.createRadialGradient(0, -20, 10, 0, 0, 110); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(220,228,255,.7)'); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 4; x.stroke();
     x.strokeStyle = 'rgba(180,190,230,.6)'; x.lineWidth = 2; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(-60 + k * 10, -60 + k * 30); x.quadraticCurveTo(0, -40 + k * 40, 60 - k * 10, -60 + k * 30); x.stroke(); } });
+  /* 20 約束の指輪（金の輪に宝石） */
+  cell(20, () => { x.lineWidth = 20; const g = x.createLinearGradient(0, -100, 0, 100); g.addColorStop(0, '#fff6d0'); g.addColorStop(.35, '#e8b84a'); g.addColorStop(.7, '#a8731e'); g.addColorStop(1, '#f3d995'); x.strokeStyle = g; x.beginPath(); x.arc(0, 8, 82, 0, 7); x.stroke();
+    x.lineWidth = 3; x.strokeStyle = 'rgba(255,250,220,.8)'; x.beginPath(); x.arc(0, 8, 92, Math.PI * 1.1, Math.PI * 1.6); x.stroke();
+    x.shadowColor = '#cfe8ff'; x.shadowBlur = 18; x.beginPath(); x.moveTo(0, -122); x.lineTo(26, -98); x.lineTo(0, -70); x.lineTo(-26, -98); x.closePath(); const gg = x.createLinearGradient(-26, -122, 26, -70); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.5, '#bfe4ff'); gg.addColorStop(1, '#6fa8ff'); x.fillStyle = gg; x.fill(); x.shadowBlur = 0; x.fillStyle = '#e8b84a'; x.fillRect(-14, -76, 28, 8); });
+  /* 21 紫の光のかけら（細長い結晶） */
+  cell(21, () => { x.shadowColor = '#c79bff'; x.shadowBlur = 20; x.beginPath(); x.moveTo(0, -115); x.lineTo(34, -60); x.lineTo(26, 80); x.lineTo(0, 115); x.lineTo(-26, 80); x.lineTo(-34, -60); x.closePath(); const g = x.createLinearGradient(-34, 0, 34, 0); g.addColorStop(0, '#5b2aa8'); g.addColorStop(.45, '#e6d4ff'); g.addColorStop(.55, '#b07cff'); g.addColorStop(1, '#3d1a7a'); x.fillStyle = g; x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2; x.stroke(); });
+  /* 22 夢の泡 */
+  cell(22, () => { const g = x.createRadialGradient(0, 0, 40, 0, 0, 100); g.addColorStop(0, 'rgba(230,210,255,.08)'); g.addColorStop(.8, 'rgba(210,180,255,.35)'); g.addColorStop(1, 'rgba(240,225,255,.9)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(-38, -42, 18, 10, -.7, 0, 7); x.fill(); });
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -4205,14 +4215,24 @@ const DRAGON3 = {
     out: (x, y, R) => { const L = fx3Pop(fx3(), x, y, 34, (i, a) => ({ p1: [Math.cos(a) * RND(100, 300), Math.sin(a) * RND(80, 240) - 140], grav: 260, sway: RND(10, 30), life: RND(1.3, 1.9), size: RND(20, 30), front: 19, spin: RND(-8, 8), tilt: RND(.6, 1.3) })); return fx3Pop(L, x, y, 16, (i, a) => ({ p1: [Math.cos(a) * RND(20, 90), -RND(140, 280)], grav: -30, sway: RND(8, 20), life: RND(1.2, 1.7), size: RND(22, 34), front: 18, spin: RND(-1, 1), tilt: .15 })); } },
 };
 /* ユニットが倒れた：カードの絵が小さく割れて落ちる。絵がないカードは粒だけ */
-function fxUnitDeath(u) {
+/* 倒れた時の場所と絵を、その時に覚えておく（演出が待っている時は、終わってから割る） */
+function deathInfo(u) {
+  const el = document.querySelector(`.mat .card[data-uid="${u.uid}"]`); if (!el) return null;
+  const art = el.querySelector('.art'), r = el.getBoundingClientRect(); if (!r.width) return null;
+  return { uid: u.uid, r, ar: art ? art.getBoundingClientRect() : null, url: imageUrl(C[u.cid]), col: COLORS[cardColor(C[u.cid])] || '#c8d6ff' };
+}
+function fxDeathPlay(d) {
+  if (!d || !fxglOk()) return;
+  const r = d.r, x = r.left + r.width / 2, y = r.top + r.height / 2;
+  fxBurst(x, y, d.col, 1, { mul: .7, grav: 140 });
+  if (!d.ar || !d.url) return;
+  fxShatter(null, d.url, x, y + r.height * .2, 0, { rect: d.ar, cols: 4, rows: 3, speed: .45, dim: 1, top: true }).then(ok => { const el = ok && document.querySelector(`.mat .card[data-uid="${d.uid}"]`); if (el) el.style.visibility = 'hidden'; });
+}
+function fxUnitDeath(u, g) {
   if (!fxglOk()) return;
-  const el = document.querySelector(`.mat .card[data-uid="${u.uid}"]`); if (!el) return;
-  const art = el.querySelector('.art'), r = el.getBoundingClientRect(); if (!r.width) return;
-  const x = r.left + r.width / 2, y = r.top + r.height / 2, url = imageUrl(C[u.cid]);
-  fxBurst(x, y, COLORS[cardColor(C[u.cid])] || '#c8d6ff', 1, { mul: .7, grav: 140 });
-  if (!art || !url) return;
-  fxShatter(art, url, x, y + r.height * .2, 0, { cols: 4, rows: 3, speed: .45, dim: 1, top: true }).then(ok => { if (ok && el.isConnected) el.style.visibility = 'hidden'; });
+  const d = deathInfo(u); if (!d) return;
+  if (g && (g.gfxOn || (g.fxq && g.fxq.length))) { (g.pendDeath = g.pendDeath || []).push(d); return; }
+  fxDeathPlay(d);
 }
 /* L のユニットの登場：まわりから光が集まって（D 秒）、出た瞬間にはじける */
 const ENT_FX = { staff: [[.55, .85, 1], [1, 1, 1], 0], cards: [[1, .85, .4], [1, .35, .4], 1], dream: [[.75, .6, 1], [.6, .9, 1], 2], seasons: [null, null, 1, true], tide: [[.5, .8, 1], [1, 1, 1], 2], zodiac: [[1, .85, .45], [1, 1, .9], 2], mirror: [[.85, .9, 1], [.8, .65, 1], 2], bloom: [[.6, 1, .55], [1, .7, .85], 1], ember: [[1, .6, .25], [1, .9, .6], 0], light: [[1, .9, .6], [1, 1, 1], 2] };
@@ -4882,7 +4902,7 @@ function fxSnap(p, c) {
     return {
       from: rc(document.querySelector(myI + ' .lifebox')), to: rc(document.querySelector(opI + ' .lifebox')),
       mySlots: [...document.querySelectorAll(myB + ' .slot')].map(rc),
-      foes: [...document.querySelectorAll(opB + ' .slot .card')].map(e => ({ ...rc(e), html: '<div class="slot">' + e.outerHTML.replace(/ data-uid="[^"]*"/g, '') + '</div>' })),
+      foes: [...document.querySelectorAll(opB + ' .slot .card')].map(e => { const a = e.querySelector('.art'), m = a && /url\(["']?([^"')]+)["']?\)/.exec(a.style.backgroundImage || ''); return { ...rc(e), uid: +e.dataset.uid, art: a ? a.getBoundingClientRect() : null, img: m ? m[1] : null, html: '<div class="slot">' + e.outerHTML.replace(/ data-uid="[^"]*"/g, '') + '</div>' }; }),
       unit: need ? rc(document.querySelector(`.card[data-uid="${need.uid}"]`)) : null,
       W: sr.width, H: sr.height
     };
@@ -4958,8 +4978,16 @@ async function playFinisher(ev) {
   } else if (kind === 'ring') {
     /* 約束の指輪：大きな金の指輪が回りながら降りてきて、相棒のユニットにはまる */
     const U = s.unit || { x: s.W / 2, y: s.H * .6 };
+    if (fx3Ready()) {
+      /* 3D の指輪：縦の軸で回り、横を向くと細く見える。相棒の上まで降りてはまる */
+      const sr0 = st.getBoundingClientRect(), L = fx3();
+      L.add({ p0: [sr0.left + s.W / 2, sr0.top + s.H * .2], p1: [sr0.left + s.W / 2 + 40, sr0.top + s.H * .45], p2: [sr0.left + U.x, sr0.top + U.y], mode: 0, arrive: .85, life: 1.5, size: 180, grav: -.6, front: 20, tilt: Math.PI / 2, dir: Math.PI / 2, spin: 9, phase: 0 });
+      for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; L.add({ p0: [sr0.left + U.x, sr0.top + U.y], p1: [Math.cos(a) * RND(120, 220), Math.sin(a) * RND(120, 220) - 60], mode: 1, grav: 120, delay: 1.27, life: RND(.8, 1.1), size: RND(14, 24), front: 14, spin: RND(-3, 3) }); }
+      fx3Emit(L);
+    } else {
     const ring = part('<i></i><b>◆</b>', 'ring', s.W / 2, s.H * .42);
     an(ring, [{ transform: 'translate(-50%,-50%) scale(2.6) rotateY(0deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(2.2) rotateY(360deg)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) scale(2) rotateY(720deg)', opacity: 1, offset: .55 }, { transform: `translate(-50%,-50%) translate(${U.x - s.W / 2}px,${U.y - s.H * .42}px) scale(.7) rotateY(1080deg)`, opacity: 1, offset: .85 }, { transform: `translate(-50%,-50%) translate(${U.x - s.W / 2}px,${U.y - s.H * .42}px) scale(1.3)`, opacity: 0 }], { duration: 1500, easing: 'ease-in-out' });
+    }
     boom(U.x, U.y, '#ffe39a', 1250, 6);
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, d = part('✦', 'spark', U.x, U.y); an(d, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${Math.cos(a) * 110}px,${Math.sin(a) * 110}px) scale(1)`, opacity: 0 }], { duration: 700, delay: 1260, easing: 'ease-out' }); }
   } else if (kind === 'awaken') {
@@ -4968,7 +4996,8 @@ async function playFinisher(ev) {
       if (!r) return;
       const col = part('', 'pillar', r.x, r.y + r.h / 2); col.style.width = r.w * .9 + 'px'; col.style.height = s.H * .9 + 'px';
       an(col, [{ transform: 'translate(-50%,-100%) scaleY(0)', opacity: 0 }, { transform: 'translate(-50%,-100%) scaleY(1)', opacity: 1, offset: .4 }, { transform: 'translate(-50%,-100%) scaleY(1) scaleX(.2)', opacity: 0 }], { duration: 1100, delay: 200 + i * 110, easing: 'cubic-bezier(.2,.9,.3,1)' });
-      for (let j = 0; j < 4; j++) { const b = part('', 'bub', r.x + rnd(-r.w / 2, r.w / 2), r.y + r.h / 2); b.style.setProperty('--s', rnd(10, 22) + 'px'); an(b, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(-50%,-50%) translateY(${-rnd(120, 260)}px) scale(1)`, opacity: 0 }], { duration: 1200, delay: 250 + i * 110 + j * 80, easing: 'ease-out' }); }
+      if (fx3Ready()) { const sr0 = st.getBoundingClientRect(), L = fx3(); for (let j = 0; j < 14; j++) L.add({ p0: [sr0.left + r.x + rnd(-r.w * .4, r.w * .4), sr0.top + r.y + r.h / 2], p1: [rnd(-15, 15), -rnd(260, 480)], mode: 1, grav: -120, sway: rnd(6, 16), delay: (200 + i * 110) / 1000 + rnd(0, .5), life: rnd(1, 1.4), size: j % 3 ? rnd(14, 24) : rnd(18, 30), front: j % 3 ? 21 : 22, spin: j % 3 ? rnd(-6, 6) : rnd(-1, 1), tilt: j % 3 ? rnd(.4, 1.2) : .2 }); fx3Emit(L); }
+      else for (let j = 0; j < 4; j++) { const b = part('', 'bub', r.x + rnd(-r.w / 2, r.w / 2), r.y + r.h / 2); b.style.setProperty('--s', rnd(10, 22) + 'px'); an(b, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(-50%,-50%) translateY(${-rnd(120, 260)}px) scale(1)`, opacity: 0 }], { duration: 1200, delay: 250 + i * 110 + j * 80, easing: 'ease-out' }); }
       boom(r.x, r.y, '#d8b8ff', 600 + i * 110, 3);
     });
   } else if (kind === 'wake') {
@@ -4979,9 +5008,12 @@ async function playFinisher(ev) {
     const crack = document.createElementNS('http://www.w3.org/2000/svg', 'path'); crack.setAttribute('d', d); crack.setAttribute('class', 'fin-crack'); svg.appendChild(crack);
     const len = crack.getTotalLength(); crack.style.strokeDasharray = len;
     an(crack, [{ strokeDashoffset: len, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .5 }, { strokeDashoffset: 0, opacity: 1, offset: .8 }, { strokeDashoffset: 0, opacity: 0 }], { duration: 1100, delay: 300, easing: 'ease-in' });
+    const glass = fxglOk(), fin0 = performance.now();
     ghosts.forEach(([g2, f], i) => {
       const t0 = 560 + i * 60;
-      for (const [cp, dy, rot] of [['inset(0 0 50% 0)', -30, -10], ['inset(50% 0 0 0)', 34, 12]]) {
+      /* WebGL：カードの絵のままガラスみたいに割る（割れる前に倒れた分は、ここで割ったことにする） */
+      if (glass && f.art && f.img) { if (G && G.pendDeath) G.pendDeath = G.pendDeath.filter(d => d.uid !== f.uid); fxShatter(null, f.img, f.art.left + f.art.width / 2, f.art.top + f.art.height / 2, t0 / 1000, { rect: f.art, cols: 5, rows: 4, speed: .55, dim: 1.05, top: true }).then(ok => { if (ok) setTimeout(() => g2.style.visibility = 'hidden', Math.max(0, t0 - (performance.now() - fin0))); }); }
+      for (const [cp, dy, rot] of (glass && f.art && f.img ? [] : [['inset(0 0 50% 0)', -30, -10], ['inset(50% 0 0 0)', 34, 12]])) {
         const half = part(f.html, 'ghost', f.x, f.y); half.style.width = f.w + 'px'; half.style.height = f.h + 'px'; half.style.clipPath = cp;
         an(half, [{ transform: 'translate(-50%,-50%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: .01 }, { transform: `translate(-50%,-50%) translate(${rnd(-20, 20)}px,${dy}px) rotate(${rot}deg)`, opacity: 0, filter: 'brightness(2.5)' }], { duration: 700, delay: t0, easing: 'ease-in' });
       }
@@ -5037,6 +5069,8 @@ async function drainGfx(g) {
   GFX.fast = false;
   g.gfxOn = true;
   try { while (g.fxq.length) { const ev = g.fxq.shift(); await playGfx(ev); } } finally { g.gfxOn = false; }
+  /* 演出のあいだに倒れたユニットは、ここで割る */
+  const pd = g.pendDeath || []; g.pendDeath = []; pd.forEach(fxDeathPlay);
   GFX.skip = [];
 }
 
@@ -6731,7 +6765,7 @@ $('#deckEditor').addEventListener('click', async e => {
     let x = list.find(y => y.id === id); if (!x) { x = { id, n: 0 }; list.push(x); }
     x.n = Math.max(0, Math.min(3, x.n + +dlt));
     DEDIT.deck.list = list.filter(y => y.n > 0); DEDIT.dirty = true; DEDIT.msg = '';
-    renderDeckEditor(); return;
+    keepScroll($('#deckEditor'), renderDeckEditor); return;
   }
   const b = e.target.closest('[data-dd]'); if (!b) return;
   const a = b.dataset.dd;
@@ -7645,12 +7679,25 @@ function leaderPickHTML(d) {
     ${ids.length ? ids.map(id => { const L = leaderDef(id); return `<button type="button" data-bleader="${esc(id)}" class="${id === cur ? 'sel' : ''}" aria-pressed="${id === cur}"><span class="lp${L.special ? ' sp' : ''}" style="--lc:${COLORS[L.color] || '#9aa3b8'}">${leaderArt(id)}</span>${esc(nameOf(id))}</button>`; }).join('') : '<p class="note" style="margin:0">カードを入れると、ここから選べる。</p>'}</div>`;
 }
 const BF = { set: '', type: '', cost: '', q: '' };
-function renderBuilder() {
+/* 描き直しても、ページと中のリスト（デッキの中身など）のスクロールの位置をそのままにする */
+function keepScroll(box, draw) {
+  const y = window.scrollY, inner = [...box.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => [e.className, e.scrollTop]);
+  const outer = []; for (let e = box.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollTop > 0) outer.push([e, e.scrollTop]);
+  draw();
+  outer.forEach(([e, top]) => { if (e.scrollTop !== top) e.scrollTop = top; });
+  inner.forEach(([cls, top]) => { const e = cls && box.getElementsByClassName(String(cls).split(' ')[0])[0]; if (e) e.scrollTop = top; });
+  if (window.scrollY !== y) window.scrollTo(0, y);
+  requestAnimationFrame(() => { if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); outer.forEach(([e, top]) => { if (Math.abs(e.scrollTop - top) > 2) e.scrollTop = top; }); });
+}
+const BSAVED = { msg: '' };
+function renderBuilder(keep) {
+  if (keep) return keepScroll($('#builder'), () => renderBuilder());
   const box = $('#builder');
   if (!BUILD) {
+    const saved = BSAVED.msg; BSAVED.msg = '';
     const mine = Object.entries(PLAYER.decks).map(([id, d]) => deckTileHTML(id, d, 'マイデッキ', false, 'data-bopen')).join('');
     const st = myStarters().map(([id, d]) => deckTileHTML(id, d, 'スターター', false, 'data-bcopy')).join('');
-    box.innerHTML = `<h2>デッキを作る</h2>${bcarHTML()}<p class="lead">持っているカードで、40枚のデッキを組みます。同じカードは3枚まで。</p>
+    box.innerHTML = `<h2>デッキを作る</h2>${bcarHTML()}${saved ? `<p class="bsaved" role="status">${esc(saved)}</p>` : ''}<p class="lead">持っているカードで、40枚のデッキを組みます。同じカードは3枚まで。</p>
       <h3>マイデッキ</h3><div class="tiles"><button class="dtile new" type="button" data-bnew>＋ 新しいデッキ</button>${mine}</div>
       <h3>スターターデッキをもとに作る</h3><div class="tiles">${st}</div>
       <p class="note" style="margin-top:14px">保存先：${playerStore()}</p>`;
@@ -7752,11 +7799,12 @@ $('#builder').addEventListener('click', async e => {
     if (BUILD.pickField) { BUILD.pickField = false; sfx('play'); window.scrollTo(0, 0); } return renderBuilder(); }
   if (ds.bundo != null && BUILD.undo) { BUILD.deck.field = BUILD.undo.field; BUILD.deck.list = BUILD.undo.list; BUILD.undo = null; BUILD.msg = '元に戻した。'; return renderBuilder(); }
   if (ds.bcost != null) { BF.cost = ds.bcost; return renderBuilder(); }
-  if (ds.badd) { bChange(ds.badd, 1); sfx('play'); return renderBuilder(); }
-  if (ds.bsub) { bChange(ds.bsub, -1); return renderBuilder(); }
+  if (ds.badd) { bChange(ds.badd, 1); sfx('play'); return renderBuilder(true); }
+  if (ds.bsub) { bChange(ds.bsub, -1); return renderBuilder(true); }
   if (ds.bsave != null) {
     BUILD.deck.name = ($('#bName').value || '').trim() || '名前なしのデッキ';
-    try { await savePlayerDeck(BUILD.id, clone(BUILD.deck)); BUILD.isNew = false; BUILD.dirty = false; BUILD.msg = builderIssues(BUILD.deck).length ? '保存しました。まだ足りないところがあります。' : '保存しました。'; }
+    /* 保存できたら、デッキの一覧に戻る */
+    try { await savePlayerDeck(BUILD.id, clone(BUILD.deck)); const nm = BUILD.deck.name; BSAVED.msg = builderIssues(BUILD.deck).length ? `「${nm}」を保存しました。まだ足りないところがあります。` : `「${nm}」を保存しました。`; BUILD = null; sfx('play'); renderBuilder(); window.scrollTo(0, 0); const sc = $('#builder').closest('.scene'); if (sc) sc.scrollTop = 0; return; }
     catch (err) { BUILD.msg = '保存できませんでした。少し待ってからもう一度試してください。'; }
     return renderBuilder();
   }
