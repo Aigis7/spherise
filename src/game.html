@@ -438,6 +438,12 @@ body.lock #view-packs .packbox{min-height:0;height:100%;padding:0}
 .gsheet .ghist em{background:rgb(127 127 127 / .14)}
 .gsheet .glh{color:#c8902a}
 .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.gift-w{display:grid;grid-template-rows:1fr auto;gap:6px;min-width:0}
+.gift-try{width:100%;justify-content:center;font-size:.78rem}
+.tt-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.tt-list li{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgb(255 255 255 / .04);border:1px solid rgb(255 255 255 / .07)}
+.tt-n{display:grid;gap:1px;min-width:0}.tt-n b{font-size:.86rem}.tt-n small{font-size:.7rem;color:#b4aecb}
+.tt-done{font-style:normal;font-size:.72rem;color:#ffd98a}.tt-pt{font-style:normal;font-family:var(--f-mono);font-size:.72rem;color:#d8c38e}
 .gift{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-rows:auto 1fr;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,#14112a),#0d0b1c);border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);box-shadow:0 6px 18px rgb(0 0 0 / .35);text-align:left}
 .gift:hover{box-shadow:0 0 18px color-mix(in srgb,var(--cc) 50%,transparent)}
 .gift:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
@@ -1863,7 +1869,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
       <div id="btDiff"></div>
     </div>
     <div class="btstart"><button class="sbtn end" type="button" id="btnNew">対戦開始</button></div>
-    <div class="btstart" style="margin-top:10px;gap:8px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button><button class="btn" type="button" id="btnReplays">リプレイ</button></div>
+    <div class="btstart" style="margin-top:10px;gap:8px"><button class="btn" type="button" id="btnOnline">友達と対戦（合言葉）</button><button class="btn" type="button" id="btnReplays">リプレイ</button><button class="btn" type="button" id="btnTuts">テーマの練習</button></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
   </section>
 
@@ -2749,7 +2755,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
     log(g, `約束が果たされた：${p.name}の${GAME_LABEL[game]}は${game === 'poker' ? '3枚そろい' : game === 'blackjack' ? 'ちょうど7' : '勝ち'}`);
     ev = { kind: 'promise', who, title: GAME_LABEL[game] };
   } else if (game === 'dice') {
-    const roll = 1 + Math.floor(rand(p) * 6), bonus = boardSum(p, 'diceBonus'), v = roll + bonus, need = s.need || 4;
+    const roll = g.tut && p.idx === 0 && g.tut.dice && g.tut.dice.length ? g.tut.dice.shift() : 1 + Math.floor(rand(p) * 6), bonus = boardSum(p, 'diceBonus'), v = roll + bonus, need = s.need || 4;
     outcome = all || v >= need ? 'win' : 'lose';
     log(g, `${p.name}のサイコロ：${roll}${bonus ? `+${bonus}＝${v}` : ''}（${need}以上で勝ち）`);
     ev = { kind: 'dice', who, title: 'サイコロ', roll, bonus, need };
@@ -3193,9 +3199,9 @@ async function runTurn(g) {
   p.tf.preDraw = false;
   if (g.turnNo > 1) draw(g, p, 1);
   if (g.over) return;
-  if (p.isAI && g.tut && TUT_CPU[g.tut.cpuTurn = (g.tut.cpuTurn || 0) + 1]) {
+  if (p.isAI && g.tut && tutSpec(g).cpu[g.tut.cpuTurn = (g.tut.cpuTurn || 0) + 1]) {
     g.phase = 'cpu'; rerender(g); await W(g, 700);
-    await tutCpuTurn(g, p, TUT_CPU[g.tut.cpuTurn]); if (g.over) return;
+    await tutCpuTurn(g, p, tutSpec(g).cpu[g.tut.cpuTurn]); if (g.over) return;
   } else if (p.isAI) {
     g.phase = 'cpu'; rerender(g); await W(g, 600);
     aiReserve(g, p); rerender(g); await W(g, 400);
@@ -5162,11 +5168,11 @@ function deckOptions(sel, prefer, withMine) {
 }
 function refreshDeckSelects() { deckOptions($('#selMe'), deckProblems(getDeck('noctiluca')).length ? 'hajimari' : 'noctiluca', true); deckOptions($('#selCpu'), 'soiree', false); deckOptions($('#simA'), 'noctiluca', true); deckOptions($('#simB'), 'soiree', true); }
 async function startGame(opt) {
-  const tut = !!(opt && opt.tut);
+  const tut = !!(opt && opt.tut), tutKey = tut ? (opt.tut === true ? 'hajimari' : opt.tut) : null;
   { const r = $('#result'); if (r) r.remove(); }
   if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
   closeModal(); closeSheet();
-  const a = tut ? 'hajimari' : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : themes[Math.floor(Math.random() * themes.length)];
+  const a = tut ? TUTS[tutKey].deck : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : themes[Math.floor(Math.random() * themes.length)];
   if (!a || !b) return;
   const diff = tut ? 'easy' : getDiff();
   const r32 = () => Math.floor(Math.random() * 4294967296), cpuId = cpuDeckFor(b, diff);
@@ -5175,7 +5181,7 @@ async function startGame(opt) {
   g.borrow = !tut && borrows(getDeck(a));
   if (!tut) g.coinHeads = seeds.first === 0;
   if (!tut) g.rec = { mode: 'cpu', coinHeads: g.coinHeads, tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
-  if (tut) setupTutorial(g);
+  if (tut) setupTutorial(g, tutKey);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
   render();
@@ -5593,6 +5599,7 @@ let pendingMulligan = null;
 $('#chkCpuHand').addEventListener('change', () => { if (G) render(); });
 $('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnReplays').addEventListener('click', () => openReplays());
+$('#btnTuts').addEventListener('click', () => openThemeTuts());
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -7467,10 +7474,11 @@ function renderStore() {
     const d = STORE.decks[id], base = d.base || id, mine = giftBase === base, b = STORE.decks[base] || d, f = STORE.fields[d.field] || {}, L = Object.values(STORE.cards).find(c => c.set === f.set && c.rarity === 'L' && !c.secretOf), im = L ? imageUrl(L) : null;
     const bn = BANNERS.find(x => x.deck === base) || {}, info = THEME_INFO[base] || {};
     const rr = Object.entries(STORE.cards).filter(([, c]) => c.set === f.set && c.rarity === 'RR' && !c.token && c.type !== 'object');
-    return `<button type="button" class="gift${mine ? ' sel' : ''}${gift ? ' taken' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift ? 'tabindex="-1" aria-disabled="true"' : ''}>
+    const tutBtn = TUTS[base] ? `<button type="button" class="btn gift-try" data-tuttheme="${esc(base)}">「${esc(b.name || base)}」を練習してみる</button>` : '';
+    return `<div class="gift-w"><button type="button" class="gift${mine ? ' sel' : ''}${gift ? ' taken' : ''}" data-gift="${esc(id)}" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}" ${gift ? 'tabindex="-1" aria-disabled="true"' : ''}>
       <span class="gf-art"${im ? ` style="background-image:url(${im})"` : ''}><span class="gf-col">${esc(fieldColor(f))}</span></span>
       <span class="gf-body">${gift ? `<span class="gf-tag">${mine ? '受け取りずみ' : 'ガチャで集める'}</span>` : ''}<b>${esc(b.name || base)}</b><small>領域「${esc(f.name || '')}」${L ? `・主人公 ${esc(L.name)}` : ''}</small>
-      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr">${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}<small>${esc(rrHow(cid))}</small></b><span>${esc(RR_SHORT[cid] || '')}</span></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>`;
+      <span class="gf-txt">${esc(bn.text || '')}</span><span class="gf-how">${esc(info.how || '')}</span>${rr.length ? `<span class="gf-rr">${rr.map(([cid, c]) => `<span class="gf-rc" data-hold="${esc(cid)}"><b>${esc(c.name)}<small>${esc(rrHow(cid))}</small></b><span>${esc(RR_SHORT[cid] || '')}</span></span>`).join('')}</span>` : ''}<span class="gf-lv">${esc(info.lv || '')}</span></span></button>${tutBtn}</div>`;
   }).join('');
   const giftHTML = gift
     ? `<p class="note" style="margin:0 0 10px">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。ほかのテーマのカードは、ガチャで集められる。</p><div class="gifts">${tiles}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-go="packs">ガチャへ</button></div>`
@@ -7498,6 +7506,7 @@ function renderStore() {
 }
 $('#store').addEventListener('click', e => {
   const st = e.target.closest('[data-stab]'); if (st) { SF.tab = st.dataset.stab; renderStore(); return; }
+  const tt = e.target.closest('[data-tuttheme]'); if (tt) { startThemeTut(tt.dataset.tuttheme); return; }
   const t = e.target.closest('[data-gift]');
   if (t) { if (giftTaken()) return; const id = t.dataset.gift, d = STORE.decks[id];
     openModal(`<h3>「${esc((STORE.decks[d.base] || d).name || id)}」をもらう？</h3><p>40枚のデッキ（そのカード）と、領域「${esc((STORE.fields[d.field] || {}).name || '')}」がもらえる。プレゼントは1回だけで、あとから変えられない。</p><div class="row"><button class="btn primary" type="button" id="giftOk">もらう</button><button class="btn" type="button" id="giftNo">やめる</button></div>`);
@@ -7554,7 +7563,10 @@ async function completeTutorial(played) {
   afterPlayerChange();
   return first && played;
 }
+const THEME_TUT_POINTS = 100;
 async function finishTutorial(g) {
+  const key = g.tut && g.tut.key || 'hajimari';
+  if (key !== 'hajimari') return finishThemeTutorial(g, key);
   const got = await completeTutorial(true), won = g.winner === 0;
   openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>チュートリアルはこれでおしまい。${got ? `<b>${TUT_POINTS}ポイント</b>もらった。` : ''}</p>
     <p>${giftTaken() ? 'ガチャでカードを集めて、自分のデッキを作ってみよう。' : '次は、好きなテーマのデッキを1つもらおう。'}</p>
@@ -7562,6 +7574,29 @@ async function finishTutorial(g) {
   $('#modal').classList.add('onb');
   $('#tutGo').onclick = () => { closeModal(); G = null; if (giftTaken()) setTab('home'); else { SF.tab = 'deck'; setTab('store'); } };
 }
+/* テーマの練習のおわり：はじめての時だけポイント。まだデッキをもらっていなければ、そのテーマをもらう道へ */
+async function finishThemeTutorial(g, key) {
+  const sp = TUTS[key], won = g.winner === 0, first = !PLAYER.owned['tut:' + key];
+  if (first) { PLAYER.owned['tut:' + key] = 1; PLAYER.points += THEME_TUT_POINTS; try { await saveProfile(); } catch (e) { } afterPlayerChange(); }
+  const canGift = !giftTaken();
+  openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>${esc(sp.name)}の練習はこれでおしまい。${first ? `<b>${THEME_TUT_POINTS}ポイント</b>もらった。` : ''}</p>
+    ${canGift ? `<p>気に入ったら、はじめてのプレゼントで「${esc(sp.name)}」のデッキをもらえる。</p>` : ''}
+    <div class="row onb-row">${canGift ? '<button class="onb-btn" type="button" id="ttGift">テーマを選びに行く</button>' : ''}<button class="onb-btn${canGift ? ' onb-sub' : ''}" type="button" id="ttMore">ほかのテーマも練習する</button><button class="onb-btn onb-sub" type="button" id="ttHome">ホームへ</button></div>`);
+  $('#modal').classList.add('onb');
+  const leave = () => { closeModal(); G = null; };
+  if (canGift) $('#ttGift').onclick = () => { leave(); SF.tab = 'deck'; setTab('store'); };
+  $('#ttMore').onclick = () => { leave(); setTab('home'); openThemeTuts(); };
+  $('#ttHome').onclick = () => { leave(); setTab('home'); };
+}
+/* 練習の一覧（設定・対戦の準備から） */
+function startThemeTut(key) { closeSheet(); closeModal(); setTab('game'); startGame({ tut: key }); }
+function openThemeTuts() {
+  const rows = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'].map(k => { const sp = TUTS[k], d = STORE.decks[sp.deck], f = d && STORE.fields[d.field], col = COLORS[fieldColor(f)] || '#9aa3b8', done = k === 'hajimari' ? !!PLAYER.owned['mk:tut'] : !!PLAYER.owned['tut:' + k];
+    return `<li><span class="cdot" style="--cc:${col}"></span><span class="tt-n"><b>${esc(k === 'hajimari' ? 'はじまりの灯（基本）' : sp.name)}</b><small>${k === 'hajimari' ? 'ルールと、領域のしくみ' : esc(THEME_HOW[k] || '')}</small></span>${done ? '<em class="tt-done">済</em>' : k !== 'hajimari' ? `<em class="tt-pt">+${THEME_TUT_POINTS}</em>` : ''}<button type="button" class="btn" data-ttgo="${k}">はじめる</button></li>`; }).join('');
+  openSheet(`<div class="tts"><h3>テーマの練習</h3><p class="note">それぞれのテーマのしくみを、決まった流れで練習する。持っていないテーマでも練習できる。はじめて最後までやると、ポイントがもらえる。</p><ol class="tt-list">${rows}</ol></div>`, []);
+  document.querySelectorAll('[data-ttgo]').forEach(b => b.onclick = () => startThemeTut(b.dataset.ttgo));
+}
+const THEME_HOW = { soiree: 'サイコロなどの勝負', noctiluca: 'パートと「歌」', yumemakura: '倒れるほど進む', shiki: 'めぐる季節と環流' };
 /* ================= 練習の対戦（1本道） =================
    手札・山札の順番・CPUの動きを決めておき、光っている所だけさわれるようにして、1つずつ進める。
    いちばん伝えたいのは「領域」：条件→次のターンに昇華→強くなる→第三昇華が切り札。 */
@@ -7574,17 +7609,17 @@ const TUT_CPU = {
   3: [{ rsv: 'b_amp' }, { play: 'h_starfall' }],
   4: [{ rsv: 'h_squire' }, { play: 'h_starfall' }],
 };
-function setupTutorial(g) {
-  const me = g.players[0], op = g.players[1];
-  g.tut = { i: 0, cpuTurn: 0 };
-  op.life = 18; op.name = '練習相手';
+function setupTutorial(g, key = 'hajimari') {
+  const me = g.players[0], op = g.players[1], sp = TUTS[key];
+  g.tut = { i: 0, cpuTurn: 0, key, dice: (sp.dice || []).slice() };
+  op.life = sp.opLife || 18; op.name = '練習相手';
   g.first = 0; g.cur = 0; me.bonus = false; op.bonus = true;
   const take = (list, pick) => { for (const id of pick) { const k = list.indexOf(id); if (k >= 0) list.splice(k, 1); } return list; };
-  const mine = take(deckCards('hajimari'), [...TUT_HAND, ...TUT_DRAWS]); shuffle(mine, Math.random);
-  me.deck = [...mine, ...TUT_DRAWS.slice().reverse()]; me.hand = TUT_HAND.map(id => mk(id, 0));
-  const theirs = take(deckCards('hajimari'), TUT_CPU_HAND); shuffle(theirs, Math.random);
-  op.deck = theirs; op.hand = TUT_CPU_HAND.map(id => mk(id, 1));
-  g.log = []; log(g, '練習の対戦：あなたが先攻', 't');
+  const mine = take(deckCards(sp.deck), [...sp.hand, ...sp.draws]); shuffle(mine, Math.random);
+  me.deck = [...mine, ...sp.draws.slice().reverse()]; me.hand = sp.hand.map(id => mk(id, 0));
+  const theirs = take(deckCards('hajimari'), sp.cpuHand); shuffle(theirs, Math.random);
+  op.deck = theirs; op.hand = sp.cpuHand.map(id => mk(id, 1));
+  g.log = []; log(g, `${sp.title || '練習の対戦'}：あなたが先攻`, 't');
 }
 async function tutCpuTurn(g, p, acts) {
   const me = g.players[0];
@@ -7640,13 +7675,155 @@ const TUT = [
   { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは、相手のライフを0にするまで、次にやるといいことを光らせて教える。光っていないことをしてもいい。困ったら、カードを長押しして説明を見てね。' },
   { coach: true },
 ];
-function tutStep(g) { return g && g.tut ? TUT[g.tut.i] : null; }
+/* ================= テーマの練習（1本道） =================
+   基本（リザーブ・攻撃・ブロック）は、はじまりの練習で教える。ここではテーマのしくみだけ。最初の昇華まで台本、そのあとは自由（coach）。
+   相手は、はじまりの灯の決まった動き。サイコロの目は dice の順に決めておく（練習の中だけ） */
+const T_FIELD = () => $('#meMid .fieldbox'), T_LIFE = () => $('#oppInfo .lifebox'), T_END = () => document.querySelector('[data-act="endTurn"]');
+const tEnd = (text = 'できることが終わったら「ターン終了」。') => ({ spot: T_END, allow: { end: true }, done: g => g.cur === 1, text });
+const tRsv = (cid, n, text) => ({ spot: g => tutHand(g, cid), to: () => $('#meBoard'), allow: { reserve: cid }, done: g => tutMe(g).reserve.length >= n, text });
+const tRsvAny = (n, text = 'リザーブを1枚置こう。今は使わない、コストの高いカードがおすすめ。') => ({ spot: () => $('#hand'), to: () => $('#meBoard'), allow: { reserve: 'any' }, done: g => tutMe(g).reserve.length >= n, text });
+const tPlay = (cid, done, text, extra = {}) => Object.assign({ spot: g => tutHand(g, cid), to: () => $('#meBoard'), allow: { play: cid }, done, text }, extra);
+const tAtkEnd = (text = '攻撃できるユニットで相手のライフを攻撃して、ターン終了。') => ({ allow: { attack: 'any', end: true }, done: g => g.cur === 1, spot: g => tutReady(g) || T_END(), to: g => tutReady(g) ? T_LIFE() : null, also: () => [T_END()], text });
+const tFree = { when: g => isMyTurn(g), spot: T_LIFE, text: 'ここからは、相手のライフを0にするまで、次にやるといいことを光らせて教える。光っていないことをしてもいい。困ったら、カードを長押しして説明を見てね。' };
+const onBoard = (g, owner, cid) => g.players[owner].board.some(x => x && x.cid === cid);
+const countOn = (g, owner, cid) => g.players[owner].board.filter(x => x && x.cid === cid).length;
+const lvAt = n => g => isMyTurn(g) && tutMe(g).field.lv >= n;
+const TCPU_HAND = ['h_fox', 'h_mapper', 'h_starfall', 'h_tortoise', 'h_knight', 'b_amp', 'h_squire', 'x_wanderer'];
+const TUTS = {
+  hajimari: { title: '練習の対戦', name: 'はじまりの灯', deck: 'hajimari', hand: TUT_HAND, draws: TUT_DRAWS, cpuHand: TUT_CPU_HAND, cpu: TUT_CPU, steps: TUT, opLife: 18 },
+  soiree: {
+    title: 'ソワレの練習', name: 'ソワレ', deck: 'soiree', opLife: 15,
+    hand: ['s_lolo', 's_dice', 's_letizia', 's_blackjack', 's_allin', 's_sweep'], draws: ['s_lolo', 's_dice', 's_sigma', 's_chip'],
+    dice: [5, 2, 6, 5], cpuHand: TCPU_HAND,
+    cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }], 2: [{ rsv: 'h_knight' }, { play: 'h_mapper' }], 3: [{ rsv: 'b_amp' }, { play: 'h_squire' }] },
+    steps: [
+      { when: tutMyTurn(1), spot: T_FIELD, text: 'ソワレの練習へようこそ。ソワレは「勝負」のデッキ。サイコロなどの勝負に勝つと強い効果が出て、負けると痛いこともある。' },
+      { panel: g => tutFieldPanel(g) },
+      { spot: T_FIELD, text: '最初の条件は「勝負を3回する」。勝っても負けても1回に数える。それと、この領域では、勝負に負けると自分に1ダメージ。' },
+      tRsv('s_letizia', 1, 'まずリザーブ。今はまだ出せない「レティシア」（コスト5）を置こう。'),
+      tPlay('s_lolo', g => countOn(g, 0, 's_lolo') >= 1, '「ロロ」を出そう。場に出た時に、サイコロで勝負する。4以上で勝ち。'),
+      { spot: T_FIELD, text: 'サイコロで勝ち！（ディーラーのルシエラがいると、サイコロの目に+1される）相手のユニットがいないから、ダメージは空振り。それでも勝負は1回（1/3）。' },
+      { spot: g => tutUnit(g, 0, 's_lolo'), text: 'ロロには「1ターンに1回、勝負に負けた時、スリープになるかわりに勝ちにする」力がある。覚えておこう。' },
+      tEnd(),
+      { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手が「灯をくわえた小狐」を出してきた。' },
+      tRsv('s_blackjack', 2, '「ブラックジャック」をリザーブに置こう。これでコストは2。'),
+      { spot: g => tutHand(g, 's_dice'), to: g => tutUnit(g, 1, 'h_fox'), allow: { play: 's_dice', target: 'h_fox' }, done: g => !onBoard(g, 1, 'h_fox'), text: '「ダイスロール」は、サイコロで勝てば相手のユニット1体に3ダメージ。小狐までドラッグしよう。' },
+      { spot: g => tutUnit(g, 0, 's_lolo'), text: 'サイコロは負け…のはずが、ロロが負けを勝ちにした！ 小狐を倒した。かわりにロロはスリープ（横向き）。負けのままなら、自分に1ダメージだった。' },
+      tPlay('s_lolo', g => countOn(g, 0, 's_lolo') >= 2, 'もう1枚の「ロロ」を出そう。また勝負する。'),
+      { spot: T_FIELD, text: '勝負3回！ 条件を満たした。次の自分のターンのはじめに、領域が昇華する。' },
+      tEnd(),
+      { when: lvAt(2), spot: T_FIELD, text: '昇華して「狂騒の遊技場」になった。勝負をするたびに、このターンの間、味方全員の攻撃力+1。次の条件は「勝負に3回勝つ」。' },
+      tRsv('s_allin', 3, '「オールイン」をリザーブに置こう。'),
+      { spot: g => tutHand(g, 's_dice'), to: g => tutUnit(g, 1, 'h_mapper'), allow: { play: 's_dice', target: 'h_mapper' }, done: g => !onBoard(g, 1, 'h_mapper'), text: '「ダイスロール」で、相手の「地図を描く少年」をねらおう。' },
+      { spot: () => $('#meBoard'), text: '勝って少年を倒した。それに、勝負をしたから、味方全員の攻撃力が1上がった（このターンだけ）。勝負を重ねるほど、攻撃が強くなる。' },
+      tAtkEnd('ロロで相手のライフを攻撃して、ターン終了。'),
+      { when: g => isMyTurn(g), spot: T_FIELD, text: 'あと「勝負に3回勝つ」で第三昇華「宿命の決戦場」。勝負の引き分けも勝ちになって、勝ちが決まる「約束の指輪」が手に入る。' },
+      tFree, { coach: true },
+    ],
+  },
+  noctiluca: {
+    title: 'ノクティルカの練習', name: 'ノクティルカ', deck: 'noctiluca', opLife: 15,
+    hand: ['n_garna', 'n_fine', 'n_nox', 'n_riora', 'n_heart', 'n_lesson'], draws: ['n_urka', 'c_exchange', 'n_shout', 'n_call'], cpuHand: TCPU_HAND,
+    cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }], 2: [{ rsv: 'h_knight' }, { play: 'h_mapper' }], 3: [{ rsv: 'b_amp' }, { play: 'x_wanderer' }] },
+    steps: [
+      { when: tutMyTurn(1), spot: T_FIELD, text: 'ノクティルカの練習へようこそ。ノクティルカはバンドのデッキ。メンバーを並べて、「歌」のカードで盛り上げる。' },
+      { panel: g => tutFieldPanel(g) },
+      { spot: T_FIELD, text: '最初の条件は「異なるパートのユニットを3種類出す」。メンバーには、ドラム・キーボード・ギター・ベース・ボーカルのパートがある。カードを長押しすると見られる。' },
+      tRsv('n_nox', 1, 'まずリザーブ。今はまだ出せない「ノクス」を置こう。'),
+      tPlay('n_garna', g => unitsOn(g, 0) >= 1, '「ガルナ」（ドラム）を出そう。'),
+      { spot: T_FIELD, text: 'パート1つ目（1/3）。同じパートを何人出しても、1種類としか数えない。' },
+      tEnd(),
+      { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手が「灯をくわえた小狐」を出してきた。' },
+      tRsv('n_riora', 2, '「リオラ」をリザーブに置こう。これでコストは2。'),
+      tPlay('n_fine', g => unitsOn(g, 0) >= 2, '「フィーネ」（キーボード）を出そう。出た時に、山札から「歌」のカードを1枚持ってくる。'),
+      { spot: () => $('#hand'), text: 'フィーネが「歌」のカードを手札に持ってきた。2種類目（2/3）。歌のカードは、長押しすると「歌」と書いてある。' },
+      tEnd(),
+      { when: tutMyTurn(3), spot: g => tutUnit(g, 1, 'h_mapper'), text: '相手が「地図を描く少年」を出した。' },
+      tRsv('c_exchange', 3, '「流れ星の便り」をリザーブに置こう。'),
+      tPlay('n_urka', g => onBoard(g, 0, 'n_urka'), '「ウルカ」（ギター）を出そう。3種類目。'),
+      { spot: T_FIELD, text: '3種類そろった！ 次の自分のターンのはじめに、領域が昇華する。' },
+      { spot: g => tutUnit(g, 0, 'n_urka'), to: T_LIFE, allow: { attack: 'n_urka', tg: 'life' }, done: g => tutMe(g).board.some(x => x && x.cid === 'n_urka' && x.sleep), text: 'ウルカは「クイック」。出たターンでも攻撃できる。相手のライフまでドラッグしよう。' },
+      tAtkEnd(),
+      { when: lvAt(2), spot: T_FIELD, text: '昇華して「ネオン街のライブハウス」になった。「歌」のカードのコストが1下がる。ごほうびに「響き合う声」も手札に来た。次の条件は「歌のカードを3回使う」。' },
+      tRsv('n_shout', 4, '「夜を裂く叫び」をリザーブに置こう。'),
+      { spot: g => tutHand(g, 'n_heart'), to: g => tutUnit(g, 1, 'x_wanderer'), allow: { play: 'n_heart', target: 'x_wanderer' }, done: g => !onBoard(g, 1, 'x_wanderer'), text: '「心震わせる唄」（歌）で、相手の「さすらいの旅人」に3ダメージ。コストは2から1に下がっている。' },
+      { spot: () => $('#meBoard'), text: '歌を使うと、領域の力で味方1体の攻撃力が上がる（このターン）。歌1回目（1/3）。' },
+      tPlay('n_lesson', g => !tutMe(g).hand.some(i => i.cid === 'n_lesson'), '「はじまりの一音」も歌。コスト1が0になっている。山札からユニットを1枚持ってくる。'),
+      tPlay('n_call', g => tutMe(g).field.pending, '「響き合う声」で、味方全員の攻撃力と体力+1。これで歌3回！'),
+      { spot: T_FIELD, text: '条件を満たした。次は第三昇華「月下の大聖堂」。歌を使うたびに、味方全員が強くなって、相手にもダメージ。' },
+      tAtkEnd(),
+      tFree, { coach: true },
+    ],
+  },
+  yumemakura: {
+    title: '夢枕の練習', name: '夢枕', deck: 'yumemakura', opLife: 15,
+    hand: ['y_blanc', 'y_wake', 'y_chase', 'y_jig', 'y_luluna', 'y_grim'], draws: ['y_blanc', 'y_door', 'y_fly', 'y_mirror', 'y_wake', 'y_sweets'], cpuHand: TCPU_HAND,
+    cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }], 2: [{ rsv: 'h_knight' }, { play: 'h_mapper' }], 3: [{ rsv: 'b_amp' }, { play: 'h_starfall' }], 4: [{ rsv: 'h_squire' }, { play: 'x_wanderer' }] },
+    steps: [
+      { when: tutMyTurn(1), spot: T_FIELD, text: '夢枕の練習へようこそ。夢枕は、ユニットが倒れるほど前に進むデッキ。倒れても、墓地から戻ってこられる。' },
+      { panel: g => tutFieldPanel(g) },
+      { spot: T_FIELD, text: '最初の条件は「自分のユニットが合計4体破壊される」。ふつうは困ることが、夢枕では力になる。この領域では、味方が倒れるたびに、相手のユニット1体に1ダメージ。' },
+      tRsv('y_luluna', 1, 'まずリザーブ。今はまだ出せない「ルルナ」を置こう。'),
+      tPlay('y_blanc', g => unitsOn(g, 0) >= 1, '「ブラン」を出そう。倒れた時に、カードを1枚引ける。'),
+      tEnd(),
+      { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手が「灯をくわえた小狐」を出してきた。' },
+      tRsv('y_grim', 2, '「グリム」をリザーブに置こう。これでコストは2。'),
+      { spot: g => tutHand(g, 'y_wake'), to: g => tutUnit(g, 0, 'y_blanc'), allow: { play: 'y_wake', target: 'y_blanc' }, done: g => tutMe(g).grave.includes('y_blanc'), text: '「起きる時間だよ」は、自分のユニット1体を破壊して、カードを2枚引く。ブランまでドラッグしよう。' },
+      { spot: T_FIELD, text: 'ブランが倒れて、3つのことが起きた。①ブランの力で1枚引いた ②領域の力で、相手の小狐に1ダメージ（倒した） ③「起きる時間だよ」で2枚引いた。条件は1/4。' },
+      tPlay('y_blanc', g => countOn(g, 0, 'y_blanc') >= 1, 'もう1枚の「ブラン」を出そう。'),
+      tEnd(),
+      { when: tutMyTurn(3), spot: g => tutUnit(g, 1, 'h_mapper'), text: '相手が「地図を描く少年」を出した。' },
+      tRsvAny(3),
+      tPlay('y_chase', g => onBoard(g, 0, 'y_chase'), '「おいかけっこの影」を出そう。倒れた時に、かわりに「残影」が場に出る。'),
+      tEnd('ターン終了。相手のターンを見てみよう。'),
+      { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。ブランが倒れた（2/4）。ブランの力で1枚引いて、領域の力で相手の少年も倒した。相手に倒されても数に入る。' },
+      tRsvAny(4),
+      tPlay('y_jig', g => onBoard(g, 0, 'y_jig'), '「ジグ」を出そう。出た時に、相手と、自分のほかのユニット全員に1ダメージ。'),
+      { spot: () => $('#meBoard'), text: 'ジグのダメージで「おいかけっこの影」が倒れて（3/4）、かわりに「残影」が出てきた。倒れても、場はさびしくならない。' },
+      { spot: g => tutHand(g, 'y_wake'), to: () => $('#meBoard'), allow: { play: 'y_wake' }, done: g => tutMe(g).field.pending, text: '最後に「起きる時間だよ」で、自分のユニットを1体破壊しよう（どれでもいい）。これで4体！' },
+      { spot: T_FIELD, text: '条件を満たした。次の自分のターンのはじめに、領域が昇華する。' },
+      tEnd(),
+      { when: lvAt(2), spot: T_FIELD, text: '昇華して「ゆめうつつの遊園地」になった。ごほうびに「おやすみの子守唄」が手札に来た。次の条件は「相手のユニットを合計3体破壊する」。第三昇華「夢の底の月」では、味方が倒れるたびに相手に直接ダメージ。' },
+      tFree, { coach: true },
+    ],
+  },
+  shiki: {
+    title: '四季ノ環の練習', name: '四季ノ環', deck: 'shiki', opLife: 15,
+    hand: ['k_pupil', 'k_swallow', 'k_kagero', 'k_tamaki', 'k_wolf', 'k_deer'], draws: ['k_fox', 'k_sakura', 'c_exchange', 'k_momiji'], cpuHand: TCPU_HAND,
+    cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }], 2: [{ rsv: 'h_knight' }, { play: 'h_mapper' }], 3: [{ rsv: 'b_amp' }, { play: 'h_squire' }] },
+    steps: [
+      { when: tutMyTurn(1), spot: T_FIELD, text: '四季ノ環の練習へようこそ。この領域は、段階のかわりに季節がめぐる。季節ごとに、効果と次へ進む条件が変わる。' },
+      { panel: g => tutFieldPanel(g) },
+      { spot: T_FIELD, text: '今は春「桜の丘」。ユニットを出すと、そのユニットの体力+1。春の条件は「ユニットを2体出す」。満たすと、次のターンのはじめに夏になる。' },
+      tRsv('k_tamaki', 1, 'まずリザーブ。今はまだ出せない「環」を置こう。'),
+      tPlay('k_pupil', g => unitsOn(g, 0) >= 1, '「環流の門下生」を出そう。季節が変わるたびに、攻撃力が上がる。'),
+      { spot: g => tutUnit(g, 0, 'k_pupil'), text: '春の力で、体力が1増えた。' },
+      tEnd(),
+      { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手が「灯をくわえた小狐」を出してきた。' },
+      tRsv('k_wolf', 2, '「六花」をリザーブに置こう。これでコストは2。'),
+      tPlay('k_swallow', g => onBoard(g, 0, 'k_swallow'), '「青嵐」を出そう。夏の動物で、夏の間は攻撃力+1、体力+1。'),
+      { spot: T_FIELD, text: '2体出した。次の自分のターンのはじめに夏になる。' },
+      { spot: g => tutUnit(g, 0, 'k_swallow'), to: T_LIFE, allow: { attack: 'k_swallow', tg: 'life' }, done: g => tutMe(g).board.some(x => x && x.cid === 'k_swallow' && x.sleep), text: '青嵐は「クイック」。出たターンでも攻撃できる。相手のライフまでドラッグしよう。' },
+      tAtkEnd(),
+      { when: g => isMyTurn(g) && tutMe(g).field.season === 1, spot: T_FIELD, text: '夏「青葉の渓谷」になった！ ターンのはじめに、味方1体の攻撃力+1（このターン）。' },
+      { spot: g => tutUnit(g, 0, 'k_swallow'), text: '青嵐は夏の動物だから、今は攻撃力+1、体力+1。門下生も、季節が変わったから攻撃力+1。' },
+      { spot: T_FIELD, text: '夏の条件は「攻撃を2回する」。でも、もっと早く季節を進める方法がある。' },
+      tRsv('k_deer', 3, '「霞」をリザーブに置こう。'),
+      { spot: g => tutHand(g, 'k_kagero'), to: g => tutUnit(g, 0, 'k_pupil'), allow: { play: 'k_kagero' }, done: g => tutMe(g).field.season === 2, text: '「環流・陽炎」は、季節をすぐ1つ進める「環流」のカード。今が夏だから、おまけもつく。門下生までドラッグしよう。' },
+      { spot: T_FIELD, text: '秋「紅葉の山道」になった。環流のカードを使えば、条件を待たずに季節を進められる。季節が変わるたびに、門下生や「環」が強くなる。' },
+      tAtkEnd(),
+      tFree, { coach: true },
+    ],
+  },
+};
+const tutSpec = g => TUTS[(g && g.tut && g.tut.key) || 'hajimari'];
+function tutStep(g) { return g && g.tut ? tutSpec(g).steps[g.tut.i] : null; }
 /* 予定とずれて、その段の操作がもうできない時は飛ばす（指示が止まらないように） */
 function tutImpossible(g, s) {
   const a = s.allow; if (!a || a.free) return false;
   const me = tutMe(g), op = g.players[1];
   if (a.reserve && a.reserve !== 'any') return g.phase !== 'reserve' || !me.hand.some(i => i.cid === a.reserve);
-  if (a.play) { const inst = me.hand.find(i => i.cid === a.play); if (!inst || g.phase === 'reserve' || !canPlay(g, me, inst)) return true; if (a.target && !op.board.some(x => x && x.cid === a.target)) return true; }
+  if (a.play) { const inst = me.hand.find(i => i.cid === a.play); if (!inst || g.phase === 'reserve' || !canPlay(g, me, inst)) return true; if (a.target && !op.board.some(x => x && x.cid === a.target) && !me.board.some(x => x && x.cid === a.target)) return true; }
   if (a.attack && a.attack !== 'any' && !a.end) return !me.board.some(x => x && x.cid === a.attack && !x.sleep && !x.sick);
   return false;
 }
@@ -7675,6 +7852,10 @@ function tutReady(g) { const u = tutMe(g).board.find(x => x && C[x.cid].type ===
 /* 領域の3段階を、条件といっしょに1枚で見せる */
 function tutFieldPanel(g) {
   const p = tutMe(g), F = FIELDS[p.field.id];
+  if (F.cycle) {
+    const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}"><small>${SEASONS[i]}${i === 0 ? '・いまここ' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${F.conds[i] ? `<div class="tf-cond"><span>▼ 次の季節へ：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに季節が進む</small></div>` : ''}`).join('');
+    return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">この領域は段階のかわりに、春→夏→秋→冬→春…と季節がめぐる。季節ごとに、効果と次へ進む条件が変わる。</p><div class="tf-ladder">${st}</div>`;
+  }
   const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 条件：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに昇華</small></div>` : ''}`).join('');
   return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">領域は、条件を満たすたびに3段階に育つ。段階が上がるほど、効果が強くなる。</p><div class="tf-ladder">${st}</div>`;
 }
@@ -7750,6 +7931,7 @@ function renderSettings() {
       <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
       ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
+      <div class="setrow"><span>テーマの練習<small>ソワレ・ノクティルカ・夢枕・四季ノ環のしくみを練習する</small></span><button class="btn" type="button" id="setTuts">ひらく</button></div>
       <label class="setrow"><span>音楽<small>テーマごとの曲。昇華するたびに楽器が重なって盛り上がる</small></span><input type="checkbox" id="setBgm" ${BGM.on ? 'checked' : ''}></label>
       <label class="setrow"><span>音楽の大きさ</span><input type="range" id="setBgmVol" min="0" max="100" step="5" value="${Math.round(BGM.vol * 100)}" aria-label="音楽の大きさ" style="width:140px"></label>
       <label class="setrow"><span>効果音<small>カードを出す、攻撃、コイントスのときに音が鳴る</small></span><input type="checkbox" id="setSfx" ${SFX.on ? 'checked' : ''}></label>
@@ -7776,6 +7958,7 @@ $('#settings').addEventListener('change', e => {
 $('#settings').addEventListener('click', async e => {
   if (e.target.id === 'setName') { askName(() => renderSettings(), true); return; }
   if (e.target.id === 'setTut') { showSlides(); return; }
+  if (e.target.id === 'setTuts') { openThemeTuts(); return; }
   if (e.target.id === 'setShowCode') { SET_SHOWCODE = !SET_SHOWCODE; renderSettings(); return; }
   if (e.target.id === 'setXfer') { openTransfer(); return; }
   if (e.target.id === 'setAdmin') { openAdmin(); return; }
