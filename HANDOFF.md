@@ -232,3 +232,4 @@
 - leaderHurt(g, idx, n)：infoHTML でライフが減ったのを見つけた時に呼ぶ（LEADERS の special だけ）。1. 痛がる顔（L.image の名前に _hurt をつけた絵。img/ld_riora_hurt.jpg・img/ld_letizia_hurt.jpg。あれば1秒だけ重ねる。なければ何もしない）、2. 丸い絵が波打って色がずれて赤く光る（FXH_VS/FS、FXGL.H。痛がる顔がある時は出さない）、3. 飛び散る（LEADER_HURT：リオラ＝しずくと音符、レティシア＝トランプとチップ。5以上は多め）。
 - fxLeaderPrep(L)：リーダーの絵と痛がる顔の絵を先に読んでおく（infoHTML のたびに呼ぶが、1回だけ読む）。
 - ピンチ：シークレットのリーダーはライフ5以下で .pinch（ひびと、赤く弱く点滅する光）。
+- 痛がる顔の絵を入れた（img/ld_riora_hurt.jpg・img/ld_letizia_hurt.jpg、512×512。アーティファクトにも同じ名前で置いた）。出す間（1〜1.4秒）は丸を1.4倍にして、顔が見えるようにする。

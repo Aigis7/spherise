@@ -4290,7 +4290,7 @@ function leaderHurt(g, idx, n) {
   const r = face.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, big = n >= 5;
   /* 1. 痛がる顔 */
   const hu = LHURT.hurt[L.image];
-  if (hu) { const h = document.createElement('span'); h.className = 'ldr-hurt'; h.style.backgroundImage = `url(${hu})`; face.appendChild(h); h.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: big ? 1400 : 1000, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
+  if (hu) { const h = document.createElement('span'); h.className = 'ldr-hurt'; h.style.backgroundImage = `url(${hu})`; face.appendChild(h); /* 丸が小さいので、顔が見えるように少し大きくする */ face.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: .12 }, { transform: 'scale(1.4)', offset: .78 }, { transform: 'scale(1)' }], { duration: big ? 1400 : 1000, easing: 'ease-out' }); h.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: big ? 1400 : 1000, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
   /* 2. 波打つ（絵が読めていれば） */
   const im = LHURT.tex[L.image], gl = fxglOk() && fxglGet();
   if (gl && im && !hu) {
