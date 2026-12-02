@@ -4028,9 +4028,10 @@ document.addEventListener('pointermove', e => {
 /* ===== 3D のかけら（トランプ・花びら・音符） =====
    1枚ずつに表と裏があって、斜めの軸で回る。遠近と光の当たり方（明るさ・照り返し）もつける。
    絵は画像ファイルを使わず、ここで描いた1枚の絵（4×4のます）を GPU に渡す。
-   ます：0 トランプの裏 / 1〜4 A♠ A♥ A♦ A♣ / 5 チップ / 6 桜の花びら / 7 青葉 / 8 紅葉 / 9 雪の結晶 / 10 ♪ / 11 ♫ / 12 ジョーカー（★） */
+   ます（4×6）：0 トランプの裏 / 1〜4 A♠ A♥ A♦ A♣ / 5 チップ / 6 桜の花びら / 7 青葉 / 8 紅葉 / 9 雪の結晶 / 10 ♪ / 11 ♫ / 12 ジョーカー（★）
+   竜：13 水のしずく / 14 星 / 15 金の輪 / 16 鏡のかけら / 17 花 / 18 灯の炎 / 19 うろこ（見る角度で色が変わる） */
 const FX3_VS = `attribute vec2 crn;attribute vec4 b0;attribute vec4 b1;attribute vec4 b2;attribute vec4 b3;attribute vec4 b4;
-uniform float t;uniform vec2 res;uniform float sc;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;
+uniform float t;uniform vec2 res;uniform float sc;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;varying float vIr;varying float vIf;
 vec3 rot(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
 vec2 spiral(vec2 c,float a0,float R,float u){float e=u*u*(3.-2.*u);float an=a0+u*2.6;return c+vec2(cos(an),sin(an)*.8)*R*(1.-e);}
 void main(){float life=b1.w,age=(t-b1.z)/life;if(age<0.||age>1.){gl_Position=vec4(2.,2.,0.,1.);return;}
@@ -4041,16 +4042,16 @@ else if(md<2.5){p=b0.xy+b0.zw*T+vec2(b4.w*sin(T*1.6+b3.w),0.);}
 else{float u=clamp(age-b4.w*.35,0.,1.);p=spiral(b0.xy,b0.z,b0.w,u);e=u;}
 vec3 k=vec3(sin(b3.x)*cos(b3.y),sin(b3.x)*sin(b3.y),cos(b3.x));
 float an=md>2.5&&md<3.5?b3.z*(1.-e):b3.z*T+b3.w;
-float sz=b2.x*sc;vec3 v=rot(vec3(crn.x*b2.w*sz,crn.y*sz,0.),k,an);vec3 n=rot(vec3(0.,0.,1.),k,an);
+float sz=b2.x*sc;if(md<.5||(md>2.5&&md<3.5))sz*=max(.05,1.+b4.z*age);vec3 v=rot(vec3(crn.x*b2.w*sz,crn.y*sz,0.),k,an);vec3 n=rot(vec3(0.,0.,1.),k,an);
 float tz=md>2.5&&md<3.5?b3.w*e:0.;float cz=cos(tz),sz2=sin(tz);v.xy=vec2(v.x*cz-v.y*sz2,v.x*sz2+v.y*cz);
 float f=900.*sc/(900.*sc-v.z);vec2 q=p+v.xy*f;
 bool back=n.z<0.;float cell=back&&b2.z>=0.?b2.z:b2.y;float cx=mod(cell,4.),cy=floor(cell/4.);float ux=back?-crn.x:crn.x;
-vUv=vec2((cx+.5+ux*b2.w)/4.,(cy+.5+crn.y)/4.);
-float nz=abs(n.z);vSh=(.55+.45*nz)*(back&&b2.z<0.?.82:1.);vec3 nf=n*(back?-1.:1.);vec3 H=normalize(vec3(-.35,-.55,1.)+vec3(0.,0.,1.));vSp=pow(max(dot(nf,H),0.),28.)*.7;
-float fo=md>2.5&&md<3.5?1.-smoothstep(.82,1.,age):1.-smoothstep(.8,1.,age);vA=smoothstep(0.,.06,age)*fo;vGl=cell>9.5&&cell<11.5?1.:0.;
+vUv=vec2((cx+.5+ux*b2.w)/4.,(cy+.5+crn.y)/6.);
+float nz=abs(n.z);vSh=(.55+.45*nz)*(back&&b2.z<0.?.82:1.);vec3 nf=n*(back?-1.:1.);vec3 H=normalize(vec3(-.35,-.55,1.)+vec3(0.,0.,1.));vSp=pow(max(dot(nf,H),0.),28.)*.7;if(abs(cell-16.)<.5)vSp=pow(max(dot(nf,H),0.),70.)*1.8;vIf=abs(cell-19.)<.5?1.:0.;vIr=n.x*1.2+n.y*.9;
+float fo=md>2.5&&md<3.5?1.-smoothstep(.82,1.,age):1.-smoothstep(.8,1.,age);vA=smoothstep(0.,.06,age)*fo;vGl=(cell>9.5&&cell<11.5)||abs(cell-14.)<.5||abs(cell-18.)<.5?1.:0.;
 gl_Position=vec4(q.x/res.x*2.-1.,1.-q.y/res.y*2.,0.,1.);}`;
-const FX3_FS = `precision mediump float;uniform sampler2D tex;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;
-void main(){vec4 c=texture2D(tex,vUv);if(c.a<.02)discard;vec3 rgb=c.rgb*vSh+vSp*c.a;float a=c.a*vA;gl_FragColor=vec4(rgb*a,vGl>.5?a*.35:a);}`;
+const FX3_FS = `precision mediump float;uniform sampler2D tex;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;varying float vIr;varying float vIf;
+void main(){vec4 c=texture2D(tex,vUv);if(c.a<.02)discard;vec3 rgb=c.rgb*vSh+vSp*c.a;if(vIf>.5){vec3 ir=clamp(abs(mod(vIr*3.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);rgb=mix(rgb,rgb*.45+ir*.75,.65);}float a=c.a*vA;gl_FragColor=vec4(rgb*a,vGl>.5?a*.35:a);}`;
 /* 五線譜のリボン：5本の光る線が、波打ちながら渦を巻いて集まる */
 const FXR_VS = `attribute vec4 r0;attribute vec4 r1;uniform float t;uniform vec2 res;uniform float sc;uniform vec2 c;varying float vS;varying float vA;
 vec2 spiral(float a0,float R,float u){float e=u*u*(3.-2.*u);float an=a0+u*2.6;return c+vec2(cos(an),sin(an)*.8)*R*(1.-e);}
@@ -4062,7 +4063,7 @@ vA=step(0.,age)*step(age,1.)*smoothstep(0.,.12,u)*(1.-smoothstep(.8,1.,u))*(1.-s
 gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}`;
 const FXR_FS = `precision mediump float;uniform vec3 col;varying float vS;varying float vA;void main(){float g=exp(-vS*vS*3.5);gl_FragColor=vec4((col*g+vec3(1.)*pow(g,6.)*.6)*vA,0.);}`;
 function fx3Atlas(gl) {
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N * 4; const x = cv.getContext('2d');
+  const N = 256, cv = document.createElement('canvas'); cv.width = N * 4; cv.height = N * 6; const x = cv.getContext('2d');
   const cell = (i, f) => { x.save(); x.translate((i % 4) * N + N / 2, Math.floor(i / 4) * N + N / 2); f(); x.restore(); };
   const rr = (w, h, r) => { x.beginPath(); x.moveTo(-w / 2 + r, -h / 2); x.arcTo(w / 2, -h / 2, w / 2, h / 2, r); x.arcTo(w / 2, h / 2, -w / 2, h / 2, r); x.arcTo(-w / 2, h / 2, -w / 2, -h / 2, r); x.arcTo(-w / 2, -h / 2, w / 2, -h / 2, r); x.closePath(); };
   const CW = N * .7 - 6, CH = N - 6;
@@ -4102,6 +4103,25 @@ function fx3Atlas(gl) {
     if (!two) { head(-20, 60); x.lineWidth = 9; x.beginPath(); x.moveTo(6, 55); x.lineTo(6, -90); x.stroke(); x.beginPath(); x.moveTo(6, -90); x.bezierCurveTo(60, -60, 50, -20, 30, 0); x.stroke(); }
     else { head(-50, 70); head(40, 50); x.lineWidth = 9; x.beginPath(); x.moveTo(-24, 65); x.lineTo(-24, -70); x.moveTo(66, 45); x.lineTo(66, -90); x.stroke(); x.lineWidth = 20; x.beginPath(); x.moveTo(-24, -66); x.lineTo(66, -86); x.stroke(); } };
   cell(10, () => note(false)); cell(11, () => note(true));
+  /* 13 水のしずく */
+  cell(13, () => { x.beginPath(); x.moveTo(0, -100); x.bezierCurveTo(30, -40, 70, 10, 70, 45); x.arc(0, 45, 70, 0, Math.PI); x.bezierCurveTo(-70, 10, -30, -40, 0, -100); const g = x.createRadialGradient(-20, 30, 5, 0, 40, 90); g.addColorStop(0, '#e8fbff'); g.addColorStop(.4, '#7fd0ff'); g.addColorStop(1, '#1f5fb8'); x.fillStyle = g; x.fill(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(-24, 20, 12, 22, -.4, 0, 7); x.fill(); });
+  /* 14 星（4つのとげ） */
+  cell(14, () => { x.shadowColor = '#fff1b8'; x.shadowBlur = 30; x.fillStyle = '#fffbe8'; x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, r = k % 2 ? 22 : 105; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); });
+  /* 15 金の輪（星図の目もり） */
+  cell(15, () => { x.strokeStyle = '#f3d995'; x.shadowColor = '#ffd27a'; x.shadowBlur = 16; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, 112, 0, 7); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 92, 0, 7); x.stroke();
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, r0 = k % 2 ? 96 : 92, r1 = 108; x.lineWidth = k % 2 ? 2 : 4; x.beginPath(); x.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); x.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); x.stroke(); }
+    x.fillStyle = '#fff3c4'; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + .13; x.beginPath(); x.arc(Math.cos(a) * 80, Math.sin(a) * 80, 4, 0, 7); x.fill(); } });
+  /* 16 鏡のかけら */
+  cell(16, () => { x.beginPath(); x.moveTo(-20, -110); x.lineTo(80, 40); x.lineTo(30, 100); x.lineTo(-90, 60); x.closePath(); const g = x.createLinearGradient(-90, -110, 80, 100); g.addColorStop(0, '#e6eaff'); g.addColorStop(.4, '#7480c0'); g.addColorStop(.65, '#c2aef5'); g.addColorStop(1, '#3e4688'); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 6; x.beginPath(); x.moveTo(-40, -40); x.lineTo(30, 30); x.stroke(); });
+  /* 17 花（白と桃色の5まい） */
+  cell(17, () => { for (let k = 0; k < 5; k++) { x.save(); x.rotate(k * Math.PI * 2 / 5); x.beginPath(); x.ellipse(0, -56, 38, 56, 0, 0, 7); const g = x.createLinearGradient(0, 0, 0, -112); g.addColorStop(0, '#ff9cc2'); g.addColorStop(1, '#fff7fb'); x.fillStyle = g; x.fill(); x.restore(); }
+    x.fillStyle = '#ffd94a'; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); x.fillStyle = '#f0a020'; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; x.beginPath(); x.arc(Math.cos(a) * 12, Math.sin(a) * 12, 4, 0, 7); x.fill(); } });
+  /* 18 灯の炎 */
+  cell(18, () => { x.shadowColor = '#ffb24a'; x.shadowBlur = 30; x.beginPath(); x.moveTo(0, -110); x.bezierCurveTo(50, -40, 70, 20, 50, 60); x.arc(0, 55, 52, 0, Math.PI); x.bezierCurveTo(-70, 20, -50, -40, 0, -110); const g = x.createRadialGradient(0, 50, 5, 0, 30, 110); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, '#fff0b0'); g.addColorStop(.65, '#ffa63a'); g.addColorStop(1, 'rgba(255,90,30,.2)'); x.fillStyle = g; x.fill(); });
+  /* 19 うろこ（白くてすける。色は見る角度でシェーダーがつける） */
+  cell(19, () => { x.beginPath(); x.moveTo(0, -100); x.bezierCurveTo(85, -90, 95, 10, 0, 105); x.bezierCurveTo(-95, 10, -85, -90, 0, -100); const g = x.createRadialGradient(0, -20, 10, 0, 0, 110); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(220,228,255,.7)'); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 4; x.stroke();
+    x.strokeStyle = 'rgba(180,190,230,.6)'; x.lineWidth = 2; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(-60 + k * 10, -60 + k * 30); x.quadraticCurveTo(0, -40 + k * 40, 60 - k * 10, -60 + k * 30); x.stroke(); } });
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -4141,6 +4161,7 @@ const PETAL_CELL = [6, 7, 8, 9];
 function fx3Gather(kind, x, y, R, dur) {
   if (!fx3Ready()) return false;
   if (kind === 'staff') return fxStaffs(x, y, R, 9, dur);
+  if (DRAGON3[kind]) return fx3Emit(DRAGON3[kind].gather(x, y, R, dur));
   const L = fx3(), n = kind === 'cards' ? 16 : 36;
   for (let i = 0; i < n; i++) {
     const a = i / n * 6.283 + RND(-.2, .2), r = R * RND(.7, 1.05), a1 = a + RND(1.2, 2);
@@ -4159,9 +4180,30 @@ function fx3Out(kind, x, y, R) {
     for (let i = 0; i < 26; i++) L.add({ p0: [x + RND(-20, 20), y], p1: [RND(-1, 1) * R * .5, -RND(.6, 1.1) * R * 1.1], mode: 1, grav: 520, life: RND(1.2, 1.6), delay: RND(.05, .3), size: RND(18, 26), front: 5, tilt: RND(1.2, 1.5), spin: RND(10, 16), sway: 0 });
   } else if (kind === 'seasons') {
     for (let i = 0; i < 60; i++) { const a = RND(0, 6.283), v = RND(.3, 1) * R * .9; L.add({ p0: [x, y], p1: [Math.cos(a) * v, Math.sin(a) * v - 80], mode: 1, grav: 160, sway: RND(10, 30), life: RND(1.4, 2), delay: RND(0, .2), size: RND(18, 28), front: i % 5 === 4 ? 9 : 6, spin: RND(-6, 6) }); }
-  } else return false;
+  } else if (DRAGON3[kind]) return fx3Emit(DRAGON3[kind].out(x, y, R));
+  else return false;
   return fx3Emit(L);
 }
+/* 竜の登場。spiral＝まわりから渦を巻いて集まる */
+function fx3Spiral(L, x, y, R, dur, n, f) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + RND(-.2, .2), r = R * RND(.7, 1.05), a1 = a + RND(1.2, 2); L.add({ p0: [x + Math.cos(a) * r, y + Math.sin(a) * r], p1: [x + Math.cos(a1) * r * .55, y + Math.sin(a1) * r * .55], p2: [x, y], delay: RND(0, dur * .25), life: dur * RND(.7, .78), mode: 0, ...f(i) }); } return L; }
+function fx3Pop(L, x, y, n, f) { for (let i = 0; i < n; i++) { const a = RND(0, 6.283); L.add({ p0: [x, y], mode: 1, delay: RND(0, .15), ...f(i, a) }); } return L; }
+const DRAGON3 = {
+  /* ミュリュエ：水のしずくと星が渦を巻いて集まる → しぶきが上がって、星が昇る */
+  tide: { gather: (x, y, R, d) => fx3Spiral(fx3(), x, y, R, d, 40, i => i % 3 ? { size: RND(16, 24), front: 13, spin: RND(-3, 3), tilt: .3 } : { size: RND(16, 26), front: 14, spin: RND(-4, 4) }),
+    out: (x, y, R) => { const L = fx3Pop(fx3(), x, y, 36, (i, a) => ({ p1: [Math.cos(a) * RND(80, 260), -RND(260, 520)], grav: 700, life: RND(1, 1.4), size: RND(14, 22), front: 13, spin: RND(-3, 3), tilt: .3 })); return fx3Pop(L, x, y, 18, (i, a) => ({ p1: [Math.cos(a) * RND(30, 120), -RND(120, 260)], grav: -40, sway: RND(10, 25), life: RND(1.4, 2), size: RND(16, 26), front: 14, spin: RND(-3, 3) })); } },
+  /* ゾディア：金の輪が何本も傾いて回りながら縮む → 輪が広がって、星が散る */
+  zodiac: { gather: (x, y, R, d) => { const L = fx3(); for (let i = 0; i < 5; i++) L.add({ p0: [x, y], p1: [x, y], p2: [x, y], mode: 0, delay: i * .06, life: d, size: 240 - i * 24, grav: -.75, front: 15, tilt: RND(.9, 1.35), dir: i * 1.25, spin: (i % 2 ? 1 : -1) * RND(3, 5) }); return fx3Spiral(L, x, y, R, d, 18, () => ({ size: RND(14, 22), front: 14 })); },
+    out: (x, y, R) => { const L = fx3(); for (let i = 0; i < 4; i++) L.add({ p0: [x, y], p1: [x, y], p2: [x, y], mode: 0, delay: i * .08, life: .9, size: 60, grav: 4 + i, front: 15, tilt: RND(.9, 1.3), dir: i * 1.6, spin: RND(2, 4) }); return fx3Pop(L, x, y, 30, (i, a) => ({ p1: [Math.cos(a) * RND(120, 320), Math.sin(a) * RND(120, 320)], grav: 60, life: RND(.9, 1.3), size: RND(14, 24), front: 14 })); } },
+  /* ミラ：鏡のかけらが光りながら集まる → 割れて飛び散る */
+  mirror: { gather: (x, y, R, d) => fx3Spiral(fx3(), x, y, R, d, 26, () => ({ size: RND(30, 50), front: 16, spin: RND(6, 10) * (Math.random() < .5 ? 1 : -1), tilt: RND(.6, 1.3) })),
+    out: (x, y, R) => fx3Pop(fx3(), x, y, 34, (i, a) => ({ p1: [Math.cos(a) * RND(140, 360), Math.sin(a) * RND(100, 300) - 120], grav: 520, life: RND(1, 1.4), size: RND(20, 40), front: 16, spin: RND(8, 14), tilt: RND(.6, 1.3) })) },
+  /* シルヴァ：葉が渦を巻いて集まる → 花が咲いて舞い、葉が落ちる */
+  bloom: { gather: (x, y, R, d) => fx3Spiral(fx3(), x, y, R, d, 36, i => ({ size: i % 4 ? RND(18, 26) : RND(22, 30), front: i % 4 ? 7 : 17, spin: RND(-6, 6) })),
+    out: (x, y, R) => { const L = fx3Pop(fx3(), x, y, 22, (i, a) => ({ p1: [Math.cos(a) * RND(60, 220), Math.sin(a) * RND(60, 200) - 100], grav: 120, sway: RND(10, 25), life: RND(1.4, 2), size: RND(24, 34), front: 17, spin: RND(-3, 3), tilt: RND(.2, .8) })); return fx3Pop(L, x, y, 24, (i, a) => ({ p1: [Math.cos(a) * RND(80, 260), -RND(100, 260)], grav: 200, sway: RND(15, 35), life: RND(1.6, 2.2), size: RND(18, 26), front: 7, spin: RND(-6, 6) })); } },
+  /* トモリ：灯の炎と、見る角度で色が変わるうろこが集まる → うろこが舞い、炎が昇る */
+  ember: { gather: (x, y, R, d) => fx3Spiral(fx3(), x, y, R, d, 34, i => i % 3 ? { size: RND(20, 30), front: 19, spin: RND(-6, 6), tilt: RND(.6, 1.3) } : { size: RND(20, 30), front: 18, spin: RND(-1, 1), tilt: .2 }),
+    out: (x, y, R) => { const L = fx3Pop(fx3(), x, y, 34, (i, a) => ({ p1: [Math.cos(a) * RND(100, 300), Math.sin(a) * RND(80, 240) - 140], grav: 260, sway: RND(10, 30), life: RND(1.3, 1.9), size: RND(20, 30), front: 19, spin: RND(-8, 8), tilt: RND(.6, 1.3) })); return fx3Pop(L, x, y, 16, (i, a) => ({ p1: [Math.cos(a) * RND(20, 90), -RND(140, 280)], grav: -30, sway: RND(8, 20), life: RND(1.2, 1.7), size: RND(22, 34), front: 18, spin: RND(-1, 1), tilt: .15 })); } },
+};
 /* ユニットが倒れた：カードの絵が小さく割れて落ちる。絵がないカードは粒だけ */
 function fxUnitDeath(u) {
   if (!fxglOk()) return;
@@ -4634,7 +4676,7 @@ async function playEntrance(ev) {
   const circ = part('', 'circle'), core = part('', 'core');
   /* トランプ・環・五線譜は、使えれば 3D で集める（前の DOM のかけらは出さない） */
   const vx0 = sr.left + cx, vy0 = sr.top + cy;
-  const g3 = !fast && (kind === 'cards' || kind === 'seasons' || kind === 'staff') && fx3Gather(kind, vx0, vy0, R * (kind === 'staff' ? 1 : .9), D / 1000);
+  const g3 = !fast && (kind === 'cards' || kind === 'seasons' || kind === 'staff' || !!DRAGON3[kind]) && fx3Gather(kind, vx0, vy0, R * (kind === 'staff' ? 1 : .9), D / 1000);
   if (g3) anims.push({ finished: gsleep(D + 80), finish() { } });
   {
     circ.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(0deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(120deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(.8) rotate(200deg)', opacity: 1 }], { duration: D * 1.15, easing: 'ease-out', fill: 'both' });
@@ -4730,6 +4772,7 @@ async function playEntrance(ev) {
   if (!fast) fxEntrance(vx, vy, kind, D / 1000, 1);
   const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'dream' || kind === 'mirror' || kind === 'tide' ? 1150 : kind === 'zodiac' ? 1050 : 900;
   for (const el of [circ, core]) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], { duration: 220, fill: 'forwards' });
+  if (g3 && DRAGON3[kind]) fx3Out(kind, vx, vy, R);
   if (kind === 'staff') {
     /* リオラ：水しぶきが飛び散り、波紋が広がる */
     for (let i = 0; i < 2; i++) { const rp = part('', 'ripple'); rp.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(4.5)', opacity: 0 }], { duration: t2, delay: i * 160, easing: 'ease-out', fill: 'both' }); }
