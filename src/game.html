@@ -72,6 +72,17 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .sky.has-img .city{display:none}
 .sky.has-img .glow{opacity:.12}
 .stagethumb{width:200px;max-width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--surface-2) center/cover no-repeat;border:1px solid var(--line)}
+.sky-fx{position:absolute;inset:0;pointer-events:none}
+.sky-old,.sky-new{background-size:cover;background-position:center;background-repeat:no-repeat}
+.sky-ring{left:50%;top:55%;right:auto;bottom:auto;width:80px;height:80px;border-radius:50%;border:3px solid #ffe6a8;box-shadow:0 0 30px 8px rgb(255 214 130 / .6),inset 0 0 24px rgb(255 230 170 / .6)}
+.sky-ring.big{border-width:4px;box-shadow:0 0 44px 14px rgb(255 214 130 / .7),inset 0 0 30px rgb(255 240 200 / .7)}
+.sky-wind{overflow:hidden}
+.sky-wind i{position:absolute;left:0;top:0;display:block}
+.wind-spark{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe08a 45%,transparent 70%);box-shadow:0 0 10px 3px rgb(255 214 130 / .7)}
+.wind-sakura{width:12px;height:9px;border-radius:60% 0 60% 0;background:linear-gradient(135deg,#ffe3ee,#ff9cc2);box-shadow:0 0 4px rgb(255 160 200 / .5)}
+.wind-leaf{width:14px;height:8px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#b8f08a,#3f9a3c)}
+.wind-maple{width:15px;height:15px;background:linear-gradient(135deg,#ffb347,#d8361e);clip-path:polygon(50% 0,61% 30%,95% 22%,72% 50%,100% 72%,64% 68%,58% 100%,50% 76%,42% 100%,36% 68%,0 72%,28% 50%,5% 22%,39% 30%)}
+.wind-snow{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff,rgb(230 240 255 / .7) 60%,transparent 72%);filter:blur(.3px)}
 .sky .city{position:absolute;left:0;right:0;height:46%;background-image:var(--skyline);background-size:420px 100%;background-repeat:repeat-x;opacity:.9}
 .sky.opp .city{bottom:0}
 .sky.me .city{bottom:0}
@@ -3682,8 +3693,41 @@ function paintSky(el, p) {
   el.style.setProperty('--skyline', sceneUrl(sceneOf(FIELDS[p.field.id])));
   el.classList.toggle('lv3', p.field.lv >= 3);
   const img = stageImageUrl(stageOf(p));
+  /* 領域が変わった（昇華・季節）：前の絵から新しい絵へ演出しながら変える */
+  const key = p.field.id + ':' + p.field.lv + ':' + (p.field.season || 0), prevKey = el._skyKey, prevImg = el._skyImg;
+  const changed = el._skyG === G && prevKey && prevKey !== key && G && !G.sim && activeTab === 'game' && !GFX.fast;
+  el._skyKey = key; el._skyImg = img; el._skyG = G;
   el.classList.toggle('has-img', !!img);
   if (img) el.style.setProperty('--stage-img', `url(${img})`); else el.style.removeProperty('--stage-img');
+  if (changed && !reduceMotion.matches) skyChange(el, p, prevImg, img);
+}
+/* 昇華：新しい絵が真ん中から金の輪と広がる。四季ノ環：ゆっくり入れかわって、季節のもの（青葉・紅葉・雪・桜）が風に流れる */
+function skyChange(el, p, oldImg, newImg) {
+  el.querySelectorAll('.sky-fx').forEach(x => x.remove());
+  const cyc = isCycle(p), lv3 = p.field.lv >= 3 && !cyc;
+  const layer = (img, cls) => { const d = document.createElement('div'); d.className = 'sky-fx ' + cls; if (img) d.style.backgroundImage = `linear-gradient(rgb(6 5 14 / .42),rgb(6 5 14 / .42)),url(${img})`; el.appendChild(d); return d; };
+  if (cyc) {
+    if (oldImg) { const o = layer(oldImg, 'sky-old'); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1600, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => o.remove()).catch(() => o.remove()); }
+    const kind = ['sakura', 'leaf', 'maple', 'snow'][p.field.season || 0], box = layer(null, 'sky-wind'), W = el.clientWidth || 360, H = el.clientHeight || 300;
+    for (let i = 0; i < 34; i++) {
+      const q = document.createElement('i'); q.className = 'wind-' + kind; box.appendChild(q);
+      const x0 = -40 + Math.random() * W * .7, y0 = -30 - Math.random() * 40, dx = W * (.45 + Math.random() * .5), dy = H + 60, rot = (Math.random() * 2 - 1) * 540, sc = .7 + Math.random() * .7, dur = kind === 'snow' ? 2600 + Math.random() * 1600 : 2000 + Math.random() * 1400;
+      q.animate([{ transform: `translate(${x0}px,${y0}px) rotate(0deg) scale(${sc})`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate(${x0 + dx * .5}px,${y0 + dy * .5}px) rotate(${rot / 2}deg) scale(${sc})`, offset: .5 }, { transform: `translate(${x0 + dx}px,${y0 + dy}px) rotate(${rot}deg) scale(${sc})`, opacity: .2 }], { duration: dur, delay: Math.random() * 1300, easing: 'linear', fill: 'both' });
+    }
+    setTimeout(() => box.remove(), 4800);
+    return;
+  }
+  const n = layer(newImg, 'sky-new'), ring = layer(null, 'sky-ring' + (lv3 ? ' big' : ''));
+  n.animate([{ clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(120% at 50% 55%)' }], { duration: lv3 ? 1500 : 1200, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }).finished.then(() => n.remove()).catch(() => n.remove());
+  ring.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: 1 }, { transform: `translate(-50%,-50%) scale(${lv3 ? 9 : 7})`, opacity: 0 }], { duration: lv3 ? 1500 : 1200, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }).finished.then(() => ring.remove()).catch(() => ring.remove());
+  if (oldImg) { const o = layer(oldImg, 'sky-old'); o.style.zIndex = '0'; n.style.zIndex = '1'; ring.style.zIndex = '2'; setTimeout(() => o.remove(), lv3 ? 1550 : 1250); }
+  const box = layer(null, 'sky-wind'), W = el.clientWidth || 360, H = el.clientHeight || 300; box.style.zIndex = '3';
+  for (let i = 0; i < (lv3 ? 40 : 24); i++) {
+    const q = document.createElement('i'); q.className = 'wind-spark'; box.appendChild(q);
+    const a = Math.random() * Math.PI * 2, r = (lv3 ? .5 : .38) * Math.max(W, H) * (.5 + Math.random() * .6), cx = W / 2, cy = H * .55;
+    q.animate([{ transform: `translate(${cx}px,${cy}px) scale(.4)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${cx + Math.cos(a) * r}px,${cy + Math.sin(a) * r}px) scale(1)`, opacity: 0 }], { duration: 900 + Math.random() * 700, delay: 150 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+  }
+  setTimeout(() => box.remove(), 2400);
 }
 function stageImageUrl(s) { if (!s) return null; if (s.image) return /[\/.]/.test(s.image) ? s.image : '/_blob/' + s.image; return s.imageData || null; }
 function stagePrompt(f, s) {
