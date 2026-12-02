@@ -1031,7 +1031,7 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 .btuse small{font-size:.7rem;color:#c2c8d8}
 .btuse b{font-family:var(--f-display);font-weight:400;font-size:1.05rem}
 .diffpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:520px){.diffpick{grid-template-columns:1fr}}
+
 .diffpick button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid rgb(255 255 255 / .22);background:rgb(255 255 255 / .05);color:#eef1f8;min-width:0}
 .diffpick button b{font-family:var(--f-display);font-weight:400;font-size:1rem;letter-spacing:.06em}
 .diffpick button small{font-size:.7rem;color:#c2c8d8;line-height:1.4}
@@ -1685,6 +1685,25 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 #view-battle .lead{display:none}
 .diffpick button{border-color:rgb(232 200 121 / .25);background:rgb(8 10 22 / .55);position:relative;overflow:hidden;padding-top:12px}
 .diffpick button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dc,#e8c879)}
+/* 対戦の準備：コンパクトに */
+#view-battle .btsimple{gap:12px}
+#view-battle .btvs{grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 8px;gap:4px}
+#view-battle .btv{grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;justify-items:start;text-align:left;column-gap:8px;row-gap:1px}
+#view-battle .btv .sph{grid-row:1/4;width:58px;margin:0}
+#view-battle .btv small{font-size:.5rem;letter-spacing:.24em}
+#view-battle .btv b{font-size:.82rem;max-width:22vw}
+#view-battle .btv .btn{font-size:.64rem!important;padding:2px 8px!important;margin-top:2px}
+#view-battle .btv-note{font-size:.58rem}
+#view-battle .btv-mark{margin-top:0;font-size:1.1rem}
+#view-battle .btq-mark{font-size:1.4rem}
+#view-battle .btv .sph-ring,#view-battle .btv .sph-orbit{display:none}
+#view-battle #btDiff h3{margin:0 0 6px}
+#view-battle .diffpick button{padding:8px 8px 7px;gap:1px;justify-items:center;text-align:center}
+#view-battle .diffpick button b{font-size:.86rem;letter-spacing:.04em}
+#view-battle .diffpick button span{font-size:.62rem}
+.dp-desc{margin:6px 2px 0;font-size:.7rem;color:#b9b3cf;text-align:center}
+#view-battle .btstart{margin-top:12px}
+#view-battle .btmodes{margin-top:18px}
 .diffpick .d-easy{--dc:#5fcf83}.diffpick .d-normal{--dc:#7d9bff}.diffpick .d-hard{--dc:#ff7a6a}
 .diffpick button b{font-family:var(--f-body);font-weight:900;letter-spacing:.1em}
 .diffpick .dstar{font-style:normal;font-size:.7rem;letter-spacing:.1em;color:var(--dc)}
@@ -7116,7 +7135,7 @@ function renderBattle() {
     $('#btMine').innerHTML = md ? `<div class="btvs">
       <div class="btv me"><button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(md.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button><small>あなた</small><b>${esc(md.name || '')}</b><button class="btn" type="button" data-go="builder">デッキを変える</button></div>
       <div class="btv-mark" aria-hidden="true">VS</div>
-      <div class="btv opp"><span class="sph btq" aria-hidden="true"><span class="btq-mark">?</span><span class="sph-gloss"></span></span><small>相手</small><b>？？？</b><span class="btv-note">テーマは毎回ランダム</span></div>
+      <div class="btv opp"><span class="sph btq" aria-hidden="true"><span class="btq-mark">?</span><span class="sph-gloss"></span></span><small>相手</small><b>？？？</b><span class="btv-note">毎回ランダム</span></div>
     </div>` : '<p class="note">デッキがありません。</p>'; }
   $('#btLeader').innerHTML = '';
   { const pz = PUZZLES.filter(q => pzCleared(q.id)).length, tk = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'], td = tk.filter(k => k === 'hajimari' ? PLAYER.owned['mk:tut'] : PLAYER.owned['tut:' + k]).length, rp = replays().length;
@@ -7124,7 +7143,7 @@ function renderBattle() {
     set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない'); }
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
-    $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><small>${esc(d.desc)}</small><span>勝ち ${d.win}pt・負け ${d.lose}pt</span></button>`).join('')}</div>`; }
+    $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><span>勝ち ${d.win}pt</span></button>`).join('')}</div><p class="dp-desc">${esc((DIFFS[cur] || {}).desc || '')}（負けても ${(DIFFS[cur] || {}).lose}pt）</p>`; }
 }
 $('#view-battle').addEventListener('click', e => {
   const a = e.target.closest('[data-pick-me]'), b = e.target.closest('[data-pick-cpu]');
