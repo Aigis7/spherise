@@ -4003,12 +4003,13 @@ document.addEventListener('pointermove', e => {
 /* 勝ったとき：金の光が降って、紙ふぶきが上がる */
 function fxWin() {
   if (!fxglOk()) return;
+  /* 控えめに：光は少なめで静かに降らせて、紙ふぶきは左右から少しだけ */
   const L = fxP(), W = innerWidth, H = innerHeight;
-  for (let i = 0; i < 900; i++) L.add(Math.random(), 0, RND(0, 2.2), RND(2.2, 3.6), RND(2, 6) + (Math.random() < .1 ? 8 : 0), 5, Math.random(), Math.random());
-  fxglEmit(L, { x: 0, y: 0, colA: [1, .86, .5], colB: [1, 1, 1] });
-  const S = fxP(); for (let i = 0; i < 160; i++) S.add(RND(0, 6.283), 0, RND(0, 2.6), RND(2.4, 3.6), RND(5, 10), 5, Math.random(), Math.random());
-  fxglEmit(S, { x: 0, y: 0, shape: 2, colA: [1, .95, .7], colB: [1, 1, 1] });
-  [[.15, .95], [.85, .95]].forEach(([fx, fy], j) => { const M = fxP(); for (let i = 0; i < 90; i++) M.add(-Math.PI / 2 + (j ? -1 : 1) * RND(.15, .7), RND(380, 720), RND(0, .25), RND(1.8, 2.6), RND(10, 16), 6, Math.random(), Math.random()); fxglEmit(M, { x: W * fx, y: H * fy, shape: 1, rb: true, grav: 520 }); });
+  for (let i = 0; i < 380; i++) L.add(Math.random(), 0, RND(0, 2), RND(2.4, 3.6), RND(2, 5) + (Math.random() < .06 ? 6 : 0), 5, Math.random(), Math.random());
+  fxglEmit(L, { x: 0, y: 0, colA: [1, .86, .5], colB: [1, 1, 1], gain: .7 });
+  const S = fxP(); for (let i = 0; i < 50; i++) S.add(RND(0, 6.283), 0, RND(0, 2.4), RND(2.4, 3.4), RND(5, 9), 5, Math.random(), Math.random());
+  fxglEmit(S, { x: 0, y: 0, shape: 2, colA: [1, .95, .7], colB: [1, 1, 1], gain: .7 });
+  [[.12, .95], [.88, .95]].forEach(([fx, fy], j) => { const M = fxP(); for (let i = 0; i < 36; i++) M.add(-Math.PI / 2 + (j ? -1 : 1) * RND(.15, .6), RND(320, 560), RND(0, .2), RND(1.6, 2.2), RND(8, 13), 6, Math.random(), Math.random()); fxglEmit(M, { x: W * fx, y: H * fy, shape: 1, rb: true, grav: 520 }); });
 }
 function stageImageUrl(s) { if (!s) return null; if (s.image) return /[\/.]/.test(s.image) ? s.image : '/_blob/' + s.image; return s.imageData || null; }
 function stagePrompt(f, s) {
