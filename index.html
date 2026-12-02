@@ -142,6 +142,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .backs i{display:block;width:24px;height:34px;margin-left:-12px;border-radius:4px;background:linear-gradient(135deg,#3a2a6e,#16112e);border:1px solid rgb(255 255 255 / .3);box-shadow:0 2px 4px rgb(0 0 0 / .4)}
 .backs i::after{content:"";display:block;width:8px;height:10px;margin:11px auto 0;background:#4fe3d0;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;opacity:.7}
 .pile{cursor:pointer;font:inherit;padding:0;position:relative}
+#meBoard .rsvover.tut-hide{opacity:0;pointer-events:none}
 .pile:focus-visible .stack{outline:2px solid #ffd27a;outline-offset:2px}
 .pile .stack.rsv{display:flex;align-items:baseline;justify-content:center;gap:0}
 .pile .stack.rsv b{font-size:1.05rem}
@@ -7969,6 +7970,8 @@ function tutCoach(g) {
   const sr = st.getBoundingClientRect();
   const main = s.spot ? s.spot(g) : null, dst = s.to ? s.to(g) : null, extra = s.also ? s.also(g).filter(Boolean) : [];
   const els = [main, dst, ...extra].filter(Boolean);
+  /* 自分の盤面のカードを光らせる時は、リザーブフェーズの案内をどける（下のカードが見えるように） */
+  { const ov = document.querySelector('#meBoard .rsvover'), board = $('#meBoard'); if (ov) ov.classList.toggle('tut-hide', !(s.allow && s.allow.reserve) && els.some(x => x !== board && board && board.contains(x))); }
   if (!els.length) return;
   const rects = els.map(x => { const r = x.getBoundingClientRect(); return { x: r.left - sr.left - 6, y: r.top - sr.top - 6, w: r.width + 12, h: r.height + 12 }; });
   const W = sr.width, H = sr.height;
