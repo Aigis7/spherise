@@ -2642,7 +2642,8 @@ function dmgPlayer(g, p, n) {
   if (g.over || n <= 0) return;
   p.life -= n;
   /* カードの効果で直接入ったダメージ：演出が当たった時に数字を減らす */
-  if (!g.sim && g === G && g.playing) { g.lifeHold = g.lifeHold || [0, 0]; g.lifeHold[p.idx] += n; gq(g, { kind: 'strike', who: p.idx, n }); }
+  /* 大技は専用の演出があるので前のまま（約束の指輪だけは、レティシアの効果に光を出す） */
+  if (!g.sim && g === G && g.playing && !(FINISHER[g.playCid] && g.playCid !== 's_ring')) { g.lifeHold = g.lifeHold || [0, 0]; g.lifeHold[p.idx] += n; gq(g, { kind: 'strike', who: p.idx, n }); }
   if (!g.sim && p.idx === 0) { const st = gstat(g); st.minLife = Math.min(st.minLife == null ? 99 : st.minLife, p.life); }
   log(g, `${p.name}に${n}ダメージ（ライフ${Math.max(0, p.life)}）`);
   progress(g, other(g, p), { type: 'dealt', n });
@@ -3101,7 +3102,7 @@ function canPlay(g, p, inst) {
 }
 const isCutin = c => !!c && c.rarity === 'RR' && c.type !== 'object' && !c.token;
 const isEntrance = c => !!c && c.rarity === 'L' && c.type === 'unit';
-function play(g, p, inst, t, opt) { g.playing = (g.playing || 0) + 1; try { playInner(g, p, inst, t, opt); } finally { g.playing--; } }
+function play(g, p, inst, t, opt) { g.playing = (g.playing || 0) + 1; const was = g.playCid; g.playCid = inst.cid; try { playInner(g, p, inst, t, opt); } finally { g.playing--; g.playCid = was; } }
 function playInner(g, p, inst, t, opt) {
   const c = C[inst.cid];
   if (isCutin(c) && !(opt && opt.cutDone)) gq(g, { kind: 'cutin', cid: c.id, opp: p.idx !== 0 });
