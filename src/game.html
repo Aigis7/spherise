@@ -84,10 +84,18 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
   background-image:radial-gradient(2px 2px at 12% 30%,#fff8,transparent 60%),radial-gradient(2px 2px at 32% 70%,#9ff5ff88,transparent 60%),radial-gradient(1.5px 1.5px at 55% 20%,#fff8,transparent 60%),radial-gradient(2px 2px at 78% 60%,#ffb6e688,transparent 60%),radial-gradient(1.5px 1.5px at 90% 25%,#fff8,transparent 60%),radial-gradient(2px 2px at 45% 85%,#9ff5ff88,transparent 60%);
   background-size:100% 100%;animation:motes 14s linear infinite alternate}
 @keyframes motes{to{transform:translateY(-18px)}}
-.mat{position:relative;flex:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto auto;gap:8px;padding:10px 12px 8px;min-width:0}
+.mat{position:relative;flex:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto auto;gap:8px;padding:10px 12px 8px;min-width:0}
 .mat>*{min-width:0}
 
 /* 上下の情報の列 */
+.mstrip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;max-width:600px;width:100%;justify-self:center}
+.mstrip .fieldbox{flex:1 1 auto;max-width:360px;padding:3px 10px}
+.mstrip .piles{flex:none;gap:6px;align-items:center}
+.mstrip .pile{grid-auto-flow:column;align-items:center;gap:5px}
+.mstrip .pile .stack{width:30px;height:38px;font-size:.78rem}
+.mstrip .pile>span:last-child{writing-mode:vertical-rl;font-size:.55rem;letter-spacing:.1em}
+.mstrip .fieldbox .fcond,.mstrip .fieldbox .pend{font-size:.62rem}
+.mstrip.opp{margin-bottom:-6px}.mstrip.me{margin-top:-6px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
 .prow>.piles{justify-self:end}
 #oppInfo,#meInfo{padding-top:8px}
@@ -1447,7 +1455,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
   body.in-game header .btn{padding:3px 9px;font-size:.7rem;min-height:0;line-height:1.4;background:rgb(255 255 255 / .08);color:#e8ebf5;border-color:rgb(255 255 255 / .2)}
   body.in-game .mmenu{display:inline-flex}
   body.in-game .stage{height:100dvh;min-height:0;border-radius:0;box-shadow:none}
-  body.in-game .mat{grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto auto}
+  body.in-game .mat{grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto auto}
   body.in-game .board{height:100%;container-type:size;align-items:center}
   body.in-game .slot{aspect-ratio:5/7;width:min(100%,calc(100cqh * 5 / 7));justify-self:center;max-height:100cqh}
   body.in-game .mat{padding-inline:3px}
@@ -1877,7 +1885,9 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
       <div class="mat" aria-label="卓">
         <div class="prow" id="oppInfo"></div>
         <div class="board" id="oppBoard"></div>
+        <div class="mstrip opp" id="oppMid"></div>
         <div class="midline" id="phase"></div>
+        <div class="mstrip me" id="meMid"></div>
         <div class="board" id="meBoard"></div>
         <div class="prow" id="meInfo"></div>
         <div class="handwrap"><div class="hand" id="hand"></div></div>
@@ -4425,12 +4435,18 @@ function infoHTML(g, p, isOpp) {
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
   const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, p.life)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, p.life)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
-  const center = `<div class="pcenter">${fieldHTML(g, p)}${backs}</div>`;
+  const center = `<div class="pcenter">${backs}</div>`;
   const bonus = '<span>リザーブ</span>';
   const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
+</div>`;
+  return center + life + piles;
+}
+/* 盤面の間の帯：領域・リザーブ・墓地 */
+function stripHTML(g, p, isOpp) {
+  const bonus = '<span>リザーブ</span>';
+  return `${fieldHTML(g, p)}<div class="piles mpiles">
     <button type="button" class="pile reserve${!isOpp && isMyTurn(g) && g.phase === 'reserve' ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span>${bonus}</button>
     <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button></div>`;
-  return center + life + piles;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
 const isMyMain = g => isMyTurn(g) && g.phase === 'main';
@@ -4503,6 +4519,7 @@ function render() {
   paintSky($('#skyOpp'), op); paintSky($('#skyMe'), me);
   LAST.played = false; LAST.hurt = false;
   $('#oppInfo').innerHTML = infoHTML(g, op, true);
+  $('#oppMid').innerHTML = stripHTML(g, op, true);
   $('#oppBoard').innerHTML = boardHTML(g, op, true);
   $('#meBoard').innerHTML = boardHTML(g, me, false);
   const rz = !g.over && isMyTurn(g) && g.phase === 'reserve';
@@ -4514,6 +4531,7 @@ function render() {
       <button class="sbtn" type="button" data-act="skipReserve">${left === 1 ? '置かずに進む' : 'もう置かずに進む'}<small>メインフェーズへ</small></button></div></div>`);
   }
   $('#meInfo').innerHTML = infoHTML(g, me, false);
+  $('#meMid').innerHTML = stripHTML(g, me, false);
   g.lvFlash = null;
   $('#hand').innerHTML = handHTML(g, me, false);
   const showCpu = seeCpuHand(g);
@@ -4950,7 +4968,7 @@ function dropTarget(g, d, x, y) {
   const me = g.players[0], op = g.players[1];
   const cardEl = el.closest('.card[data-uid]');
   const inst = cardEl ? findInst(+cardEl.dataset.uid) : null;
-  if (d.kind === 'reserve') { const z = el.closest('[data-drop="reserve"]') || el.closest('#meBoard') || el.closest('#meInfo'); return z ? { el: z } : null; }
+  if (d.kind === 'reserve') { const z = el.closest('[data-drop="reserve"]') || el.closest('#meBoard') || el.closest('#meInfo') || el.closest('#meMid'); return z ? { el: z } : null; }
   if (d.kind === 'play') {
     const dc = C[d.inst.cid];
     if (inst && wantsTarget(g, me, dc) && targets(g, me, dc.target).includes(inst)) return { el: cardEl, inst };
@@ -7538,28 +7556,28 @@ const TUT = [
   { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習の対戦をはじめよう。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので18）。' },
   { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
   { spot: () => $('#meInfo .lifebox'), text: 'ライフが20・15・10・5まで減るたびに、山札からカードを1枚引ける。ライフの丸の上にある4つの小さい点が、その目じるし。ピンチになるほど手札が増えるから、逆転のチャンスになる。相手も同じ。' },
-  { spot: () => $('#meInfo .fieldbox'), text: 'これが「領域」。このゲームでいちばん大事なところ。デッキごとに1つあって、3段階に育っていく。' },
+  { spot: () => $('#meMid .fieldbox'), text: 'これが「領域」。このゲームでいちばん大事なところ。デッキごとに1つあって、3段階に育っていく。' },
   { panel: g => tutFieldPanel(g) },
-  { spot: () => $('#meInfo .fieldbox'), text: '今の条件は、ここにも出ている（「次の昇華：ユニットを2体出す」）。満たすと、次の自分のターンのはじめに「昇華」する。' },
+  { spot: () => $('#meMid .fieldbox'), text: '今の条件は、ここにも出ている（「次の昇華：ユニットを2体出す」）。満たすと、次の自分のターンのはじめに「昇華」する。' },
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
   { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meBoard'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
-  { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
-  { spot: () => $('#oppInfo .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
+  { spot: () => $('#meMid .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
+  { spot: () => $('#oppMid .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
   { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
-  { spot: () => $('#meInfo .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
+  { spot: () => $('#meMid .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。' },
   { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'できることが終わったら「ターン終了」。' },
   { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手もユニットを出してきた。' },
   { spot: () => $('#hand'), text: '自分のターンのはじめに、山札からカードを1枚引く。' },
   { spot: g => tutHand(g, 'h_mapper'), to: () => $('#meBoard'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
   { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。これで2体目。' },
-  { spot: () => $('#meInfo .fieldbox'), text: '領域の条件を満たした！「昇華待機中」になった。次の自分のターンのはじめに、領域が「昇華」する。' },
+  { spot: () => $('#meMid .fieldbox'), text: '領域の条件を満たした！「昇華待機中」になった。次の自分のターンのはじめに、領域が「昇華」する。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), to: () => $('#oppInfo .lifebox'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフ（上の丸）までドラッグして攻撃しよう。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '攻撃したユニットは横向き（スリープ）になる。スリープ中は、相手の攻撃をブロックできない。' },
   { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'ターン終了。相手が攻撃してきたら、ブロックするか選べる。' },
-  { when: tutMyTurn(3), spot: () => $('#meInfo .fieldbox'), text: '昇華した！ 領域が2段階目「星見の峠」になった。毎ターン、味方1体の攻撃力が上がる。' },
+  { when: tutMyTurn(3), spot: () => $('#meMid .fieldbox'), text: '昇華した！ 領域が2段階目「星見の峠」になった。毎ターン、味方1体の攻撃力が上がる。' },
   { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が1枚加わった。' },
-  { spot: () => $('#meInfo .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
+  { spot: () => $('#meMid .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
   { spot: g => tutHand(g, 'c_exchange'), to: () => $('#meBoard'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
   { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
   { spot: g => tutHand(g, 'h_ember'), to: g => tutUnit(g, 1, 'h_mapper'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
@@ -7567,10 +7585,10 @@ const TUT = [
   { spot: g => tutReady(g), to: () => $('#oppInfo .lifebox'), also: () => [document.querySelector('[data-act="endTurn"]')], allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '光っているユニットを相手のライフまでドラッグして攻撃。攻撃し終わったら「ターン終了」。' },
   { when: tutMyTurn(4), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。' },
   { dyn: g => { const c = condOf(tutMe(g)); return c ? `第三昇華まで、ユニットあと${Math.max(0, c.n - condValue(tutMe(g)))}体。` : ''; }, allow: { free: true }, done: g => tutMe(g).field.pending, text: 'あと2体で第三昇華の条件を満たす。リザーブを置いて、ユニットを2体出そう。' },
-  { spot: () => $('#meInfo .fieldbox'), text: '第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。' },
+  { spot: () => $('#meMid .fieldbox'), text: '第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。' },
   { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
-  { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meInfo .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
-  { spot: () => $('#meInfo .fieldbox'), text: '領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。' },
+  { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3, spot: () => $('#meMid .fieldbox'), text: '第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。' },
+  { spot: () => $('#meMid .fieldbox'), text: '領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。' },
   { when: g => isMyTurn(g), spot: () => $('#oppInfo .lifebox'), text: 'ここからは、相手のライフを0にするまで、次にやるといいことを光らせて教える。光っていないことをしてもいい。困ったら、カードを長押しして説明を見てね。' },
   { coach: true },
 ];
