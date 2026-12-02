@@ -3877,8 +3877,9 @@ function fxglGet() {
   const mk = (v, f) => { const vs = sh(gl.VERTEX_SHADER, v), fs = sh(gl.FRAGMENT_SHADER, f); if (!vs || !fs) return null; const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; const U = {}; pr.u = k => U[k] !== undefined ? U[k] : (U[k] = gl.getUniformLocation(pr, k)); pr.a = k => gl.getAttribLocation(pr, k); return pr; };
   FXGL.P = mk(FXGL_PVS, FXGL_PFS); FXGL.R = mk(FXGL_QVS, FXGL_RFS); FXGL.S = mk(FXGL_SVS, FXGL_SFS);
   if (!FXGL.P || !FXGL.R || !FXGL.S) { FXGL.bad = true; return null; }
+  FXGL.Q3 = mk(FX3_VS, FX3_FS); FXGL.RB = mk(FXR_VS, FXR_FS); FXGL.X = null;
   FXGL.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FXGL.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); FXGL.gl = null; FXGL.list = []; cv.remove(); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); FXGL.gl = null; FXGL.X = null; FXGL.list = []; cv.remove(); });
   document.body.appendChild(cv); FXGL.cv = cv; FXGL.gl = gl;
   return gl;
 }
@@ -3916,6 +3917,17 @@ function fxglRun() {
         L.forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 40, i * 8); });
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tex); gl.uniform1i(S.u('tex'), 0);
         gl.uniform1f(S.u('t'), t); gl.uniform1f(S.u('t0'), e.brk); gl.uniform2f(S.u('res'), W, H); gl.uniform1f(S.u('sc'), e.sc); gl.uniform1f(S.u('dim'), e.dim);
+        gl.drawArrays(gl.TRIANGLES, 0, e.n); L.forEach(l => gl.disableVertexAttribArray(l));
+      } else if (e.type === 'spr') {
+        const Q = FXGL.Q3; gl.useProgram(Q); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindBuffer(gl.ARRAY_BUFFER, e.buf); const L = [['crn', 2, 0], ['b0', 4, 8], ['b1', 4, 24], ['b2', 4, 40], ['b3', 4, 56], ['b4', 4, 72]].map(([k, sz, of]) => { const l = Q.a(k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 88, of); return l; });
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FXGL.X); gl.uniform1i(Q.u('tex'), 0);
+        gl.uniform1f(Q.u('t'), t); gl.uniform2f(Q.u('res'), W, H); gl.uniform1f(Q.u('sc'), e.sc);
+        gl.drawArrays(gl.TRIANGLES, 0, e.n); L.forEach(l => gl.disableVertexAttribArray(l));
+      } else if (e.type === 'rib') {
+        const Q = FXGL.RB; gl.useProgram(Q); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindBuffer(gl.ARRAY_BUFFER, e.buf); const L = [['r0', 0], ['r1', 16]].map(([k, of]) => { const l = Q.a(k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, of); return l; });
+        gl.uniform1f(Q.u('t'), t); gl.uniform2f(Q.u('res'), W, H); gl.uniform1f(Q.u('sc'), e.sc); gl.uniform2f(Q.u('c'), e.x, e.y); gl.uniform3fv(Q.u('col'), e.col);
         gl.drawArrays(gl.TRIANGLES, 0, e.n); L.forEach(l => gl.disableVertexAttribArray(l));
       }
     }
@@ -4013,6 +4025,143 @@ document.addEventListener('pointermove', e => {
     L.style.setProperty('--mx', mx.toFixed(1) + '%'); L.style.setProperty('--my', my.toFixed(1) + '%'); L.classList.add('holo');
   });
 }, { passive: true });
+/* ===== 3D のかけら（トランプ・花びら・音符） =====
+   1枚ずつに表と裏があって、斜めの軸で回る。遠近と光の当たり方（明るさ・照り返し）もつける。
+   絵は画像ファイルを使わず、ここで描いた1枚の絵（4×4のます）を GPU に渡す。
+   ます：0 トランプの裏 / 1〜4 A♠ A♥ A♦ A♣ / 5 チップ / 6 桜の花びら / 7 青葉 / 8 紅葉 / 9 雪の結晶 / 10 ♪ / 11 ♫ / 12 ジョーカー（★） */
+const FX3_VS = `attribute vec2 crn;attribute vec4 b0;attribute vec4 b1;attribute vec4 b2;attribute vec4 b3;attribute vec4 b4;
+uniform float t;uniform vec2 res;uniform float sc;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;
+vec3 rot(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
+vec2 spiral(vec2 c,float a0,float R,float u){float e=u*u*(3.-2.*u);float an=a0+u*2.6;return c+vec2(cos(an),sin(an)*.8)*R*(1.-e);}
+void main(){float life=b1.w,age=(t-b1.z)/life;if(age<0.||age>1.){gl_Position=vec4(2.,2.,0.,1.);return;}
+float md=b4.x,T=age*life;vec2 p;float e=0.;
+if(md<.5||(md>2.5&&md<3.5)){float u=min(1.,age/b4.y);e=u*u*(3.-2.*u);p=mix(mix(b0.xy,b0.zw,e),mix(b0.zw,b1.xy,e),e);}
+else if(md<1.5){p=b0.xy+b0.zw*T+vec2(b4.w*sin(T*3.+b3.w),b4.z*T*T);}
+else if(md<2.5){p=b0.xy+b0.zw*T+vec2(b4.w*sin(T*1.6+b3.w),0.);}
+else{float u=clamp(age-b4.w*.35,0.,1.);p=spiral(b0.xy,b0.z,b0.w,u);e=u;}
+vec3 k=vec3(sin(b3.x)*cos(b3.y),sin(b3.x)*sin(b3.y),cos(b3.x));
+float an=md>2.5&&md<3.5?b3.z*(1.-e):b3.z*T+b3.w;
+float sz=b2.x*sc;vec3 v=rot(vec3(crn.x*b2.w*sz,crn.y*sz,0.),k,an);vec3 n=rot(vec3(0.,0.,1.),k,an);
+float tz=md>2.5&&md<3.5?b3.w*e:0.;float cz=cos(tz),sz2=sin(tz);v.xy=vec2(v.x*cz-v.y*sz2,v.x*sz2+v.y*cz);
+float f=900.*sc/(900.*sc-v.z);vec2 q=p+v.xy*f;
+bool back=n.z<0.;float cell=back&&b2.z>=0.?b2.z:b2.y;float cx=mod(cell,4.),cy=floor(cell/4.);float ux=back?-crn.x:crn.x;
+vUv=vec2((cx+.5+ux*b2.w)/4.,(cy+.5+crn.y)/4.);
+float nz=abs(n.z);vSh=(.55+.45*nz)*(back&&b2.z<0.?.82:1.);vec3 nf=n*(back?-1.:1.);vec3 H=normalize(vec3(-.35,-.55,1.)+vec3(0.,0.,1.));vSp=pow(max(dot(nf,H),0.),28.)*.7;
+float fo=md>2.5&&md<3.5?1.-smoothstep(.82,1.,age):1.-smoothstep(.8,1.,age);vA=smoothstep(0.,.06,age)*fo;vGl=cell>9.5&&cell<11.5?1.:0.;
+gl_Position=vec4(q.x/res.x*2.-1.,1.-q.y/res.y*2.,0.,1.);}`;
+const FX3_FS = `precision mediump float;uniform sampler2D tex;varying vec2 vUv;varying float vSh;varying float vSp;varying float vA;varying float vGl;
+void main(){vec4 c=texture2D(tex,vUv);if(c.a<.02)discard;vec3 rgb=c.rgb*vSh+vSp*c.a;float a=c.a*vA;gl_FragColor=vec4(rgb*a,vGl>.5?a*.35:a);}`;
+/* 五線譜のリボン：5本の光る線が、波打ちながら渦を巻いて集まる */
+const FXR_VS = `attribute vec4 r0;attribute vec4 r1;uniform float t;uniform vec2 res;uniform float sc;uniform vec2 c;varying float vS;varying float vA;
+vec2 spiral(float a0,float R,float u){float e=u*u*(3.-2.*u);float an=a0+u*2.6;return c+vec2(cos(an),sin(an)*.8)*R*(1.-e);}
+void main(){float age=(t-r1.z)/r1.w;float u=r0.x;float tau=clamp(age-u*.35,0.,1.);
+vec2 p=spiral(r1.x,r1.y,tau);vec2 d=spiral(r1.x,r1.y,min(1.,tau+.01))-spiral(r1.x,r1.y,max(0.,tau-.01));vec2 nr=normalize(vec2(-d.y,d.x)+vec2(1e-5,0.));
+float sh=1.-tau*.7;float wave=sin(u*14.-t*9.+r0.w*6.)*7.*sc*sh;float lo=(r0.z-2.)*5.5*sc*sh;
+p+=nr*(wave+lo+r0.y*2.2*sc);vS=r0.y;
+vA=step(0.,age)*step(age,1.)*smoothstep(0.,.12,u)*(1.-smoothstep(.8,1.,u))*(1.-smoothstep(.75,1.,age))*smoothstep(0.,.05,age-u*.35);
+gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}`;
+const FXR_FS = `precision mediump float;uniform vec3 col;varying float vS;varying float vA;void main(){float g=exp(-vS*vS*3.5);gl_FragColor=vec4((col*g+vec3(1.)*pow(g,6.)*.6)*vA,0.);}`;
+function fx3Atlas(gl) {
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N * 4; const x = cv.getContext('2d');
+  const cell = (i, f) => { x.save(); x.translate((i % 4) * N + N / 2, Math.floor(i / 4) * N + N / 2); f(); x.restore(); };
+  const rr = (w, h, r) => { x.beginPath(); x.moveTo(-w / 2 + r, -h / 2); x.arcTo(w / 2, -h / 2, w / 2, h / 2, r); x.arcTo(w / 2, h / 2, -w / 2, h / 2, r); x.arcTo(-w / 2, h / 2, -w / 2, -h / 2, r); x.arcTo(-w / 2, -h / 2, w / 2, -h / 2, r); x.closePath(); };
+  const CW = N * .7 - 6, CH = N - 6;
+  const heart = s => { x.beginPath(); x.moveTo(0, s * .35); x.bezierCurveTo(-s * .9, -s * .25, -s * .45, -s * .85, 0, -s * .35); x.bezierCurveTo(s * .45, -s * .85, s * .9, -s * .25, 0, s * .35); x.fill(); };
+  const suit = (k, s) => {
+    if (k === 1) { x.save(); x.translate(0, -s * .22); x.scale(1, -1); heart(s * .9); x.restore(); x.fillRect(-s * .05, s * .15, s * .1, s * .4); x.beginPath(); x.moveTo(-s * .24, s * .62); x.lineTo(s * .24, s * .62); x.lineTo(0, s * .3); x.fill(); }
+    else if (k === 2) heart(s);
+    else if (k === 3) { x.beginPath(); x.moveTo(0, -s * .55); x.lineTo(s * .38, 0); x.lineTo(0, s * .55); x.lineTo(-s * .38, 0); x.closePath(); x.fill(); }
+    else { [[0, -s * .25], [-s * .26, s * .08], [s * .26, s * .08]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, s * .22, 0, 7); x.fill(); }); x.fillRect(-s * .05, 0, s * .1, s * .42); x.beginPath(); x.moveTo(-s * .2, s * .48); x.lineTo(s * .2, s * .48); x.lineTo(0, s * .25); x.fill(); }
+  };
+  /* 0 裏：紺に金の模様 */
+  cell(0, () => { rr(CW, CH, 14); x.fillStyle = '#f6f1e4'; x.fill(); rr(CW - 14, CH - 14, 9); const g = x.createLinearGradient(0, -CH / 2, 0, CH / 2); g.addColorStop(0, '#2a2f6e'); g.addColorStop(1, '#141638'); x.fillStyle = g; x.fill(); x.clip();
+    x.strokeStyle = 'rgba(232,200,121,.55)'; x.lineWidth = 2; for (let i = -12; i < 12; i++) { x.beginPath(); x.moveTo(i * 16, -CH / 2); x.lineTo(i * 16 + CH, CH / 2); x.stroke(); x.beginPath(); x.moveTo(i * 16, CH / 2); x.lineTo(i * 16 + CH, -CH / 2); x.stroke(); }
+    x.fillStyle = '#e8c879'; x.beginPath(); x.arc(0, 0, 26, 0, 7); x.fill(); x.fillStyle = '#141638'; x.beginPath(); x.arc(0, 0, 18, 0, 7); x.fill(); x.fillStyle = '#e8c879'; x.beginPath(); x.arc(0, 0, 8, 0, 7); x.fill(); });
+  /* 1〜4 A と マーク、12 ジョーカー */
+  [1, 2, 3, 4, 12].forEach(i => cell(i, () => { rr(CW, CH, 14); const g = x.createLinearGradient(-CW / 2, -CH / 2, CW / 2, CH / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e9e4d6'); x.fillStyle = g; x.fill(); x.strokeStyle = '#c9c0a8'; x.lineWidth = 2; x.stroke();
+    const red = i === 2 || i === 3, col = i === 12 ? '#c9952e' : red ? '#c8233a' : '#1d1d2b'; x.fillStyle = col;
+    if (i === 12) { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 26 : 62; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.font = 'bold 30px serif'; x.textAlign = 'center'; x.fillText('★', -CW / 2 + 22, -CH / 2 + 34); return; }
+    x.save(); suit(i, 110); x.restore(); x.font = 'bold 34px Georgia,serif'; x.textAlign = 'center'; x.fillText('A', -CW / 2 + 22, -CH / 2 + 38); x.save(); x.translate(-CW / 2 + 22, -CH / 2 + 58); suit(i, 26); x.restore();
+    x.save(); x.rotate(Math.PI); x.fillText('A', -CW / 2 + 22, -CH / 2 + 38); x.translate(-CW / 2 + 22, -CH / 2 + 58); suit(i, 26); x.restore(); }));
+  /* 5 チップ */
+  cell(5, () => { const r = 100; const g = x.createRadialGradient(-30, -30, 10, 0, 0, r); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#e8b84a'); g.addColorStop(1, '#a8731e'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+    for (let k = 0; k < 8; k++) { x.save(); x.rotate(k * Math.PI / 4); x.fillStyle = '#fffaf0'; x.fillRect(-10, -r, 20, 22); x.restore(); } x.strokeStyle = '#fff3c4'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r * .62, 0, 7); x.stroke(); x.fillStyle = '#b5121b'; x.font = 'bold 52px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S', 0, 4); });
+  /* 6 桜の花びら：根元が濃く、先が白っぽい。先に切れこみ */
+  cell(6, () => { x.beginPath(); x.moveTo(0, 100); x.bezierCurveTo(-70, 50, -80, -60, -22, -95); x.lineTo(0, -70); x.lineTo(22, -95); x.bezierCurveTo(80, -60, 70, 50, 0, 100); x.closePath(); const g = x.createLinearGradient(0, 100, 0, -95); g.addColorStop(0, '#f06d9b'); g.addColorStop(.45, '#ffb6cf'); g.addColorStop(1, '#fff2f6'); x.fillStyle = g; x.fill();
+    x.strokeStyle = 'rgba(230,90,140,.35)'; x.lineWidth = 2; [-30, 0, 30].forEach(d => { x.beginPath(); x.moveTo(0, 95); x.quadraticCurveTo(d * .5, 20, d, -60); x.stroke(); }); });
+  /* 7 青葉、8 紅葉 */
+  cell(7, () => { x.beginPath(); x.moveTo(0, -110); x.bezierCurveTo(70, -60, 70, 60, 0, 105); x.bezierCurveTo(-70, 60, -70, -60, 0, -110); const g = x.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, '#3f9a3c'); g.addColorStop(.5, '#8fdc6a'); g.addColorStop(1, '#3a8a35'); x.fillStyle = g; x.fill();
+    x.strokeStyle = 'rgba(230,255,200,.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 105); x.lineTo(0, -100); x.stroke(); x.lineWidth = 2; for (let k = -3; k <= 3; k++) { if (!k) continue; x.beginPath(); x.moveTo(0, k * 22); x.lineTo(Math.sign(k) * 40, k * 22 - 26); x.stroke(); } });
+  cell(8, () => { x.beginPath(); const P = 7; for (let k = 0; k <= P * 2; k++) { const a = -Math.PI / 2 + k * Math.PI / P, r = k % 2 ? 40 : 58 + 54 * Math.pow(Math.cos((a + Math.PI / 2) / 2), 2); x.lineTo(Math.cos(a) * r, Math.sin(a) * r * .95); } x.closePath();
+    const g = x.createRadialGradient(0, 10, 10, 0, 0, 110); g.addColorStop(0, '#ffcf5a'); g.addColorStop(.5, '#ff7a2a'); g.addColorStop(1, '#c8281e'); x.fillStyle = g; x.fill();
+    x.strokeStyle = 'rgba(255,230,160,.6)'; x.lineWidth = 2.5; for (let k = 0; k < P; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / P; x.beginPath(); x.moveTo(0, 10); x.lineTo(Math.cos(a) * 95, Math.sin(a) * 90); x.stroke(); } x.strokeStyle = '#a8401e'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 10); x.lineTo(6, 118); x.stroke(); });
+  /* 9 雪の結晶 */
+  cell(9, () => { x.strokeStyle = '#fff'; x.lineCap = 'round'; x.shadowColor = 'rgba(190,225,255,.9)'; x.shadowBlur = 14; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.lineWidth = 9; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -100); x.stroke(); x.lineWidth = 6; [[-45, 28], [-75, 20]].forEach(([y0, w]) => { x.beginPath(); x.moveTo(0, y0); x.lineTo(-w, y0 - w); x.moveTo(0, y0); x.lineTo(w, y0 - w); x.stroke(); }); x.restore(); } });
+  /* 10 ♪、11 ♫（光る） */
+  const note = (two) => { x.fillStyle = '#e6f7ff'; x.strokeStyle = '#e6f7ff'; x.shadowColor = '#7fd8ff'; x.shadowBlur = 22; const head = (hx, hy) => { x.save(); x.translate(hx, hy); x.rotate(-.4); x.beginPath(); x.ellipse(0, 0, 30, 21, 0, 0, 7); x.fill(); x.restore(); };
+    if (!two) { head(-20, 60); x.lineWidth = 9; x.beginPath(); x.moveTo(6, 55); x.lineTo(6, -90); x.stroke(); x.beginPath(); x.moveTo(6, -90); x.bezierCurveTo(60, -60, 50, -20, 30, 0); x.stroke(); }
+    else { head(-50, 70); head(40, 50); x.lineWidth = 9; x.beginPath(); x.moveTo(-24, 65); x.lineTo(-24, -70); x.moveTo(66, 45); x.lineTo(66, -90); x.stroke(); x.lineWidth = 20; x.beginPath(); x.moveTo(-24, -66); x.lineTo(66, -86); x.stroke(); } };
+  cell(10, () => note(false)); cell(11, () => note(true));
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return tex;
+}
+function fx3Ready() {
+  if (!fxglOk()) return false; const gl = fxglGet(); if (!gl) return false;
+  if (!FXGL.X) { try { FXGL.X = fx3Atlas(gl); } catch (e) { return false; } }
+  return !!(FXGL.Q3 && FXGL.RB && FXGL.X);
+}
+/* 1枚ずつ足す。o: p0,p1,p2（[x,y]）, delay, life, size, front, back（-1＝裏も同じ絵）, asp, tilt（軸の傾き）, dir（軸の向き）, spin, phase, mode, arrive, grav, sway, lag */
+function fx3() { const L = []; L.add = o => { const crn = [[-.5, -.5], [.5, -.5], [-.5, .5], [-.5, .5], [.5, -.5], [.5, .5]];
+  const p0 = o.p0, p1 = o.p1 || [0, 0], p2 = o.p2 || [0, 0];
+  /* 回り方は1枚に1回だけ決める（角ごとにちがうと、カードが裂けて見える） */
+  const tilt = o.tilt ?? RND(.3, 1.4), dir = o.dir ?? RND(0, 6.283), spin = o.spin ?? RND(-8, 8), phase = o.phase ?? RND(0, 6.283);
+  for (const c of crn) L.push(c[0], c[1], p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], o.delay || 0, o.life || 1, o.size || 30, o.front || 0, o.back == null ? -1 : o.back, o.asp || 1, tilt, dir, spin, phase, o.mode || 0, o.arrive || 1, o.grav || 0, o.sway || 0);
+  return L; }; return L; }
+function fx3Emit(L) {
+  if (!L.length || !fx3Ready()) return false; const gl = FXGL.gl;
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.STATIC_DRAW);
+  let end = 0; for (let i = 0; i < L.length; i += 22) end = Math.max(end, L[i + 8] + L[i + 9]);
+  FXGL.list.push({ type: 'spr', buf, n: L.length / 22, t0: performance.now() / 1000, end: end + .05, sc: fxglScale() }); fxglRun(); return true;
+}
+/* 五線譜：n 本の譜が、まわり（半径 R）から (x,y) に渦を巻いて集まる */
+function fxStaffs(x, y, R, n, dur, col = [.55, .85, 1]) {
+  if (!fx3Ready()) return false; const gl = FXGL.gl, V = [], S = 48;
+  for (let i = 0; i < n; i++) { const a0 = i / n * 6.283 + RND(-.25, .25), dl = i * .04, rr = R * RND(.85, 1.1), sd = Math.random();
+    for (let line = 0; line < 5; line++) for (let k = 0; k < S; k++) { const u0 = k / S, u1 = (k + 1) / S; [[u0, -1], [u1, -1], [u0, 1], [u0, 1], [u1, -1], [u1, 1]].forEach(([u, sd2]) => V.push(u, sd2, line, sd, a0, rr, dl, dur)); } }
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+  FXGL.list.push({ type: 'rib', buf, n: V.length / 8, t0: performance.now() / 1000, end: dur + n * .04 + .1, x, y, col, sc: fxglScale() });
+  /* 譜に乗って流れる音符 */
+  const L = fx3(); for (let i = 0; i < n; i++) { const a0 = i / n * 6.283; for (let j = 0; j < 2; j++) L.add({ p0: [x, y], p1: [a0, R], mode: 4, sway: .15 + j * .3, delay: i * .04, life: dur, size: 30, front: j ? 11 : 10, tilt: .3, spin: RND(-2, 2) }); }
+  fx3Emit(L); return true;
+}
+/* 場面ごとの 3D：レティシアのトランプ、環の花びら、リオラの五線譜 */
+const PETAL_CELL = [6, 7, 8, 9];
+function fx3Gather(kind, x, y, R, dur) {
+  if (!fx3Ready()) return false;
+  if (kind === 'staff') return fxStaffs(x, y, R, 9, dur);
+  const L = fx3(), n = kind === 'cards' ? 16 : 36;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283 + RND(-.2, .2), r = R * RND(.7, 1.05), a1 = a + RND(1.2, 2);
+    const base = { p0: [x + Math.cos(a) * r, y + Math.sin(a) * r], p1: [x + Math.cos(a1) * r * .55, y + Math.sin(a1) * r * .55], p2: [x, y], delay: RND(0, dur * .25), life: dur * RND(.7, .78), mode: 0, arrive: 1 };
+    if (kind === 'cards') L.add({ ...base, size: 46, front: 1 + (i % 4), back: 0, asp: .7, spin: RND(7, 11) * (i % 2 ? 1 : -1), tilt: RND(.5, 1.3) });
+    else L.add({ ...base, size: i % 4 === 3 ? 26 : 22, front: PETAL_CELL[i % 4], spin: RND(-7, 7) });
+  }
+  return fx3Emit(L);
+}
+/* 出た瞬間：トランプは扇に開いてチップが噴き上がる。環は花びらが舞い散る */
+function fx3Out(kind, x, y, R) {
+  if (!fx3Ready()) return false;
+  const L = fx3();
+  if (kind === 'cards') {
+    [1, 2, 3, 4, 12].forEach((f, i) => { const ang = (i - 2) * .32; L.add({ p0: [x, y], p1: [x + (i - 2) * 10, y - 120], p2: [x + Math.sin(ang) * 70, y - 70 - Math.cos(ang) * 30], delay: i * .05, life: 1.6, size: 84, front: f, back: 0, asp: .7, mode: 3, arrive: .38, spin: 10 + i, tilt: 1.4, dir: 0, phase: ang }); });
+    for (let i = 0; i < 26; i++) L.add({ p0: [x + RND(-20, 20), y], p1: [RND(-1, 1) * R * .5, -RND(.6, 1.1) * R * 1.1], mode: 1, grav: 520, life: RND(1.2, 1.6), delay: RND(.05, .3), size: RND(18, 26), front: 5, tilt: RND(1.2, 1.5), spin: RND(10, 16), sway: 0 });
+  } else if (kind === 'seasons') {
+    for (let i = 0; i < 60; i++) { const a = RND(0, 6.283), v = RND(.3, 1) * R * .9; L.add({ p0: [x, y], p1: [Math.cos(a) * v, Math.sin(a) * v - 80], mode: 1, grav: 160, sway: RND(10, 30), life: RND(1.4, 2), delay: RND(0, .2), size: RND(18, 28), front: i % 5 === 4 ? 9 : 6, spin: RND(-6, 6) }); }
+  } else return false;
+  return fx3Emit(L);
+}
 /* ユニットが倒れた：カードの絵が小さく割れて落ちる。絵がないカードは粒だけ */
 function fxUnitDeath(u) {
   if (!fxglOk()) return;
@@ -4034,6 +4183,10 @@ function fxEntrance(x, y, kind, D, phase) {
 const SEASON_FX = [[[1, .82, .9], [1, .6, .76], 3], [[.65, .92, .45], [.25, .62, .28], 3], [[1, .58, .2], [.85, .2, .15], 3], [[1, 1, 1], [.85, .92, 1], 0]];
 function fxSeason(season) {
   if (!fxglOk()) return false;
+  if (fx3Ready()) { const se = season || 0, L3 = fx3(), W = innerWidth, H = innerHeight;
+    for (let i = 0; i < (se === 3 ? 90 : 120); i++) L3.add({ p0: [RND(-.25, .85) * W, RND(-60, -20)], p1: [W * RND(.12, .3), H * RND(.28, .4)], mode: 2, sway: RND(15, 40), life: RND(3, 4.2), delay: RND(0, 1.6), size: se === 3 ? RND(12, 22) : RND(18, 30), front: PETAL_CELL[se], spin: RND(-4, 4), tilt: RND(.6, 1.4) });
+    if (se === 3) { const L = fxP(); for (let i = 0; i < 300; i++) L.add(Math.random(), 0, RND(0, 1.6), RND(2.4, 3.8), RND(3, 7), 7, Math.random(), Math.random()); fxglEmit(L, { x: 0, y: 0, colA: [1, 1, 1], colB: [.85, .92, 1], gain: .8 }); }
+    return fx3Emit(L3); }
   const e = SEASON_FX[season || 0] || SEASON_FX[0], snow = !e[2], L = fxP();
   for (let i = 0; i < (snow ? 420 : 240); i++) L.add(Math.random(), 0, RND(0, 1.6), RND(2.4, 3.8), snow ? RND(3, 8) : RND(9, 15), 7, Math.random(), Math.random());
   return fxglEmit(L, { x: 0, y: 0, colA: e[0], colB: e[1], shape: e[2], gain: snow ? .8 : 1 });
@@ -4359,7 +4512,11 @@ async function playStrike(ev) {
   if (ev.style !== 'none' && !reduceMotion.matches) {
     const from = (ev.src != null && document.querySelector(`.mat .card[data-uid="${ev.src}"]`)) || document.querySelector(ev.who === 0 ? '#oppMid' : '#meMid');
     const fr = from ? from.getBoundingClientRect() : sr, x0 = fr.left + fr.width / 2 - sr.left, y0 = fr.top + fr.height / 2 - sr.top;
-    if (ev.style === 'cards') {
+    if (ev.style === 'cards' && fx3Ready()) {
+      /* レティシア：本物みたいなトランプが3枚、回りながら飛ぶ */
+      const L = fx3(); [0, 1, 2].forEach(k => L.add({ p0: [sr.left + x0, sr.top + y0], p1: [sr.left + (x0 + x1) / 2 + (k - 1) * 60, sr.top + (y0 + y1) / 2 - 50], p2: [sr.left + x1, sr.top + y1], mode: 0, arrive: 1, delay: k * .11, life: .62, size: 54, front: 1 + k, back: 0, asp: .7, spin: 16 + k * 3, tilt: RND(.6, 1.2) }));
+      fx3Emit(L); await gsleep(840);
+    } else if (ev.style === 'cards') {
       const ps = [0, 1, 2].map(k => { const c = document.createElement('div'); c.className = 'strike-card'; c.innerHTML = `<i>${['♠', '♥', '♦'][k]}</i>`; st.appendChild(c);
         const dx = (k - 1) * 34, rot = 540 + k * 120;
         return c.animate([{ transform: `translate(${x0}px,${y0}px) rotate(0deg) scale(.7)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(x0 + x1) / 2 + dx}px,${(y0 + y1) / 2 - 40}px) rotate(${rot / 2}deg) scale(1)`, offset: .55 }, { transform: `translate(${x1}px,${y1}px) rotate(${rot}deg) scale(.8)`, opacity: 1 }], { duration: 620, delay: k * 110, easing: 'cubic-bezier(.4,0,.7,.6)', fill: 'forwards' }).finished.catch(() => { }).then(() => c.remove()); });
@@ -4475,10 +4632,14 @@ async function playEntrance(ev) {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const kind = ENTRANCE[ev.cid] || 'light';
   const circ = part('', 'circle'), core = part('', 'core');
+  /* トランプ・環・五線譜は、使えれば 3D で集める（前の DOM のかけらは出さない） */
+  const vx0 = sr.left + cx, vy0 = sr.top + cy;
+  const g3 = !fast && (kind === 'cards' || kind === 'seasons' || kind === 'staff') && fx3Gather(kind, vx0, vy0, R * (kind === 'staff' ? 1 : .9), D / 1000);
+  if (g3) anims.push({ finished: gsleep(D + 80), finish() { } });
   {
     circ.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(0deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(120deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(.8) rotate(200deg)', opacity: 1 }], { duration: D * 1.15, easing: 'ease-out', fill: 'both' });
     core.animate([{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1 }], { duration: D * 1.15, easing: 'ease-in', fill: 'both' }); }
-  if (kind === 'staff') {
+  if (g3) { } else if (kind === 'staff') {
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + rnd(-.25, .25), x = Math.cos(a) * R, y = Math.sin(a) * R, rot = a * 180 / Math.PI;
       const d = part('<i></i><i></i><i></i><i></i><i></i><b>♪</b><b>♫</b>', 'staff');
@@ -4578,6 +4739,7 @@ async function playEntrance(ev) {
       dp.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .45 }, { transform: `translate(-50%,-50%) translate(${x * 1.25}px,${y * .2 + sp * .5}px) scale(.6)`, opacity: 0 }], { duration: t2, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
     }
     const sh = part('', 'burst water'); sh.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(6)', opacity: 0 }], { duration: t2 * .6, easing: 'ease-out', fill: 'both' });
+  } else if (kind === 'cards' && g3 && fx3Out('cards', vx, vy, R)) {
   } else if (kind === 'cards') {
     /* レティシア：トランプが扇のように広がり、金のチップが噴水のように舞う */
     const hand = ['A♠', 'A♥', 'A♦', 'A♣', '★'];
@@ -4603,8 +4765,9 @@ async function playEntrance(ev) {
   } else if (kind === 'seasons') {
     /* 環：大きな桜の花が咲いて、花びらが舞い散る */
     const fl = part('<i></i><i></i><i></i><i></i><i></i><b></b>', 'flower');
+    const p3 = g3 && fx3Out('seasons', vx, vy, R);
     fl.animate([{ transform: 'translate(-50%,-50%) scale(.1) rotate(-60deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15) rotate(10deg)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(1.4) rotate(15deg)', opacity: 0 }], { duration: t2, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'both' });
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < (p3 ? 0 : 18); i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(.4, 1) * R * .6, x = Math.cos(a) * sp, y = Math.sin(a) * sp;
       const pt = part('', 'petal');
       pt.animate([{ transform: `translate(-50%,-50%) rotate(${rnd(0, 360)}deg) scale(.4)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: `translate(-50%,-50%) translate(${x}px,${y + 40}px) rotate(${rnd(180, 720)}deg) scale(1)`, opacity: 0 }], { duration: t2, delay: t2 * .3, easing: 'ease-out', fill: 'both' });
@@ -4664,7 +4827,7 @@ async function playEntrance(ev) {
 
 /* 大技の演出：使った瞬間の画面の位置を覚えておき（結果が出たあとに再生しても場所がずれないように）、カットインのあとに流す */
 /* 大技の粒の形：巡り咲き＝花びら（虹色）、夜明け・指輪＝金の星、夢枕＝青むらさきの星 */
-const FINSHAPE = { seasons: { shape: 1, rb: true }, dawn: { shape: 2, shapeCols: [[1, .9, .5], [1, 1, 1]] }, ring: { shape: 2, shapeCols: [[1, .85, .45], [1, 1, .9]] }, awaken: { shape: 2, shapeCols: [[.75, .6, 1], [.6, .9, 1]] }, wake: { shape: 2, shapeCols: [[.75, .6, 1], [.6, .9, 1]] } };
+const FINSHAPE = { seasons: { shape: 2, shapeCols: [[1, .85, .92], [1, 1, 1]] }, dawn: { shape: 2, shapeCols: [[1, .9, .5], [1, 1, 1]] }, ring: { shape: 2, shapeCols: [[1, .85, .45], [1, 1, .9]] }, awaken: { shape: 2, shapeCols: [[.75, .6, 1], [.6, .9, 1]] }, wake: { shape: 2, shapeCols: [[.75, .6, 1], [.6, .9, 1]] } };
 const FINISHER = { k_meguri: 'seasons', n_last: 'dawn', s_ring: 'ring', y_still: 'awaken', y_end: 'wake' };
 function fxSnap(p, c) {
   try {
@@ -4716,6 +4879,7 @@ async function playFinisher(ev) {
       const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
       const d0 = 150 + i * 110;
       an(path, [{ strokeDashoffset: len, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .55 }, { strokeDashoffset: 0, opacity: 1, offset: .75 }, { strokeDashoffset: -len, opacity: 0 }], { duration: 900, delay: d0, easing: 'cubic-bezier(.5,0,.4,1)' });
+      if (fx3Ready()) { const sr0 = st.getBoundingClientRect(), L = fx3(); for (let j = 0; j < 7; j++) L.add({ p0: [sr0.left + F.x, sr0.top + F.y], p1: [sr0.left + mx + RND(-14, 14), sr0.top + my + RND(-14, 14)], p2: [sr0.left + T.x, sr0.top + T.y], mode: 0, arrive: 1, delay: (d0 + j * 35) / 1000, life: .5, size: j ? 20 : 30, front: PETAL_CELL[i], spin: RND(-10, 10) }); fx3Emit(L); return; }
       const head = part(gl, 'glyph', 0, 0); head.style.color = col;
       const ks = []; for (let j = 0; j <= 10; j++) { const q = path.getPointAtLength(len * j / 10); ks.push({ transform: `translate(${q.x}px,${q.y}px) translate(-50%,-50%) rotate(${j * 54}deg) scale(${j === 10 ? 1.6 : 1.1})`, opacity: j === 10 ? 0 : 1 }); }
       an(head, ks, { duration: 495, delay: d0, easing: 'cubic-bezier(.5,0,.4,1)' });
@@ -4728,7 +4892,8 @@ async function playFinisher(ev) {
     beam.style.stroke = 'url(#finRain)'; svg.appendChild(beam);
     an(beam, [{ strokeWidth: 0, opacity: 0 }, { strokeWidth: 26, opacity: 1, offset: .25 }, { strokeWidth: 10, opacity: 1, offset: .6 }, { strokeWidth: 0, opacity: 0 }], { duration: 620, delay: tEnd - 60, easing: 'ease-out' });
     boom(T.x, T.y, '#fff3f8', tEnd, 8); shake(tEnd);
-    for (let i = 0; i < 24; i++) {
+    if (fx3Ready()) { const sr0 = st.getBoundingClientRect(), L = fx3(); for (let i = 0; i < 60; i++) { const a = rnd(0, Math.PI * 2), v = rnd(120, 420); L.add({ p0: [sr0.left + T.x, sr0.top + T.y], p1: [Math.cos(a) * v, Math.sin(a) * v - 60], mode: 1, grav: 260, sway: rnd(5, 20), life: rnd(1.1, 1.6), delay: tEnd / 1000 + rnd(0, .08), size: rnd(18, 28), front: PETAL_CELL[i % 4], spin: rnd(-9, 9) }); } fx3Emit(L); }
+    else for (let i = 0; i < 24; i++) {
       const [col, gl] = S4[i % 4], a = rnd(0, Math.PI * 2), r = rnd(60, 190), d = part(gl, 'glyph', T.x, T.y); d.style.color = col;
       an(d, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${rnd(-300, 300)}deg) scale(1.2)`, opacity: 0 }], { duration: 900, delay: tEnd + rnd(0, 80), easing: 'cubic-bezier(.2,.8,.4,1)' });
     }
