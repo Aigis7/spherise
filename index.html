@@ -2722,7 +2722,7 @@ function search(g, p, f) {
 }
 /* 対戦の記録（ミッションと流れ星用）。sim では数えない */
 function gstat(g) { return g.stat = g.stat || { arts: 0, units: 0 }; }
-function noteDeath(g, u) { if (g.sim || !u || C[u.cid].type !== 'unit') return; const st = gstat(g); if (u.owner === 0) st.lost = (st.lost || 0) + 1; else st.kills = (st.kills || 0) + 1; }
+function noteDeath(g, u) { if (g.sim || !u || C[u.cid].type !== 'unit') return; if (g === G && activeTab === 'game') fxUnitDeath(u); const st = gstat(g); if (u.owner === 0) st.lost = (st.lost || 0) + 1; else st.kills = (st.kills || 0) + 1; }
 function dmgPlayer(g, p, n) {
   if (g.over || n <= 0) return;
   p.life -= n;
@@ -3779,6 +3779,7 @@ function skyChange(el, p, oldImg, newImg) {
   const layer = (img, cls) => { const d = document.createElement('div'); d.className = 'sky-fx ' + cls; if (img) d.style.backgroundImage = `linear-gradient(rgb(6 5 14 / .42),rgb(6 5 14 / .42)),url(${img})`; el.appendChild(d); return d; };
   if (cyc) {
     if (oldImg) { const o = layer(oldImg, 'sky-old'); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1600, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => o.remove()).catch(() => o.remove()); }
+    if (fxSeason(p.field.season)) return;
     const kind = ['sakura', 'leaf', 'maple', 'snow'][p.field.season || 0], box = layer(null, 'sky-wind'), W = el.clientWidth || 360, H = el.clientHeight || 300;
     for (let i = 0; i < 34; i++) {
       const q = document.createElement('i'); q.className = 'wind-' + kind; box.appendChild(q);
@@ -3830,7 +3831,7 @@ function cssRgb(c) { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim())
 function fxglOk() { return !FXGL.bad && !reduceMotion.matches && !GFX.fast; }
 /* 粒：a0＝角度（雨は横の位置0〜1）・速さ・始まり（秒）・長さ（秒）、a1＝大きさ・種類・ばらつき・色の混ぜぐあい
    種類：0 はじける / 1 らせんで昇る / 2 横に広がる輪 / 3 真ん中の光 / 4 まわりから吸いこまれる / 5 上から降る / 6 投げ上げて落ちる
-   形（shape）：0 光の玉 / 1 紙ふぶき・花びら / 2 十字にきらめく星 */
+   形（shape）：0 光の玉 / 1 紙ふぶき / 2 十字にきらめく星 / 3 花びら・葉（だ円） */
 const FXGL_PVS = `attribute vec4 a0;attribute vec4 a1;uniform float t;uniform vec2 res;uniform vec2 c;uniform float sc;uniform float dpr;uniform vec3 colA;uniform vec3 colB;uniform float rb;uniform float grav;varying vec4 vC;varying float vRot;
 vec3 h2r(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}
 void main(){float age=(t-a0.z)/a0.w;if(age<0.||age>1.){gl_Position=vec4(2.,2.,0.,1.);gl_PointSize=0.;return;}
@@ -3841,16 +3842,18 @@ else if(k<2.5){q=c+vec2(dir.x,dir.y*.32)*s*e;sz*=1.-.4*age;}
 else if(k<3.5){q=c;sz*=.4+1.6*e;}
 else if(k<4.5){float g=a+age*age*4.;q=c+vec2(cos(g),sin(g))*s*(1.-age*age);sz*=.5+age;}
 else if(k<5.5){q=vec2(a*res.x+sin(t*1.7+a1.z*40.)*26.*sc,-30.+age*(res.y+60.)*(.8+a1.z*.4));}
-else{q=c+dir*s*age+vec2(0.,grav*sc*age*age);}
+else if(k<6.5){q=c+dir*s*age+vec2(0.,grav*sc*age*age);}
+else{float sw=sin(t*1.6+a1.z*30.)*34.*sc;q=vec2(a*res.x*.9-res.x*.2+age*res.x*(.45+.4*a1.z)+sw,-40.+age*(res.y+80.)*(.85+.3*fract(a1.z*7.)));}
 float tw=(k>2.5&&k<3.5)?1.:.7+.3*sin(t*24.+a1.z*60.);
 float fade=smoothstep(0.,(k>2.5&&k<3.5)?.15:.06,age)*(1.-age)*(1.-age*.3);if(k>4.5)fade=smoothstep(0.,.05,age)*(1.-pow(age,4.));
 vec3 col=mix(colA,colB,a1.w);if(rb>.5)col=mix(h2r(fract(a1.w+t*.25)),vec3(1.),.25);
-vC=vec4(col,fade*tw);vRot=a1.z*6.283+t*(a1.z-.5)*14.;gl_PointSize=sz*sc*dpr;
+vC=vec4(col,fade*tw);vRot=a1.z*6.283+t*(a1.z-.5)*(k>6.5?5.:14.);gl_PointSize=sz*sc*dpr;
 gl_Position=vec4(q.x/res.x*2.-1.,1.-q.y/res.y*2.,0.,1.);}`;
 const FXGL_PFS = `precision mediump float;varying vec4 vC;varying float vRot;uniform float shape;uniform float gain;
 void main(){vec2 p=gl_PointCoord-.5;
 if(shape<.5){float r=dot(p,p);float a=exp(-r*22.)+.6*exp(-r*90.);if(a<.01)discard;gl_FragColor=vec4(vC.rgb*a*vC.a*gain,a*vC.a*.25*gain);}
 else if(shape<1.5){float cs=cos(vRot),sn=sin(vRot);vec2 r=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);float w=.06+.22*abs(sin(vRot*1.3));if(abs(r.x)>.42||abs(r.y)>w)discard;float sh=.7+.3*sin(vRot*1.3);gl_FragColor=vec4(vC.rgb*sh*vC.a,vC.a);}
+else if(shape>2.5){float cs=cos(vRot),sn=sin(vRot);vec2 r=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);vec2 e=vec2(r.x/.46,r.y/(.1+.2*abs(sin(vRot*1.3))));float d=dot(e,e);if(d>1.)discard;float sh=.8+.2*sin(vRot*1.3)-.15*d;gl_FragColor=vec4(vC.rgb*sh*vC.a,vC.a);}
 else{float cs=cos(vRot*.15),sn=sin(vRot*.15);vec2 r=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);float a=exp(-abs(r.x)*36.)*exp(-abs(r.y)*5.)+exp(-abs(r.y)*36.)*exp(-abs(r.x)*5.)+exp(-dot(r,r)*70.);if(a<.01)discard;gl_FragColor=vec4(vC.rgb*a*vC.a*gain,a*vC.a*.2*gain);}}`;
 /* 衝撃波：赤・緑・青を少しずらした光の輪が広がる（色ずれで、空気がゆがんだように見せる） */
 const FXGL_QVS = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -3950,7 +3953,7 @@ function fxBurst(x, y, col, power = 1, o = {}) {
 /* 画面の色が一瞬ずれる（強い一撃の手ごたえ） */
 function fxChroma(el, ms = 260) { if (!el || reduceMotion.matches || GFX.fast) return; el.classList.remove('fx-chroma'); void el.offsetWidth; el.classList.add('fx-chroma'); setTimeout(() => el.classList.remove('fx-chroma'), ms); }
 /* 絵を割る。el の背景の絵（url）を三角のかけらにして、brk 秒後に (bx,by) からはじけ飛ばす */
-function fxShatter(el, url, bx, by, brk = 0) {
+function fxShatter(el, url, bx, by, brk = 0, o = {}) {
   if (!fxglOk() || !el || !url) return Promise.resolve(false);
   const gl = fxglGet(); if (!gl) return Promise.resolve(false);
   return new Promise(res => {
@@ -3965,19 +3968,19 @@ function fxShatter(el, url, bx, by, brk = 0) {
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       const r = el.getBoundingClientRect(), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
       /* background-size:cover; background-position:center と同じ切り取り */
-      const k = Math.max(r.width / iw, r.height / ih), dw = iw * k, dh = ih * k, ox = (dw - r.width) / 2, oy = (dh - r.height) / 2;
+      const k = Math.max(r.width / iw, r.height / ih), dw = iw * k, dh = ih * k, ox = (dw - r.width) / 2, oy = o.top ? 0 : (dh - r.height) / 2;
       const UV = (x, y) => [(x - r.left + ox) / dw, (y - r.top + oy) / dh];
-      const C = 7, Rw = 5, P = [];
+      const C = o.cols || 7, Rw = o.rows || 5, P = [], spd = o.speed || 1;
       for (let j = 0; j <= Rw; j++) for (let i = 0; i <= C; i++) { const ed = i === 0 || j === 0 || i === C || j === Rw; P.push([r.left + r.width * (i + (ed ? 0 : RND(-.35, .35))) / C, r.top + r.height * (j + (ed ? 0 : RND(-.35, .35))) / Rw]); }
       const out = [], sc = fxglScale(), tri = (a, b, c) => {
         const cx = (a[0] + b[0] + c[0]) / 3, cy = (a[1] + b[1] + c[1]) / 3, dx = cx - bx, dy = cy - by, d = Math.hypot(dx, dy) || 1, f = 1 / (1 + d / 260);
-        const vx = dx / d * RND(180, 520) * f + RND(-60, 60), vy = dy / d * RND(180, 520) * f - RND(120, 380), spin = RND(-9, 9), dl = d / 1400 * RND(.8, 1.2);
+        const vx = (dx / d * RND(180, 520) * f + RND(-60, 60)) * spd, vy = (dy / d * RND(180, 520) * f - RND(120, 380)) * spd, spin = RND(-9, 9), dl = d / 1400 * RND(.8, 1.2);
         [a, b, c].forEach(p => out.push(p[0] - cx, p[1] - cy, cx, cy, vx * sc, vy * sc, ...UV(p[0], p[1]), spin, dl));
       };
       for (let j = 0; j < Rw; j++) for (let i = 0; i < C; i++) { const a = P[j * (C + 1) + i], b = P[j * (C + 1) + i + 1], c = P[(j + 1) * (C + 1) + i], d = P[(j + 1) * (C + 1) + i + 1]; if ((i + j) % 2) { tri(a, b, d); tri(a, d, c); } else { tri(a, b, c); tri(b, d, c); } }
       const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
       const t0 = performance.now() / 1000;
-      FXGL.list.push({ type: 'shard', buf, tex, n: out.length / 10, t0, brk, end: brk + 1.35, sc, dim: .62 });
+      FXGL.list.push({ type: 'shard', buf, tex, n: out.length / 10, t0, brk, end: brk + 1.35, sc, dim: o.dim || .62 });
       fxglRun(); res(true);
     };
     img.src = url;
@@ -4010,6 +4013,31 @@ document.addEventListener('pointermove', e => {
     L.style.setProperty('--mx', mx.toFixed(1) + '%'); L.style.setProperty('--my', my.toFixed(1) + '%'); L.classList.add('holo');
   });
 }, { passive: true });
+/* ユニットが倒れた：カードの絵が小さく割れて落ちる。絵がないカードは粒だけ */
+function fxUnitDeath(u) {
+  if (!fxglOk()) return;
+  const el = document.querySelector(`.mat .card[data-uid="${u.uid}"]`); if (!el) return;
+  const art = el.querySelector('.art'), r = el.getBoundingClientRect(); if (!r.width) return;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, url = imageUrl(C[u.cid]);
+  fxBurst(x, y, COLORS[cardColor(C[u.cid])] || '#c8d6ff', 1, { mul: .7, grav: 140 });
+  if (!art || !url) return;
+  fxShatter(art, url, x, y + r.height * .2, 0, { cols: 4, rows: 3, speed: .45, dim: 1, top: true }).then(ok => { if (ok && el.isConnected) el.style.visibility = 'hidden'; });
+}
+/* L のユニットの登場：まわりから光が集まって（D 秒）、出た瞬間にはじける */
+const ENT_FX = { staff: [[.55, .85, 1], [1, 1, 1], 0], cards: [[1, .85, .4], [1, .35, .4], 1], dream: [[.75, .6, 1], [.6, .9, 1], 2], seasons: [null, null, 1, true], tide: [[.5, .8, 1], [1, 1, 1], 2], zodiac: [[1, .85, .45], [1, 1, .9], 2], mirror: [[.85, .9, 1], [.8, .65, 1], 2], bloom: [[.6, 1, .55], [1, .7, .85], 1], ember: [[1, .6, .25], [1, .9, .6], 0], light: [[1, .9, .6], [1, 1, 1], 2] };
+function fxEntrance(x, y, kind, D, phase) {
+  const e = ENT_FX[kind] || ENT_FX.light;
+  if (phase === 0) { const L = fxP(); for (let i = 0; i < 420; i++) L.add(RND(0, 6.283), RND(110, 260), RND(0, D * .5), D * RND(.5, .7), RND(2, 6), 4, Math.random(), Math.random()); return fxglEmit(L, { x, y, colA: e[0] || [1, 1, 1], colB: e[1] || [1, 1, 1], rb: e[3], gain: .8 }); }
+  fxBurst(x, y, e[0] ? 'rgb(' + e[0].map(v => Math.round(v * 255)).join(',') + ')' : '#ffe6a8', 2.4, { shape: e[2] || 2, rb: e[3], shapeCols: [e[0] || [1, 1, 1], e[1] || [1, 1, 1]], colB: e[1] || [1, 1, 1] });
+}
+/* 季節が変わった：その季節のもの（桜・青葉・紅葉・雪）が風に流れる */
+const SEASON_FX = [[[1, .82, .9], [1, .6, .76], 3], [[.65, .92, .45], [.25, .62, .28], 3], [[1, .58, .2], [.85, .2, .15], 3], [[1, 1, 1], [.85, .92, 1], 0]];
+function fxSeason(season) {
+  if (!fxglOk()) return false;
+  const e = SEASON_FX[season || 0] || SEASON_FX[0], snow = !e[2], L = fxP();
+  for (let i = 0; i < (snow ? 420 : 240); i++) L.add(Math.random(), 0, RND(0, 1.6), RND(2.4, 3.8), snow ? RND(3, 8) : RND(9, 15), 7, Math.random(), Math.random());
+  return fxglEmit(L, { x: 0, y: 0, colA: e[0], colB: e[1], shape: e[2], gain: snow ? .8 : 1 });
+}
 /* 勝ったとき：金の光が降って、紙ふぶきが上がる */
 function fxWin() {
   if (!fxglOk()) return;
@@ -4535,7 +4563,10 @@ async function playEntrance(ev) {
   }
   wrap.addEventListener('pointerdown', () => anims.forEach(a => { try { a.finish(); } catch (e) { } }));
   sfxSafe('play');
+  const vx = r.left + r.width / 2, vy = r.top + r.height / 2;
+  if (!fast) fxEntrance(vx, vy, kind, D / 1000, 0);
   await Promise.all(anims.map(a => a.finished.catch(() => { })));
+  if (!fast) fxEntrance(vx, vy, kind, D / 1000, 1);
   const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'dream' || kind === 'mirror' || kind === 'tide' ? 1150 : kind === 'zodiac' ? 1050 : 900;
   for (const el of [circ, core]) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], { duration: 220, fill: 'forwards' });
   if (kind === 'staff') {
