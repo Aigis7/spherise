@@ -96,6 +96,8 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .mstrip .pile>span:last-child{writing-mode:vertical-rl;font-size:.55rem;letter-spacing:.1em}
 .mstrip .fieldbox .fcond,.mstrip .fieldbox .pend{font-size:.62rem}
 .mstrip.opp{margin-bottom:-6px}.mstrip.me{margin-top:-6px}
+/* 相手の帯は向かい合わせ：墓地・リザーブ・領域の順 */
+.mstrip.opp{flex-direction:row-reverse}.mstrip.opp .piles{flex-direction:row-reverse}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
 .prow>.piles{justify-self:end}
 #oppInfo,#meInfo{padding-top:8px}
