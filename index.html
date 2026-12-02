@@ -4646,7 +4646,12 @@ function fxText(text, color, small) {
 }
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /* 勝負の演出（エンジンは先に結果を決め、画面はあとから順に見せる） */
-async function waitGfx(g) { for (let k = 0; k < 80 && (g.gfxOn || g.busy || (g.fxq && g.fxq.length)); k++) await gsleep(100); }
+async function waitGfx(g) {
+  const idle = async () => { for (let k = 0; k < 80 && (g.gfxOn || g.busy); k++) await gsleep(100); };
+  await idle();
+  /* 勝負が決まったとき、まだ出していない演出（最後のダメージなど）が残っていたら、ここで出してから終わる */
+  if (g === G && !g.sim && g.fxq && g.fxq.length) { await drainGfx(g); rerender(g); await gsleep(600); await idle(); }
+}
 function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
 /* 直接ダメージの演出：光の玉（レティシアはトランプ、大技は無し）が当たったら、ライフの丸に「-7」が出て、その時に数字が減る */
 async function playStrike(ev) {
@@ -6220,6 +6225,7 @@ async function startReplay(r) {
   g.phase = 'start';
   await gameLoop(g);
   if (G !== g || g.abandoned) return;
+  await waitGfx(g);
   render();
   const same = r.winner === g.winner;
   openModal(`<h3>リプレイおわり</h3><p>${g.winner === 0 ? esc(g.players[0].name) + 'の勝ち' : g.winner === 1 ? esc(g.players[1].name) + 'の勝ち' : '引き分け'}（${Math.ceil(g.turnNo / 2)}ターン）</p>${same ? '' : '<p class="note">もとの対戦と結果がちがった。記録が足りないか、ゲームの作りが変わったのかもしれない。</p>'}
