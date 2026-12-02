@@ -3567,11 +3567,11 @@ const CHORD = { maj: [0, 4, 7], min: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 
 const SCALE = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11], yo: [0, 2, 5, 7, 9] };
 const SONGS = {
   home: { bpm: 70, key: 50, scale: 'major', prog: [[0, 'maj7'], [9, 'm7'], [5, 'maj7'], [7, 'sus2']], seed: 11, pad: 'triangle', lead: 'sine', arp: 'sine', drums: false, fixed: 2 },
-  '無': { bpm: 94, key: 45, scale: 'dorian', prog: [[0, 'm7'], [5, 'maj'], [10, 'maj'], [0, 'sus2']], seed: 23, pad: 'triangle', lead: 'triangle', arp: 'triangle' },
-  '黄': { bpm: 108, key: 41, scale: 'major', prog: [[0, 'maj7'], [9, 'm7'], [2, 'm7'], [7, 'd7']], seed: 37, pad: 'sine', lead: 'triangle', arp: 'square', swing: true },
-  '青': { bpm: 126, key: 40, scale: 'minor', prog: [[0, 'min'], [8, 'maj'], [3, 'maj'], [10, 'maj']], seed: 41, pad: 'sawtooth', lead: 'square', arp: 'sawtooth', drive: true },
-  '紫': { bpm: 80, key: 44, scale: 'lydian', prog: [[0, 'maj7'], [2, 'maj'], [9, 'm7'], [5, 'maj7']], seed: 53, pad: 'sine', lead: 'sine', arp: 'sine', box: true },
-  '緑': { bpm: 90, key: 50, scale: 'yo', prog: [[0, 'sus2'], [10, 'sus2'], [7, 'sus4'], [5, 'sus2']], seed: 67, pad: 'triangle', lead: 'triangle', arp: 'triangle', pluck: true },
+  '無': { bpm: 112, key: 45, scale: 'dorian', prog: [[0, 'm7'], [5, 'maj'], [10, 'maj'], [0, 'sus2']], seed: 23, pad: 'triangle', lead: 'triangle', arp: 'triangle' },
+  '黄': { bpm: 124, key: 41, scale: 'major', prog: [[0, 'maj7'], [9, 'm7'], [2, 'm7'], [7, 'd7']], seed: 37, pad: 'sine', lead: 'triangle', arp: 'square', swing: true },
+  '青': { bpm: 140, key: 40, scale: 'minor', prog: [[0, 'min'], [8, 'maj'], [3, 'maj'], [10, 'maj']], seed: 41, pad: 'sawtooth', lead: 'square', arp: 'sawtooth', drive: true },
+  '紫': { bpm: 100, key: 44, scale: 'lydian', prog: [[0, 'maj7'], [2, 'maj'], [9, 'm7'], [5, 'maj7']], seed: 53, pad: 'sine', lead: 'sine', arp: 'sine', box: true },
+  '緑': { bpm: 108, key: 50, scale: 'yo', prog: [[0, 'sus2'], [10, 'sus2'], [7, 'sus4'], [5, 'sus2']], seed: 67, pad: 'triangle', lead: 'triangle', arp: 'triangle', pluck: true },
 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function bgmCtx() {
@@ -3642,36 +3642,49 @@ function noise(t, dur, vol, hp) {
   src.connect(fl).connect(gn).connect(BGM.bus.drum); src.start(t); src.stop(t + dur + .02);
 }
 /* 16分音符ひとつぶん */
+const tempoK = (sg, inten) => sg.fixed ? 1 : [1, 1, 1.05, 1.11][inten] || 1;
 function bgmStep(t, step) {
   const sg = BGM.song; if (!sg) return;
-  const inten = sg.fixed || BGM.inten, bar = Math.floor(step / 16) % 8, s16 = step % 16, tr = BGM.tr;
+  const inten = sg.fixed || BGM.inten, bar = Math.floor(step / 16) % 8, s16 = step % 16, tr = BGM.tr, calm = !!sg.fixed;
   const ch = sg.prog[Math.floor(bar / 2) % sg.prog.length], root = sg.key + ch[0] + tr, tones = CHORD[ch[1]];
-  const spb = 60 / (sg.bpm * (inten >= 3 && !sg.fixed ? 1.06 : 1)), s = spb / 4;
-  /* 和音：2小節ごと */
-  if (s16 === 0 && bar % 2 === 0) tones.forEach((x, i) => { const f = mtof(root + 12 + x); note('pad', sg.pad, f, t, s * 32, sg.pad === 'sawtooth' ? .022 : .04, { at: .6, rel: .9, lp: 1400, det: i % 2 ? 6 : -6 }); });
+  const s = 60 / (sg.bpm * tempoK(sg, inten)) / 4, sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0;
+  /* 和音：2小節ごと。上がるほど明るく */
+  if (s16 === 0 && bar % 2 === 0) tones.forEach((x, i) => { const f = mtof(root + 12 + x); note('pad', sg.pad, f, t, s * 32, sg.pad === 'sawtooth' ? .02 : .036, { at: calm ? .6 : .25, rel: .9, lp: calm ? 1400 : [0, 1500, 2200, 3200][inten], det: i % 2 ? 7 : -7 }); });
   /* ベース */
-  if (sg.drive && inten >= 2) { if (s16 % 2 === 0) note('bass', 'triangle', mtof(root - 12), t, s * 1.8, .11, { rel: .04 }); }
-  else if (s16 === 0 || (s16 === 8 && inten >= 2) || (sg.swing && (s16 === 6 || s16 === 14) && inten >= 2)) note('bass', 'triangle', mtof(root - 12 + (s16 === 8 && sg.swing ? 7 : 0)), t, s * (inten >= 2 ? 6 : 14), .12, { rel: .1 });
-  /* 分散和音 */
-  if (inten >= 2 || sg.fixed) {
-    const every = sg.box ? 2 : sg.fixed ? 4 : 2;
-    if (s16 % every === 0) { const seq = [0, 1, 2, 1, 2, 3, 2, 1], x = tones[seq[(s16 / every) % seq.length] % tones.length], sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0;
-      note('arp', sg.arp, mtof(root + 24 + x + (sg.box ? 12 : 0)), t + sw, s * (sg.box ? 3 : 1.6), sg.arp === 'sine' ? .05 : sg.arp === 'square' ? .018 : .025, { pluck: true, lp: sg.arp === 'sawtooth' ? 2200 : 0 }); }
+  if (calm) { if (s16 === 0 || s16 === 8) note('bass', 'triangle', mtof(root - 12), t, s * 7, .11, { rel: .1 }); }
+  else {
+    const pat = inten >= 3 ? [0, 2, 3, 6, 8, 10, 11, 14] : inten >= 2 ? [0, 3, 6, 8, 10, 14] : [0, 4, 8, 12];
+    if (pat.includes(s16)) { const up = inten >= 2 && (s16 === 6 || s16 === 14) ? 12 : inten >= 3 && s16 === 11 ? 7 : 0;
+      note('bass', sg.drive ? 'sawtooth' : 'triangle', mtof(root - 12 + up), t + sw, s * (inten >= 3 ? 1.6 : 2.2), sg.drive ? .11 : .13, { rel: .04, lp: sg.drive ? 1100 : 0 }); }
+  }
+  /* 分散和音：上がるほど細かく */
+  if (inten >= 2 || calm) {
+    const every = calm ? 4 : inten >= 3 ? 1 : 2;
+    if (s16 % every === 0) { const seq = [0, 1, 2, 3, 2, 1, 2, 3], x = tones[seq[(s16 / every) % seq.length] % tones.length];
+      note('arp', sg.arp, mtof(root + 24 + x + (sg.box ? 12 : 0)), t + sw, s * (sg.box ? 3 : every === 1 ? 1 : 1.6), (sg.arp === 'sine' ? .05 : sg.arp === 'square' ? .018 : .026) * (every === 1 ? .8 : 1), { pluck: true, lp: sg.arp === 'sawtooth' ? 2600 : 0 }); }
   }
   /* 打楽器 */
-  if (!sg.fixed && sg.drums !== false && inten >= 2) {
-    const sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0;
-    if (s16 === 0 || s16 === 8 || (sg.drive && s16 === 10)) note('drum', 'sine', 110, t, .22, .35, { slide: .35, pluck: true });
-    if (s16 % 2 === 0 && !(sg.box && s16 % 4)) noise(t + sw, .04, s16 % 4 ? .035 : .05, 7000);
-    if (inten >= 3 && (s16 === 4 || s16 === 12)) { noise(t, .14, .12, 1800); note('drum', 'triangle', 190, t, .1, .08, { slide: .6, pluck: true }); }
+  if (!calm) {
+    const kick = inten >= 3 ? [0, 4, 8, 10, 12] : inten >= 2 ? [0, 4, 8, 12] : [0, 8];
+    if (kick.includes(s16)) note('drum', 'sine', 120, t, .24, inten >= 2 ? .42 : .3, { slide: .3, pluck: true });
+    const hat = inten >= 3 ? 1 : 2;
+    if (s16 % hat === 0) noise(t + (s16 % 2 ? 0 : sw), .035, (s16 % 4 === 2 ? .06 : .035) * (inten >= 2 ? 1.2 : .8), 7500);
+    if (inten >= 2 && (s16 === 4 || s16 === 12)) { noise(t, .16, .14, 1600); note('drum', 'triangle', 200, t, .1, .09, { slide: .55, pluck: true }); }
+    if (inten >= 3 && s16 === 15 && bar % 2 === 1) noise(t, .06, .07, 2000);
+    if (inten >= 3 && s16 === 0 && bar % 4 === 0) noise(t, 1.3, .09, 4500);  /* シンバル */
+    /* 昇華した直後の盛り上げ：スネアの連打が大きくなって、シンバルで次へ */
+    if (BGM.rise > 0) {
+      const k = 1 - BGM.rise / 16; noise(t, .05, .05 + k * .12, 1500); note('drum', 'triangle', 180 + k * 120, t, .05, .04 + k * .05, { pluck: true });
+      BGM.rise--; if (!BGM.rise) BGM.crash = true;
+    } else if (BGM.crash && s16 === 0) { BGM.crash = false; noise(t, 1.8, .16, 3500); note('drum', 'sine', 90, t, .4, .5, { slide: .3, pluck: true }); }
   }
-  /* メロディ（第三昇華・ホーム） */
-  if (inten >= 3 || sg.fixed) {
-    if (s16 % 2 === 0) {
-      const m = BGM.mel[bar * 8 + s16 / 2];
-      if (m != null) { const sw = sg.swing && (s16 % 4 === 2) ? s * .33 : 0, oct = sg.fixed ? 12 : 24;
-        note('lead', sg.lead, mtof(sg.key + tr + oct + m), t + sw, s * (sg.pluck || sg.box ? 2.5 : 1.9), sg.lead === 'square' ? .03 : .07, { pluck: !!(sg.pluck || sg.box), lp: sg.lead === 'square' ? 2600 : 0, at: .015 }); }
-    }
+  /* メロディ：第二段階は後半だけ低く、第三昇華は2つの高さで */
+  const m = s16 % 2 === 0 ? BGM.mel[bar * 8 + s16 / 2] : null;
+  if (m != null) {
+    const len = s * (sg.pluck || sg.box ? 2.5 : 1.9), lp = sg.lead === 'square' ? 2800 : 0, pl = !!(sg.pluck || sg.box);
+    if (calm) note('lead', sg.lead, mtof(sg.key + tr + 12 + m), t + sw, len, .07, { pluck: pl, at: .015 });
+    else if (inten >= 3) { note('lead', sg.lead, mtof(sg.key + tr + 24 + m), t + sw, len, sg.lead === 'square' ? .032 : .075, { pluck: pl, lp, at: .01 }); note('lead', sg.lead === 'square' ? 'sawtooth' : 'triangle', mtof(sg.key + tr + 12 + m), t + sw, len, .035, { pluck: pl, lp: 2000, at: .01, det: 5 }); }
+    else if (inten >= 2 && bar >= 4) note('lead', 'triangle', mtof(sg.key + tr + 12 + m), t + sw, len, .045, { pluck: pl, at: .015 });
   }
 }
 function bgmTick() {
@@ -3681,14 +3694,14 @@ function bgmTick() {
     const sg = BGM.song, inten = sg.fixed || BGM.inten;
     bgmStep(BGM.next, BGM.step);
     BGM.step = (BGM.step + 1) % 128;
-    BGM.next += 60 / (sg.bpm * (inten >= 3 && !sg.fixed ? 1.06 : 1)) / 4;
+    BGM.next += 60 / (sg.bpm * tempoK(sg, inten)) / 4;
   }
 }
-const LAYER = { 1: { pad: 1, bass: .8, arp: 0, drum: 0, lead: 0 }, 2: { pad: .85, bass: 1, arp: .9, drum: .8, lead: 0 }, 3: { pad: .8, bass: 1, arp: .8, drum: 1, lead: 1 } };
+const LAYER = { 1: { pad: 1, bass: .9, arp: 0, drum: .7, lead: 0 }, 2: { pad: .85, bass: 1, arp: .9, drum: .95, lead: .8 }, 3: { pad: .8, bass: 1.05, arp: .85, drum: 1.1, lead: 1.1 } };
 function bgmLayers(fast) {
   const a = BGM.ctx, sg = BGM.song; if (!a || !sg) return;
   const L = sg.fixed ? { pad: .9, bass: .7, arp: .7, drum: 0, lead: .55 } : LAYER[BGM.inten] || LAYER[1];
-  for (const k in BGM.bus) { const p = BGM.bus[k].gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(L[k] || 0, a.currentTime + (fast ? .05 : 2.2)); }
+  for (const k in BGM.bus) { const p = BGM.bus[k].gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(L[k] || 0, a.currentTime + (fast ? .05 : 1.2)); }
 }
 function bgmMasterTo(v, sec) { const a = BGM.ctx; if (!a || !BGM.master) return; const p = BGM.master.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(v, a.currentTime + sec); }
 /* いま流すべき曲と、重ねる段階 */
@@ -3719,7 +3732,7 @@ function bgmUpdate() {
     BGM.key = w.key;
     return;
   }
-  if (w.inten !== BGM.inten) { BGM.inten = w.inten; bgmLayers(false); }
+  if (w.inten !== BGM.inten) { if (w.inten > BGM.inten) BGM.rise = 16; BGM.inten = w.inten; bgmLayers(false); }
   /* 第三昇華：次の小節から少し高く */
   if (w.up !== BGM.tr && BGM.step % 16 === 0) BGM.tr = w.up; else if (w.up !== BGM.tr) setTimeout(() => { if (BGM.song) BGM.tr = w.up; }, 400);
   bgmMasterTo(vol, .3);
