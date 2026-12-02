@@ -1673,6 +1673,8 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .rw-list li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;font-size:.74rem;color:#e9e3cf;padding:3px 6px;border-radius:6px;opacity:0;transform:translateX(-10px);animation:rwIn .45s cubic-bezier(.2,.9,.3,1.1) var(--d) forwards}
 .rw-list li i{width:10px;height:10px;background:#d8c38e;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .rw-list li.rw-m i{clip-path:circle(42%);background:#9fc4ff}
+.rw-list li.rw-f i{width:14px;height:6px;clip-path:polygon(0 40%,70% 0,100% 50%,70% 100%,0 60%);background:linear-gradient(90deg,transparent,#cfe6ff);filter:drop-shadow(0 0 3px #9fd0ff)}
+.rw-list li.rw-f{color:#e4f0ff}
 .rw-list li.rw-s{background:linear-gradient(90deg,rgb(255 214 130 / .18),transparent);color:#fff}
 .rw-list li.rw-s i{width:13px;height:13px;background:#ffd98a;filter:drop-shadow(0 0 4px #ffd27a)}
 .rw-list li em{font-style:normal;font-family:var(--f-mono);color:#ffe7a6;font-weight:700}
@@ -2479,9 +2481,13 @@ function search(g, p, f) {
   p.hand.push(mk(cid, p.idx));
   log(g, `${p.name}が山札から${p.isAI ? 'カード' : C[cid].name}を手札に加えた`);
 }
+/* 対戦の記録（ミッションと流れ星用）。sim では数えない */
+function gstat(g) { return g.stat = g.stat || { arts: 0, units: 0 }; }
+function noteDeath(g, u) { if (g.sim || !u || C[u.cid].type !== 'unit') return; const st = gstat(g); if (u.owner === 0) st.lost = (st.lost || 0) + 1; else st.kills = (st.kills || 0) + 1; }
 function dmgPlayer(g, p, n) {
   if (g.over || n <= 0) return;
   p.life -= n;
+  if (!g.sim && p.idx === 0) { const st = gstat(g); st.minLife = Math.min(st.minLife == null ? 99 : st.minLife, p.life); }
   log(g, `${p.name}に${n}ダメージ（ライフ${Math.max(0, p.life)}）`);
   progress(g, other(g, p), { type: 'dealt', n });
   progress(g, p, { type: 'taken', n });
@@ -2497,7 +2503,7 @@ function removeFromBoard(g, inst) {
 function destroy(g, inst) {
   if (C[inst.cid].fixed) { log(g, `${C[inst.cid].name}は場を離れない`); return; }
   if (!removeFromBoard(g, inst)) return;
-  log(g, `${C[inst.cid].name}が破壊された`);
+  log(g, `${C[inst.cid].name}が破壊された`); noteDeath(g, inst);
   runTrigger(g, g.players[inst.owner], inst, 'death');
   afterDeath(g, inst);
   cleanup(g);
@@ -2507,7 +2513,7 @@ function cleanup(g) {
     const dead = [];
     for (const p of seatOrder(g)) p.board.forEach(u => { if (u && C[u.cid].type === 'unit' && u.damage >= getHp(u)) dead.push(u); });
     if (!dead.length) return;
-    for (const u of dead) { removeFromBoard(g, u); log(g, `${C[u.cid].name}が破壊された`); }
+    for (const u of dead) { removeFromBoard(g, u); log(g, `${C[u.cid].name}が破壊された`); noteDeath(g, u); }
     for (const u of dead) { if (g.over) return; runTrigger(g, g.players[u.owner], u, 'death'); afterDeath(g, u); }
   }
 }
@@ -2946,7 +2952,7 @@ function play(g, p, inst, t, opt) {
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
-  if (!g.sim && p.idx === 0) { g.stat = g.stat || { arts: 0, units: 0 }; if (c.type === 'art') g.stat.arts++; else if (c.type === 'unit') g.stat.units++; }  /* ミッション用 */
+  if (!g.sim && p.idx === 0) { const st = gstat(g); if (c.type === 'art') st.arts++; else if (c.type === 'unit') st.units++; }  /* ミッション用 */
   if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
   else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
@@ -2980,7 +2986,7 @@ async function doAttack(g, p, a, target) {
   let b = null;
   if (blockers.length && !o.noBlock) b = o.isAI ? aiBlock(g, o, a, target, blockers) : o.remote ? await netBlock(g, o) : await humanBlock(g, o, a, target, blockers);
   if (!g.sim && g === G) { rerender(g); await fxLunge(g, a, b ? { kind: 'unit', u: b } : target); }
-  if (b) { b.sleep = true; log(g, `${o.name}の${C[b.cid].name}がブロック`); if (!g.sim && g === G) fxSay(g, 'ブロック', '#7fb0ff', true); fight(g, a, b, true); }
+  if (b) { b.sleep = true; if (!g.sim && o.idx === 0) { const st = gstat(g); st.blocks = (st.blocks || 0) + 1; } log(g, `${o.name}の${C[b.cid].name}がブロック`); if (!g.sim && g === G) fxSay(g, 'ブロック', '#7fb0ff', true); fight(g, a, b, true); }
   else if (target.kind === 'life') dmgPlayer(g, o, getAtk(g, a));
   else fight(g, a, target.u, false);
   cleanup(g);
@@ -6265,6 +6271,20 @@ async function progressAfterGame(g, deckId, diff, online) {
     if (m.got >= need) { m.done = true; pt += BONUS.mission; out.push([`ミッション「${missionText(m)}」`, BONUS.mission]); }
   }
   if (!pr.all && pr.ms.every(m => m.done)) { pr.all = true; pt += BONUS.allMission; out.push(['今日のミッションを全部達成', BONUS.allMission]); }
+  /* 流れ星：勝った時だけ、見せずにおまけ。満たしたものから3つまで。ポイントは相手の強さで変わる */
+  if (!online && won) {
+    const me = g.players[0], F = FIELDS[me.field.id] || {}, each = { easy: 5, normal: 10, hard: 20 }[diff] || 5;
+    const feats = [
+      ['無傷の盾', (st.minLife == null ? 99 : st.minLife) >= 10],
+      [F.cycle ? '季節めぐり' : '天頂の勝利', F.cycle ? (me.field.changes || 0) >= 3 : me.field.lv >= 3],
+      ['速い決着', Math.ceil(g.turnNo / 2) <= 7],
+      ['ひとりも欠けず', !(st.lost || 0) && (st.units || 0) > 0],
+      ['術の冴え', (st.arts || 0) >= 3],
+      ['堅い守り', (st.blocks || 0) >= 2],
+      ['狩人', (st.kills || 0) >= 4],
+    ].filter(x => x[1]).slice(0, 3);
+    for (const [nm] of feats) { pt += each; out.push([`流れ星「${nm}」`, each, 'f']); }
+  }
   /* 星図のしるし */
   const o = PLAYER.owned;
   if (online && g.winner != null) o['mk:online'] = 1;
