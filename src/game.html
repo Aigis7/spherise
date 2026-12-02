@@ -5344,7 +5344,16 @@ function deckOptions(sel, prefer, withMine) {
   const ids = rows.map(r => r[0]);
   if (ids.includes(cur)) sel.value = cur; else if (ids.includes(prefer)) sel.value = prefer; else if (ids.length) sel.value = ids[0];
 }
-function refreshDeckSelects() { deckOptions($('#selMe'), deckProblems(getDeck('noctiluca')).length ? 'hajimari' : 'noctiluca', true); deckOptions($('#selCpu'), 'soiree', false); deckOptions($('#simA'), 'noctiluca', true); deckOptions($('#simB'), 'soiree', true); }
+/* 使用デッキ：この端末に覚えておく（開き直しても同じデッキ） */
+const USE_KEY = 'sphere-use-deck';
+function savedUse() { try { return localStorage.getItem(USE_KEY); } catch (e) { return null; } }
+function setUse(id) { if (!id) return; $('#selMe').value = id; try { localStorage.setItem(USE_KEY, id); } catch (e) { } }
+const USE = { done: false };
+function refreshDeckSelects() {
+  const sel = $('#selMe'), sv = savedUse();
+  deckOptions(sel, deckProblems(getDeck('noctiluca')).length ? 'hajimari' : 'noctiluca', true);
+  /* 覚えている使用デッキが一覧に出てきたら、1回だけそれにする（クラウドのデッキはあとから読みこまれるため） */
+  if (!USE.done && sv && [...sel.options].some(o => o.value === sv)) { sel.value = sv; USE.done = true; } deckOptions($('#selCpu'), 'soiree', false); deckOptions($('#simA'), 'noctiluca', true); deckOptions($('#simB'), 'soiree', true); }
 async function startGame(opt) {
   const tut = !!(opt && opt.tut), tutKey = tut ? (opt.tut === true ? 'hajimari' : opt.tut) : null;
   { const r = $('#result'); if (r) r.remove(); }
@@ -7147,7 +7156,7 @@ function renderBattle() {
 }
 $('#view-battle').addEventListener('click', e => {
   const a = e.target.closest('[data-pick-me]'), b = e.target.closest('[data-pick-cpu]');
-  if (a) { $('#selMe').value = a.dataset.pickMe; renderBattle(); }
+  if (a) { setUse(a.dataset.pickMe); renderBattle(); }
   if (b) { $('#selCpu').value = b.dataset.pickCpu; renderBattle(); }
   const df = e.target.closest('[data-pick-diff]');
   if (df) { setDiff(df.dataset.pickDiff); sfx('play'); renderBattle(); }
@@ -7256,8 +7265,8 @@ function bChange(id, delta) {
 $('#builder').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   const ds = t.dataset;
-  if (ds.buse) { $('#selMe').value = ds.buse; sfx('play'); return renderBuilder(); }
-  if (ds.bplay) { $('#selMe').value = ds.bplay; try { localStorage.setItem('sphere-builder-deck', ds.bplay); } catch (e) { } sfx('play'); return setTab('battle'); }
+  if (ds.buse) { setUse(ds.buse); sfx('play'); return renderBuilder(); }
+  if (ds.bplay) { setUse(ds.bplay); try { localStorage.setItem('sphere-builder-deck', ds.bplay); } catch (e) { } sfx('play'); return setTab('battle'); }
   if (ds.bleader != null && BUILD) { if (ds.bleader) BUILD.deck.leader = ds.bleader; else delete BUILD.deck.leader; BUILD.dirty = true; sfx('play'); return renderBuilder(); }
   if (ds.bnew != null) { BUILD = { id: newId('p'), isNew: true, deck: { name: '新しいデッキ', field: '', list: [] }, pickField: true }; return renderBuilder(); }
   if (ds.bopen) { BUILD = { id: ds.bopen, isNew: false, deck: clone(PLAYER.decks[ds.bopen]) }; return renderBuilder(); }
@@ -7621,7 +7630,7 @@ async function takeGift(id) {
   try { await saveProfile(); } catch (e) { }
   const pid = newId('p'); const copy = clone(d); delete copy.gift; delete copy.base; copy.name = (STORE.decks[d.base] || d).name;
   try { await savePlayerDeck(pid, copy); } catch (e) { }
-  $('#selMe').value = pid; try { localStorage.setItem('sphere-builder-deck', pid); } catch (e) { }
+  setUse(pid); try { localStorage.setItem('sphere-builder-deck', pid); } catch (e) { }
   afterPlayerChange();
 }
 const SF = { set: '', rar: '', q: '', tab: 'deck' };
