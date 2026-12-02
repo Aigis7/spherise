@@ -3235,7 +3235,7 @@ async function runTurn(g) {
     const lv0 = p.field.lv;
     advanceSeason(g, p);
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
-    if (!g.sim && g === G && p.field.lv === 3 && lv0 < 3) { rerender(g); await riseCut(p); }
+    if (!g.sim && g === G && p.field.lv === 3 && lv0 < 3) { rerender(g); await gsleep(1200); }  /* 紋章のカットはやめた（イラストのアップを見せる間だけ待つ） */
     cleanup(g);
   } else if (p.field.pending) {
     p.field.lv++; p.field.pending = false; p.field.parts = new Set(); p.field.count = 0;
@@ -3244,7 +3244,7 @@ async function runTurn(g) {
     fieldTrigger(g, p, 'enter'); cleanup(g);
     log(g, `${p.name}の領域が昇華：${stageOf(p).name}（${LV_NAME[p.field.lv - 1]}）`, 't');
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
-    if (!g.sim && g === G && p.field.lv === 3) { rerender(g); await riseCut(p); }
+    if (!g.sim && g === G && p.field.lv === 3) { rerender(g); await gsleep(GFX.fast ? 100 : 2200); }
     if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `昇華　${stageOf(p).name}`, skyOf(p).glow, 700); }
     for (const cid of grantsOf(stageOf(p))) if (C[cid]) { p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
   }
