@@ -123,6 +123,47 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .backs{display:flex;padding-left:12px}
 .backs i{display:block;width:24px;height:34px;margin-left:-12px;border-radius:4px;background:linear-gradient(135deg,#3a2a6e,#16112e);border:1px solid rgb(255 255 255 / .3);box-shadow:0 2px 4px rgb(0 0 0 / .4)}
 .backs i::after{content:"";display:block;width:8px;height:10px;margin:11px auto 0;background:#4fe3d0;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;opacity:.7}
+.pile{cursor:pointer;font:inherit;padding:0;position:relative}
+.pile:focus-visible .stack{outline:2px solid #ffd27a;outline-offset:2px}
+.pile .stack.rsv{display:flex;align-items:baseline;justify-content:center;gap:0}
+.pile .stack.rsv b{font-size:1.05rem}
+.pile .stack.rsv small{font-size:.62rem;opacity:.75}
+.pile .rbadge{position:absolute;top:-7px;right:-8px;font-style:normal;font-size:.56rem;font-weight:700;padding:1px 5px;border-radius:999px;background:#7ff0e0;color:#032a26;box-shadow:0 0 8px rgb(79 227 208 / .7)}
+.pv h3 small{font-size:.75rem;color:#b4aecb;margin-left:6px;font-weight:400}
+.pv-tabs{margin:6px 0 10px}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.pv-c{all:unset;cursor:pointer;display:block;width:100%;aspect-ratio:104/146;min-width:0}
+.pv-c .card.mini{width:100%;height:100%;box-sizing:border-box;max-width:none}
+.pv-c:focus-visible{outline:2px solid #ffd27a;outline-offset:2px;border-radius:8px}
+.pv-rsv{display:flex;gap:14px;margin:6px 0 8px}
+.pv-big{display:grid;justify-items:center;padding:8px 18px;border-radius:12px;background:rgb(79 227 208 / .08);border:1px solid rgb(79 227 208 / .3)}
+.pv-big b{font-family:var(--f-mono);font-size:1.6rem;color:#9ff5ea}
+.pv-big small{font-size:.66rem;color:#b4c8c6}
+.pv-gems{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pv-gems i{width:16px;height:22px;clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);background:linear-gradient(160deg,#9ff5ea,#1e8f8a);box-shadow:0 0 8px #4fe3d0}
+.pv-gems i.used{background:#2b3a42;opacity:.6}
+.pv-how{margin:0 0 8px;padding-left:1.2em;display:grid;gap:4px;font-size:.8rem;line-height:1.6}
+.pv-bonus{color:#9ff5ea}
+.pv-one{font-size:.85rem}.pv-one b{font-family:var(--f-mono);font-size:1.8rem;margin-right:4px}
+.ctoss{position:fixed;inset:0;z-index:125;display:grid;place-items:center;background:rgb(5 4 14 / .6);animation:ciIn .2s;cursor:pointer;perspective:900px}
+.ctoss.out{opacity:0;transition:opacity .25s}
+.ct-box{display:grid;justify-items:center;gap:12px;text-align:center;color:#fff;padding:0 16px}
+.ct-t{font-family:var(--f-mono);letter-spacing:.3em;font-size:.72rem;color:#d8c38e}
+.ct-hint{margin:0;font-size:.8rem;color:#cfc9ea;transition:opacity .3s}
+.ct-coin{width:118px;height:118px;position:relative;transform-style:preserve-3d;animation:ctFlip 1.6s cubic-bezier(.3,.05,.25,1) forwards;margin:18px 0 6px}
+.ct-coin.h{--end:1800deg}.ct-coin.t{--end:1980deg}
+.ctoss.quick .ct-coin{animation:none;transform:rotateY(var(--end))}
+.ct-f{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b04a 55%,#8a5a12);box-shadow:inset 0 0 0 6px rgb(255 240 190 / .55),inset 0 0 0 9px #a8701f,0 12px 30px rgb(0 0 0 / .5)}
+.ct-f.back{transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%,#eef0ff,#8f9bd6 55%,#363c78);box-shadow:inset 0 0 0 6px rgb(230 234 255 / .5),inset 0 0 0 9px #4a5296,0 12px 30px rgb(0 0 0 / .5)}
+.ct-f i{font-style:normal;font-family:var(--f-display);font-size:2.6rem;color:#5a3a08}
+.ct-f.back i{color:#1d2150}
+@keyframes ctFlip{0%{transform:translateY(0) rotateY(0deg)}45%{transform:translateY(-120px) rotateY(calc(var(--end) * .55))}100%{transform:translateY(0) rotateY(var(--end))}}
+.ct-res{opacity:0;transform:translateY(8px);transition:.35s;display:grid;gap:4px}
+.ctoss.done .ct-res{opacity:1;transform:none}
+.ctoss.done .ct-hint{opacity:.5}
+.ct-res b{font-family:var(--f-display);font-size:1.9rem;letter-spacing:.08em;text-shadow:0 0 18px rgb(255 210 122 / .8)}
+.ct-res small{font-size:.76rem;color:#cfe9e6}
+@media (prefers-reduced-motion:reduce){.ct-coin{animation:none;transform:rotateY(var(--end))}}
 .piles{display:flex;gap:8px;align-items:flex-end}
 .pile{display:grid;justify-items:center;gap:2px;font-size:.58rem;color:var(--s-muted);letter-spacing:.06em;border:0;background:none}
 .pile .stack{position:relative;width:40px;height:54px;border-radius:6px;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:.85rem;color:#fff;background:linear-gradient(135deg,#3a2a6e,#16112e);border:1px solid rgb(255 255 255 / .3);box-shadow:2px 2px 0 #0008,4px 4px 0 #0006}
@@ -2346,6 +2387,47 @@ function vsIntro(g) {
     <div class="lc-mark">VS</div>
     <div class="lc-side me">${leaderBig(me.leader)}<b>${nm(me)}</b><small>${esc(me.name)}・${esc(me.color || '')}</small></div></div>`, 2400);
 }
+/* 先攻・後攻のコイントス（決まっている g.first を見せるだけ）。タップでとばせる */
+function coinToss(g) {
+  return new Promise(res => {
+    const me = g.players[0], first = g.first === 0, who = g.replay ? esc(me.name) + 'が' : 'あなたが', whoT = g.replay ? esc(me.name) + 'は' : 'あなたは';
+    const quick = reduceMotion.matches || (g.replay && g.replay.speed >= 4) || GFX.fast;
+    const el = document.createElement('div'); el.className = 'ctoss'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="ct-box"><small class="ct-t">コイントス</small><p class="ct-hint">表なら${who}先攻</p>
+      <div class="ct-coin ${first ? 'h' : 't'}"><span class="ct-f front"><i>表</i></span><span class="ct-f back"><i>裏</i></span></div>
+      <div class="ct-res"><b>${first ? who + '先攻' : whoT + '後攻'}</b><small>${first ? '先に動ける' : '後攻ボーナス：1回だけ、リザーブに2枚置ける'}</small></div></div>`;
+    document.body.appendChild(el);
+    let fin = false; const tm = [];
+    const close = () => { if (fin) return; fin = true; tm.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => { el.remove(); res(); }, 250); };
+    const land = () => { el.classList.add('done'); sfxSafe('coin'); tm.push(setTimeout(close, quick ? 500 : 1500)); };
+    if (quick) { el.classList.add('quick'); land(); } else { sfxSafe('swing'); tm.push(setTimeout(land, 1650)); }
+    el.addEventListener('click', () => { if (!el.classList.contains('done')) { tm.forEach(clearTimeout); el.classList.add('quick'); land(); } else close(); });
+  });
+}
+/* 山を押した時：墓地の中身・リザーブのしくみ・枚数 */
+function pileSheet(kind, pi) {
+  const g = G; if (!g) return; const p = g.players[pi], me = pi === 0, who = me ? (g.replay ? p.name : 'あなた') : p.name;
+  const cardBtn = cid => C[cid] ? `<button type="button" class="pv-c" data-cinfo="${esc(cid)}" aria-label="${esc(C[cid].name)}"><span class="card mini ${C[cid].type}">${cardFace(C[cid])}</span></button>` : '';
+  let html = '';
+  if (kind === 'grave') {
+    const tabs = g.players.map(q => `<button type="button" role="tab" aria-selected="${q.idx === pi}" data-pvg="${q.idx}">${q.idx === 0 && !g.replay ? 'あなた' : esc(q.name)}（${q.grave.length}）</button>`).join('');
+    html = `<div class="pv"><h3>墓地</h3><div class="gtabs pv-tabs" role="tablist">${tabs}</div>
+      ${p.grave.length ? `<p class="note">新しく入ったものから。押すと説明。</p><div class="pv-grid">${p.grave.slice().reverse().map(cardBtn).join('')}</div>` : '<p class="note">まだ何もない。</p>'}</div>`;
+  } else if (kind === 'reserve') {
+    html = `<div class="pv"><h3>リザーブ <small>${esc(who)}</small></h3>
+      <div class="pv-rsv"><span class="pv-big"><b>${avail(p)}</b><small>使える</small></span><span class="pv-big"><b>${p.reserve.length}</b><small>全部</small></span></div>
+      <div class="pv-gems" aria-hidden="true">${p.reserve.map(r => `<i class="${r.tapped ? 'used' : ''}"></i>`).join('') || '<small class="note">まだない</small>'}</div>
+      <ul class="pv-how"><li>リザーブは、カードを出すための力。</li><li>自分のターンのはじめに、手札から<b>1枚</b>をリザーブに置ける（置いたカードはもう使えない）。</li><li>カードを出すと、<b>コストの数</b>だけ使う。使ったぶんは、次の自分のターンにもどる。</li>${p.bonus ? '<li class="pv-bonus">後攻ボーナスがある：1回だけ、リザーブに2枚置ける。</li>' : ''}</ul>
+      ${me && !g.replay && p.reserve.length ? `<p class="note">置いたカード</p><div class="pv-grid">${p.reserve.map(r => cardBtn(r.cid)).join('')}</div>` : ''}</div>`;
+  } else if (kind === 'deck') {
+    html = `<div class="pv"><h3>山札 <small>${esc(who)}</small></h3><p class="pv-one"><b>${p.deck.length}</b>枚</p><ul class="pv-how"><li>ターンのはじめに1枚引く。</li><li>ライフが減ると、決まった所（${TH.join('・')}）で1枚ずつ引ける。</li><li>山札がなくなって引けないと負け。</li></ul></div>`;
+  } else if (kind === 'hand') {
+    html = `<div class="pv"><h3>手札 <small>${esc(who)}</small></h3><p class="pv-one"><b>${p.hand.length}</b>枚</p><p class="note">相手の手札は見えない。</p></div>`;
+  }
+  openSheet(html, []);
+  document.querySelectorAll('[data-pvg]').forEach(b => b.onclick = () => pileSheet('grave', +b.dataset.pvg));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pile]'); if (!b || !G || document.body.classList.contains('drag-reserve')) return; e.preventDefault(); pileSheet(b.dataset.pile, +b.dataset.pi); });
 function riseCut(p) {
   const L = leaderDef(p.leader) || {};
   return leaderCut(`<div class="lc-rise">${leaderBig(p.leader)}<div class="lc-title">最終昇華</div><b>${esc(stageOf(p).name || '')}</b><small>${esc(L.name || '')}</small></div>`, 2200);
@@ -4344,10 +4426,10 @@ function infoHTML(g, p, isOpp) {
   const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, p.life)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, p.life)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${fieldHTML(g, p)}${backs}</div>`;
-  const bonus = p.bonus ? '<span class="bonus">後攻+1</span>' : '<span>リザーブ</span>';
-  const piles = `<div class="piles">${isOpp ? `<div class="pile hand" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></div>` : ''}<div class="pile"><span class="stack">${p.deck.length}</span><span>山札</span></div>
-    <div class="pile reserve${!isOpp && isMyTurn(g) && g.phase === 'reserve' ? ' hot' : ''}"${isOpp ? '' : ' data-drop="reserve"'}><span class="stack">${avail(p)}/${p.reserve.length}</span>${bonus}</div>
-    <div class="pile grave"><span class="stack">${p.grave.length}</span><span>墓地</span></div></div>`;
+  const bonus = '<span>リザーブ</span>';
+  const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
+    <button type="button" class="pile reserve${!isOpp && isMyTurn(g) && g.phase === 'reserve' ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span>${bonus}</button>
+    <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button></div>`;
   return center + life + piles;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
@@ -5035,7 +5117,7 @@ async function startGame(opt) {
   render();
   const short = [a, b].filter(id => deckCards(id).length !== 40).map(id => (getDeck(id) || {}).name);
   if (short.length) log(g, `注意：${short.join('、')}のデッキが40枚ではありません`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; if (!tut) { await coinToss(g); if (G !== g) return; } }
   if (!tut) {
     if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
     aiMulligan(g, g.players[1]);
@@ -5234,7 +5316,7 @@ async function startOnline(info) {
   try { const c = document.getElementById('chkCpuHand'); if (c) c.checked = false; } catch (e) { }
   render();
   log(g, `オンライン対戦：${g.players[1].name}（${g.players[g.first].name}が先攻）`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; await coinToss(g); if (G !== g) return; }
   await humanMulligan(g);
   if (G !== g) return;
   const mm = await netWait(g, 'mull', g.players[1]);
@@ -5283,7 +5365,7 @@ async function startReplay(r) {
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   render(); replayBar(g);
   log(g, `リプレイ：${g.players[0].name} 対 ${g.players[1].name}`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; await coinToss(g); if (G !== g) return; }
   const m0 = await netWait(g, 'mull', g.players[0]); if (m0 && !g.over) mulligan(g, g.players[0], (m0.idx || []).map(i => g.players[0].hand[i]).filter(Boolean));
   if (cpu) aiMulligan(g, g.players[1]);
   else { const m1 = await netWait(g, 'mull', g.players[1]); if (m1 && !g.over) mulligan(g, g.players[1], (m1.idx || []).map(i => g.players[1].hand[i]).filter(Boolean)); }
@@ -7330,8 +7412,9 @@ function renderStore() {
   /* かけら交換：もう3枚持っているカードは出さない（テストモードでは全部出す） */
   const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (PLAYER.testAll || (PLAYER.owned[id] || 0) < 3) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
+  if (gift && SF.tab === 'deck') SF.tab = 'field';  /* デッキを受け取ったあとは、デッキのページは出さない */
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
-    <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
+    <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].filter(([k]) => k !== 'deck' || !gift).map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
     ${SF.tab === 'deck' ? `<section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>` : ''}
     ${SF.tab === 'field' ? `<section class="st-sec"><h3>領域交換</h3>
       <p class="note" style="margin:0">ガチャで出る「領域交換権」1枚か、かけら${PACK.craft.L}で、持っていないテーマの領域と交換できる。長押しで領域の説明。</p>
