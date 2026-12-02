@@ -1028,6 +1028,11 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 .lifebox.ldr.tgt .ldr-face{box-shadow:0 0 0 3px var(--s-red,#ff6b6b),0 0 24px var(--s-red,#ff6b6b)}
 .lifebox.ldr.hit{animation:hit .5s}
 .lifebox.ldr.hit .ldr-face::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgb(255 60 60 / .65),rgb(255 0 0 / .15) 70%);animation:ldrHurt .6s ease-out forwards}
+.ldr-hurt{position:absolute;inset:0;z-index:2;background:center/cover no-repeat;pointer-events:none}
+.lifebox.ldr.pinch .ldr-face{animation:ldrPinch 1.6s ease-in-out infinite}
+.lifebox.ldr.pinch .ldr-face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 47%,rgb(255 235 235 / .75) 48%,transparent 49.5%),linear-gradient(64deg,transparent 58%,rgb(255 220 220 / .55) 59%,transparent 60.5%),linear-gradient(28deg,transparent 30%,rgb(255 220 220 / .45) 31%,transparent 32%);-webkit-mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%);mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%)}
+@keyframes ldrPinch{0%,100%{box-shadow:0 0 10px rgb(255 60 80 / .45),inset 0 0 12px rgb(0 0 0 / .5);filter:none}45%{box-shadow:0 0 22px rgb(255 60 80 / .85),inset 0 0 18px rgb(120 0 20 / .55);filter:brightness(.82) saturate(.85)}55%{filter:brightness(1.05)}}
+@media (prefers-reduced-motion: reduce){.lifebox.ldr.pinch .ldr-face{animation:none;box-shadow:0 0 16px rgb(255 60 80 / .7)}}
 .lifebox.ldr.down .ldr-face{filter:grayscale(.9) brightness(.55)}
 .lifebox.ldr.down .ldr-face::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 46%,rgb(255 255 255 / .8) 47%,transparent 49%),linear-gradient(60deg,transparent 55%,rgb(255 255 255 / .6) 56%,transparent 57.5%),linear-gradient(160deg,transparent 30%,rgb(255 255 255 / .5) 31%,transparent 32.5%)}
 @keyframes ldrFloat{50%{transform:translateY(-3px)}}
@@ -3880,7 +3885,7 @@ function fxglGet() {
   if (!FXGL.P || !FXGL.R || !FXGL.S) { FXGL.bad = true; return null; }
   FXGL.Q3 = mk(FX3_VS, FX3_FS); FXGL.RB = mk(FXR_VS, FXR_FS); FXGL.X = null;
   FXGL.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FXGL.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); FXGL.gl = null; FXGL.X = null; FXGL.list = []; cv.remove(); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); FXGL.gl = null; FXGL.X = null; FXGL.H = undefined; FXGL.list = []; cv.remove(); });
   document.body.appendChild(cv); FXGL.cv = cv; FXGL.gl = gl;
   return gl;
 }
@@ -3925,6 +3930,12 @@ function fxglRun() {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FXGL.X); gl.uniform1i(Q.u('tex'), 0);
         gl.uniform1f(Q.u('t'), t); gl.uniform2f(Q.u('res'), W, H); gl.uniform1f(Q.u('sc'), e.sc);
         gl.drawArrays(gl.TRIANGLES, 0, e.n); L.forEach(l => gl.disableVertexAttribArray(l));
+      } else if (e.type === 'hurt') {
+        const Q = FXGL.H; if (!Q) continue; gl.useProgram(Q); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindBuffer(gl.ARRAY_BUFFER, FXGL.HB); const l = Q.a('crn'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tex); gl.uniform1i(Q.u('tex'), 0);
+        gl.uniform4f(Q.u('rect'), e.rect[0], e.rect[1], e.rect[2], e.rect[3]); gl.uniform2f(Q.u('res'), W, H); gl.uniform1f(Q.u('t'), t); gl.uniform1f(Q.u('pw'), e.pw);
+        gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(l);
       } else if (e.type === 'rib') {
         const Q = FXGL.RB; gl.useProgram(Q); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.bindBuffer(gl.ARRAY_BUFFER, e.buf); const L = [['r0', 0], ['r1', 16]].map(([k, of]) => { const l = Q.a(k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, of); return l; });
@@ -4252,6 +4263,50 @@ function fxSeason(season) {
   const e = SEASON_FX[season || 0] || SEASON_FX[0], snow = !e[2], L = fxP();
   for (let i = 0; i < (snow ? 420 : 240); i++) L.add(Math.random(), 0, RND(0, 1.6), RND(2.4, 3.8), snow ? RND(3, 8) : RND(9, 15), 7, Math.random(), Math.random());
   return fxglEmit(L, { x: 0, y: 0, colA: e[0], colB: e[1], shape: e[2], gain: snow ? .8 : 1 });
+}
+/* ===== シークレットのリーダーがダメージを受けた時 =====
+   1. 痛がる顔の絵（あれば。img/ld_〇〇_hurt.jpg）に1秒だけ替える
+   2. 丸い絵が水面みたいに波打って、色が一瞬ずれて、赤く光る（WebGL）
+   3. キャラらしいもの（リオラ＝しずくと音符、レティシア＝トランプとチップ）が飛び散る */
+const FXH_VS = `attribute vec2 crn;uniform vec4 rect;uniform vec2 res;varying vec2 vUv;void main(){vec2 q=rect.xy+crn*rect.zw;vUv=crn;gl_Position=vec4(q.x/res.x*2.-1.,1.-q.y/res.y*2.,0.,1.);}`;
+const FXH_FS = `precision mediump float;uniform sampler2D tex;uniform float t;uniform float pw;varying vec2 vUv;
+void main(){vec2 d=vUv-.5;float r=length(d);if(r>.5)discard;vec2 nd=d/(r+1e-4);float k=exp(-t*4.5)*pw;
+float w=sin(r*42.-t*26.)*.022*k*smoothstep(.5,.05,r);vec2 uv=vUv+nd*w;float sp=.018*exp(-t*6.)*pw;
+vec3 c=vec3(texture2D(tex,uv+nd*sp).r,texture2D(tex,uv).g,texture2D(tex,uv-nd*sp).b);
+c=mix(c,vec3(1.,.18,.22),.38*exp(-t*7.)*pw);float a=(1.-smoothstep(.46,.5,r))*(1.-smoothstep(.45,.7,t));gl_FragColor=vec4(c*a,a);}`;
+const LHURT = { tex: {}, hurt: {} };
+function fxLeaderPrep(L) {
+  if (!L || !L.special || !L.image || FXGL.bad) return;
+  const u = L.image;
+  if (LHURT.hurt[u] === undefined) { LHURT.hurt[u] = null; const hu = u.replace(/(\.[a-z]+)$/i, '_hurt$1'), im = new Image(); im.onload = () => { LHURT.hurt[u] = hu; }; im.src = hu; }
+  if (LHURT.tex[u] !== undefined) return;
+  LHURT.tex[u] = null; const im = new Image(); im.onload = () => { LHURT.tex[u] = im; }; im.src = u;
+}
+const LEADER_HURT = { ld_riora: 'water', ld_letizia: 'cards' };
+function leaderHurt(g, idx, n) {
+  if (!g || g.sim || g !== G || activeTab !== 'game' || reduceMotion.matches || GFX.fast) return;
+  const p = g.players[idx], L = LEADERS[p.leader]; if (!L || !L.special) return;
+  const box = document.querySelector(idx === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox'), face = box && box.querySelector('.ldr-face'); if (!face) return;
+  const r = face.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, big = n >= 5;
+  /* 1. 痛がる顔 */
+  const hu = LHURT.hurt[L.image];
+  if (hu) { const h = document.createElement('span'); h.className = 'ldr-hurt'; h.style.backgroundImage = `url(${hu})`; face.appendChild(h); h.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: big ? 1400 : 1000, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove()); }
+  /* 2. 波打つ（絵が読めていれば） */
+  const im = LHURT.tex[L.image], gl = fxglOk() && fxglGet();
+  if (gl && im && !hu) {
+    if (FXGL.H === undefined) { const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }; const a = sh(gl.VERTEX_SHADER, FXH_VS), b = sh(gl.FRAGMENT_SHADER, FXH_FS); let pr = null; if (a && b) { pr = gl.createProgram(); gl.attachShader(pr, a); gl.attachShader(pr, b); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) pr = null; } if (pr) { const U = {}; pr.u = k => U[k] !== undefined ? U[k] : (U[k] = gl.getUniformLocation(pr, k)); pr.a = k => gl.getAttribLocation(pr, k); } FXGL.H = pr; FXGL.HB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FXGL.HB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW); }
+    if (FXGL.H) { const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); let ok = true; try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); } catch (e) { ok = false; }
+      if (ok) { [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); FXGL.list.push({ type: 'hurt', tex, t0: performance.now() / 1000, end: .72, rect: [r.left, r.top, r.width, r.height], pw: big ? 1.4 : 1 }); fxglRun(); }
+      else gl.deleteTexture(tex); }
+  }
+  /* 3. 飛び散る */
+  if (fx3Ready()) {
+    const L3 = fx3(), kind = LEADER_HURT[p.leader], m = big ? 1.6 : 1;
+    for (let i = 0; i < Math.round(14 * m); i++) { const a = RND(0, 6.283), v = RND(120, 280) * (big ? 1.2 : 1);
+      if (kind === 'cards') L3.add({ p0: [x, y], p1: [Math.cos(a) * v, Math.sin(a) * v - 80], mode: 1, grav: 520, life: RND(.8, 1.1), size: i % 3 ? RND(26, 34) : RND(16, 22), front: i % 3 ? 1 + (i % 4) : 5, back: i % 3 ? 0 : -1, asp: i % 3 ? .7 : 1, spin: RND(10, 16), tilt: RND(.6, 1.3) });
+      else L3.add({ p0: [x, y], p1: [Math.cos(a) * v, Math.sin(a) * v - 100], mode: 1, grav: 600, life: RND(.7, 1), size: i % 4 ? RND(12, 20) : RND(20, 28), front: i % 4 ? 13 : 10 + (i % 2), spin: i % 4 ? RND(-3, 3) : RND(-2, 2), tilt: .3 }); }
+    fx3Emit(L3);
+  }
 }
 /* 勝ったとき：金の光が降って、紙ふぶきが上がる */
 function fxWin() {
@@ -5157,11 +5212,14 @@ function infoHTML(g, p, isOpp) {
   if (prev != null && life0 !== prev) {
     const d = life0 - prev;
     float = `<span class="float${d > 0 ? ' heal' : ''}">${d > 0 ? '+' + d : d}</span>`;
-    if (d < 0) { hit = ' hit'; LAST.hurt = true; }
+    if (d < 0) { hit = ' hit'; LAST.hurt = true; const gg = g, ii = p.idx; setTimeout(() => leaderHurt(gg, ii, -d), 0); }
   }
   LAST.life[p.idx] = life0;
+  const LD = LEADERS[p.leader]; fxLeaderPrep(LD);
+  /* シークレットのリーダー：ライフが5以下でピンチの見た目（ひびと、弱く点滅する光） */
+  const pinch = LD && LD.special && life0 <= 5 && life0 > 0 && !g.over ? ' pinch' : '';
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, life0)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num">${Math.max(0, life0)}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${backs}</div>`;
   const bonus = '<span>リザーブ</span>';
