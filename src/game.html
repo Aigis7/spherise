@@ -158,9 +158,17 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .ct-box{display:grid;justify-items:center;gap:12px;text-align:center;color:#fff;padding:0 16px}
 .ct-t{font-family:var(--f-mono);letter-spacing:.3em;font-size:.72rem;color:#d8c38e}
 .ct-hint{margin:0;font-size:.8rem;color:#cfc9ea;transition:opacity .3s}
-.ct-coin{width:118px;height:118px;position:relative;transform-style:preserve-3d;animation:ctFlip 1.6s cubic-bezier(.3,.05,.25,1) forwards;margin:18px 0 6px}
+.ct-coin{width:118px;height:118px;position:relative;transform-style:preserve-3d;margin:18px 0 6px;animation:ctIdle 2.4s ease-in-out infinite}
+.ct-coin.spin{animation:ctFlip 1.6s cubic-bezier(.3,.05,.25,1) forwards}
+.ct-coin.stop{animation:none;transform:rotateY(var(--end))}
+@keyframes ctIdle{50%{transform:translateY(-6px) rotateY(25deg)}}
+.ctoss.ask{cursor:default;background:rgb(5 4 14 / .82)}
+.ct-btns{display:flex;gap:12px;justify-content:center;min-height:10px}
+.ct-b{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:2px;min-width:108px;padding:10px 18px;border-radius:14px;background:linear-gradient(180deg,#2b2550,#17132e);border:1px solid rgb(255 214 130 / .55);color:#fff;box-shadow:0 6px 18px rgb(0 0 0 / .4)}
+.ct-b b{font-family:var(--f-body);font-weight:800;font-size:1.35rem;letter-spacing:.12em}
+.ct-b small{font-size:.66rem;color:#cfc9ea}
+.ct-b:hover,.ct-b:focus-visible{border-color:#ffe6a8;box-shadow:0 0 18px rgb(255 214 130 / .45);outline:none}
 .ct-coin.h{--end:1800deg}.ct-coin.t{--end:1980deg}
-.ctoss.quick .ct-coin{animation:none;transform:rotateY(var(--end))}
 .ct-f{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b04a 55%,#8a5a12);box-shadow:inset 0 0 0 6px rgb(255 240 190 / .55),inset 0 0 0 9px #a8701f,0 12px 30px rgb(0 0 0 / .5)}
 .ct-f.back{transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%,#eef0ff,#8f9bd6 55%,#363c78);box-shadow:inset 0 0 0 6px rgb(230 234 255 / .5),inset 0 0 0 9px #4a5296,0 12px 30px rgb(0 0 0 / .5)}
 .ct-f i{font-style:normal;font-family:var(--f-display);font-size:2.6rem;color:#5a3a08}
@@ -171,7 +179,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .ctoss.done .ct-hint{opacity:.5}
 .ct-res b{font-family:var(--f-display);font-size:1.9rem;letter-spacing:.08em;text-shadow:0 0 18px rgb(255 210 122 / .8)}
 .ct-res small{font-size:.76rem;color:#cfe9e6}
-@media (prefers-reduced-motion:reduce){.ct-coin{animation:none;transform:rotateY(var(--end))}}
+@media (prefers-reduced-motion:reduce){.ct-coin,.ct-coin.spin{animation:none}.ct-coin.spin{transform:rotateY(var(--end))}}
 .piles{display:flex;gap:8px;align-items:flex-end}
 .pile{display:grid;justify-items:center;gap:2px;font-size:.58rem;color:var(--s-muted);letter-spacing:.06em;border:0;background:none}
 .pile .stack{position:relative;width:40px;height:54px;border-radius:6px;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:.85rem;color:#fff;background:linear-gradient(135deg,#3a2a6e,#16112e);border:1px solid rgb(255 255 255 / .3);box-shadow:2px 2px 0 #0008,4px 4px 0 #0006}
@@ -2397,22 +2405,59 @@ function vsIntro(g) {
     <div class="lc-mark">VS</div>
     <div class="lc-side me">${leaderBig(me.leader)}<b>${nm(me)}</b><small>${esc(me.name)}・${esc(me.color || '')}</small></div></div>`, 2400);
 }
-/* 先攻・後攻のコイントス（決まっている g.first を見せるだけ）。タップでとばせる */
-function coinToss(g) {
-  return new Promise(res => {
-    const me = g.players[0], first = g.first === 0, who = g.replay ? esc(me.name) + 'が' : 'あなたが', whoT = g.replay ? esc(me.name) + 'は' : 'あなたは';
-    const quick = reduceMotion.matches || (g.replay && g.replay.speed >= 4) || GFX.fast;
-    const el = document.createElement('div'); el.className = 'ctoss'; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="ct-box"><small class="ct-t">コイントス</small><p class="ct-hint">表なら${who}先攻</p>
-      <div class="ct-coin ${first ? 'h' : 't'}"><span class="ct-f front"><i>表</i></span><span class="ct-f back"><i>裏</i></span></div>
-      <div class="ct-res"><b>${first ? who + '先攻' : whoT + '後攻'}</b><small>${first ? '先に動ける' : '後攻ボーナス：1回だけ、リザーブに2枚置ける'}</small></div></div>`;
-    document.body.appendChild(el);
-    let fin = false; const tm = [];
-    const close = () => { if (fin) return; fin = true; tm.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => { el.remove(); res(); }, 250); };
-    const land = () => { el.classList.add('done'); sfxSafe('coin'); tm.push(setTimeout(close, quick ? 500 : 1500)); };
-    if (quick) { el.classList.add('quick'); land(); } else { sfxSafe('swing'); tm.push(setTimeout(land, 1650)); }
-    el.addEventListener('click', () => { if (!el.classList.contains('done')) { tm.forEach(clearTimeout); el.classList.add('quick'); land(); } else close(); });
-  });
+/* 先攻・後攻：コインの面を言って、当たった人が先攻か後攻かを選ぶ。
+   面は試合の種から決まる（g.coinHeads）。言った面と選んだ順は {t:'call'}・{t:'pick'} として残す（リプレイ・オンラインでそろう） */
+function setFirst(g, f) { g.first = f; g.cur = f; g.players.forEach(p => { p.bonus = false; }); g.players[1 - f].bonus = true; log(g, `${g.players[f].name}が先攻`, 't'); }
+function coinUI() {
+  const el = document.createElement('div'); el.className = 'ctoss ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'コイントス');
+  el.innerHTML = `<div class="ct-box"><small class="ct-t">コイントス</small><p class="ct-hint"></p>
+    <div class="ct-coin"><span class="ct-f front"><i>表</i></span><span class="ct-f back"><i>裏</i></span></div>
+    <div class="ct-res"><b></b><small></small></div><div class="ct-btns"></div></div>`;
+  document.body.appendChild(el); return el;
+}
+const waitMs = ms => new Promise(r => setTimeout(r, ms));
+function askButtons(el, opts) {
+  return new Promise(res => { const box = el.querySelector('.ct-btns'); box.innerHTML = opts.map(([v, label, sub]) => `<button type="button" class="ct-b" data-v="${v}"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); box.innerHTML = ''; sfxSafe('play'); res(b.dataset.v); }); box.querySelector('button').focus(); });
+}
+async function decideFirst(g, mode) {
+  if (g.coinHeads == null) return;  /* 前のリプレイなど：今のまま */
+  const me = g.players[0], op = g.players[1], n = g.net;
+  const quick = reduceMotion.matches || GFX.fast || (g.replay && g.replay.speed >= 4);
+  const youName = g.replay ? me.name : 'あなた', nm = p => p.idx === 0 ? youName : p.name;
+  /* だれが面を言うか：CPU戦はあなた。オンラインは部屋を作った人（席0）。リプレイは記録から */
+  let caller = me;
+  if (mode === 'online') caller = n.mySeat === 0 ? me : op;
+  if (mode === 'replay') { const q0 = n.qs[0], q1 = n.qs[1]; if (q0[0] && q0[0].t === 'call') caller = me; else if (q1[0] && q1[0].t === 'call') caller = op; else return; }
+  const el = coinUI(), hint = el.querySelector('.ct-hint'), coin = el.querySelector('.ct-coin'), resB = el.querySelector('.ct-res b'), resS = el.querySelector('.ct-res small');
+  let call;
+  if (caller === me && !me.remote) { hint.textContent = '表か裏か選んで。当たったら、先攻か後攻かを選べる'; call = await askButtons(el, [['h', '表'], ['t', '裏']]); netSend(g, { t: 'call', v: call }); }
+  else { hint.textContent = `${nm(caller)}が表か裏か選んでいる…`; const m = await netWait(g, 'call', caller); if (!m || G !== g) { el.remove(); return; } call = m.v; }
+  if (G !== g) { el.remove(); return; }
+  hint.textContent = `${nm(caller)}は「${call === 'h' ? '表' : '裏'}」を選んだ`;
+  const heads = !!g.coinHeads; coin.classList.add(heads ? 'h' : 't', 'spin');
+  sfxSafe('swing');
+  await waitMs(quick ? 200 : 1650); if (G !== g) { el.remove(); return; }
+  if (quick) coin.classList.add('stop');
+  sfxSafe('coin');
+  const winner = (call === 'h') === heads ? caller : (caller === me ? op : me);
+  resB.textContent = `${heads ? '表' : '裏'}！ ${nm(winner)}が選ぶ`; el.classList.add('done');
+  let pick;
+  if (winner === me && !me.remote) {
+    resS.textContent = '先攻はすぐ動ける。後攻は、1回だけリザーブに2枚置ける';
+    pick = await askButtons(el, [['first', '先攻', '先に動く'], ['second', '後攻', 'リザーブ2枚のボーナス']]); netSend(g, { t: 'pick', v: pick });
+  } else if (winner.isAI && !winner.remote) {
+    resS.textContent = 'CPUが選んでいる…'; await waitMs(quick ? 100 : 700);
+    pick = aiRand(winner) < .75 ? 'first' : 'second';
+  } else { resS.textContent = `${nm(winner)}が選んでいる…`; const m = await netWait(g, 'pick', winner); if (!m || G !== g) { el.remove(); return; } pick = m.v; }
+  if (G !== g) { el.remove(); return; }
+  const f = pick === 'first' ? winner.idx : 1 - winner.idx;
+  setFirst(g, f); if (g.rec) g.rec.firstFinal = f;
+  resB.textContent = f === 0 ? `${youName === 'あなた' ? 'あなた' : youName}が先攻` : `${youName === 'あなた' ? 'あなた' : youName}は後攻`;
+  resS.textContent = `${nm(winner)}が${pick === 'first' ? '先攻' : '後攻'}を選んだ${f === 1 ? '。後攻ボーナス：1回だけ、リザーブに2枚置ける' : ''}`;
+  sfxSafe('lv'); render();
+  await new Promise(r => { const t = setTimeout(r, quick ? 500 : 1700); el.addEventListener('click', () => { clearTimeout(t); r(); }, { once: true }); });
+  el.classList.add('out'); setTimeout(() => el.remove(), 250);
 }
 /* 山を押した時：墓地の中身・リザーブのしくみ・枚数 */
 function pileSheet(kind, pi) {
@@ -5128,14 +5173,15 @@ async function startGame(opt) {
   const seeds = tut ? {} : { rs: [r32(), r32()], ars: [r32(), r32()], first: Math.random() < 0.5 ? 0 : 1 };
   const g = newGame({ decks: [a, cpuId], ai: [false, true], diffs: [null, diff], ...seeds });
   g.borrow = !tut && borrows(getDeck(a));
-  if (!tut) g.rec = { mode: 'cpu', tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
+  if (!tut) g.coinHeads = seeds.first === 0;
+  if (!tut) g.rec = { mode: 'cpu', coinHeads: g.coinHeads, tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
   if (tut) setupTutorial(g);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
   render();
   const short = [a, b].filter(id => deckCards(id).length !== 40).map(id => (getDeck(id) || {}).name);
   if (short.length) log(g, `注意：${short.join('、')}のデッキが40枚ではありません`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; if (!tut) { await coinToss(g); if (G !== g) return; } }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; if (!tut) { await decideFirst(g, 'cpu'); if (G !== g) return; } }
   if (!tut) {
     if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
     aiMulligan(g, g.players[1]);
@@ -5326,15 +5372,16 @@ async function startOnline(info) {
   const a = info.deckId;
   const sd = s => (seed ^ Math.imul(s + 1, 0x9E3779B1)) >>> 0;
   const g = newGame({ decks: [a, 'net:opp'], ai: [false, false], net: { rs: [sd(my), sd(1 - my)], first: firstSeat === my ? 0 : 1, oppName: info.oppName, oppLeader: od.leader } });
-  g.borrow = borrows(getDeck(a));
-  g.rec = { mode: 'online', tape: [], rs: [sd(my), sd(1 - my)], first: g.first, decks: [deckPayload(a), { name: od.name || '相手のデッキ', field: od.field, list: od.list }] };
+  g.borrow = borrows(getDeck(a)); g.coinHeads = firstSeat === 0;
+  g.rec = { mode: 'online', coinHeads: g.coinHeads, tape: [], rs: [sd(my), sd(1 - my)], first: g.first, decks: [deckPayload(a), { name: od.name || '相手のデッキ', field: od.field, list: od.list }] };
   g.net = { ref: info.ref, mySeat: my, q: [], wake: null, dc: info.dc };
   info.ref.child('moves').on('child_added', snap => { const v = snap.val(); if (!v || v.s === my || !v.a) return; g.net.q.push(v.a); if (g.net.wake) g.net.wake(); });
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   try { const c = document.getElementById('chkCpuHand'); if (c) c.checked = false; } catch (e) { }
   render();
   log(g, `オンライン対戦：${g.players[1].name}（${g.players[g.first].name}が先攻）`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; await coinToss(g); if (G !== g) return; }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  await decideFirst(g, 'online'); if (G !== g) return;
   await humanMulligan(g);
   if (G !== g) return;
   const mm = await netWait(g, 'mull', g.players[1]);
@@ -5377,13 +5424,14 @@ async function startReplay(r) {
   if (!r.ars) g.players.forEach(p => { delete p.ars; });
   g.players[0].remote = true; if (!cpu) g.players[1].remote = true;
   g.players.forEach((p, i) => { p.name = (r.names || [])[i] || p.name; if (r.leaders && r.leaders[i]) p.leader = r.leaders[i]; });
-  g.replay = { speed: 1, r };
+  g.replay = { speed: 1, r }; g.coinHeads = r.coinHeads;
   const qs = { 0: [], 1: [] }; (r.tape || []).forEach(x => (qs[x.p] || (qs[x.p] = [])).push(x.a));
   g.net = { qs, replay: true };
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   render(); replayBar(g);
   log(g, `リプレイ：${g.players[0].name} 対 ${g.players[1].name}`, 't');
-  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; await coinToss(g); if (G !== g) return; }
+  if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; }
+  await decideFirst(g, 'replay'); if (G !== g) return;
   const m0 = await netWait(g, 'mull', g.players[0]); if (m0 && !g.over) mulligan(g, g.players[0], (m0.idx || []).map(i => g.players[0].hand[i]).filter(Boolean));
   if (cpu) aiMulligan(g, g.players[1]);
   else { const m1 = await netWait(g, 'mull', g.players[1]); if (m1 && !g.over) mulligan(g, g.players[1], (m1.idx || []).map(i => g.players[1].hand[i]).filter(Boolean)); }
