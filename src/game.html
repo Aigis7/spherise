@@ -81,6 +81,14 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .wind-spark.big{width:14px;height:14px;margin:-7px 0 0 -7px}
 .asc-rays{left:50%;top:55%;right:auto;bottom:auto;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgb(255 236 180 / .55) 0deg 5deg,transparent 5deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);mix-blend-mode:screen}
 .asc-rays.big{background:repeating-conic-gradient(from 0deg,rgb(255 240 200 / .7) 0deg 6deg,transparent 6deg 18deg)}
+.asc-up{position:absolute;inset:0;z-index:34;pointer-events:none;overflow:hidden;background:#000}
+.asc-art{position:absolute;inset:0;background-size:cover;background-position:center}
+.asc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgb(6 5 14 / .75))}
+.asc-name{position:absolute;left:0;right:0;bottom:16%;display:grid;justify-items:center;gap:4px;color:#fff;text-align:center;animation:ascName 1.9s cubic-bezier(.2,.8,.3,1) both}
+.asc-up.big .asc-name{animation-duration:2.55s}
+.asc-name small{font-family:var(--f-mono);letter-spacing:.4em;font-size:.8rem;color:#ffe6a8;text-shadow:0 0 10px rgb(255 214 130 / .8)}
+.asc-name b{font-family:var(--f-display);font-weight:400;font-size:clamp(1.8rem,8vw,2.8rem);letter-spacing:.1em;text-shadow:0 0 20px rgb(255 214 130 / .85),0 2px 0 #000}
+@keyframes ascName{0%{opacity:0;transform:translateY(18px) scale(.9);letter-spacing:.5em}25%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .asc-flash{position:absolute;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle at 50% 75%,rgb(255 250 230 / .95),rgb(255 220 140 / .55) 35%,transparent 75%);animation:ascFlash .8s ease-out forwards}
 .asc-flash.big{background:radial-gradient(circle at 50% 75%,#fff,rgb(255 225 150 / .75) 45%,rgb(255 200 120 / .2) 80%);animation-duration:1.1s}
 @keyframes ascFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -3729,6 +3737,15 @@ function skyChange(el, p, oldImg, newImg) {
   /* ふつうの昇華：白い光 → 光の筋 → 3重の金の輪といっしょに新しい景色が広がる → 粒が飛ぶ。盤面が少しゆれる */
   const T = lv3 ? 1.35 : 1, W = el.clientWidth || 360, H = el.clientHeight || 300, cx = W / 2, cy = H * .55;
   const st = $('#stage');
+  /* 新しい領域のイラストが、画面いっぱいにアップで出て、ゆっくり引いて背景におさまる */
+  if (st && newImg) {
+    const up = document.createElement('div'); up.className = 'asc-up' + (lv3 ? ' big' : '');
+    up.innerHTML = `<div class="asc-art" style="background-image:url(${newImg})"></div><div class="asc-name"><small>${lv3 ? '第三昇華' : '昇華'}</small><b>${esc(stageOf(p).name || '')}</b></div>`;
+    st.appendChild(up);
+    const art = up.querySelector('.asc-art'), D = 1900 * T;
+    art.animate([{ transform: 'scale(1.9)', filter: 'brightness(1.8) saturate(1.2)' }, { transform: 'scale(1.35)', filter: 'brightness(1.1)', offset: .45 }, { transform: 'scale(1.05)', filter: 'brightness(1)' }], { duration: D, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    up.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: D, easing: 'linear', fill: 'forwards' }).finished.then(() => up.remove()).catch(() => up.remove());
+  }
   if (st) { const fl = document.createElement('div'); fl.className = 'asc-flash' + (lv3 ? ' big' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 900 * T);
     st.classList.remove('asc-shake'); void st.offsetWidth; st.classList.add('asc-shake'); setTimeout(() => st.classList.remove('asc-shake'), 700); }
   if (oldImg) { const o = layer(oldImg, 'sky-old'); o.style.zIndex = '0'; setTimeout(() => o.remove(), 1700 * T); }
