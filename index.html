@@ -3352,6 +3352,8 @@ async function runTurn(g) {
   if (!g.sim && g === G && activeTab === 'game') showTurnBanner(p);
   for (const u of p.board) if (u) { if (u.frozen) { u.frozen = false; u.sleep = true; } else u.sleep = false; u.sick = false; }
   p.reserve.forEach(r => r.tapped = false);
+  /* 練習：ターンのはじめに何が起きたかを説明するため、前の場と手札の枚数を覚えておく */
+  if (g.tut && !g.sim && p.idx === 0) g.tut.pre = { uids: p.board.filter(Boolean).map(u => u.uid), hand: p.hand.length, enter: null };
   if (p.field.pending && isCycle(p)) {
     const lv0 = p.field.lv;
     advanceSeason(g, p);
@@ -3363,6 +3365,7 @@ async function runTurn(g) {
     placeDealer(g, p);
     boardTrigger(g, p, 'ascend'); cleanup(g);
     fieldTrigger(g, p, 'enter'); cleanup(g);
+    if (g.tut && !g.sim && p.idx === 0 && g.tut.pre) g.tut.pre.enter = p.hand.length;
     log(g, `${p.name}の領域が昇華：${stageOf(p).name}（${LV_NAME[p.field.lv - 1]}）`, 't');
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
     if (!g.sim && g === G && p.field.lv === 3) { g.busy = true; rerender(g); await gsleep(GFX.fast ? 100 : 2200); g.busy = false; }  /* 待つ間は操作させない（引く前に動けてしまうため） */
@@ -8572,6 +8575,12 @@ const tutHand = (g, cid) => { const i = tutMe(g).hand.find(x => x.cid === cid); 
 const tutUnit = (g, owner, cid) => { const u = g.players[owner].board.find(x => x && x.cid === cid); return u ? document.querySelector(`.mat .card[data-uid="${u.uid}"]`) : null; };
 const tutMyTurn = n => g => isMyTurn(g) && Math.ceil(g.turnNo / 2) === n;
 const unitsOn = (g, owner) => g.players[owner].board.filter(Boolean).length;
+/* 領域の効果が起きたところを指す：このターンだけ攻撃力が上がった味方／昇華でもらったカード／ターンのはじめに新しく場に出た味方 */
+const tutEl = u => u ? document.querySelector(`.mat .card[data-uid="${u.uid}"],#hand .card[data-uid="${u.uid}"]`) : null;
+const tutBuffU = g => tutMe(g).board.find(u => u && C[u.cid].type === 'unit' && u.temp > 0);
+const tutGrantU = (g, cid) => { const h = tutMe(g).hand.filter(i => i.cid === cid); return h[h.length - 1]; };
+const tutNewUs = g => { const pre = (g.tut.pre && g.tut.pre.uids) || []; return tutMe(g).board.filter(u => u && C[u.cid].type === 'unit' && !pre.includes(u.uid)); };
+const tBuffNote = (lead = 'ターンのはじめに、領域の効果が出た。') => ({ skip: g => !tutBuffU(g), spot: g => tutEl(tutBuffU(g)), text: g => { const u = tutBuffU(g); return `${lead}「${u ? C[u.cid].name : ''}」の攻撃力が+1（このターンだけ）。左下の数字が増えている。どのユニットに乗るかはランダム。`; } });
 const TUT = [
   { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習の対戦をはじめよう。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので18）。' },
   { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
@@ -8665,14 +8674,16 @@ const TUT2 = [
   tPlay('x_wanderer', g => unitsOn(g, 0) >= 2, 'コスト2の「さすらいの旅人」を出そう。これで2体目。'),
   T_INFO_FIELD('条件を満たした！ 帯が「昇華待機中」になった。昇華は、次の自分のターンのはじめに起きる。'),
   tEnd(),
-  T_INFO_FIELD('昇華した！ 領域が②「星見の峠」になった。毎ターンはじめに、味方1体の攻撃力が上がる。', { when: tutMyTurn(2) }),
-  { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が加わった。領域によって、昇華するとこういうおまけもある。' },
+  T_INFO_FIELD('昇華した！ 領域が②「星見の峠」になった。昇華すると、領域の効果がすぐに働く。何が起きたか見てみよう。', { when: tutMyTurn(2) }),
+  { spot: g => tutEl(tutGrantU(g, 'x_wanderer')) || $('#hand'), text: '1つめ。昇華したごほうびで、手札に「さすらいの旅人」が加わった。②の「昇華した時」の効果。領域によって、こういうおまけがある。' },
+  tBuffNote('2つめ。ターンのはじめに、領域の効果で'),
   T_INFO_FIELD('次の条件は「ユニットを3体出す」。③の切り札は、練習③で使ってみよう。'),
   { when: g => isMyTurn(g), spot: T_LIFE, text: 'ここからは自由。相手のライフ（8）を0にしよう。光っているのが、次にやるといいこと。' },
   { coach: true },
 ];
 const TUT3 = [
   T_INFO_FIELD('練習③「アーツと切り札」。領域はもう②「星見の峠」まで育っている。自分の場にも、攻撃できるユニットが2体いる。', { when: tutMyTurn(1) }),
+  tBuffNote('ターンのはじめに、領域②の効果で'),
   T_INFO_FIELD('③までの条件は「ユニットを3体出す」。②になってから出した数を数える。'),
   tRsv('c_exchange', 4, 'まずリザーブ。「流れ星の便り」を置こう。これでコストは4。'),
   { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
@@ -8684,7 +8695,10 @@ const TUT3 = [
   { dyn: g => { const c = condOf(tutMe(g)); return c ? `第三昇華まで、ユニットあと${Math.max(0, c.n - condValue(tutMe(g)))}体。` : ''; }, allow: { free: true }, done: g => tutMe(g).field.pending, text: 'リザーブを置いて、ユニットを出そう。' },
   T_INFO_FIELD('第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。'),
   { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
-  T_INFO_FIELD('第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。', { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3 }),
+  T_INFO_FIELD('第三昇華「夜明けの境界門」！ これが、はじまりの灯の切り札。何が起きたか見てみよう。', { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3 }),
+  { skip: g => !tutNewUs(g).length, spot: g => tutEl(tutNewUs(g)[0]), also: g => tutNewUs(g).slice(1).map(tutEl), text: g => `1つめ。山札から仲間が${tutNewUs(g).length}体、場の空いているところに出てきた。この出かたでは「場に出た時」の効果は起きない。` },
+  { spot: () => $('#hand'), text: g => { const p = g.tut.pre || {}, k = p.enter != null ? p.enter - p.hand : 0; return k > 0 ? `2つめ。手札が5枚になるまで、${k}枚引いた。そのあと、いつものターンはじめの1枚も引いた。` : '2つめ。手札を5枚になるまで引く効果もある。今回はもう5枚あったから、引かなかった。'; } },
+  T_INFO_FIELD('3つめ。③の間は、ユニットを出すたびに、出したユニットの攻撃力+1・体力+1。このあと出すユニットは、ちょっと強くなる。'),
   T_INFO_FIELD('領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。'),
   tFree,
   { coach: true },
@@ -8930,7 +8944,7 @@ function tutCoach(g) {
   const clear = () => { if (bub) bub.remove(); clearSpots(); };
   if (!g || !g.tut || g.over || activeTab !== 'game' || g.sim || g.phase === 'mulligan' || document.querySelector('.lcut')) return clear();
   let s = tutStep(g);
-  while (s && ((s.done && (!s.when || s.when(g)) && s.done(g)) || (isMyTurn(g) && (!s.when || s.when(g)) && tutImpossible(g, s)))) { g.tut.i++; s = tutStep(g); }
+  while (s && ((s.skip && isMyTurn(g) && !g.busy && (!s.when || s.when(g)) && s.skip(g)) || (s.done && (!s.when || s.when(g)) && s.done(g)) || (isMyTurn(g) && (!s.when || s.when(g)) && tutImpossible(g, s)))) { g.tut.i++; s = tutStep(g); }
   if (s && s.coach) { if (!isMyTurn(g)) return clear(); s = tutSuggest(g); }
   else if (s && s.dyn && isMyTurn(g) && (!s.when || s.when(g))) { const sg = tutSuggest(g); s = Object.assign({}, s, { spot: sg.spot, to: sg.to, text: s.dyn(g) + sg.text }); }
   if (!s || (s.when && !s.when(g)) || g.busy) return clear();
@@ -8959,7 +8973,7 @@ function tutCoach(g) {
   const el = bub || document.createElement('div'); el.id = 'tutbub'; el.className = 'tutbub';
   el.setAttribute('role', 'status');
   const needOk = !s.done && !s.allow;
-  el.innerHTML = `<span>${esc(s.text)}</span>${needOk ? '<button type="button" class="btn primary">OK</button>' : ''}`;
+  el.innerHTML = `<span>${esc(typeof s.text === 'function' ? s.text(g) : s.text)}</span>${needOk ? '<button type="button" class="btn primary">OK</button>' : ''}`;
   if (!bub) st.appendChild(el);
   if (needOk) el.querySelector('button').onclick = () => { g.tut.i++; render(); };
   /* 光らせる所：まわりを暗くして、動かすカードと動かす先にわく。ドラッグする所は、指のマークが動いて見せる */
