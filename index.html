@@ -1134,14 +1134,14 @@ body.drag-reserve [data-drop="reserve"] .stack{box-shadow:0 0 0 3px #ffd27a,0 0 
 @keyframes rsvHot{50%{box-shadow:2px 2px 0 #0008,4px 4px 0 #0006,0 0 0 3px #4fe3d0,0 0 24px #4fe3d0}}
 .midline .msg.rsvmsg{color:#7ff0e0}
 #meBoard.rsvzone{position:relative}
-.rsvover{position:absolute;inset:-4px;z-index:3;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;border:2px dashed #4fe3d0;border-radius:14px;background:rgb(8 40 44 / .6);color:#bff8ef;pointer-events:none;padding:8px}
+.rsvover{position:absolute;inset:-4px;z-index:3;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;border:1px solid rgb(79 227 208 / .45);border-radius:14px;background:rgb(8 40 44 / .6);color:#bff8ef;pointer-events:none;padding:8px}
 .rsvover b{font-family:var(--f-display);font-weight:400;font-size:clamp(1.1rem,4vw,1.6rem);letter-spacing:.08em;text-shadow:0 0 12px #4fe3d0,0 1px 3px #000}
 .rsvover span{font-size:clamp(.72rem,2.6vw,.9rem);text-shadow:0 1px 3px #000}
 .rsvbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
 .rsvbtns .sbtn{pointer-events:auto;background:rgb(8 30 34 / .85);border-color:#4fe3d0;color:#dffcf7}
 .rsvbtns .sbtn.bonus{background:linear-gradient(180deg,#7ff0e0,#2fb8a8);color:#032a26;border:0;box-shadow:0 0 14px rgb(79 227 208 / .6)}
 .rsvbtns small{display:block;font-size:.66rem;font-weight:400;opacity:.85}
-body.drag-reserve .rsvover{background:rgb(20 80 80 / .75);border-style:solid;box-shadow:0 0 24px #4fe3d0}
+body.drag-reserve .rsvover{opacity:.55}  /* ここは置き場所ではないので、持っている間はうすくする */
 body.drag-reserve .rsvbtns{visibility:hidden}
 /* 対象を選ぶ時：真ん中の帯を大きく赤く */
 .midline .msg.tgtmsg{font-family:var(--f-display);font-weight:400;font-size:clamp(1.05rem,3.8vw,1.4rem);letter-spacing:.06em;color:#ffb3b3;text-shadow:0 0 12px #ff6b6b}
@@ -1948,6 +1948,27 @@ body.drag-reserve .spiles .pile.reserve .stack{box-shadow:0 0 0 4px #7ff0e0,0 0 
 .tf-st .tf-add em{font-style:normal;font-weight:700;color:#7ff0e0;margin-right:6px!important}
 .tf-cond span{font-size:.84rem}
 body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
+
+/* 領域の帯：左に名前、右に「昇華まで：やること ○○○」 */
+.fieldbox.fb2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.fb2 .fname{display:grid;gap:3px;justify-items:start;min-width:0}
+.fb2 .fname b{max-width:100%}
+.fb2 .fchg{font-size:.6rem;color:var(--s-muted)}
+.fgoal{display:grid;grid-template-columns:auto auto;grid-template-areas:"s s" "e m";align-items:center;justify-items:end;column-gap:6px;row-gap:1px;text-align:right}
+.fgoal small{grid-area:s;font-size:.6rem;letter-spacing:.08em;color:var(--s-muted)}
+.fgoal em{grid-area:e;font-style:normal;font-weight:700;font-size:.84rem;color:#fff;white-space:nowrap}
+.fgoal .meter,.fgoal .mnum{grid-area:m;margin:0}
+.fgoal .meter i{width:10px;height:10px}
+.fgoal .mnum{font-family:var(--f-mono);font-weight:700;font-size:.8rem;color:var(--fglow)}
+.fgoal.pend em{color:var(--s-gold);text-shadow:0 0 8px rgb(255 210 122 / .6)}
+.fgoal.fin{grid-template-areas:"e"}.fgoal.fin em{color:var(--fglow)}
+@media (max-width:600px){.fgoal em{font-size:.74rem}.fgoal .meter i{width:8px;height:8px}.fb2 .fname b{font-size:.8rem}}
+
+.rsvover strong{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
+/* 左下のリザーブを指す矢印 */
+.rsvarrow{position:absolute;left:24px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
+@keyframes rsvArrow{50%{translate:0 8px}}
+@media (prefers-reduced-motion: reduce){.rsvarrow{animation:none}}
 </style>
 
 <div class="wrap">
@@ -2344,6 +2365,16 @@ function cardText(c) {
   for (const e of c.effects || []) out.push(effectText(e, c));
   if (c.extra) out.push(c.extra);
   return out.join(' ');
+}
+/* 帯に出す短い言い方（ひと目でわかるように。くわしくはタップで） */
+function condShort(c) {
+  switch (c.type) {
+    case 'parts': return 'ちがうパートのユニット'; case 'tag': return `「${c.tag || '?'}」を使う`; case 'units': return 'ユニットを出す';
+    case 'arts': return 'アーツを使う'; case 'uses': return 'カードを使う'; case 'heads': return 'コインで表'; case 'dealt': return '相手にダメージ';
+    case 'taken': return 'ダメージを受ける'; case 'gambles': return '勝負をする'; case 'wins': return '勝負に勝つ'; case 'lost': return '味方が倒れる';
+    case 'attacks': return '攻撃する'; case 'kills': return '相手を倒す';
+  }
+  return condText(c);
 }
 function condText(c) {
   switch (c.type) {
@@ -5262,20 +5293,21 @@ function cardHTML(g, inst, ctx, cls = '') {
 }
 function fieldHTML(g, p) {
   const F = FIELDS[p.field.id], lv = p.field.lv, c = condOf(p);
-  let cond;
   const cyc = F.cycle, nm = F.stages[stageIdx(p)].name, head = cyc ? `${SEASONS[p.field.season || 0]}・${nm}` : nm;
-  if (!c) cond = '<span class="fcond">最終段階</span>';
-  else if (p.field.pending) cond = `<span class="pend">${cyc ? '季節が進む' : '昇華待機中'}：次の自分のターン開始時</span>`;
+  /* 左に名前と段階、右に「昇華まで：やること ○○○」を短く。長い文は読まれないので、くわしくはタップで */
+  let goal, full = '';
+  if (!c) goal = `<span class="fgoal fin"><em>最終段階</em></span>`;
+  else if (p.field.pending) { goal = `<span class="fgoal pend"><small>${cyc ? '季節' : '昇華'}</small><em>次のターンに${cyc ? '進む' : '昇華！'}</em></span>`; full = cyc ? '季節が進む：次の自分のターン開始時' : '昇華待機中：次の自分のターン開始時'; }
   else {
     const v = Math.min(condValue(p), c.n);
-    const meter = c.n <= 8 ? `<span class="meter" aria-label="${v}/${c.n}">${Array.from({ length: c.n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>` : `（${v}/${c.n}）`;
-    cond = `<span class="fcond">${cyc ? '次の季節' : '次の昇華'}：${esc(condText(c))} ${meter}</span>`;
+    const meter = c.n <= 8 ? `<span class="meter" aria-hidden="true">${Array.from({ length: c.n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>` : `<span class="mnum">${v}/${c.n}</span>`;
+    goal = `<span class="fgoal"><small>${cyc ? '次の季節まで' : '昇華まで'}</small><em>${esc(condShort(c))}</em>${meter}</span>`;
+    full = `${cyc ? '次の季節' : '次の昇華'}：${condText(c)}（${v}/${c.n}）`;
   }
-  if (cyc) { cond += `<span class="fcond">季節が変わった回数 ${p.field.changes || 0}</span>`;
-  }
+  const chg = cyc ? `<span class="fchg">季節が変わった ${p.field.changes || 0}回</span>` : '';
   const lvup = g.lvFlash === p.idx ? ' lvup' : '';
   const glow = skyOf(p).glow;
-  return `<button type="button" class="fieldbox${lvup}" data-field="${p.idx}" style="--fglow:${glow}" aria-label="領域の詳細：${esc(head)}"><span class="fname"><b>${esc(head)}</b><span class="lvpips" aria-label="${LV_NAME[lv - 1]}">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></span>${cond}</button>`;
+  return `<button type="button" class="fieldbox fb2${lvup}" data-field="${p.idx}" style="--fglow:${glow}" aria-label="領域の詳細：${esc(head)}。${esc(full)}"><span class="fname"><b>${esc(head)}</b><span class="lvpips" aria-label="${LV_NAME[lv - 1]}">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>${chg}</span>${goal}</button>`;
 }
 function infoHTML(g, p, isOpp) {
   const tgt = isOpp && g.ui.mode === 'attack' ? 'tgt' : '';
@@ -5355,7 +5387,7 @@ function phaseHTML(g) {
   if (g.phase === 'reserve') {
     const left = me.reserveLeft;
     const sel = me.hand.find(i => i.uid === g.ui.rsv);
-    return `<div class="msg me rsvmsg">${turn}リザーブの時間<span class="hint">${sel ? `「${esc(C[sel.cid].name)}」をリザーブに置く？` : `リザーブに置くカードを選ぶか、盤面へドラッグする（あと${left}枚）`}</span></div>
+    return `<div class="msg me rsvmsg">${turn}リザーブの時間<span class="hint">${sel ? `「${esc(C[sel.cid].name)}」をリザーブに置く？` : `リザーブに置くカードを選ぶか、左下のリザーブへドラッグする（あと${left}枚）`}</span></div>
       ${sel ? '<button class="sbtn end" type="button" data-act="doReserve">リザーブに置く</button>' : ''}
       `;
   }
@@ -5389,7 +5421,7 @@ function render() {
   $('#meBoard').classList.toggle('rsvzone', rz);
   if (rz) {
     const left = me.reserveLeft;
-    $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvover"><b>リザーブフェーズ</b><span>手札を1枚ここにドラッグして、リザーブに置く（あと${left}枚）</span>
+    $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvover"><b>リザーブフェーズ</b><span>手札を1枚、左下の光っている<strong>リザーブ</strong>までドラッグして置く（あと${left}枚）</span><i class="rsvarrow" aria-hidden="true"></i>
       <div class="rsvbtns">${me.bonus && left === 1 ? '<button class="sbtn bonus" type="button" data-act="bonus">2枚置く<small>後攻ボーナス・1回だけ</small></button>' : ''}
       <button class="sbtn" type="button" data-act="skipReserve">${left === 1 ? '置かずに進む' : 'もう置かずに進む'}<small>メインフェーズへ</small></button></div></div>`);
   }
@@ -5838,7 +5870,7 @@ function dropTarget(g, d, x, y) {
   const me = g.players[0], op = g.players[1];
   const cardEl = el.closest('.card[data-uid]');
   const inst = cardEl ? findInst(+cardEl.dataset.uid) : null;
-  if (d.kind === 'reserve') { const z = el.closest('[data-drop="reserve"]') || el.closest('#meBoard') || el.closest('#meInfo') || el.closest('#meMid'); return z ? { el: z } : null; }
+  if (d.kind === 'reserve') { const z = el.closest('[data-drop="reserve"]'); return z ? { el: z } : null; }  /* リザーブは、リザーブの山にだけ置ける */
   if (d.kind === 'play') {
     const dc = C[d.inst.cid];
     if (inst && wantsTarget(g, me, dc) && targets(g, me, dc.target).includes(inst)) return { el: cardEl, inst };
@@ -8538,7 +8570,7 @@ const TUT = [
   { panel: g => tutFieldPanel(g) },
   { spot: () => $('#meMid .fieldbox'), text: '今の条件は、ここにも出ている（「次の昇華：ユニットを2体出す」）。満たすと、次の自分のターンのはじめに「昇華」する。' },
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
-  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meBoard'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
+  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
   { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
   { spot: () => $('#oppInfo .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
   { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
@@ -8547,7 +8579,7 @@ const TUT = [
   { spot: () => document.querySelector('[data-act="endTurn"]'), allow: { end: true }, done: g => g.cur === 1, text: 'できることが終わったら「ターン終了」。' },
   { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手もユニットを出してきた。' },
   { spot: () => $('#hand'), text: '自分のターンのはじめに、山札からカードを1枚引く。' },
-  { spot: g => tutHand(g, 'h_mapper'), to: () => $('#meBoard'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
+  { spot: g => tutHand(g, 'h_mapper'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'リザーブは毎ターン1枚。「地図を描く少年」を置こう。これでコストは2。' },
   { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。これで2体目。' },
   { spot: () => $('#meMid .fieldbox'), text: '領域の条件を満たした！「昇華待機中」になった。次の自分のターンのはじめに、領域が「昇華」する。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), to: () => $('#oppInfo .lifebox'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフ（上の丸）までドラッグして攻撃しよう。' },
@@ -8556,7 +8588,7 @@ const TUT = [
   { when: tutMyTurn(3), spot: () => $('#meMid .fieldbox'), text: '昇華した！ 領域が2段階目「星見の峠」になった。毎ターン、味方1体の攻撃力が上がる。' },
   { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が1枚加わった。' },
   { spot: () => $('#meMid .fieldbox'), text: '次の条件は「ユニットを3体出す」。3段階目の「第三昇華」をめざそう。' },
-  { spot: g => tutHand(g, 'c_exchange'), to: () => $('#meBoard'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
+  { spot: g => tutHand(g, 'c_exchange'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'c_exchange' }, done: g => tutMe(g).reserve.length >= 3, text: 'まずリザーブ。「流れ星の便り」を置こう。' },
   { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
   { spot: g => tutHand(g, 'h_ember'), to: g => tutUnit(g, 1, 'h_mapper'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
   { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 3 || tutMe(g).field.count >= 1, text: 'もらった「さすらいの旅人」を出そう。第三昇華まで、あと2体。' },
@@ -8575,8 +8607,8 @@ const TUT = [
    相手は、はじまりの灯の決まった動き。サイコロの目は dice の順に決めておく（練習の中だけ） */
 const T_FIELD = () => $('#meMid .fieldbox'), T_LIFE = () => $('#oppInfo .lifebox'), T_END = () => document.querySelector('[data-act="endTurn"]');
 const tEnd = (text = 'できることが終わったら「ターン終了」。') => ({ spot: T_END, allow: { end: true }, done: g => g.cur === 1, text });
-const tRsv = (cid, n, text) => ({ when: g => isMyTurn(g), spot: g => tutHand(g, cid), to: () => $('#meBoard'), allow: { reserve: cid }, done: g => tutMe(g).reserve.length >= n, text });
-const tRsvAny = (n, text = 'リザーブを1枚置こう。今は使わない、コストの高いカードがおすすめ。') => ({ when: g => isMyTurn(g), spot: () => $('#hand'), to: () => $('#meBoard'), allow: { reserve: 'any' }, done: g => tutMe(g).reserve.length >= n, text });
+const tRsv = (cid, n, text) => ({ when: g => isMyTurn(g), spot: g => tutHand(g, cid), to: () => $('#meInfo .pile.reserve'), allow: { reserve: cid }, done: g => tutMe(g).reserve.length >= n, text });
+const tRsvAny = (n, text = 'リザーブを1枚置こう。今は使わない、コストの高いカードがおすすめ。') => ({ when: g => isMyTurn(g), spot: () => $('#hand'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'any' }, done: g => tutMe(g).reserve.length >= n, text });
 const tPlay = (cid, done, text, extra = {}) => Object.assign({ when: g => isMyTurn(g), spot: g => tutHand(g, cid), to: () => $('#meBoard'), allow: { play: cid }, done, text }, extra);
 const tAtkEnd = (text = '攻撃できるユニットで相手のライフを攻撃して、ターン終了。') => ({ allow: { attack: 'any', end: true }, done: g => g.cur === 1, spot: g => tutReady(g) || T_END(), to: g => tutReady(g) ? T_LIFE() : null, also: () => [T_END()], text });
 const tPlayAt = (cid, done, text) => ({ when: g => isMyTurn(g), spot: g => tutHand(g, cid), to: g => { const t = g.players[1].board.find(Boolean); return t ? document.querySelector(`.mat .card[data-uid="${t.uid}"]`) : $('#meBoard'); }, allow: { play: cid }, done, text });
@@ -8821,7 +8853,7 @@ function tutSuggest(g) {
   const allow = { free: true };
   if (g.phase === 'reserve' && me.hand.length) {
     const c = me.hand.slice().sort((a, b) => C[b.cid].cost - C[a.cid].cost)[0];
-    return { allow, spot: () => el(c), to: () => $('#meBoard'), text: `リザーブを置こう。今使わない、コストの高いカード（たとえば「${C[c.cid].name}」）がおすすめ。置かないなら「置かずに進む」。` };
+    return { allow, spot: () => el(c), to: () => $('#meInfo .pile.reserve'), text: `リザーブを置こう。今使わない、コストの高いカード（たとえば「${C[c.cid].name}」）がおすすめ。置かないなら「置かずに進む」。` };
   }
   const units = me.hand.filter(i => C[i.cid].type === 'unit' && canPlay(g, me, i)).sort((a, b) => C[b.cid].cost - C[a.cid].cost);
   if (units.length) { const u = units[0]; return { allow, spot: () => el(u), to: () => $('#meBoard'), text: `「${C[u.cid].name}」を出せる。${fxShort(C[u.cid])}盤面までドラッグしよう。` }; }

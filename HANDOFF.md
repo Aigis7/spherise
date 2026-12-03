@@ -314,3 +314,10 @@
 - 練習の一覧（openThemeTuts）に「基本 練習1〜3」を出す。tutKeyForDeck は、はじまりの灯の練習を対象にしない。
 - 前の TUT / TUT_HAND / TUT_DRAWS / TUT_CPU_HAND / TUT_CPU は、もう使っていない（残してある）。
 - 確認：tut3.js で hajimari・haji2・haji3 が勝ちまで進む（③は第三昇華まで行く）。chain.js（①のおわり→②が始まる、一覧に済が出る）。soiree・shiki も勝ち。
+
+## 領域の帯を短く・リザーブはリザーブの山にだけ置く（2026-12-03・友だちの意見）
+- 帯（fieldHTML）：左に名前と段階（◆）、右に「昇華まで／やること ○○○」。やることは condShort（例：「ユニットを出す」「勝負に勝つ」）。くわしい文は aria-label とタップの説明へ。昇華待機は「次のターンに昇華！」。季節の領域は「季節が変わった 〇回」を名前の下に。.fb2 / .fgoal。
+- リザーブ：dropTarget は [data-drop="reserve"]（左下のリザーブの山）だけ。盤面に落としても置かれない。
+- リザーブフェーズの案内（.rsvover）は残す。文は「左下の光っているリザーブまでドラッグ」。点線の枠をやめて、左下に下向きの矢印（.rsvarrow）。持っている間は案内をうすくする。
+- 練習の矢印（tRsv・tRsvAny・tutSuggest・TUT1）は、リザーブの山を指す。
+- 確認：rdrop.js（盤面に落とす→置かれない、リザーブに落とす→置かれる）。hajimari・haji2・soiree の練習勝ち。
