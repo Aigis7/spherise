@@ -991,6 +991,7 @@ body.in-game .modal .btn{background:rgb(255 255 255 / .07);color:#eef1f8;border:
 body.in-game .modal .btn.primary{color:#2a1a00;background:linear-gradient(180deg,#ffe7a6,#f5b941);border-color:transparent;box-shadow:0 0 14px rgb(255 200 90 / .4)}
 body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .peekc{touch-action:none;cursor:grab;transition:transform .15s ease;user-select:none;-webkit-user-select:none}
+.peekc.pickc{touch-action:manipulation;cursor:default}.pk-look{all:unset;cursor:pointer;display:block;border-radius:10px}.pk-look:focus-visible{outline:2px solid var(--accent,#ffd27a);outline-offset:3px}.pk-take{font-size:.78rem;padding:5px 8px;min-height:0;white-space:nowrap;width:100%;box-sizing:border-box}
 .peekc.pk-drag{transition:none;z-index:2;cursor:grabbing;filter:drop-shadow(0 10px 14px rgb(0 0 0 / .6))}
 .pk-n{font-size:.62rem;color:#f3e7c4}
 .pk-arrows{display:flex;gap:4px}
@@ -5560,9 +5561,12 @@ function humanPick(g, p, n, rest) {
   return new Promise(resolve => {
     const k = Math.min(n, p.deck.length); if (!k) return resolve(0);
     const top = p.deck.slice(p.deck.length - k).reverse();
-    openModal(`<h3>山札の上${k}枚</h3><p class="note">手札に加えるカードを1枚選ぶ。残りは${rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}。</p>
-      <div class="felt velvet"><div class="peekrow">${top.map((cid, i) => `<button type="button" class="peekc pickc" data-pk="${i}">${miniFace(cid)}<span class="pk-n">${i ? i + 1 + '枚目' : 'いちばん上'}</span></button>`).join('')}</div></div>`);
-    $('#modalBox').querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { closeModal(); resolve(+el.dataset.pk); });
+    /* カードをタップ → 効果を見る。下のボタンで手札に加える */
+    openModal(`<h3>山札の上${k}枚</h3><p class="note">手札に加えるカードを1枚選ぶ。残りは${rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}。カードをタップすると効果が見られる。</p>
+      <div class="felt velvet"><div class="peekrow">${top.map((cid, i) => `<div class="peekc pickc"><button type="button" class="pk-look" data-pklook="${i}" aria-label="「${esc(C[cid] ? C[cid].name : '')}」の効果を見る">${miniFace(cid)}</button><span class="pk-n">${i ? i + 1 + '枚目' : 'いちばん上'}</span><button type="button" class="btn primary pk-take" data-pk="${i}">手札に</button></div>`).join('')}</div></div>`);
+    const box = $('#modalBox');
+    box.querySelectorAll('[data-pklook]').forEach(el => el.onclick = () => { sfx('play'); openCardInfo({ cid: top[+el.dataset.pklook], owner: -1 }, true); });
+    box.querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { closeCardInfo(); closeModal(); resolve(+el.dataset.pk); });
   });
 }
 /* 勝負の画面（人の番） */
@@ -5582,12 +5586,12 @@ function humanPeek(g, p, n) {
     const k = Math.min(n, p.deck.length);
     const order = p.deck.slice(p.deck.length - k).reverse();
     const draw = () => {
-      openModal(`<h3>山札の上${k}枚</h3><p class="note">カードを持って、左右に動かして並べ替える。左がいちばん上。</p>
+      openModal(`<h3>山札の上${k}枚</h3><p class="note">カードを持って、左右に動かして並べ替える。左がいちばん上。タップすると効果が見られる。</p>
         <div class="felt velvet"><div class="peekrow">${order.map((cid, i) => `<div class="peekc" data-i="${i}">${miniFace(cid)}<span class="pk-n">${i ? i + 1 + '枚目' : 'いちばん上'}</span><span class="pk-arrows"><button class="pk-a" type="button" data-mv="${i}:-1" aria-label="上へ" ${i ? '' : 'disabled'}>◀</button><button class="pk-a" type="button" data-mv="${i}:1" aria-label="下へ" ${i < k - 1 ? '' : 'disabled'}>▶</button></span></div>`).join('')}</div></div>
         <div class="row"><button class="btn primary" type="button" id="kOk">この順で戻す</button></div>`);
       const box = $('#modalBox');
       box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const [a, d] = b.dataset.mv.split(':').map(Number); const t = a + d; if (t < 0 || t >= k) return; [order[a], order[t]] = [order[t], order[a]]; sfx('play'); draw(); });
-      $('#kOk').onclick = () => { closeModal(); resolve(order.slice()); };
+      $('#kOk').onclick = () => { closeCardInfo(); closeModal(); resolve(order.slice()); };
       /* 直接つかんで並べ替える */
       const items = [...box.querySelectorAll('.peekc')];
       items.forEach(el => el.addEventListener('pointerdown', ev => {
@@ -5610,6 +5614,8 @@ function humanPeek(g, p, n) {
           el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
           if (moved && to !== from) { const [c] = order.splice(from, 1); order.splice(to, 0, c); sfx('play'); }
           draw();
+          /* 動かさずに離した＝タップ → 効果を見る */
+          if (!moved) openCardInfo({ cid: order[from], owner: -1 }, true);
         };
         el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       }));
