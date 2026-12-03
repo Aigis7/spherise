@@ -1959,6 +1959,14 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 .rsvarrow{position:absolute;left:24px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
 @keyframes rsvArrow{50%{translate:0 8px}}
 @media (prefers-reduced-motion: reduce){.rsvarrow{animation:none}}
+
+/* 練習の領域の画面：ページに分ける */
+.tf-pt{margin:6px 0 8px;font-size:.78rem;letter-spacing:.14em;color:#e8c879}
+.tf-road.big{gap:6px;margin:10px 0 4px;font-size:.8rem}.tf-road.big span{padding:5px 10px}
+.tf-do{margin-top:10px;padding:12px;border-radius:12px;text-align:center;background:rgb(127 240 224 / .1);border:1px solid rgb(127 240 224 / .45);display:grid;gap:4px}
+.tf-do small{font-size:.7rem;letter-spacing:.12em;color:#9fe6ff}.tf-do b{font-size:1.15rem;color:#fff}.tf-do span{font-size:.72rem;color:#bdb6d6;line-height:1.6}
+.tf-st .tf-next{margin-top:6px!important;font-size:.72rem!important;font-weight:700;color:#9fe6ff!important}
+.tf-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tf-dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255 / .25)}.tf-dots i.on{background:#ffe7a6}
 </style>
 
 <div class="wrap">
@@ -8863,26 +8871,29 @@ function fxShort(c) { const t = (cardText(c) || '').replace(/\s+/g, ''); if (!t)
 function tutReady(g) { const u = tutMe(g).board.find(x => x && C[x.cid].type === 'unit' && !x.sleep && !x.sick && getAtk(g, x) > 0); return u ? document.querySelector(`.mat .card[data-uid="${u.uid}"]`) : null; }
 /* 領域の3段階を、条件といっしょに1枚で見せる */
 function tutFieldPanel(g) {
-  const p = tutMe(g), F = FIELDS[p.field.id];
+  /* 長い1枚だと読まれないので、3ページに分ける：①領域ってなに？ ②いまの段階とやること ③育つと。ページは .tfpg（練習の側で「次へ」でめくる） */
+  const p = tutMe(g), F = FIELDS[p.field.id], N = ['①', '②', '③'];
+  const page = (t, body) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4>${body}</div>`;
   if (F.cycle) {
-    const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}"><small>${SEASONS[i]}${i === 0 ? '・いまここ' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${F.conds[i] ? `<div class="tf-cond"><span>▼ 次の季節へ：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに季節が進む</small></div>` : ''}`).join('');
-    return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">この領域は段階のかわりに、春→夏→秋→冬→春…と季節がめぐる。季節ごとに、効果と次へ進む条件が変わる。</p><div class="tf-ladder">${st}</div>`;
+    const road = `<div class="tf-road big" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${SEASONS[i]}</span>`).join('<i>→</i>')}<i>→</i><span>${SEASONS[0]}…</span></div>`;
+    const p1 = page('領域ってなに？', `<div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>「${esc(F.name)}」は、条件を満たすたびに<b>季節がめぐる</b>。季節ごとに、効果が変わる。</p></div>${road}`);
+    const p2 = page('いまの季節', `<div class="tf-st now"><small>${SEASONS[0]}・いまここ</small><b>${esc(F.stages[0].name)}</b><p>${fxHTML(stageText(F.stages[0]))}</p></div>${F.conds[0] ? `<div class="tf-do"><small>次の季節へ進むには</small><b>${esc(condText(F.conds[0]))}</b><span>盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに季節が進む。</span></div>` : ''}`);
+    const p3 = page('ほかの季節', F.stages.slice(1).map((s, j) => `<div class="tf-st"><small>${SEASONS[j + 1]}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>`).join(''));
+    return `<h3>あなたの領域「${esc(F.name)}」</h3>${p1}${p2}${p3}`;
   }
-  /* わかりやすく：①領域と昇華を短く説明 ②3段階の道のり ③段階ごとに「新しく増えること」だけ出す（前の効果は続く） ④やることを大きく */
   const lines = F.stages.map(s => stageLines(s));
-  const st = F.stages.map((s, i) => {
-    const prev = i ? lines[i - 1] : [], add = lines[i].filter(x => !prev.includes(x));
+  const later = [1, 2].map(i => {
+    const prev = lines[i - 1], add = lines[i].filter(x => !prev.includes(x));
     /* 「昇華した時、〜を手札に加える」は1回きりなので、続くかどうかの判定から外す。前の効果が全部残っている時だけ「続く」と言う */
     const lasting = prev.filter(x => !x.startsWith('昇華した時')), keeps = lasting.length > 0 && lasting.every(x => lines[i].includes(x));
-    const body = i === 0 ? `<p>${fxHTML(lines[0].join(' ') || '効果なし。')}</p>`
-      : keeps ? `<p class="tf-keep">前の段階の効果は、そのまま続く。</p>${add.length ? `<p class="tf-add"><em>＋ 新しく</em>${fxHTML(add.join(' '))}</p>` : ''}`
-      : `<p class="tf-keep">効果が、こう変わる。</p><p>${fxHTML(lines[i].join(' ') || '効果なし。')}</p>`;
-    return `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${['①', '②', '③'][i]} ${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b>${body}</div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 昇華するには：${esc(condText(F.conds[i]))}</span><small>${i === 0 ? '盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに昇華' : '満たしたら、次の自分のターンのはじめに昇華'}</small></div>` : ''}`;
+    const body = keeps ? `<p class="tf-keep">前の効果は続いて、これが増える。</p>${add.length ? `<p class="tf-add"><em>＋</em>${fxHTML(add.join(' '))}</p>` : ''}` : `<p class="tf-keep">効果が、こう変わる。</p><p>${fxHTML(lines[i].join(' ') || '効果なし。')}</p>`;
+    return `<div class="tf-st${i === 2 ? ' last' : ''}"><small>${N[i]} ${LV_NAME[i]}${i === 2 ? '・切り札' : ''}</small><b>${esc(F.stages[i].name)}</b>${body}${i === 1 && F.conds[1] ? `<p class="tf-next">③へ進むには：${esc(condText(F.conds[1]))}</p>` : ''}</div>`;
   }).join('');
-  return `<h3>あなたの領域「${esc(F.name)}」</h3>
-    <div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>条件を満たすと<b>「昇華」</b>して、次の段階に育つ。育つほど強くなって、③が切り札。</p></div>
-    <div class="tf-road" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${['①', '②', '③'][i]} ${esc(s.name)}</span>`).join('<i>→</i>')}</div>
-    <div class="tf-ladder">${st}</div>`;
+  const road = `<div class="tf-road big" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${N[i]} ${esc(s.name)}</span>`).join('<i>→</i>')}</div>`;
+  const p1 = page('領域ってなに？', `<div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>条件を満たすと<b>「昇華」</b>して、次の段階に育つ。育つほど強くなって、<b>③が切り札</b>。</p></div>${road}`);
+  const p2 = page('いまの段階', `<div class="tf-st now"><small>① ${LV_NAME[0]}・いまここ</small><b>${esc(F.stages[0].name)}</b><p>${fxHTML(lines[0].join(' ') || '効果なし。')}</p></div>${F.conds[0] ? `<div class="tf-do"><small>昇華するには</small><b>${esc(condText(F.conds[0]))}</b><span>盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに昇華する。</span></div>` : ''}`);
+  const p3 = page('育つと', `<div class="tf-ladder">${later}</div>`);
+  return `<h3>あなたの領域「${esc(F.name)}」</h3>${p1}${p2}${p3}`;
 }
 function tutAllow(g, kind, cid, tg) {
   if (!g || !g.tut) return true;
@@ -8920,8 +8931,13 @@ function tutCoach(g) {
     clear();
     if (g.tut.panelShown === g.tut.i) return;
     g.tut.panelShown = g.tut.i;
-    openModal(`<div class="tf-panel">${s.panel(g)}</div><div class="row"><button class="btn primary" type="button" id="tfOk">わかった</button></div>`);
-    $('#tfOk').onclick = () => { closeModal(); g.tut.i++; render(); };
+    openModal(`<div class="tf-panel">${s.panel(g)}</div><div class="tf-dots" aria-hidden="true"></div><div class="row"><button class="btn" type="button" id="tfBack" hidden>もどる</button><button class="btn primary" type="button" id="tfOk">わかった</button></div>`);
+    /* ページ（.tfpg）があれば、1枚ずつ「次へ」でめくる */
+    const pgs = [...document.querySelectorAll('#modalBox .tfpg')]; let k = 0;
+    const show = () => { pgs.forEach((x, i) => { x.hidden = i !== k; }); $('#tfOk').textContent = k < pgs.length - 1 ? '次へ' : 'わかった'; $('#tfBack').hidden = k === 0; const d = $('#modalBox .tf-dots'); if (d) d.innerHTML = pgs.length > 1 ? pgs.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('') : ''; const bx = $('#modalBox'); if (bx) bx.scrollTop = 0; };
+    if (pgs.length) show();
+    $('#tfBack').onclick = () => { if (k > 0) { k--; show(); } };
+    $('#tfOk').onclick = () => { if (k < pgs.length - 1) { k++; sfx('play'); show(); return; } closeModal(); g.tut.i++; render(); };
     return;
   }
   if (!$('#modal').hidden) return clear();
