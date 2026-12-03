@@ -2448,7 +2448,7 @@ function leaderChoices(d) {
   const RK = { L: 0, RR: 1, SR: 2, R: 3, C: 4 }, seen = new Set(), out = [];
   const cards = (d.list || []).map(x => [x.id, STORE.cards[x.id]]).filter(([id, c]) => c && !c.token && imageUrl(c) && !seen.has(id) && seen.add(id));
   cards.sort((a, b) => (a[1].type === 'unit' ? 0 : 1) - (b[1].type === 'unit' ? 0 : 1) || (RK[a[1].rarity] ?? 5) - (RK[b[1].rarity] ?? 5) || b[1].cost - a[1].cost);
-  for (const [id] of cards) { out.push('c:' + id); const sk = Object.keys(LEADERS).find(k => LEADERS[k].special && LEADERS[k].card === id && leaderOwned(k)); if (sk) out.push(sk); }
+  for (const [id] of cards) { out.push('c:' + id); /* シークレットのカード（もとのID_sec）だけ入れていても、そのキャラのスキンを出す */ const base = baseOf(id), sk = Object.keys(LEADERS).find(k => LEADERS[k].special && LEADERS[k].card === base && leaderOwned(k)); if (sk && !out.includes(sk)) out.push(sk); }
   return out;
 }
 function pickDeckLeader(deckId, auto) {
