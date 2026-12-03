@@ -8430,9 +8430,21 @@ async function completeTutorial(played) {
 const THEME_TUT_POINTS = 100;
 async function finishTutorial(g) {
   const key = g.tut && g.tut.key || 'hajimari';
-  if (key !== 'hajimari') return finishThemeTutorial(g, key);
+  const bi = BASIC.indexOf(key);
+  if (bi < 0) return finishThemeTutorial(g, key);
+  if (!PLAYER.owned['tut:' + key]) { PLAYER.owned['tut:' + key] = 1; try { await saveProfile(); } catch (e) { } }
+  if (bi < BASIC.length - 1) {
+    /* ①②のおわり：次の練習へ。はじめての人は、そのまま次へ進む（あとで、は出さない） */
+    const nx = BASIC[bi + 1], won0 = g.winner === 0;
+    openModal(`<h3>${won0 ? `練習${bi + 1}、クリア！` : 'おしかった！'}</h3><p>「${BASIC_TITLE[key]}」はこれでおしまい。</p><p>次は 練習${bi + 2}「${BASIC_TITLE[nx]}」。</p>
+      <div class="row onb-row"><button class="onb-btn" type="button" id="tutNext">練習${bi + 2}へ</button>${PLAYER.tut ? '<button class="btn" type="button" id="tutLater">あとで</button>' : ''}</div>`);
+    $('#modal').classList.add('onb');
+    $('#tutNext').onclick = () => { closeModal(); G = null; startThemeTut(nx); };
+    const lt = $('#tutLater'); if (lt) lt.onclick = () => { closeModal(); G = null; setTab('home'); };
+    return;
+  }
   const got = await completeTutorial(true), won = g.winner === 0;
-  openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>チュートリアルはこれでおしまい。${got ? `<b>${TUT_POINTS}ポイント</b>もらった。` : ''}</p>
+  openModal(`<h3>${won ? '勝った！' : 'おしかった！'}</h3><p>基本の練習（①〜③）はこれでおしまい。${got ? `<b>${TUT_POINTS}ポイント</b>もらった。` : ''}</p>
     <p>${giftTaken() ? 'ガチャでカードを集めて、自分のデッキを作ってみよう。' : '次は、好きなテーマのデッキを1つもらおう。'}</p>
     <div class="row onb-row"><button class="onb-btn" type="button" id="tutGo">${giftTaken() ? 'ホームへ' : 'テーマを選ぶ'}</button></div>`);
   $('#modal').classList.add('onb');
@@ -8457,9 +8469,9 @@ function startThemeTut(key) { closeSheet(); closeModal(); setTab('game'); startG
 /* デッキを変えたら、そのテーマの練習へすぐ飛ぶ（まだ終えていない時だけ。1回の起動につき、同じテーマは1回だけ） */
 const TUT_JUMPED = new Set();
 function tutKeyForDeck(id) {
-  if (!id) return null; if (TUTS[id] && id !== 'hajimari') return id;
+  if (!id) return null; if (TUTS[id] && TUTS[id].deck !== 'hajimari') return id;
   const d = getDeck(id); if (!d || !d.field) return null;
-  return Object.keys(TUTS).find(k => k !== 'hajimari' && (getDeck(TUTS[k].deck) || {}).field === d.field) || null;
+  return Object.keys(TUTS).find(k => TUTS[k].deck !== 'hajimari' && (getDeck(TUTS[k].deck) || {}).field === d.field) || null;
 }
 function tutJumpForDeck(id) {
   const k = tutKeyForDeck(id);
@@ -8467,8 +8479,8 @@ function tutJumpForDeck(id) {
   TUT_JUMPED.add(k); sfx('play'); startThemeTut(k); return true;
 }
 function openThemeTuts() {
-  const rows = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'].map(k => { const sp = TUTS[k], d = STORE.decks[sp.deck], f = d && STORE.fields[d.field], col = COLORS[fieldColor(f)] || '#9aa3b8', done = k === 'hajimari' ? !!PLAYER.owned['mk:tut'] : !!PLAYER.owned['tut:' + k];
-    return `<li><span class="cdot" style="--cc:${col}"></span><span class="tt-n"><b>${esc(k === 'hajimari' ? 'はじまりの灯（基本）' : sp.name)}</b><small>${k === 'hajimari' ? 'ルールと、領域のしくみ' : esc(THEME_HOW[k] || '')}</small></span>${done ? '<em class="tt-done">済</em>' : k !== 'hajimari' ? `<em class="tt-pt">+${THEME_TUT_POINTS}</em>` : ''}<button type="button" class="btn" data-ttgo="${k}">はじめる</button></li>`; }).join('');
+  const rows = [...BASIC, 'soiree', 'noctiluca', 'yumemakura', 'shiki'].map(k => { const sp = TUTS[k], bi = BASIC.indexOf(k), d = STORE.decks[sp.deck], f = d && STORE.fields[d.field], col = COLORS[fieldColor(f)] || '#9aa3b8', done = bi >= 0 ? !!(PLAYER.owned['tut:' + k] || (bi === 2 && PLAYER.owned['mk:tut'])) : !!PLAYER.owned['tut:' + k];
+    return `<li><span class="cdot" style="--cc:${col}"></span><span class="tt-n"><b>${esc(bi >= 0 ? `基本 練習${bi + 1}` : sp.name)}</b><small>${bi >= 0 ? esc(BASIC_TITLE[k]) : esc(THEME_HOW[k] || '')}</small></span>${done ? '<em class="tt-done">済</em>' : bi < 0 ? `<em class="tt-pt">+${THEME_TUT_POINTS}</em>` : ''}<button type="button" class="btn" data-ttgo="${k}">はじめる</button></li>`; }).join('');
   openSheet(`<div class="tts"><h3>テーマの練習</h3><p class="note">それぞれのテーマのしくみを、決まった流れで練習する。持っていないテーマでも練習できる。はじめて最後までやると、ポイントがもらえる。</p><ol class="tt-list">${rows}</ol></div>`, []);
   document.querySelectorAll('[data-ttgo]').forEach(b => b.onclick = () => startThemeTut(b.dataset.ttgo));
 }
@@ -8498,6 +8510,9 @@ function setupTutorial(g, key = 'hajimari') {
   /* テーマの練習：リザーブを置いたところから。相手は最初からユニットがいる */
   if (sp.rsv0) me.reserve = Array.from({ length: sp.rsv0 }, () => ({ cid: sp.rsvCid || 'b_amp', tapped: false }));
   if (sp.opRsv0) op.reserve = Array.from({ length: sp.opRsv0 }, () => ({ cid: 'h_squire', tapped: false }));
+  /* 基本の練習③：領域を途中の段階から、自分の場にもユニットがいるところから始める */
+  if (sp.lv) me.field.lv = sp.lv;
+  if (sp.meBoard) { me.deck = take(me.deck, sp.meBoard); sp.meBoard.forEach((cid, i) => { const u = mk(cid, 0); u.sick = false; me.board[i] = u; }); }
   if (sp.opBoard) { const left = take(op.deck, sp.opBoard); op.deck = left; sp.opBoard.forEach((cid, i) => { const u = mk(cid, 1); u.sick = false; op.board[i] = u; }); }
   g.log = []; log(g, `${sp.title || '練習の対戦'}：あなたが先攻`, 't');
 }
@@ -8571,8 +8586,74 @@ const onBoard = (g, owner, cid) => g.players[owner].board.some(x => x && x.cid =
 const countOn = (g, owner, cid) => g.players[owner].board.filter(x => x && x.cid === cid).length;
 const lvAt = n => g => isMyTurn(g) && tutMe(g).field.lv >= n;
 const TCPU_HAND = ['h_fox', 'h_mapper', 'h_starfall', 'h_tortoise', 'h_knight', 'b_amp', 'h_squire', 'x_wanderer'];
+
+/* ================= はじまりの灯：基本の練習を3本に分ける（友だちの意見：段階を踏みたい） =================
+   ①カードを出して攻撃 → ②領域と昇華 → ③アーツと切り札。1本ずつ短く終わる。③を終えると「チュートリアルを終えた」になる */
+const BASIC = ['hajimari', 'haji2', 'haji3'];
+const BASIC_TITLE = { hajimari: 'カードを出して攻撃', haji2: '領域と昇華', haji3: 'アーツと切り札' };
+const T_INFO_FIELD = (text, extra = {}) => Object.assign({ spot: T_FIELD, text }, extra);
+const TUT1 = [
+  { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習①「カードを出して攻撃」。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので5）。' },
+  { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
+  { spot: () => $('#hand'), text: '下に並んでいるのが手札。ここからカードを出して戦う。' },
+  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。毎ターンはじめに、手札を1枚リザーブに置ける。今は出せない「苔むした大亀」（コスト4）を、左下の光っているリザーブまでドラッグしよう。' },
+  { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ増えるから、だんだん大きいカードが出せる。' },
+  { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。左下が攻撃力、右下が体力。' },
+  tEnd('できることが終わったら「ターン終了」。相手の番になる。'),
+  { when: tutMyTurn(2), spot: g => tutUnit(g, 1, 'h_fox'), text: '相手もユニットを出してきた。' },
+  { spot: () => $('#hand'), text: '自分のターンのはじめに、山札からカードを1枚引く。' },
+  { spot: g => tutHand(g, 'h_mapper'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_mapper' }, done: g => tutMe(g).reserve.length >= 2, text: 'まずリザーブ。「地図を描く少年」を置こう。これでコストは2。' },
+  { spot: g => tutHand(g, 'x_wanderer'), to: () => $('#meBoard'), allow: { play: 'x_wanderer' }, done: g => unitsOn(g, 0) >= 2, text: 'コスト2の「さすらいの旅人」を出そう。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), to: () => $('#oppInfo .lifebox'), allow: { attack: 'h_squire', tg: 'life' }, done: g => !!g.tut.attacked, text: '前のターンに出した「見習いの灯守」は攻撃できる。相手のライフの丸までドラッグしよう。' },
+  { spot: g => tutUnit(g, 0, 'h_squire'), text: '攻撃したユニットは横向き（スリープ）になる。スリープ中は、相手の攻撃をブロックできない。' },
+  tEnd('ターン終了。相手が攻撃してきたら、自分のユニットでブロックするか選べる。'),
+  { when: tutMyTurn(3), spot: () => $('#meInfo .lifebox'), text: 'ライフが20・15・10・5まで減るたびに、山札からカードを1枚引ける。ライフの丸の上の4つの小さい点が、その目じるし。' },
+  T_INFO_FIELD('真ん中の帯が光ったのは「領域」。くわしくは練習②で教える。今は気にしなくていい。'),
+  { when: g => isMyTurn(g), spot: T_LIFE, text: 'ここからは自由。相手のライフを0にしよう。次にやるといいことを光らせて教える。光っていないことをしてもいい。' },
+  { coach: true },
+];
+const TUT2 = [
+  T_INFO_FIELD('練習②「領域と昇華」。真ん中の帯が「領域」。このゲームでいちばん大事なところ。デッキごとに1つあって、3段階に育つ。', { when: tutMyTurn(1) }),
+  { panel: g => tutFieldPanel(g) },
+  T_INFO_FIELD('今の条件は、帯にも出ている（「次の昇華：ユニットを2体出す」）。右の ○ が進み具合。'),
+  tRsv('h_tortoise', 3, 'まずリザーブ。今は出せない「苔むした大亀」を置こう。これでコストは3。'),
+  tPlay('h_squire', g => unitsOn(g, 0) >= 1, '「見習いの灯守」（コスト1）を出そう。'),
+  T_INFO_FIELD('ユニットを出したから、帯の ○ が1つ光った。あと1体。'),
+  tPlay('x_wanderer', g => unitsOn(g, 0) >= 2, 'コスト2の「さすらいの旅人」を出そう。これで2体目。'),
+  T_INFO_FIELD('条件を満たした！ 帯が「昇華待機中」になった。昇華は、次の自分のターンのはじめに起きる。'),
+  tEnd(),
+  T_INFO_FIELD('昇華した！ 領域が②「星見の峠」になった。毎ターンはじめに、味方1体の攻撃力が上がる。', { when: tutMyTurn(2) }),
+  { spot: () => $('#hand'), text: 'それに、昇華したごほうびで、手札に「さすらいの旅人」が加わった。領域によって、昇華するとこういうおまけもある。' },
+  T_INFO_FIELD('次の条件は「ユニットを3体出す」。③の切り札は、練習③で使ってみよう。'),
+  { when: g => isMyTurn(g), spot: T_LIFE, text: 'ここからは自由。相手のライフ（8）を0にしよう。光っているのが、次にやるといいこと。' },
+  { coach: true },
+];
+const TUT3 = [
+  T_INFO_FIELD('練習③「アーツと切り札」。領域はもう②「星見の峠」まで育っている。自分の場にも、攻撃できるユニットが2体いる。', { when: tutMyTurn(1) }),
+  T_INFO_FIELD('③までの条件は「ユニットを3体出す」。②になってから出した数を数える。'),
+  tRsv('c_exchange', 4, 'まずリザーブ。「流れ星の便り」を置こう。これでコストは4。'),
+  { spot: g => tutHand(g, 'h_ember'), done: g => !!g.tut.held, allow: {}, text: 'カードを長押しすると、効果の説明が出る。「火の粉」を長押ししてみよう。' },
+  { spot: g => tutHand(g, 'h_ember'), to: g => tutUnit(g, 1, 'h_mapper'), allow: { play: 'h_ember', target: 'h_mapper' }, done: g => !g.players[1].board.some(x => x && x.cid === 'h_mapper'), text: '「火の粉」は「アーツ」。場に残らず、使うと効果が出る。相手の「地図を描く少年」までドラッグして、2ダメージで倒そう。' },
+  tPlay('h_fox', g => unitsOn(g, 0) >= 3, '「灯をくわえた小狐」（コスト1）を出そう。③まで、あと2体。'),
+  tPlay('h_bird', g => unitsOn(g, 0) >= 4, '「道案内の白い鳥」（コスト2）も出そう。場に出た時、山札からアーツを1枚手札に加える。'),
+  { spot: g => tutReady(g), to: () => $('#oppInfo .lifebox'), also: () => [document.querySelector('[data-act="endTurn"]')], allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '光っているユニットを相手のライフまでドラッグして攻撃。攻撃し終わったら「ターン終了」。' },
+  { when: tutMyTurn(2), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。墓地は左下のリザーブのとなり。' },
+  { dyn: g => { const c = condOf(tutMe(g)); return c ? `第三昇華まで、ユニットあと${Math.max(0, c.n - condValue(tutMe(g)))}体。` : ''; }, allow: { free: true }, done: g => tutMe(g).field.pending, text: 'リザーブを置いて、ユニットを出そう。' },
+  T_INFO_FIELD('第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。'),
+  { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
+  T_INFO_FIELD('第三昇華「夜明けの境界門」！ 山札から仲間が一気に場に出て、手札も5枚になった。これが、はじまりの灯の切り札。', { when: g => isMyTurn(g) && tutMe(g).field.lv >= 3 }),
+  T_INFO_FIELD('領域の条件と昇華の効果は、デッキごとにちがう。どうやって昇華させるか考えるのが、このゲームのいちばんおもしろいところ。領域も長押しで説明が見られる。'),
+  tFree,
+  { coach: true },
+];
 const TUTS = {
-  hajimari: { title: '練習の対戦', name: 'はじまりの灯', deck: 'hajimari', hand: TUT_HAND, draws: TUT_DRAWS, cpuHand: TUT_CPU_HAND, cpu: TUT_CPU, steps: TUT, opLife: 18 },
+  hajimari: { title: '練習①：カードを出して攻撃', name: 'はじまりの灯', deck: 'hajimari', hand: ['h_squire', 'h_tortoise', 'h_mapper', 'x_wanderer', 'h_fox'], draws: ['h_bird', 'h_squire', 'h_knight', 'c_exchange'],
+    cpuHand: ['h_fox', 'h_tortoise', 'h_knight', 'h_squire', 'b_amp', 'h_mapper', 'h_bird', 'h_scholar'], cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_fox' }], 2: [{ rsv: 'h_knight' }, { play: 'h_squire' }, { atk: 'h_fox' }], 3: [{ rsv: 'b_amp' }, { play: 'h_mapper' }] }, steps: TUT1, opLife: 5 },
+  haji2: { title: '練習②：領域と昇華', name: 'はじまりの灯', deck: 'hajimari', rsv0: 2, opRsv0: 2, opBoard: ['h_fox'], opLife: 8, hand: ['h_squire', 'x_wanderer', 'h_tortoise', 'h_mapper', 'h_fox', 'h_bird'], draws: ['c_exchange', 'h_squire', 'h_knight', 'h_scholar'],
+    cpuHand: ['h_mapper', 'h_tortoise', 'h_knight', 'b_amp', 'h_squire', 'h_bird', 'h_scholar', 'h_fox'], cpu: { 1: [{ rsv: 'h_tortoise' }, { play: 'h_mapper' }], 2: [{ rsv: 'h_knight' }, { play: 'h_squire' }, { atk: 'h_fox' }] }, steps: TUT2 },
+  haji3: { title: '練習③：アーツと切り札', name: 'はじまりの灯', deck: 'hajimari', lv: 2, rsv0: 3, meBoard: ['h_squire', 'x_wanderer'], opRsv0: 3, opBoard: ['h_mapper', 'h_fox'], opLife: 18, hand: ['h_ember', 'c_exchange', 'h_fox', 'h_bird', 'x_wanderer', 'h_tortoise'], draws: ['h_squire', 'h_knight', 'h_scholar', 'x_warden', 'h_bird'],
+    cpuHand: ['h_starfall', 'b_amp', 'h_knight', 'h_squire', 'h_tortoise', 'h_scholar', 'h_fox', 'h_mapper'], cpu: { 1: [{ rsv: 'b_amp' }, { play: 'h_starfall' }], 2: [{ rsv: 'h_squire' }, { play: 'h_knight' }] }, steps: TUT3 },
   soiree: {
     title: 'ソワレの練習', name: 'ソワレ', deck: 'soiree', opLife: 24, rsv0: 2, opRsv0: 2, opBoard: ['h_fox', 'h_squire'],
     hand: ['s_lolo', 's_lolo', 's_dice', 's_letizia', 's_sweep', 's_blackjack', 's_allin', 's_chip'],
