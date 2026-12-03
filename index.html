@@ -1938,6 +1938,16 @@ body.drag-reserve .spiles .pile.reserve .stack{box-shadow:0 0 0 4px #7ff0e0,0 0 
 @media (prefers-reduced-motion: reduce){.spiles .pile.reserve.hot .stack{animation:none;box-shadow:0 0 0 4px #4fe3d0,0 0 24px #4fe3d0}}
 @media (max-width:600px){.spiles.me .pile.reserve .stack{width:50px;height:66px}.spiles.me .pile.reserve .stack.rsv b{font-size:1.3rem}.spiles .pile .stack{width:32px;height:44px}}
 .mstrip .fieldbox{max-width:none}
+
+/* 練習の領域の画面（わかりやすく） */
+.tf-intro{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:rgb(255 210 122 / .08);border:1px solid rgb(255 210 122 / .25)}
+.tf-intro p{margin:0;font-size:.8rem;line-height:1.6;color:#efe9fb}.tf-intro p+p{margin-top:3px}.tf-intro b{color:#ffe7a6}
+.tf-road{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:0 0 6px;font-size:.68rem;color:#bdb6d6}
+.tf-road span{padding:2px 7px;border-radius:999px;border:1px solid rgb(232 200 121 / .3)}.tf-road span.now{color:#1a1206;background:#ffe7a6;border-color:#ffe7a6;font-weight:700}.tf-road i{font-style:normal;color:#e8c879}
+.tf-st .tf-keep{color:#9d97b5;font-size:.7rem}
+.tf-st .tf-add em{font-style:normal;font-weight:700;color:#7ff0e0;margin-right:6px!important}
+.tf-cond span{font-size:.84rem}
+body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 </style>
 
 <div class="wrap">
@@ -2353,7 +2363,8 @@ function condText(c) {
   }
   return '';
 }
-function stageText(st) {
+function stageText(st) { return stageLines(st).join(' ') || '効果なし。'; }
+function stageLines(st) {
   const out = [];
   if (st.dealer) out.push(`ディーラー「${cardName(st.dealer)}」が自分の場にいる。`);
   for (const id of grantsOf(st)) out.push(`昇華した時、「${cardName(id)}」を手札に加える。`);
@@ -2362,7 +2373,7 @@ function stageText(st) {
   if (st.costMod && st.costMod.n) out.push(`「${st.costMod.tag || '?'}」のカードのコスト-${st.costMod.n}。`);
   if (st.reroll) out.push('コイントスで裏が出たら1回だけ投げ直す。');
   for (const e of st.effects || []) out.push(effectText(e, null));
-  return out.join(' ') || '効果なし。';
+  return out;
 }
 
 /* ================= 2. 絵柄 ================= */
@@ -8754,8 +8765,21 @@ function tutFieldPanel(g) {
     const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}"><small>${SEASONS[i]}${i === 0 ? '・いまここ' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${F.conds[i] ? `<div class="tf-cond"><span>▼ 次の季節へ：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに季節が進む</small></div>` : ''}`).join('');
     return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">この領域は段階のかわりに、春→夏→秋→冬→春…と季節がめぐる。季節ごとに、効果と次へ進む条件が変わる。</p><div class="tf-ladder">${st}</div>`;
   }
-  const st = F.stages.map((s, i) => `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 条件：${esc(condText(F.conds[i]))}</span><small>満たしたら、次の自分のターンのはじめに昇華</small></div>` : ''}`).join('');
-  return `<h3>あなたの領域「${esc(F.name)}」</h3><p class="note">領域は、条件を満たすたびに3段階に育つ。段階が上がるほど、効果が強くなる。</p><div class="tf-ladder">${st}</div>`;
+  /* わかりやすく：①領域と昇華を短く説明 ②3段階の道のり ③段階ごとに「新しく増えること」だけ出す（前の効果は続く） ④やることを大きく */
+  const lines = F.stages.map(s => stageLines(s));
+  const st = F.stages.map((s, i) => {
+    const prev = i ? lines[i - 1] : [], add = lines[i].filter(x => !prev.includes(x));
+    /* 「昇華した時、〜を手札に加える」は1回きりなので、続くかどうかの判定から外す。前の効果が全部残っている時だけ「続く」と言う */
+    const lasting = prev.filter(x => !x.startsWith('昇華した時')), keeps = lasting.length > 0 && lasting.every(x => lines[i].includes(x));
+    const body = i === 0 ? `<p>${fxHTML(lines[0].join(' ') || '効果なし。')}</p>`
+      : keeps ? `<p class="tf-keep">前の段階の効果は、そのまま続く。</p>${add.length ? `<p class="tf-add"><em>＋ 新しく</em>${fxHTML(add.join(' '))}</p>` : ''}`
+      : `<p class="tf-keep">効果が、こう変わる。</p><p>${fxHTML(lines[i].join(' ') || '効果なし。')}</p>`;
+    return `<div class="tf-st${i === 0 ? ' now' : ''}${i === 2 ? ' last' : ''}"><small>${['①', '②', '③'][i]} ${LV_NAME[i]}${i === 0 ? '・いまここ' : i === 2 ? '・切り札' : ''}</small><b>${esc(s.name)}</b>${body}</div>${i < 2 && F.conds[i] ? `<div class="tf-cond"><span>▼ 昇華するには：${esc(condText(F.conds[i]))}</span><small>${i === 0 ? '盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに昇華' : '満たしたら、次の自分のターンのはじめに昇華'}</small></div>` : ''}`;
+  }).join('');
+  return `<h3>あなたの領域「${esc(F.name)}」</h3>
+    <div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>条件を満たすと<b>「昇華」</b>して、次の段階に育つ。育つほど強くなって、③が切り札。</p></div>
+    <div class="tf-road" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${['①', '②', '③'][i]} ${esc(s.name)}</span>`).join('<i>→</i>')}</div>
+    <div class="tf-ladder">${st}</div>`;
 }
 function tutAllow(g, kind, cid, tg) {
   if (!g || !g.tut) return true;
