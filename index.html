@@ -1029,7 +1029,7 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 .lifebox.ldr.hit{animation:hit .5s}
 .lifebox.ldr.hit .ldr-face::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgb(255 60 60 / .65),rgb(255 0 0 / .15) 70%);animation:ldrHurt .6s ease-out forwards}
 .ldr-hurtnum{position:fixed;z-index:151;pointer-events:none;white-space:nowrap}
-.ldr-hurtfx{position:fixed;z-index:150;border-radius:50%;background:#05060b center/cover no-repeat;pointer-events:none;border:2px solid rgb(255 120 120 / .85);box-shadow:0 0 18px rgb(255 60 60 / .6);opacity:0}
+.ldr-hurtfx{position:fixed;z-index:150;border-radius:50%;overflow:hidden;background:#05060b center/cover no-repeat;pointer-events:none;border:2px solid rgb(255 120 120 / .85);box-shadow:0 0 18px rgb(255 60 60 / .6);opacity:0}
 .lifebox.ldr.pinch .ldr-face{animation:ldrPinch 1.6s ease-in-out infinite}
 .lifebox.ldr.pinch .ldr-face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 47%,rgb(255 235 235 / .75) 48%,transparent 49.5%),linear-gradient(64deg,transparent 58%,rgb(255 220 220 / .55) 59%,transparent 60.5%),linear-gradient(28deg,transparent 30%,rgb(255 220 220 / .45) 31%,transparent 32%);-webkit-mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%);mask:radial-gradient(circle at 62% 40%,#000 0,#000 30%,transparent 70%)}
 @keyframes ldrPinch{0%,100%{box-shadow:0 0 10px rgb(255 60 80 / .45),inset 0 0 12px rgb(0 0 0 / .5);filter:none}45%{box-shadow:0 0 22px rgb(255 60 80 / .85),inset 0 0 18px rgb(120 0 20 / .55);filter:brightness(.82) saturate(.85)}55%{filter:brightness(1.05)}}
@@ -2428,7 +2428,7 @@ const LEADERS = {
   em_green: { name: '翠の紋章', color: '緑', emblem: 'leaf' },
   em_white: { name: '白の紋章', color: '白', emblem: 'wing' },
   ld_letizia: { name: 'レティシア', color: '黄', card: 's_letizia', image: 'img/ld_letizia.jpg', video: ['img/ld_letizia.mp4', 'img/ld_letizia.webm'], special: true },
-  ld_riora: { name: 'リオラ', color: '青', card: 'n_riora', image: 'img/ld_riora.jpg', video: ['img/ld_riora.mp4', 'img/ld_riora.webm'], special: true },
+  ld_riora: { name: 'リオラ', color: '青', card: 'n_riora', image: 'img/ld_riora.jpg', video: ['img/ld_riora.mp4', 'img/ld_riora.webm'], hurtVideo: ['img/ld_riora_hurt.mp4', 'img/ld_riora_hurt.webm'], special: true },
 };
 const DEFAULT_LEADER = { '赤': 'em_red', '青': 'em_blue', '黄': 'em_yellow', '紫': 'em_purple', '緑': 'em_green', '白': 'em_white', '無': 'em_white' };
 /* リーダーは、紋章・シークレットのスキン（LEADERS）か、デッキのカード（'c:カードID'） */
@@ -4275,11 +4275,14 @@ void main(){vec2 d=vUv-.5;float r=length(d);if(r>.5)discard;vec2 nd=d/(r+1e-4);f
 float w=sin(r*42.-t*26.)*.022*k*smoothstep(.5,.05,r);vec2 uv=vUv+nd*w;float sp=.018*exp(-t*6.)*pw;
 vec3 c=vec3(texture2D(tex,uv+nd*sp).r,texture2D(tex,uv).g,texture2D(tex,uv-nd*sp).b);
 c=mix(c,vec3(1.,.18,.22),.38*exp(-t*7.)*pw);float a=(1.-smoothstep(.46,.5,r))*(1.-smoothstep(.45,.7,t));gl_FragColor=vec4(c*a,a);}`;
-const LHURT = { tex: {}, hurt: {} };
+const LHURT = { tex: {}, hurt: {}, vid: {} };
 function fxLeaderPrep(L) {
   if (!L || !L.special || !L.image || FXGL.bad) return;
   const u = L.image;
   if (LHURT.hurt[u] === undefined) { LHURT.hurt[u] = null; const hu = u.replace(/(\.[a-z]+)$/i, '_hurt$1'), im = new Image(); im.onload = () => { LHURT.hurt[u] = hu; }; im.src = hu; }
+  /* 痛がる動画（あれば）：先に読んでおいて、読めたものだけ使う。使えなければ静止画 */
+  if (L.hurtVideo && LHURT.vid[u] === undefined) { LHURT.vid[u] = null; const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.className = 'ldr-vid'; v.setAttribute('aria-hidden', 'true');
+    v.innerHTML = L.hurtVideo.map(s => `<source src="${s}" type="video/${s.endsWith('.webm') ? 'webm' : 'mp4'}">`).join(''); v.addEventListener('canplaythrough', () => { LHURT.vid[u] = v; }, { once: true }); v.load(); }
   if (LHURT.tex[u] !== undefined) return;
   LHURT.tex[u] = null; const im = new Image(); im.onload = () => { LHURT.tex[u] = im; }; im.src = u;
 }
@@ -4310,7 +4313,9 @@ function leaderHurt(g, idx, n) {
   /* 1. 痛がる顔 */
   const hu = LHURT.hurt[L.image];
   /* 画面が描き直されても消えないように、丸の上に重ねる別の層（body直下）に出す */
-  if (hu) { document.querySelectorAll('.ldr-hurtfx[data-i="' + idx + '"]').forEach(e => e.remove()); const h = document.createElement('span'); h.className = 'ldr-hurtfx'; h.dataset.i = idx; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:url(${hu})`; document.body.appendChild(h); const du = big ? 1500 : 1200;
+  if (hu) { document.querySelectorAll('.ldr-hurtfx[data-i="' + idx + '"]').forEach(e => e.remove()); const h = document.createElement('span'); h.className = 'ldr-hurtfx'; h.dataset.i = idx; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:url(${hu})`; const hv = LHURT.vid[L.image]; let du = big ? 1500 : 1200;
+    if (hv) { try { hv.pause(); hv.currentTime = 0; h.appendChild(hv); const pr = hv.play(); if (pr && pr.catch) pr.catch(() => { }); if (hv.duration > 0) du = Math.max(du, Math.round(hv.duration * 1000) + 150); } catch (e) { } }
+    document.body.appendChild(h);
     const k = idx === 0 ? 1 : -1, a = Math.min(1.6, .8 + n * .1), f = 720 / du; /* 丸の押され方（leaderHit）に合わせて動かす */
     h.animate([{ opacity: 0, transform: 'translate(0,0) scale(1)' }, { opacity: 1, transform: `translate(${-3 * k * a}px,${10 * k * a}px) rotate(${-4 * k}deg) scale(1.46)`, offset: .14 * f, easing: 'cubic-bezier(.3,0,.3,1)' }, { opacity: 1, transform: `translate(${1.5 * k * a}px,${-4 * k * a}px) rotate(${1.5 * k}deg) scale(1.36)`, offset: .38 * f, easing: 'ease-in-out' }, { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1.4)', offset: .6 * f, easing: 'ease-in-out' }, { opacity: 1, transform: 'scale(1.4)', offset: .78, easing: 'ease-in' }, { opacity: 0, transform: 'scale(1)' }], { duration: du, fill: 'forwards' }).finished.then(() => h.remove()).catch(() => h.remove());
     /* 大きくした顔でライフの数字が隠れないように、数字だけ上に出し直す（減っていくのが見える） */
