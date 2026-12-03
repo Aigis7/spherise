@@ -1977,6 +1977,8 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 .tf-do small{font-size:.7rem;letter-spacing:.12em;color:#9fe6ff}.tf-do b{font-size:1.15rem;color:#fff}.tf-do span{font-size:.72rem;color:#bdb6d6;line-height:1.6}
 .tf-st .tf-next{margin-top:6px!important;font-size:.72rem!important;font-weight:700;color:#9fe6ff!important}
 .tf-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tf-dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255 / .25)}.tf-dots i.on{background:#ffe7a6}
+
+.tf-nextp{margin:10px 0 0;text-align:center;font-size:.8rem;font-weight:700;color:#9fe6ff}
 </style>
 
 <div class="wrap">
@@ -8888,7 +8890,8 @@ function tutFieldPanel(g) {
     const road = `<div class="tf-road big" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${SEASONS[i]}</span>`).join('<i>→</i>')}<i>→</i><span>${SEASONS[0]}…</span></div>`;
     const p1 = page('領域ってなに？', `<div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>「${esc(F.name)}」は、条件を満たすたびに<b>季節がめぐる</b>。季節ごとに、効果が変わる。</p></div>${road}`);
     const p2 = page('いまの季節', `<div class="tf-st now"><small>${SEASONS[0]}・いまここ</small><b>${esc(F.stages[0].name)}</b><p>${fxHTML(stageText(F.stages[0]))}</p></div>${F.conds[0] ? `<div class="tf-do"><small>次の季節へ進むには</small><b>${esc(condText(F.conds[0]))}</b><span>盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに季節が進む。</span></div>` : ''}`);
-    const p3 = page('ほかの季節', F.stages.slice(1).map((s, j) => `<div class="tf-st"><small>${SEASONS[j + 1]}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>`).join(''));
+    /* ほかの季節も、1ページに1つ */
+    const p3 = F.stages.slice(1).map((s, j) => page(`${SEASONS[j + 1]}になると`, `<div class="tf-st"><small>${SEASONS[j + 1]}</small><b>${esc(s.name)}</b><p>${fxHTML(stageText(s))}</p></div>${F.conds[j + 1] ? `<p class="tf-next tf-nextp">次の季節へ：${esc(condText(F.conds[j + 1]))}</p>` : ''}`)).join('');
     return `<h3>あなたの領域「${esc(F.name)}」</h3>${p1}${p2}${p3}`;
   }
   const lines = F.stages.map(s => stageLines(s));
@@ -8898,11 +8901,12 @@ function tutFieldPanel(g) {
     const lasting = prev.filter(x => !x.startsWith('昇華した時')), keeps = lasting.length > 0 && lasting.every(x => lines[i].includes(x));
     const body = keeps ? `<p class="tf-keep">前の効果は続いて、これが増える。</p>${add.length ? `<p class="tf-add"><em>＋</em>${fxHTML(add.join(' '))}</p>` : ''}` : `<p class="tf-keep">効果が、こう変わる。</p><p>${fxHTML(lines[i].join(' ') || '効果なし。')}</p>`;
     return `<div class="tf-st${i === 2 ? ' last' : ''}"><small>${N[i]} ${LV_NAME[i]}${i === 2 ? '・切り札' : ''}</small><b>${esc(F.stages[i].name)}</b>${body}${i === 1 && F.conds[1] ? `<p class="tf-next">③へ進むには：${esc(condText(F.conds[1]))}</p>` : ''}</div>`;
-  }).join('');
+  });
   const road = `<div class="tf-road big" aria-hidden="true">${F.stages.map((s, i) => `<span class="${i === 0 ? 'now' : ''}">${N[i]} ${esc(s.name)}</span>`).join('<i>→</i>')}</div>`;
   const p1 = page('領域ってなに？', `<div class="tf-intro"><p><b>領域</b>＝あなたのデッキの舞台。効果が、ずっと続く。</p><p>条件を満たすと<b>「昇華」</b>して、次の段階に育つ。育つほど強くなって、<b>③が切り札</b>。</p></div>${road}`);
   const p2 = page('いまの段階', `<div class="tf-st now"><small>① ${LV_NAME[0]}・いまここ</small><b>${esc(F.stages[0].name)}</b><p>${fxHTML(lines[0].join(' ') || '効果なし。')}</p></div>${F.conds[0] ? `<div class="tf-do"><small>昇華するには</small><b>${esc(condText(F.conds[0]))}</b><span>盤面の帯の ○ が進み具合。満たしたら、次の自分のターンのはじめに昇華する。</span></div>` : ''}`);
-  const p3 = page('育つと', `<div class="tf-ladder">${later}</div>`);
+  /* ②と③は、1ページに1つずつ */
+  const p3 = page('②に育つと', later[0]) + page('③に育つと（切り札）', later[1]);
   return `<h3>あなたの領域「${esc(F.name)}」</h3>${p1}${p2}${p3}`;
 }
 function tutAllow(g, kind, cid, tg) {
