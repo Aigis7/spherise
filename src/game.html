@@ -5334,6 +5334,7 @@ function phaseHTML(g) {
     <button class="sbtn end" type="button" data-act="endTurn">ターン終了</button>`;
 }
 function render() {
+  if (!DRAG || !DRAG.started) document.querySelectorAll('.drag-ghost').forEach(x => x.remove());  /* 持っていないのに影がある → 消す */
   if (G && !G.sim && G.players && G.players[0]) { const f = G.players[0].field, k = f.id + ':' + f.lv + ':' + (f.changes || 0); if (k !== BGM.lastK || G !== BGM.lastG) { BGM.lastK = k; BGM.lastG = G; setTimeout(bgmUpdate, 0); } }
   const g = G; if (!g) return;
   const me = g.players[0], op = g.players[1];
@@ -5786,6 +5787,8 @@ document.addEventListener('pointerdown', e => {
   const kind = dragKind(G, inst);
   const hand = el.closest('.hand');
   if (!kind && !hand) return;
+  /* 前のドラッグが終わっていない（2本の指・離した合図が来なかった）→ 先に片づける。影が残らないように */
+  if (DRAG) { const s = DRAG.started; endDrag(); if (s && G) { G.ui = {}; render(); } }
   DRAG = { inst, kind, el, hand, sl: hand ? hand.scrollLeft : 0, x: e.clientX, y: e.clientY, id: e.pointerId, started: false, scrolling: false, ghost: null, hover: null };
 });
 function dropTarget(g, d, x, y) {
@@ -5835,7 +5838,7 @@ document.addEventListener('pointermove', e => {
     const r = d.el.getBoundingClientRect();
     d.dx = d.x - r.left; d.dy = d.y - r.top;
     d.ghost = d.el.cloneNode(true);
-    d.ghost.classList.add('ghost'); d.ghost.classList.remove('can');
+    d.ghost.classList.add('ghost', 'drag-ghost'); d.ghost.classList.remove('can'); d.ghost.removeAttribute('data-uid');
     d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px';
     document.body.appendChild(d.ghost);
     document.body.classList.add('dragging');
@@ -5851,6 +5854,8 @@ document.addEventListener('pointermove', e => {
   const t = dropTarget(G, d, e.clientX, e.clientY);
   setHover(d, t ? t.el : null);
 }, { passive: false });
+/* ドラッグの影を全部消す（迷子になった影も） */
+function clearDragGhosts() { document.querySelectorAll('.drag-ghost').forEach(x => x.remove()); document.body.classList.remove('dragging', 'drag-play', 'drag-reserve'); document.querySelectorAll('.drop-hover').forEach(x => x.classList.remove('drop-hover')); }
 function endDrag() {
   const d = DRAG; DRAG = null;
   if (d) { try { if (document.body.hasPointerCapture(d.id)) document.body.releasePointerCapture(d.id); } catch (err) { } }
@@ -5858,7 +5863,7 @@ function endDrag() {
   if (!d || !d.started) return d;
   setHover(d, null);
   if (d.ghost) d.ghost.remove();
-  document.body.classList.remove('dragging', 'drag-play', 'drag-reserve');
+  clearDragGhosts();
   suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
   return d;
 }
@@ -5877,6 +5882,9 @@ document.addEventListener('pointerup', async e => {
   else if (d.kind === 'art') await humanPlay(g, d.inst, t.inst);
   else if (d.kind === 'attack') await humanAttack(g, d.inst, t.target);
 });
+/* 画面を離れた・アプリを切り替えた → ドラッグをやめて影を消す */
+const dropDrag = () => { const s = DRAG && DRAG.started; if (DRAG) endDrag(); clearDragGhosts(); if (s && G) { G.ui = {}; render(); } };
+window.addEventListener('blur', dropDrag); document.addEventListener('visibilitychange', () => { if (document.hidden) dropDrag(); });
 document.addEventListener('pointercancel', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; const s = d.started; endDrag(); if (s && G) { G.ui = {}; render(); } });
 document.addEventListener('click', e => { if (suppressClick || Date.now() < holdEatUntil) { e.stopPropagation(); e.preventDefault(); suppressClick = false; holdEatUntil = 0; } }, true);
 document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.card')) e.preventDefault(); });
@@ -6454,6 +6462,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => {
 addEventListener('orientationchange', () => setTimeout(fitStage, 300));
 function setTab(t) {
   if (!VIEWS.includes(t)) t = 'home';
+  if (DRAG) endDrag(); clearDragGhosts();  /* ほかの画面へ行くとき、ドラッグの影を残さない */
   activeTab = t; setTimeout(bgmUpdate, 0);
   document.body.classList.toggle('in-game', t === 'game');
   lockZoom(t === 'game');

@@ -276,3 +276,11 @@
 - 並べ替える画面（humanPeek）：動かさずに離したら（タップ）説明欄。ドラッグでの並べ替えは今まで通り。
 - 選んだ・戻したときは説明欄も閉じる。説明欄（z-index 140）はモーダル（50）の上に出る。
 - 確認：peek.js（両方の画面で説明が出る、選べる、ドラッグで並べ替えられる）。noctiluca・shiki・yumemakura のチュートリアル勝ち。tut3.js は .pk-look を押さないようにした。
+
+## ドラッグの影が画面に残る（2026-12-03）
+- 報告：手札「ここからが…」の持ち上げた影が、対戦の画面にもホームにも残った（iPhone）。
+- 原因：pointerdown が、前のドラッグが終わっていなくても DRAG を上書きしていた。2本の指でさわる、または iPhone が pointerup を落とすと、前の影（body 直下の .ghost）を誰も消さなくなる。
+- 直し方：
+  - pointerdown で、前の DRAG があれば先に endDrag してから新しく始める。
+  - 影に .drag-ghost をつけた。clearDragGhosts() で全部消す。endDrag、setTab（画面を変える）、blur・visibilitychange（アプリを切り替える）、render（持っていないのに影がある）で呼ぶ。
+- 確認：ghost.js（持ち上げたまま2本目の指 → 影が消える、そのあと新しいドラッグもできる、ホームへ行くと消える）。soiree・hajimari のチュートリアル勝ち。
