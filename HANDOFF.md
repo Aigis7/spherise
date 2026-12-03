@@ -284,3 +284,10 @@
   - pointerdown で、前の DRAG があれば先に endDrag してから新しく始める。
   - 影に .drag-ghost をつけた。clearDragGhosts() で全部消す。endDrag、setTab（画面を変える）、blur・visibilitychange（アプリを切り替える）、render（持っていないのに影がある）で呼ぶ。
 - 確認：ghost.js（持ち上げたまま2本目の指 → 影が消える、そのあと新しいドラッグもできる、ホームへ行くと消える）。soiree・hajimari のチュートリアル勝ち。
+
+## リザーブと墓地を、リーダーの丸の左へ（2026-12-03・友だちの意見）
+- 意見：ターン終了とリザーブ・墓地が近くて押しまちがえる。リザーブを大きく、リザーブの時間は目立たせたい。
+- 帯（#meMid/#oppMid）は領域だけにした（stripHTML）。リザーブ・墓地は sidePilesHTML で、#meInfo/#oppInfo の左の列（.pcenter）に出す。相手の手札の裏向きの列（backs）は、ここに置きかえた（手札の枚数は右に出ている）。
+- 自分のリザーブは大きい（58×74、スマホ 50×66）。リザーブの時間は「ここに置く」と書いて、上下に動きながら光る（rsvHot2）。ドラッグ中・上に重ねたときも光る。
+- チュートリアルの指す場所を #meInfo/#oppInfo .pile.reserve に変えた。
+- 確認：hajimari・soiree のチュートリアル勝ち、duel3 一致。

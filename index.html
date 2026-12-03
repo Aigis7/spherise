@@ -1922,6 +1922,22 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .rpbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:66;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgb(8 10 22 / .8);border:1px solid rgb(232 200 121 / .5)}
 .rpbar span{font-family:var(--f-logo);font-size:.62rem;letter-spacing:.3em;color:#ffe7a6;margin:0 4px}
 .rpbar button{all:unset;cursor:pointer;white-space:nowrap;font-size:.72rem;font-weight:700;color:#f1ecdc;padding:3px 10px;border-radius:999px;border:1px solid rgb(232 200 121 / .4)}
+
+/* リザーブ・墓地はリーダーの丸の左。自分のリザーブは大きく */
+.prow>.pcenter{justify-self:start;display:flex;align-items:center}
+.spiles{gap:10px;align-items:flex-end}
+.spiles.me .pile.reserve .stack{width:58px;height:74px;border-radius:8px}
+.spiles.me .pile.reserve .stack.rsv b{font-size:1.5rem}
+.spiles.me .pile.reserve .stack.rsv small{font-size:.8rem}
+.spiles.me .pile.reserve>span:last-child{font-size:.66rem;font-weight:700;color:#bff7ee}
+.spiles .pile.reserve.hot .stack{animation:rsvHot2 1s ease-in-out infinite;border-color:#7ff0e0}
+.spiles .pile.reserve.hot>span:last-child{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
+@keyframes rsvHot2{0%,100%{box-shadow:2px 2px 0 #0008,0 0 0 2px #4fe3d0,0 0 14px #4fe3d099;transform:translateY(0)}50%{box-shadow:2px 2px 0 #0008,0 0 0 4px #7ff0e0,0 0 34px #4fe3d0;transform:translateY(-3px)}}
+body.drag-reserve .spiles .pile.reserve .stack{box-shadow:0 0 0 4px #7ff0e0,0 0 34px #4fe3d0}
+.spiles .pile.reserve.drop-hover .stack{transform:scale(1.12);box-shadow:0 0 0 5px #fff,0 0 40px #4fe3d0}
+@media (prefers-reduced-motion: reduce){.spiles .pile.reserve.hot .stack{animation:none;box-shadow:0 0 0 4px #4fe3d0,0 0 24px #4fe3d0}}
+@media (max-width:600px){.spiles.me .pile.reserve .stack{width:50px;height:66px}.spiles.me .pile.reserve .stack.rsv b{font-size:1.3rem}.spiles .pile .stack{width:32px;height:44px}}
+.mstrip .fieldbox{max-width:none}
 </style>
 
 <div class="wrap">
@@ -5266,7 +5282,7 @@ function infoHTML(g, p, isOpp) {
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
   const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
-  const center = `<div class="pcenter">${backs}</div>`;
+  const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
   const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
 </div>`;
@@ -5274,9 +5290,13 @@ function infoHTML(g, p, isOpp) {
 }
 /* 盤面の間の帯：領域・リザーブ・墓地 */
 function stripHTML(g, p, isOpp) {
-  const bonus = '<span>リザーブ</span>';
-  return `${fieldHTML(g, p)}<div class="piles mpiles">
-    <button type="button" class="pile reserve${!isOpp && isMyTurn(g) && g.phase === 'reserve' ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span>${bonus}</button>
+  return fieldHTML(g, p);
+}
+/* リザーブと墓地：リーダーの丸の左に置く（ターン終了のボタンから離す）。自分のリザーブは大きく、リザーブの時間は光らせる */
+function sidePilesHTML(g, p, isOpp) {
+  const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
+  return `<div class="piles spiles${isOpp ? ' opp' : ' me'}">
+    <button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button>
     <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button></div>`;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
@@ -8481,8 +8501,8 @@ const TUT = [
   { spot: () => $('#meMid .fieldbox'), text: '今の条件は、ここにも出ている（「次の昇華：ユニットを2体出す」）。満たすと、次の自分のターンのはじめに「昇華」する。' },
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。まずは条件を目指して、ユニットを出していこう。' },
   { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meBoard'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。「苔むした大亀」を、上の自分の盤面までドラッグしてリザーブに置こう。（タップして「リザーブに置く」でもいい）' },
-  { spot: () => $('#meMid .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
-  { spot: () => $('#oppMid .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
+  { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ置けるから、だんだん大きいカードが出せる。' },
+  { spot: () => $('#oppInfo .pile.reserve'), text: '後攻の人は、1回だけ、1ターンにリザーブを2枚置ける（先攻より1ターンおそいぶんのおまけ）。相手のリザーブの「後攻+1」がその印。今回はあなたが先攻だから、相手が使える。' },
   { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
   { spot: () => $('#meMid .fieldbox'), text: 'ユニットを出したから、領域の条件が1つ進んだ（あと1体）。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。' },
