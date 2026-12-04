@@ -2143,19 +2143,19 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 .rpbar span{font-family:var(--f-logo);font-size:.62rem;letter-spacing:.3em;color:#ffe7a6;margin:0 4px}
 .rpbar button{all:unset;cursor:pointer;white-space:nowrap;font-size:.72rem;font-weight:700;color:#f1ecdc;padding:3px 10px;border-radius:999px;border:1px solid rgb(232 200 121 / .4)}
 
-/* リザーブ・墓地はリーダーの丸の左。自分のリザーブは大きく */
+/* 帯の左：（相手は手札）・山札。右：リザーブ（リーダーのとなり）・墓地。自分のリザーブは大きく */
 .prow>.pcenter{justify-self:start;display:flex;align-items:center}
 .spiles{gap:10px;align-items:flex-end}
 .spiles.me .pile.reserve .stack{width:58px;height:74px;border-radius:8px}
 .spiles.me .pile.reserve .stack.rsv b{font-size:1.5rem}
 .spiles.me .pile.reserve .stack.rsv small{font-size:.8rem}
 .spiles.me .pile.reserve>span:last-child{font-size:.66rem;font-weight:700;color:#bff7ee}
-.spiles .pile.reserve.hot .stack{animation:rsvHot2 1s ease-in-out infinite;border-color:#7ff0e0}
-.spiles .pile.reserve.hot>span:last-child{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
+:is(.spiles,.rpiles) .pile.reserve.hot .stack{animation:rsvHot2 1s ease-in-out infinite;border-color:#7ff0e0}
+:is(.spiles,.rpiles) .pile.reserve.hot>span:last-child{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
 @keyframes rsvHot2{0%,100%{box-shadow:2px 2px 0 #0008,0 0 0 2px #4fe3d0,0 0 14px #4fe3d099;transform:translateY(0)}50%{box-shadow:2px 2px 0 #0008,0 0 0 4px #7ff0e0,0 0 34px #4fe3d0;transform:translateY(-3px)}}
-body.drag-reserve .spiles .pile.reserve .stack{box-shadow:0 0 0 4px #7ff0e0,0 0 34px #4fe3d0}
-.spiles .pile.reserve.drop-hover .stack{transform:scale(1.12);box-shadow:0 0 0 5px #fff,0 0 40px #4fe3d0}
-@media (prefers-reduced-motion: reduce){.spiles .pile.reserve.hot .stack{animation:none;box-shadow:0 0 0 4px #4fe3d0,0 0 24px #4fe3d0}}
+body.drag-reserve :is(.spiles,.rpiles) .pile.reserve .stack{box-shadow:0 0 0 4px #7ff0e0,0 0 34px #4fe3d0}
+:is(.spiles,.rpiles) .pile.reserve.drop-hover .stack{transform:scale(1.12);box-shadow:0 0 0 5px #fff,0 0 40px #4fe3d0}
+@media (prefers-reduced-motion: reduce){:is(.spiles,.rpiles) .pile.reserve.hot .stack{animation:none;box-shadow:0 0 0 4px #4fe3d0,0 0 24px #4fe3d0}}
 @media (max-width:600px){.spiles.me .pile.reserve .stack{width:50px;height:66px}.spiles.me .pile.reserve .stack.rsv b{font-size:1.3rem}.spiles .pile .stack{width:32px;height:44px}}
 .mstrip .fieldbox{max-width:none}
 
@@ -2185,8 +2185,8 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 @media (max-width:600px){.fgoal em{font-size:.74rem}.fgoal .meter i{width:8px;height:8px}.fb2 .fname b{font-size:.8rem}}
 
 .rsvover strong{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
-/* 左下のリザーブを指す矢印 */
-.rsvarrow{position:absolute;left:88px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
+/* 右下のリザーブを指す矢印 */
+.rsvarrow{position:absolute;right:88px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
 @keyframes rsvArrow{50%{translate:0 8px}}
 @media (prefers-reduced-motion: reduce){.rsvarrow{animation:none}}
 
@@ -5623,7 +5623,8 @@ function infoHTML(g, p, isOpp) {
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
-  const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
+  const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
+  const piles = `<div class="piles rpiles"><button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button><button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
 </div>`;
   return center + life + piles;
 }
@@ -5635,8 +5636,7 @@ function stripHTML(g, p, isOpp) {
 function sidePilesHTML(g, p, isOpp) {
   const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
   return `<div class="piles spiles${isOpp ? ' opp' : ' me'}">
-    <button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
-    <button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button></div>`;
+    ${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button></div>`;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
 const isMyMain = g => isMyTurn(g) && g.phase === 'main';
@@ -5683,7 +5683,7 @@ function phaseHTML(g) {
   if (g.phase === 'reserve') {
     const left = me.reserveLeft;
     const sel = me.hand.find(i => i.uid === g.ui.rsv);
-    return `<div class="msg me rsvmsg">${turn}リザーブの時間<span class="hint">${sel ? `「${esc(C[sel.cid].name)}」をリザーブに置く？` : `リザーブに置くカードを選ぶか、左下のリザーブへドラッグする（あと${left}枚）`}</span></div>
+    return `<div class="msg me rsvmsg">${turn}リザーブの時間<span class="hint">${sel ? `「${esc(C[sel.cid].name)}」をリザーブに置く？` : `リザーブに置くカードを選ぶか、右下のリザーブへドラッグする（あと${left}枚）`}</span></div>
       ${sel ? '<button class="sbtn end" type="button" data-act="doReserve">リザーブに置く</button>' : ''}
       `;
   }
@@ -5717,7 +5717,7 @@ function render() {
   $('#meBoard').classList.toggle('rsvzone', rz);
   if (rz) {
     const left = me.reserveLeft;
-    $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvover"><b>リザーブフェーズ</b><span>手札を1枚、左下の光っている<strong>リザーブ</strong>までドラッグして置く（あと${left}枚）</span><i class="rsvarrow" aria-hidden="true"></i>
+    $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvover"><b>リザーブフェーズ</b><span>手札を1枚、右下の光っている<strong>リザーブ</strong>までドラッグして置く（あと${left}枚）</span><i class="rsvarrow" aria-hidden="true"></i>
       <div class="rsvbtns">${me.bonus && left === 1 ? '<button class="sbtn bonus" type="button" data-act="bonus">2枚置く<small>後攻ボーナス・1回だけ</small></button>' : ''}
       <button class="sbtn" type="button" data-act="skipReserve">${left === 1 ? '置かずに進む' : 'もう置かずに進む'}<small>メインフェーズへ</small></button></div></div>`);
   }
@@ -6198,7 +6198,9 @@ document.addEventListener('pointermove', e => {
       /* 手札：横向きの動きは必ずスクロール。上向きにはっきり動いた時だけカードを持ち上げる */
       const adx = Math.abs(dx), ady = Math.abs(dy);
       if (adx < 10 && ady < 12) return;
-      if (adx >= ady * 0.8) { d.scrolling = true; d.sl = d.hand.scrollLeft; d.x = e.clientX; try { document.body.setPointerCapture(d.id); } catch (err) { } return; }
+      /* リザーブの時間は、リザーブ（右下）へななめに引っぱりやすいように、少しでも上向きならカードを持ち上げる */
+      const rsvTime = G && isMyTurn(G) && G.phase === 'reserve' && dy < 0;
+      if (adx >= ady * (rsvTime ? 3 : 0.8)) { d.scrolling = true; d.sl = d.hand.scrollLeft; d.x = e.clientX; try { document.body.setPointerCapture(d.id); } catch (err) { } return; }
       if (dy > 0) { DRAG = null; return; }
     }
     if (!d.kind) { DRAG = null; return; }
@@ -9382,7 +9384,7 @@ const TUT1 = [
   { when: tutMyTurn(1), spot: () => $('#oppInfo .lifebox'), text: '練習①「カードを出して攻撃」。勝つには、相手のライフを0にする。相手のライフは上の丸（今は練習なので5）。' },
   { spot: () => $('#meInfo .lifebox'), text: 'こっちがあなたのライフ（25）。0になったら負け。' },
   { spot: () => $('#hand'), text: '下に並んでいるのが手札。ここからカードを出して戦う。' },
-  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。毎ターンはじめに、手札を1枚リザーブに置ける。今は出せない「苔むした大亀」（コスト4）を、左下の光っているリザーブまでドラッグしよう。' },
+  { spot: g => tutHand(g, 'h_tortoise'), to: () => $('#meInfo .pile.reserve'), allow: { reserve: 'h_tortoise' }, done: g => tutMe(g).reserve.length >= 1, text: 'カードを出すには「リザーブ」がいる。毎ターンはじめに、手札を1枚リザーブに置ける。今は出せない「苔むした大亀」（コスト4）を、右下の光っているリザーブまでドラッグしよう。' },
   { spot: () => $('#meInfo .pile.reserve'), text: 'リザーブに置いたカードは、裏向きのコストになる。1枚で1コスト。毎ターン1枚ずつ増えるから、だんだん大きいカードが出せる。' },
   { spot: g => tutHand(g, 'h_squire'), to: () => $('#meBoard'), allow: { play: 'h_squire' }, done: g => unitsOn(g, 0) >= 1, text: 'カードの左上の数字がコスト。「見習いの灯守」はコスト1。盤面までドラッグして出そう。' },
   { spot: g => tutUnit(g, 0, 'h_squire'), text: '出したばかりのユニットは、そのターンは攻撃できない。次の自分のターンから攻撃できる。左下が攻撃力、右下が体力。' },
@@ -9426,7 +9428,7 @@ const TUT3 = [
   tPlay('h_fox', g => unitsOn(g, 0) >= 3, '「灯をくわえた小狐」（コスト1）を出そう。③まで、あと2体。'),
   tPlay('h_bird', g => unitsOn(g, 0) >= 4, '「道案内の白い鳥」（コスト2）も出そう。場に出た時、山札からアーツを1枚手札に加える。'),
   { spot: g => tutReady(g), to: () => $('#oppInfo .lifebox'), also: () => [document.querySelector('[data-act="endTurn"]')], allow: { attack: 'any', end: true }, done: g => g.cur === 1, text: '光っているユニットを相手のライフまでドラッグして攻撃。攻撃し終わったら「ターン終了」。' },
-  { when: tutMyTurn(2), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。墓地は左下のリザーブのとなり。' },
+  { when: tutMyTurn(2), spot: () => $('#meBoard'), text: '相手の「星くずの雨」で、こっちのユニット全員に1ダメージ。体力がなくなったユニットは倒れて、墓地に行く。墓地は右下のリザーブのとなり。' },
   { dyn: g => { const c = condOf(tutMe(g)); return c ? `第三昇華まで、ユニットあと${Math.max(0, c.n - condValue(tutMe(g)))}体。` : ''; }, allow: { free: true }, done: g => tutMe(g).field.pending, text: 'リザーブを置いて、ユニットを出そう。' },
   T_INFO_FIELD('第三昇華の条件を満たした！ 次の自分のターンのはじめに、領域が最後の段階になる。'),
   { allow: { free: true }, done: g => g.cur === 1, spot: g => tutReady(g) || document.querySelector('[data-act="endTurn"]'), to: g => tutReady(g) ? $('#oppInfo .lifebox') : null, also: () => [document.querySelector('[data-act="endTurn"]')], text: '光っているユニットで攻撃して、ターン終了。' },
