@@ -1819,6 +1819,38 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 
 /* ミッション */
 .msn-chip{font:inherit;font-size:.78rem;cursor:pointer;position:relative}
+/* プロフィール */
+.hprof{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:999px;padding:2px 10px 2px 2px}
+.hprof:focus-visible{outline:2px solid #e8c879}
+.hprof .hname{margin:0;font-size:.82rem;color:#efe6c8}
+.hp-ic,.pf-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:radial-gradient(circle at 35% 30%,#3a3470,#14122c);border:1.5px solid rgb(232 200 121 / .6);box-shadow:0 0 10px rgb(232 200 121 / .2)}
+.hp-ic i,.pf-ic i{width:100%;height:100%;background:center 20%/cover no-repeat}
+.hp-ic b,.pf-ic b{font-size:.9rem;color:#ffe39a}
+.pf-head{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.pf-ic{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none;background:radial-gradient(circle at 35% 30%,#3a3470,#14122c);border:2px solid rgb(232 200 121 / .7);box-shadow:0 0 16px rgb(232 200 121 / .25)}
+.pf-ic b{font-size:1.8rem}
+.pf-ic em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:.6rem;text-align:center;padding:2px 0 3px;background:rgb(0 0 0 / .55);color:#ffe39a}
+.pf-who{display:grid;gap:3px;min-width:0}
+.pf-who>b{font-size:1.15rem;color:#fff3d0}
+.pf-who small{font-size:.7rem;color:#b9b2cf}
+.pf-bio{all:unset;cursor:pointer;font-size:.84rem;color:#e9e3ff;padding:5px 9px;border-radius:8px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1);word-break:break-all}
+.pf-bio.empty{color:#9a94c0;border-style:dashed}
+.pf-h{margin:14px 0 6px;font-size:.8rem;letter-spacing:.12em;color:#e8c879}
+.pf-h small{font-size:.66rem;color:#a8a3cf;letter-spacing:0}
+.pf-fav{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;width:132px;margin:0 auto;border-radius:12px;overflow:hidden}
+.pf-fav .card{width:132px;pointer-events:none}
+.pf-fav em{font-style:normal;font-size:.66rem;color:#ffe39a;padding:3px 0 0}
+.pf-fav.empty{height:90px;width:100%;border:1px dashed rgb(232 200 121 / .45);color:#c9c1a0;font-size:.82rem}
+.pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pf-grid>div{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .2)}
+.pf-grid small{font-size:.66rem;color:#b9b2cf}
+.pf-grid b{font-size:1.05rem;color:#ffe39a}.pf-grid b span{font-size:.7rem;color:#b9b2cf;margin-left:1px}
+.pf-line{display:flex;justify-content:space-between;gap:8px;margin:6px 2px 0;font-size:.8rem}.pf-line small{color:#b9b2cf}
+.pf-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:52dvh;overflow:auto;padding:4px}
+.pf-pick button{all:unset;cursor:pointer;aspect-ratio:3/4;border-radius:8px;background:center 20%/cover no-repeat;border:2px solid transparent;box-shadow:0 2px 6px rgb(0 0 0 / .4)}
+.pf-pick button.round{aspect-ratio:1;border-radius:50%}
+.pf-pick button.on{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}
+.pf-pick button:focus-visible{border-color:#e8c879}
 .chip2 .ci{width:15px;height:15px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .chip2 .ci-pt{stroke:#ffd27a}.chip2 .ci-sh{stroke:#8fe3ff}.chip2 .ci-lstar{stroke:#ffe39a}
 .chip2 .ci-mission + b{font-weight:700}
@@ -2065,7 +2097,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
   <section id="view-home" class="scene" hidden>
     <div class="orbs" id="homeOrbs" aria-hidden="true"></div>
     <div class="hhead">
-      <div><span class="hname" id="homeName"></span></div>
+      <button type="button" class="hprof" id="btnProf" aria-label="プロフィール"><span class="hp-ic" id="homeIcon" aria-hidden="true"></span><span class="hname" id="homeName"></span></button>
       <div class="hstat" id="homeStat"></div>
     </div>
     <div class="hbg" id="homeBg" aria-hidden="true"></div>
@@ -7309,10 +7341,10 @@ function cpuDeckFor(base, diff) { const e = Object.entries(STORE.decks).find(([,
 const deckTotal = d => (d.list || []).reduce((a, x) => a + x.n, 0);
 function loadLocal() {
   PLAYER.mode = 'local';
-  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.acct = d.acct || null; return; } } catch (e) { }
+  try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d) { PLAYER.owned = d.owned || {}; PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.decks = d.decks || {}; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.prof = d.prof || null; PLAYER.acct = d.acct || null; return; } } catch (e) { }
   PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.decks = {}; saveLocal();
 }
-function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut, prog: PLAYER.prog || null, acct: PLAYER.acct || null })); } catch (e) { } cloudSaveSoon(); }
+function saveLocal() { try { localStorage.setItem(PKEY, JSON.stringify({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, decks: PLAYER.decks, name: PLAYER.name, tut: PLAYER.tut, prog: PLAYER.prog || null, prof: PLAYER.prof || null, acct: PLAYER.acct || null })); } catch (e) { } cloudSaveSoon(); }
 async function loadPlayer() {
   if (PLAYER.loading) return;
   PLAYER.loading = true;
@@ -7323,7 +7355,7 @@ async function loadPlayer() {
       PROFILE_REF = DB.doc(`data/users/${uid}/profile`);
       PDECKS_REF = PROFILE_REF.collection('decks');
       const s = await PROFILE_REF.get();
-      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.acct = d.acct || null; }
+      if (s.exists) { const d = s.data(); PLAYER.owned = Object.assign({}, d.owned || {}); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.prof = d.prof || null; PLAYER.acct = d.acct || null; }
       else { PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; await PROFILE_REF.set({ owned: PLAYER.owned, points: START_POINTS, shards: 0 }); }
       PLAYER.mode = 'db';
       PDECKS_REF.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = clone(d.data()); }); PLAYER.decks = o; afterPlayerChange(); }, () => { });
@@ -7334,7 +7366,7 @@ async function loadPlayer() {
   if (PLAYER.testAll) (fbConfigured() ? isAdmin() : Promise.resolve(false)).then(ok => { if (ok) return; PLAYER.testAll = false; try { localStorage.setItem('sphere-testall', '0'); } catch (e) { } $('#chkCpuHand').checked = false; afterPlayerChange(); });
 }
 async function saveProfile() {
-  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null, acct: PLAYER.acct || null });
+  if (PLAYER.mode === 'db' && PROFILE_REF) await PROFILE_REF.set({ owned: PLAYER.owned, points: PLAYER.points, shards: PLAYER.shards, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null, prof: PLAYER.prof || null, acct: PLAYER.acct || null });
   else saveLocal();
   cloudSaveSoon();
 }
@@ -7357,7 +7389,7 @@ function randCode(n) { const a = new Uint32Array(n); crypto.getRandomValues(a); 
 const fmtCode = c => (c || '').replace(/(.{4})(?=.)/g, '$1-');
 async function sha256Hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
 const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[O]/g, '0').replace(/[I]/g, '1');
-function savePayload() { return { owned: PLAYER.owned || {}, points: PLAYER.points || 0, shards: PLAYER.shards || 0, decks: PLAYER.decks || {}, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null }; }
+function savePayload() { return { owned: PLAYER.owned || {}, points: PLAYER.points || 0, shards: PLAYER.shards || 0, decks: PLAYER.decks || {}, name: PLAYER.name || '', tut: !!PLAYER.tut, prog: PLAYER.prog || null, prof: PLAYER.prof || null }; }
 const CLOUD = { t: null, key: null, news: null, mail: null, loaded: false };
 async function acctKey() { const a = PLAYER.acct; if (!a || !a.code) return null; if (CLOUD.key && CLOUD.codeFor === a.code) return CLOUD.key; CLOUD.key = await sha256Hex(a.code); CLOUD.codeFor = a.code; return CLOUD.key; }
 function cloudSaveSoon() {
@@ -7413,7 +7445,7 @@ function openTransfer() {
       <div class="row"><button class="btn danger" type="button" id="xfYes">入れる</button><button class="btn" type="button" id="xfNo2">やめる</button></div>`);
     $('#xfNo2').onclick = closeModal;
     $('#xfYes').onclick = async () => {
-      PLAYER.owned = d.owned || starterOwned(); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null;
+      PLAYER.owned = d.owned || starterOwned(); PLAYER.points = d.points || 0; PLAYER.shards = d.shards || 0; PLAYER.name = d.name || ''; PLAYER.tut = !!d.tut; PLAYER.prog = d.prog || null; PLAYER.prof = d.prof || null;
       PLAYER.acct = { pid: v.pid, code }; CLOUD.key = null; CLOUD.mail = null;
       try {
         if (PLAYER.mode === 'db') { for (const id of Object.keys(PLAYER.decks)) await deletePlayerDeck(id); for (const [id, dk] of Object.entries(d.decks || {})) await savePlayerDeck(id, dk); }
@@ -7913,6 +7945,73 @@ const IC = {
     store: '<path d="M4 9h16l-1.3 10.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="M12 12.5v4M10 14.5h4"/>',
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
+/* ================= プロフィール（自分だけ見る） =================
+   PLAYER.prof = { icon: 'c:カードID' か リーダーのID, bio: ひとこと, fav: お気に入りのカードID }。ホームの左上（アイコンと名前）から開く。
+   戦績はこの端末の記録（loadStats）。集めたもの：コレクション・星図・星あかりの日数 */
+const PROF_BIO_MAX = 24;
+const prof = () => PLAYER.prof || (PLAYER.prof = { icon: '', bio: '', fav: '' });
+function profIconUrl(v) { if (!v) return null; const L = leaderDef(v); if (!L || L.emblem) return null; return leaderImage(L); }
+function profIconHTML(size) {
+  const u = profIconUrl(prof().icon), ch = (PLAYER.name || '?').slice(0, 1);
+  return u ? `<i style="background-image:url(${u})"></i>` : `<b>${esc(ch)}</b>`;
+}
+/* 選べるもの：持っているカード（絵があるもの）と、持っているリーダーのスキン */
+function profCardChoices(withArts) {
+  return sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf && realCount(id) > 0 && imageUrl(c) && (withArts || c.type === 'unit')).map(([id]) => id);
+}
+function profStatsHTML() {
+  const a = loadStats(), w = a.filter(r => r.won).length;
+  const cnt = {}; a.forEach(r => { if (r.me) cnt[r.me] = (cnt[r.me] || 0) + 1; });
+  const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0], td = top && getDeck(top[0]);
+  return `<div class="pf-grid"><div><small>試合</small><b>${a.length}</b></div><div><small>勝ち</small><b>${w}</b></div><div><small>勝率</small><b>${a.length ? Math.round(w / a.length * 100) + '%' : '-'}</b></div></div>
+    <p class="pf-line"><small>よく使うデッキ</small><span>${td ? esc(td.name || '') + `（${top[1]}試合）` : 'まだない'}</span></p>`;
+}
+function profileHTML() {
+  const P = prof(), fav = P.fav && STORE.cards[P.fav] && realCount(P.fav) > 0 ? STORE.cards[P.fav] : null;
+  const nDeckable = Object.values(STORE.cards).filter(c => !c.token && !c.secretOf && !noDeck(c)).length;
+  const lit = STARS.filter(starLit).length, days = ((PLAYER.prog || {}).login || {}).n || 0;
+  return `<div class="pf">
+    <div class="pf-head"><button type="button" class="pf-ic" data-pf="icon" aria-label="アイコンを変える">${profIconHTML()}<em aria-hidden="true">変える</em></button>
+      <div class="pf-who"><b>${esc(PLAYER.name || '')}</b>${PLAYER.acct && PLAYER.acct.pid ? `<small>ID <span class="mono">${esc(PLAYER.acct.pid)}</span></small>` : ''}
+      <button type="button" class="pf-bio${P.bio ? '' : ' empty'}" data-pf="bio">${P.bio ? esc(P.bio) : 'ひとことを書く'}</button></div></div>
+    <h4 class="pf-h">お気に入りのカード</h4>
+    <button type="button" class="pf-fav${fav ? '' : ' empty'}" data-pf="fav" aria-label="お気に入りのカードを${fav ? '変える' : '選ぶ'}">${fav ? `<span class="card ${fav.type}">${cardFace(fav)}</span><em>変える</em>` : '<span>カードを選ぶ</span>'}</button>
+    <h4 class="pf-h">戦績 <small>（この端末）</small></h4>${profStatsHTML()}
+    <h4 class="pf-h">集めたもの</h4>
+    <div class="pf-grid"><div><small>コレクション</small><b>${kinds()}<span>/${nDeckable}</span></b></div><div><small>星図</small><b>${lit}<span>/${STARS.length}</span></b></div><div><small>星あかり</small><b>${days}<span>日</span></b></div></div>
+  </div>`;
+}
+function openProfile() {
+  openSheet(profileHTML(), []);
+  const box = document.querySelector('#sheetBox .pf'); if (!box) return;
+  box.onclick = e => {
+    const b = e.target.closest('[data-pf]'); if (!b) return;
+    const k = b.dataset.pf;
+    if (k === 'bio') return editProfBio();
+    pickProf(k);
+  };
+}
+async function saveProf() { try { await saveProfile(); } catch (e) { } if (activeTab === 'home') renderHome(); }
+function editProfBio() {
+  openModal(`<h3>ひとこと</h3><input type="text" id="pfBio" class="onb-input" maxlength="${PROF_BIO_MAX}" value="${esc(prof().bio || '')}" placeholder="${PROF_BIO_MAX}文字まで" aria-label="ひとこと">
+    <div class="row"><button class="btn primary" type="button" id="pfOk">決める</button><button class="btn" type="button" id="pfNo">やめる</button></div>`);
+  const inp = $('#pfBio'); inp.focus();
+  $('#pfNo').onclick = closeModal;
+  $('#pfOk').onclick = async () => { prof().bio = inp.value.replace(/\s+/g, ' ').trim().slice(0, PROF_BIO_MAX); closeModal(); await saveProf(); openProfile(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') $('#pfOk').click(); };
+}
+function pickProf(k) {
+  const isIcon = k === 'icon', P = prof();
+  const skins = isIcon ? Object.keys(LEADERS).filter(id => LEADERS[id].special && leaderOwned(id)) : [];
+  const items = [...skins.map(id => ({ v: id, u: leaderImage(LEADERS[id]), nm: LEADERS[id].name + '（スキン）' })), ...profCardChoices(!isIcon).map(id => ({ v: isIcon ? 'c:' + id : id, u: imageUrl(STORE.cards[id]), nm: STORE.cards[id].name }))];
+  const cur = isIcon ? P.icon : P.fav;
+  openModal(`<h3>${isIcon ? 'アイコンを選ぶ' : 'お気に入りのカードを選ぶ'}</h3><p class="note">${isIcon ? '持っているユニットと、リーダーのスキンから選べる。' : '持っているカードから選べる。'}</p>
+    <div class="pf-pick">${items.map(x => `<button type="button" class="${isIcon ? 'round' : ''}${x.v === cur ? ' on' : ''}" data-v="${esc(x.v)}" aria-label="${esc(x.nm)}" title="${esc(x.nm)}" style="background-image:url(${x.u})"></button>`).join('') || '<p class="note">まだない。</p>'}</div>
+    <div class="row">${cur ? '<button class="btn" type="button" id="pfClr">はずす</button>' : ''}<button class="btn" type="button" id="pfNo">やめる</button></div>`);
+  $('#pfNo').onclick = closeModal;
+  const clr = $('#pfClr'); if (clr) clr.onclick = async () => { if (isIcon) P.icon = ''; else P.fav = ''; closeModal(); await saveProf(); openProfile(); };
+  $('#modalBox .pf-pick').onclick = async e => { const b = e.target.closest('[data-v]'); if (!b) return; if (isIcon) P.icon = b.dataset.v; else P.fav = b.dataset.v; closeModal(); await saveProf(); openProfile(); };
+}
 /* 下のタブ：ホーム以外の遊ぶ人の画面で、いつも下に出す。ホームに戻らなくても、となりの画面へ行ける */
 const GNAV_VIEWS = ['battle', 'builder', 'collection', 'packs', 'store', 'settings'];
 function renderGnav(t) {
@@ -7955,6 +8054,7 @@ function renderHome() {
     <button type="button" data-go="store">${g('store')}<span>ストア</span></button>
     <button type="button" data-go="settings">${g('set')}<span>設定</span></button>`;
   $('#homeName').textContent = PLAYER.name ? PLAYER.name : '';
+  $('#homeIcon').innerHTML = profIconHTML(); $('#btnProf').onclick = openProfile;
   /* ガチャのお知らせ：シークレットの影 */
   const sils = bannerSils();
   $('#homePu').innerHTML = `<button type="button" class="hpu" data-go="packs"><span class="hpu-art" aria-hidden="true">${sils.slice(0, 2).map(u => `<i style="background-image:url(${u})"></i>`).join('')}</span><span class="hpu-t"><small lang="en">PICK UP</small><b>スフィアガチャ 第一弾</b><span>1回${PACK.cost1}ポイント・10連${PACK.cost10}ポイント</span></span><span class="hpu-go">引く</span></button>`;
@@ -9300,7 +9400,7 @@ $('#settings').addEventListener('click', async e => {
     SETTINGS_CONFIRM = false;
     try {
       for (const id of Object.keys(PLAYER.decks)) await deletePlayerDeck(id);
-      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.name = ''; PLAYER.tut = false; PLAYER.prog = null; await saveProfile();
+      PLAYER.owned = starterOwned(); PLAYER.points = START_POINTS; PLAYER.shards = 0; PLAYER.name = ''; PLAYER.tut = false; PLAYER.prog = null; PLAYER.prof = null; await saveProfile();
       renderSettings(); $('#setMsg').textContent = '最初の状態に戻しました。';
     } catch (err) { renderSettings(); $('#setMsg').textContent = 'うまく戻せませんでした。少し待ってからもう一度試してください。'; }
   }
