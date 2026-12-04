@@ -1859,6 +1859,18 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fmg-say strong{font-size:1.35em;color:#ffd84a}
 .fmg-p.boss .fmg-say strong{color:#ff6a8a}
 .fmg-fx{align-self:center;justify-self:center;font-weight:900;font-size:clamp(3rem,18vw,6rem);color:#fff;letter-spacing:-.05em;transform:rotate(var(--r));-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #6b2bd1;animation:fmgSlam .3s cubic-bezier(.2,1.6,.4,1)}
+.fpg{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgb(4 3 10 / .55);cursor:pointer;animation:fmgIn .2s ease-out;overflow:hidden}
+.fpg.out{animation:fpgOut .32s ease-in forwards}
+.fpg-band{position:relative;overflow:hidden;width:calc(100% + 60px);height:min(46vh,340px);display:flex;align-items:stretch;background:linear-gradient(100deg,#1a0f2c,#2b1640 55%,#120a1e);border-block:4px solid #f4efe2;box-shadow:0 0 0 2px #000,0 0 40px rgb(255 106 138 / .45);transform:rotate(-8deg);animation:fpgIn .38s cubic-bezier(.2,1.2,.3,1)}
+.fpg-band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgb(255 255 255 / .05) 0 2px,transparent 2px 14px);pointer-events:none}
+.fpg-face{flex:0 0 46%;margin-left:20px;background:center 14%/cover no-repeat;transform:rotate(8deg) scale(1.2);-webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent)}
+.fpg-say{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-right:34px;transform:rotate(8deg);margin-left:-6%;z-index:1;min-width:0}
+.fpg-say b{font-size:.72rem;letter-spacing:.3em;color:#e8c879}
+.fpg-say p{margin:0;font-weight:900;font-size:clamp(1.3rem,6.4vw,2.4rem);line-height:1.3;white-space:nowrap;color:#fff;text-shadow:0 0 1px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000;animation:fmgSlam .32s .22s cubic-bezier(.2,1.5,.4,1) backwards}
+.fpg-say strong{color:#ff6a8a;font-size:1.15em}
+@keyframes fpgIn{from{transform:rotate(-8deg) translateX(-100%)}}
+@keyframes fpgOut{to{opacity:0;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.fpg,.fpg-band,.fpg-say p{animation:none}}
 .fci{position:fixed;inset:0;z-index:300;background:#07060f;overflow:hidden;cursor:pointer;animation:fmgIn .25s ease-out}
 .fci::before{content:"";position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgb(255 255 255 / .06) 0 1.2deg,transparent 1.2deg 7deg);pointer-events:none}
 .fci.out{animation:fmgOut .26s ease-in forwards}
@@ -3069,10 +3081,11 @@ function resolveTargets(g, p, src, t, chosen) {
   return [];
 }
 /* ---------- 勝負（サイコロ・ブラックジャック・ポーカー・ルーレット） ---------- */
-const boardSum = (p, k) => p.board.reduce((a, u) => a + (u ? (+C[u.cid][k] || 0) : 0), 0);
-const boardHas = (p, k) => p.board.some(u => u && C[u.cid][k]);
+/* p.vd：場にいないディーラー（宿命戦で、ボス自身がディーラーになった時）。その効果も数える */
+const boardSum = (p, k) => p.board.reduce((a, u) => a + (u ? (+C[u.cid][k] || 0) : 0), 0) + (p.vd && C[p.vd] ? +C[p.vd][k] || 0 : 0);
+const boardHas = (p, k) => p.board.some(u => u && C[u.cid][k]) || !!(p.vd && C[p.vd] && C[p.vd][k]);
 const dealerOf = p => p.board.find(u => u && u.dealer);
-function dealerStand(p) { const v = p.board.filter(u => u && C[u.cid].dealerStand).map(u => +C[u.cid].dealerStand); return v.length ? Math.min(...v) : 5; }
+function dealerStand(p) { const v = p.board.filter(u => u && C[u.cid].dealerStand).map(u => +C[u.cid].dealerStand); if (p.vd && C[p.vd] && C[p.vd].dealerStand) v.push(+C[p.vd].dealerStand); return v.length ? Math.min(...v) : 5; }
 const cardCost = cid => (C[cid] ? C[cid].cost : 0);
 const sumCost = a => a.reduce((x, cid) => x + cardCost(cid), 0);
 function revealTop(p) { return p.deck.length ? p.deck.pop() : null; }
@@ -3182,6 +3195,8 @@ function aiPay(g, p, s) { return p.life > (s.n || 1) + 8; }
 function placeDealer(g, p) {
   const d = stageOf(p).dealer;
   if (!d || !C[d]) return;
+  /* 宿命戦で「ディーラーは一人で十分」のあと：場には出さない。ボスは自分自身がディーラー（効果だけ持つ） */
+  if (g.oneDealer) { if (p.idx === 1) { p.vd = d; log(g, `${p.name}自身が「〈${C[d].epithet || ''}〉${C[d].name}」のディーラーになった`); } return; }
   const ex = dealerOf(p);
   if (ex) { ex.cid = d; ex.counter = C[d].count || 0; log(g, `${p.name}のディーラーが「${C[d].epithet ? '〈' + C[d].epithet + '〉' : ''}${C[d].name}」になった`); return; }
   const slot = p.board[2] == null ? 2 : emptySlot(p);
@@ -6257,6 +6272,7 @@ async function startGame(opt) {
   if (short.length) log(g, `注意：${short.join('、')}のデッキが40枚ではありません`, 't');
   if (fate) { await fateTalk(fate.key, fate.i, 'before'); if (G !== g) return; }
   if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; if (!tut) { await decideFirst(g, 'cpu'); if (G !== g) return; } }
+  if (fate) { await fatePurge(g); if (G !== g) return; }
   if (!tut) {
     if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
     aiMulligan(g, g.players[1]);
@@ -8078,6 +8094,8 @@ const FATES = {
       me: { ふつう: 'img/talk/leti_normal.jpg', 笑み: 'img/talk/leti_smirk.jpg', 驚き: 'img/talk/leti_surprise.jpg', 勝負: 'img/talk/leti_serious.jpg' },
       boss: [{ 余裕: 'img/talk/luc1_calm.jpg', 楽しそう: 'img/talk/luc1_glee.jpg', 冷たい: 'img/talk/luc1_cold.jpg' }, null, null],
     },
+    /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる） */
+    purge: ['ルシエラ:冷たい', 'ディーラーは\n《一人で十分》'],
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },
@@ -8199,6 +8217,31 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
     ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
     setTimeout(step, reduceMotion.matches ? 0 : 520);  /* 2人がすべりこんでから、1つ目のセリフ */
   });
+}
+/* 「ディーラーは一人で十分」：お互いの場のディーラーを、ボスが破壊する。カットインのあと、2枚が砕ける。
+   そのあとは、どちらの場にもディーラーは出ない。ボスはディーラーの効果だけを持つ（p.vd）。自分の側の効果はなくなる */
+async function fatePurge(g) {
+  const f = g.fate, F = FATES[f.key]; if (!F.purge) return;
+  const ds = g.players.map(p => dealerOf(p)).filter(Boolean); if (ds.length < 2) return;
+  const show = !g.sim && g === G && activeTab === 'game';
+  if (show) {
+    const [who, text] = F.purge, ex = who.split(':')[1], set = ((F.faces || {}).boss || [])[f.i] || {}, u = set[ex] || Object.values(set)[0] || fateFace(f.key, f.i);
+    const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    await new Promise(res => {
+      const ov = document.createElement('div'); ov.className = 'fpg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ルシエラのカットイン');
+      ov.innerHTML = `<div class="fpg-band"><span class="fpg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fpg-say"><b>${esc(F.boss)}</b><p>${em(text)}</p></div></div>`;
+      document.body.appendChild(ov); sfxSafe('swing');
+      let done = false; const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 320); };
+      ov.addEventListener('click', end); setTimeout(end, 2200);
+    });
+    if (G !== g) return;
+  }
+  for (const u of ds) { if (show) fxUnitDeath(u, g); }
+  if (show) { sfxSafe('hit'); await gsleep(120); }
+  for (const u of ds) { removeFromBoard(g, u); log(g, `${g.players[u.owner].name}の場の「${C[u.cid].name}」が破壊された`); }
+  g.oneDealer = true; g.players[1].vd = stageOf(g.players[1]).dealer || null;
+  log(g, `${F.boss}「ディーラーは一人で十分」――ディーラーの効果は${F.boss}だけが持つ`, 't');
+  if (show) { rerender(g); await gsleep(700); }
 }
 /* 宿命戦の準備：相手はボス（ライフ・領域の段階・リーダー）、自分のリーダーはレティシア */
 function setupFate(g, f) {
