@@ -1856,7 +1856,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fpg-face{flex:0 0 46%;margin-left:20px;background:center 14%/cover no-repeat;transform:rotate(8deg) scale(1.2);-webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent)}
 .fpg-say{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-right:34px;transform:rotate(8deg);margin-left:-6%;z-index:1;min-width:0}
 .fpg-say b{font-size:.72rem;letter-spacing:.3em;color:#e8c879}
-.fpg-say p{margin:0;font-weight:900;font-size:clamp(1.3rem,6.4vw,2.4rem);line-height:1.3;white-space:nowrap;color:#fff;text-shadow:0 0 1px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000;animation:fmgSlam .32s .22s cubic-bezier(.2,1.5,.4,1) backwards}
+.fpg-say p{margin:0;font-weight:900;font-size:clamp(1.2rem,5.8vw,2.2rem);line-height:1.3;white-space:nowrap;color:#fff;text-shadow:0 0 1px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000;animation:fmgSlam .32s .22s cubic-bezier(.2,1.5,.4,1) backwards}
 .fpg-say strong{color:#ff6a8a;font-size:1.15em}
 @keyframes fpgIn{from{transform:rotate(-8deg) translateX(-100%)}}
 @keyframes fpgOut{to{opacity:0;transform:scale(1.08)}}
@@ -8085,7 +8085,7 @@ const FATES = {
       boss: [{ 余裕: 'img/talk/luc1_calm.jpg', 楽しそう: 'img/talk/luc1_glee.jpg', 冷たい: 'img/talk/luc1_cold.jpg' }, null, null],
     },
     /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる） */
-    purge: ['ルシエラ:冷たい', 'ディーラーは\n《一人で十分》'],
+    purge: ['ルシエラ:冷たい', '失礼。\nディーラーは\n《私だけ》でいいの'],
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: { s_letizia: 's_lucielle_u' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],

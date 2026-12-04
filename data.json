@@ -3457,6 +3457,63 @@
    "type": "unit",
    "color": "黄",
    "secretOf": "s_letizia"
+  },
+  "s_lucielle_u": {
+   "name": "ルシエラ",
+   "epithet": "卓の支配人",
+   "set": "ソワレ",
+   "type": "unit",
+   "cost": 5,
+   "atk": 5,
+   "hp": 4,
+   "rarity": "L",
+   "color": "黄",
+   "tags": [
+    "ギャンブラー"
+   ],
+   "token": true,
+   "image": "img/s_lucielle1.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "gamble",
+       "game": "blackjack",
+       "on": {
+        "win": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 2,
+           "target": "allEnemies"
+          }
+         ]
+        },
+        "seven": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 5,
+           "target": "opponent"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "trigger": "gambleLose",
+     "steps": [
+      {
+       "action": "buff",
+       "n": 1,
+       "target": "self"
+      }
+     ]
+    }
+   ]
   }
  },
  "decks": {
