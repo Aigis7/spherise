@@ -1819,6 +1819,37 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 
 /* ミッション */
 .msn-chip{font:inherit;font-size:.78rem;cursor:pointer;position:relative}
+/* 星あかり */
+.lstar{text-align:center}
+.lstar .ls-eye{display:block;letter-spacing:.4em;font-size:.62rem;color:#9fb4ff;opacity:.85}
+.lstar h3{margin:2px 0 4px;font-size:1.35rem;background:linear-gradient(180deg,#fff7d6,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lstar .ls-lead{margin:0 0 8px;font-size:.82rem;color:#c9c4ea}
+.ls-box{position:relative;margin:0 auto;max-width:340px;padding:8px 4px 30px;border-radius:14px;background:radial-gradient(120% 90% at 50% 110%,rgb(90 70 170 / .45),transparent 60%),radial-gradient(1px 1px at 12% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 12%,#fff6,transparent),radial-gradient(1px 1px at 88% 60%,#fff5,transparent),radial-gradient(1px 1px at 35% 70%,#fff4,transparent),#0b0a22;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08)}
+.ls-sky{display:block;width:100%;height:auto;overflow:visible}
+.ls-line{fill:none;stroke:rgb(180 190 255 / .22);stroke-width:1.4;stroke-dasharray:3 4}
+.ls-line.on{stroke:#ffd98a;stroke-dasharray:none;stroke-width:1.8;filter:drop-shadow(0 0 3px #ffcf6a)}
+.ls-n .ls-halo{fill:transparent}
+.ls-n .ls-star{fill:#2a2752;stroke:#6e6aa8;stroke-width:1}
+.ls-n.on .ls-star{fill:#ffe39a;stroke:#fff3c8;filter:drop-shadow(0 0 5px #ffcf6a)}
+.ls-n.on .ls-halo{fill:rgb(255 210 120 / .14)}
+.ls-n.now .ls-halo{fill:rgb(160 190 255 / .16);stroke:#9fb4ff;stroke-width:1.2;animation:lsPulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ls-orb .ls-ball{fill:#24204a;stroke:#7d78c0;stroke-width:1.2}
+.ls-orb .ls-ring{fill:none;stroke:#7d78c0;stroke-width:1}
+.ls-orb.on .ls-ball{fill:#ffe9b0;stroke:#fff;filter:drop-shadow(0 0 10px #ffcf6a)}
+.ls-orb.on .ls-ring{stroke:#ffd98a}
+.ls-n.fresh{animation:lsPop .9s cubic-bezier(.2,1.6,.4,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes lsPulse{50%{transform:scale(1.25);opacity:.55}}
+@keyframes lsPop{0%{transform:scale(.3);opacity:.2}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.ls-labels{position:absolute;left:4px;right:4px;bottom:4px;height:26px}
+.ls-labels span{position:absolute;transform:translateX(-50%);display:grid;line-height:1.05;font-size:.62rem;color:#8f8ab8;white-space:nowrap}
+.ls-labels span b{font-size:.72rem}
+.ls-labels span small{font-size:.5rem}
+.ls-labels span.on{color:#ffe3a0}
+.ls-labels span.now{color:#cfe0ff}
+.ls-today{margin:10px 0 2px;font-size:.92rem;color:#eeeaff}
+.ls-today b{color:#ffd27a}
+.lstar .ls-note{margin:4px 0 10px;font-size:.72rem;color:#a8a3cf}
+@media (prefers-reduced-motion:reduce){.ls-n.now .ls-halo,.ls-n.fresh{animation:none}}
 .msn-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff7a6a;box-shadow:0 0 6px #ff7a6a}
 .msn h3{margin:6px 0 8px}
 .msn-row{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"t n r" "b b b";gap:4px 10px;align-items:center;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .22)}
@@ -7530,9 +7561,68 @@ function ensureProg() {
     const r = seededRand(dayHash(day)), keys = ['win2', 'play3', 'arts5', 'units8', 'lv3', 'hard1', 'col'];
     shuffle(keys, r);
     const ms = keys.slice(0, 3).map(k => ({ k, got: 0, done: false, ...(k === 'col' ? { col: COLOR_MISSION[Math.floor(r() * COLOR_MISSION.length)] } : {}) }));
-    PLAYER.prog = { day, first: false, streak: pr.streak || 0, ms, all: false };
+    PLAYER.prog = { day, first: false, streak: pr.streak || 0, ms, all: false, login: pr.login || { n: 0, day: '' } };
   }
   return PLAYER.prog;
+}
+/* ================= 星あかり（ひらいた日のごほうび） =================
+   その日はじめてホームをひらくと、7つの星の1つに灯がともる。数えるのは「ともした日の合計」（休んでも、続きの星から）。
+   1・3・5つ目：ポイント100　2・4・6つ目：かけら100　7つ目（スフィア）：10連ガチャ券。7つそろったら、また1つ目から。
+   PLAYER.prog.login = { n: これまでにともした数, day: 最後にともした日 }。10連ガチャ券は PLAYER.owned['ticket:pull10'] */
+const LSTAR = [{ k: 'pt', n: 100 }, { k: 'sh', n: 100 }, { k: 'pt', n: 100 }, { k: 'sh', n: 100 }, { k: 'pt', n: 100 }, { k: 'sh', n: 100 }, { k: 'pull10', n: 1 }];
+const pull10Count = () => (PLAYER.owned && PLAYER.owned['ticket:pull10']) || 0;
+const lstarName = r => r.k === 'pt' ? `ポイント ${r.n}` : r.k === 'sh' ? `かけら ${r.n}` : '10連ガチャ券';
+const lstarShort = r => r.k === 'pt' ? `<b>${r.n}</b><small>ポイント</small>` : r.k === 'sh' ? `<b>${r.n}</b><small>かけら</small>` : `<b>10連</b><small>ガチャ券</small>`;
+function loginState() { const pr = ensureProg(); if (!pr.login) pr.login = { n: 0, day: '' }; return pr.login; }
+const loginDue = () => loginState().day !== todayKey();
+let LSTAR_ASKED = '';
+function maybeLoginStar() {
+  if (!PLAYER.ready || !PLAYER.name || activeTab !== 'home' || !$('#modal').hidden || ONB) return;
+  const today = todayKey(); if (!loginDue() || LSTAR_ASKED === today) return;
+  LSTAR_ASKED = today; openLoginStar();
+}
+function lstarSVG(lit, today, fresh) {
+  /* 星を弧に並べる。線でつないで星座にする。7つ目は大きい球 */
+  const W = 320, H = 150, pts = LSTAR.map((_, i) => { const t = i / 6; return [22 + t * (W - 60), 118 - Math.sin(t * Math.PI * .92) * 78 - (i === 6 ? 6 : 0)]; });
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
+  const litLine = lit > 1 ? pts.slice(0, lit).map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('') : '';
+  const star = (x, y, r) => { let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; d += `${k ? 'L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`; } return d + 'Z'; };
+  const nodes = pts.map(([x, y], i) => {
+    const on = i < lit, now = i === today, cls = `ls-n${on ? ' on' : ''}${now ? ' now' : ''}${fresh && i === lit - 1 ? ' fresh' : ''}`;
+    if (i === 6) return `<g class="${cls} ls-orb"><circle class="ls-halo" cx="${x}" cy="${y}" r="24"/><circle class="ls-ball" cx="${x}" cy="${y}" r="15"/><ellipse class="ls-ring" cx="${x}" cy="${y}" rx="23" ry="6" transform="rotate(-18 ${x} ${y})"/></g>`;
+    return `<g class="${cls}"><circle class="ls-halo" cx="${x}" cy="${y}" r="15"/><path class="ls-star" d="${star(x, y, 9)}"/></g>`;
+  }).join('');
+  return `<svg class="ls-sky" viewBox="0 0 ${W} ${H}" role="img" aria-label="7つの星のうち${lit}つに灯がともっている"><path class="ls-line" d="${line}"/>${litLine ? `<path class="ls-line on" d="${litLine}"/>` : ''}${nodes}</svg>
+    <div class="ls-labels">${LSTAR.map((r, i) => `<span class="${i < lit ? 'on' : ''}${i === today ? ' now' : ''}" style="left:${((22 + i / 6 * 260) / 320 * 100).toFixed(1)}%">${lstarShort(r)}</span>`).join('')}</div>`;
+}
+function openLoginStar() {
+  const L = loginState(), due = loginDue(), k = L.n % 7;
+  /* 今日のぶんをまだともしていない：k 番目が今日。ともした後：k-1 番目まで灯っている */
+  const lit = due ? k : (k === 0 ? 7 : k), todayI = due ? k : -1, r = LSTAR[k];
+  openModal(`<div class="lstar"><small class="ls-eye" lang="en">STARLIGHT</small><h3>星あかり</h3>
+    <p class="ls-lead">ひらいた日に、星がひとつ灯る。7つ目が灯ると、スフィアがひらく。</p>
+    <div class="ls-box" id="lsBox">${lstarSVG(lit, todayI, false)}</div>
+    <div class="ls-today" id="lsToday" aria-live="polite">${due ? `今日の星：<b>${lstarName(r)}</b>` : `今日の星は、もう灯っている。次は<b>${lstarName(LSTAR[k])}</b>。`}</div>
+    <p class="ls-note">来られない日があっても、星は消えない。次にひらいた日に、続きの星が灯る。</p>
+    <div class="row">${due ? '<button class="btn primary" type="button" id="lsGo">星を灯す</button>' : ''}<button class="btn${due ? '' : ' primary'}" type="button" id="lsClose">${due ? 'あとで' : 'とじる'}</button></div></div>`);
+  $('#lsClose').onclick = () => { closeModal(); renderHome(); };
+  const go = $('#lsGo'); if (go) go.onclick = async () => {
+    go.disabled = true;
+    const got = claimLoginStar(); if (!got) { closeModal(); return; }
+    const n2 = loginState().n, lit2 = n2 % 7 === 0 ? 7 : n2 % 7;
+    $('#lsBox').innerHTML = lstarSVG(lit2, -1, true);
+    $('#lsToday').innerHTML = got.k === 'pull10' ? `スフィアがひらいた！ <b>10連ガチャ券</b>を手に入れた。ガチャで使える。` : `<b>${lstarName(got)}</b> を手に入れた。`;
+    try { sfx(got.k === 'pull10' ? 'lv' : 'coin'); } catch (e) { }
+    go.remove(); $('#lsClose').textContent = 'とじる'; $('#lsClose').classList.add('primary'); $('#lsClose').focus();
+    try { await saveProfile(); } catch (e) { }
+  };
+}
+function claimLoginStar() {
+  const L = loginState(); if (L.day === todayKey()) return null;
+  const r = LSTAR[L.n % 7];
+  if (r.k === 'pt') PLAYER.points += r.n; else if (r.k === 'sh') PLAYER.shards += r.n; else PLAYER.owned['ticket:pull10'] = pull10Count() + r.n;
+  L.n++; L.day = todayKey();
+  return r;
 }
 /* 対戦が終わったら呼ぶ。もらえたものの一覧を返す（結果の画面に出す） */
 async function progressAfterGame(g, deckId, diff, online) {
@@ -7769,11 +7859,12 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
 /* バナー用のシークレットの影（bsil：シークレットの絵の形。なければ sil） */
 function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
 function renderHome() {
-  setTimeout(maybeOnboard, 0);
+  setTimeout(maybeOnboard, 0); setTimeout(maybeLoginStar, 400);
   if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
   if (PLAYER.ready) loadInbox();
   { const pr = ensureProg(), dn = pr.ms.filter(m => m.done).length;
-    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip" id="btnLstar">星あかり${PLAYER.ready && PLAYER.name && loginDue() ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+    $('#btnLstar').onclick = () => openLoginStar();
     $('#btnMission').onclick = () => openSheet(missionsHTML(), []); const ib = $('#btnInbox'); if (ib) ib.onclick = () => openInbox(); }
   paintOrbs($('#homeOrbs'), 6);
   { const hs = $('#homeStar'); hs.innerHTML = starStripHTML(); const bs = $('#btnStars'); if (bs) bs.onclick = openStars;
@@ -8104,8 +8195,10 @@ async function buyPacks(n, force) {
   /* テストモード：ポイントを使わず何回でも引ける。持ち物・ポイント・履歴は変わらない */
   if (PLAYER.testAll) return testPull(n, force);
   const cost = n >= 10 ? PACK.cost10 : PACK.cost1;
-  if (PLAYER.points < cost) return null;
-  PLAYER.points -= cost; PLAYER.owned['mk:gacha'] = 1;
+  /* 10連は、10連ガチャ券があれば先に券を使う（星あかりでもらえる） */
+  if (n >= 10 && pull10Count() > 0) PLAYER.owned['ticket:pull10'] = pull10Count() - 1;
+  else { if (PLAYER.points < cost) return null; PLAYER.points -= cost; }
+  PLAYER.owned['mk:gacha'] = 1;
   const res = openPacks(n).map(p => p.map(it => Object.assign(it, grantItem(it))));
   try { await saveProfile(); } catch (e) { }
   addHistory(res);
@@ -8165,7 +8258,7 @@ function renderPacks() {
     <div class="hstat" style="justify-content:center"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div>
     <div class="pk-btns">
       <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
-      <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 ? 'disabled' : ''}><span>10連</span><small>${PLAYER.testAll ? '無料' : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
+      <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 && !pull10Count() ? 'disabled' : ''}><span>10連</span><small>${PLAYER.testAll ? '無料' : pull10Count() ? `10連ガチャ券を使う（のこり${pull10Count()}枚）` : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
     </div>${PLAYER.testAll ? `<div class="gtest"><p class="note">テストモード：何回でも無料で引ける（持ち物・ポイント・履歴は変わらない）</p><div class="gtest-b"><span>演出を見る</span>${[['SR', 'ゴールド'], ['L', 'スフィア'], ['SEC', 'シークレット']].map(([k, nm]) => `<button class="btn" type="button" data-pack="1" data-force="${k}">${nm}</button>`).join('')}</div></div>` : ''}
     <div class="gtabs gsub">${[['rates', '排出率'], ['list', '出現カード'], ['hist', '履歴']].map(([k, n]) => `<button type="button" data-gtab="${k}">${n}</button>`).join('')}</div>`;
   const bn = $('#gBanner');
