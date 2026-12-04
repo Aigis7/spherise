@@ -1881,6 +1881,9 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fci-say.boss.k1{right:25%;top:10%}
 .fci-say.me.k0{left:25%;top:63%}
 .fci-say.me.k1{left:5%;top:64%}
+.fci-say.solo p{font-size:clamp(1.15rem,5.2vw,1.6rem)}
+.fci-say.boss.solo{right:9%;top:8%}
+.fci-say.me.solo{left:11%;top:63%}
 .fci-fx{position:absolute;left:0;right:0;top:50%;text-align:center;transform:translateY(-50%) rotate(-9deg);font-weight:900;font-size:clamp(2.6rem,15vw,5rem);color:#fff;-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #6b2bd1;animation:fmgSlam .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
 @keyframes fciInL{from{transform:translateX(-40%);opacity:0}}
 @keyframes fciInR{from{transform:translateX(40%);opacity:0}}
@@ -8077,9 +8080,9 @@ const FATES = {
     },
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
-      { before: [['ルシエラ', '（1戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（1戦目・勝った時の会話。あとで入れる）']] },
-      { before: [['ルシエラ', '（2戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（2戦目・勝った時の会話。あとで入れる）']] },
-      { before: [['ルシエラ', '（3戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（3戦目・勝った時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（1戦目・戦う前\nルシエラの一言）'], ['レティシア', '（1戦目・戦う前\nレティシアの一言）']], win: [['ルシエラ', '（1戦目・勝った後\nルシエラの一言）'], ['レティシア', '（1戦目・勝った後\nレティシアの一言）']] },
+      { before: [['ルシエラ', '（2戦目・戦う前\nルシエラの一言）'], ['レティシア', '（2戦目・戦う前\nレティシアの一言）']], win: [['ルシエラ', '（2戦目・勝った後\nルシエラの一言）'], ['レティシア', '（2戦目・勝った後\nレティシアの一言）']] },
+      { before: [['ルシエラ', '（3戦目・戦う前\nルシエラの一言）'], ['レティシア', '（3戦目・戦う前\nレティシアの一言）']], win: [['ルシエラ', '（3戦目・勝った後\nルシエラの一言）'], ['レティシア', '（3戦目・勝った後\nレティシアの一言）']] },
     ],
   },
 };
@@ -8183,7 +8186,8 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
       if (who === '音') { d.className = 'fci-fx'; d.textContent = text; sfxSafe('hit'); }
       else {
         const [nm, ex] = who.split(':'), side = nm === F.boss ? 'boss' : 'me', k = cnt[side]++;
-        d.className = `fci-say ${side} k${k}`; d.innerHTML = `<b>${esc(nm)}</b><p>${em(text)}</p>`;
+        const solo = lines.filter(x => x[0] !== '音' && (x[0].split(':')[0] === F.boss) === (side === 'boss')).length === 1;
+        d.className = `fci-say ${side} k${k}${solo ? ' solo' : ''}`;  /* solo：その人のセリフが1つだけ（お互い一言ずつ）の時は、大きく真ん中寄りに */ d.innerHTML = `<b>${esc(nm)}</b><p>${em(text)}</p>`;
         if (ex) setFace(side, faceOf(side === 'boss', ex));
         ov.querySelectorAll(`.fci-say.${side}`).forEach(x => x.classList.add('old'));
         ov.querySelectorAll('.fci-h').forEach(h => h.classList.toggle('on', h.classList.contains(side)));
