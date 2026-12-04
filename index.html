@@ -323,6 +323,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .strike-card:first-child i{color:#1d1d2b}
 .strike-num{position:absolute;z-index:42;pointer-events:none;font-family:var(--f-display);font-size:2.2rem;color:#ff7a5c;-webkit-text-stroke:1px #2a0a06;text-shadow:0 0 14px rgb(255 90 60 / .9),0 2px 0 #000;transform:translate(-50%,-50%);animation:stNum 1.05s ease-out forwards;white-space:nowrap}
 .strike-num.big{font-size:3.4rem}
+.strike-num.heal{color:#7dffa8;-webkit-text-stroke:1px #062a12;text-shadow:0 0 14px rgb(80 255 150 / .8),0 2px 0 #000}
 .strike-flash{position:absolute;z-index:41;pointer-events:none;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;background:radial-gradient(circle,rgb(255 240 200 / .95),rgb(255 120 70 / .45) 40%,transparent 70%);animation:stFlash .55s ease-out forwards}
 @keyframes stNum{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.3)}35%{transform:translate(-50%,-75%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
 @keyframes stFlash{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.3)}}
@@ -4944,7 +4945,8 @@ async function waitGfx(g) {
 function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
 /* 直接ダメージの演出：光の玉（レティシアはトランプ、大技は無し）が当たったら、ライフの丸に「-7」が出て、その時に数字が減る */
 async function playStrike(ev) {
-  const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.max(0, g.lifeHold[ev.who] - ev.n); if (g) rerender(g); };
+  const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.max(0, g.lifeHold[ev.who] - ev.n); if (shown) (LAST.noPop = LAST.noPop || [])[ev.who] = 1; if (g) rerender(g); };
+  let shown = false;  /* この演出で「-N」を出したか（出したら、ライフの所の数字は出さない） */
   const st = $('#stage'), sel = ev.who === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox', orb = document.querySelector(sel);
   /* レティシアのトランプ投げ（cards）は見せ場なので、前の演出を連打して早送りになっていても飛ばさない（リプレイの早送りだけは別） */
   const keep = ev.style === 'cards' && !(g && g.replay), fast = GFX.fast && !keep, wait = keep ? (ms => new Promise(r => setTimeout(r, ms))) : gsleep;
@@ -4971,7 +4973,7 @@ async function playStrike(ev) {
   }
   sfxSafe('hit');
   if (!reduceMotion.matches) { fxBurst(sr.left + x1, sr.top + y1, big ? '#ff7a4a' : '#ffb070', big ? 2 : 1, { colB: [1, .95, .8], mul: big ? 1.3 : .8 }); if (big) fxChroma(st); }
-  const num = document.createElement('div'); num.className = 'strike-num' + (big ? ' big' : ''); num.textContent = '-' + ev.n; Object.assign(num.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(num);
+  shown = true; const num = document.createElement('div'); num.className = 'strike-num' + (big ? ' big' : ''); num.textContent = '-' + ev.n; Object.assign(num.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(num);
   if (!reduceMotion.matches) { const fl = document.createElement('div'); fl.className = 'strike-flash'; Object.assign(fl.style, { left: x1 + 'px', top: y1 + 'px' }); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
   done();
   const o2 = document.querySelector(sel); if (o2 && !reduceMotion.matches) { o2.classList.remove('struck'); void o2.offsetWidth; o2.classList.add('struck'); }
@@ -5531,13 +5533,23 @@ function fieldHTML(g, p) {
   const glow = skyOf(p).glow;
   return `<button type="button" class="fieldbox fb2${lvup}" data-field="${p.idx}" style="--fglow:${glow}" aria-label="領域の詳細：${esc(head)}。${esc(full)}"><span class="fname"><b>${esc(head)}</b><span class="lvpips" aria-label="${LV_NAME[lv - 1]}">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>${chg}</span>${goal}</button>`;
 }
+/* ライフの所に「-3」「+2」を大きく出す。#stage に置くので、描き直しでは消えない */
+function lifePop(idx, d) {
+  const st = $('#stage'), orb = document.querySelector(idx === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox'); if (!st || !orb || activeTab !== 'game') return;
+  const sr = st.getBoundingClientRect(), r = orb.getBoundingClientRect();
+  const num = document.createElement('div'); num.className = 'strike-num life' + (d > 0 ? ' heal' : '') + (d <= -5 ? ' big' : ''); num.textContent = d > 0 ? '+' + d : '-' + (-d);
+  Object.assign(num.style, { left: (r.left + r.width / 2 - sr.left) + 'px', top: (r.top + r.height / 2 - sr.top) + 'px' }); st.appendChild(num);
+  setTimeout(() => num.remove(), 1100);
+}
 function infoHTML(g, p, isOpp) {
   const tgt = isOpp && g.ui.mode === 'attack' ? 'tgt' : '';
   const prev = LAST.life[p.idx], life0 = p.life + ((g.lifeHold || [])[p.idx] || 0);
-  let float = '', hit = '';
+  let hit = '';
   if (prev != null && life0 !== prev) {
     const d = life0 - prev;
-    float = `<span class="float${d > 0 ? ' heal' : ''}">${d > 0 ? '+' + d : d}</span>`;
+    /* ライフの増減の数字：画面を描き直しても消えないように、#stage に大きく出す（トランプや光の玉で数字を出した時は、二重にしない） */
+    const noPop = (LAST.noPop || [])[p.idx]; if (noPop) LAST.noPop[p.idx] = 0;
+    if (!noPop && !g.sim) { const ii = p.idx; setTimeout(() => lifePop(ii, d), 0); }
     if (d < 0) { hit = ' hit'; LAST.hurt = true; lifeTweenStart(g, p.idx, prev, life0); const gg = g, ii = p.idx; setTimeout(() => leaderHit(gg, ii, -d), 0); } else delete LIFETW[p.idx];
   }
   LAST.life[p.idx] = life0;
@@ -5545,7 +5557,7 @@ function infoHTML(g, p, isOpp) {
   /* シークレットのリーダー：ライフが5以下でピンチの見た目（ひびと、弱く点滅する光） */
   const pinch = LD && LD.special && life0 <= 5 && life0 > 0 && !g.over ? ' pinch' : '';
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span>${float}</button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span></button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
