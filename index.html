@@ -8042,6 +8042,11 @@ const FATES = {
       { lv: 2, card: 's_lucielle2', life: 28, diff: 'normal', chips: 1 },
       { lv: 3, card: 's_lucielle3', life: 30, diff: 'hard', chips: 2 },
     ],
+    /* 会話の顔（表情ごと）。最初の表情が、表情を書かなかった時の顔。ルシエラは段階ごと（まだない段階はカードの絵を使う） */
+    faces: {
+      me: { ふつう: 'img/talk/leti_normal.jpg', 笑み: 'img/talk/leti_smirk.jpg', 驚き: 'img/talk/leti_surprise.jpg', 勝負: 'img/talk/leti_serious.jpg' },
+      boss: [{ 余裕: 'img/talk/luc1_calm.jpg', 楽しそう: 'img/talk/luc1_glee.jpg', 冷たい: 'img/talk/luc1_cold.jpg' }, null, null],
+    },
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ', '（1戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（1戦目・勝った時の会話。あとで入れる）']] },
@@ -8090,11 +8095,14 @@ function openFate(key) {
 }
 /* 会話：まんがのコマ割りで見せる。1つのセリフが1コマ。タップで次のコマが叩きつけられる。3コマで次のページ
    セリフの書き方：[話す人, 文]。文の中の《ことば》は大きく強く出る。改行は \n。
+   表情は「話す人:表情」で選ぶ（例：['レティシア:笑み', '…']）。表情の名前は FATES の faces を見る。
    ['音', 'ドッ'] は、効果音（大きなカタカナ）だけのコマ */
 function fateTalk(key, i, kind) {
   const F = FATES[key], lines = ((F.talk[i] || {})[kind]) || [];
   if (!lines.length) return Promise.resolve();
-  const bossU = fateFace(key, i), meU = leaderImage(LEADERS[F.me] || {});
+  const fc = F.faces || {}, bossF = (fc.boss || [])[i] || {}, meF = fc.me || {};
+  const faceOf = (boss, ex) => { const set = boss ? bossF : meF, k = Object.keys(set); return set[ex] || (k.length ? set[k[0]] : boss ? fateFace(key, i) : leaderImage(LEADERS[F.me] || {})); };
+  [...Object.values(meF), ...Object.values(bossF)].forEach(u => { const im = new Image(); im.src = u; });  /* 先に読みこんでおく */
   const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   const pages = []; for (let k = 0; k < lines.length; k += 3) pages.push(lines.slice(k, k + 3));
   return new Promise(res => {
@@ -8103,10 +8111,11 @@ function fateTalk(key, i, kind) {
     document.body.appendChild(ov);
     const pg = ov.querySelector('.fmg-pg'); let p = 0, n = 0, done = false;
     const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
-    const panel = (who, text, k) => {
+    const panel = (who, text, k) => {  /* who は「話す人」か「話す人:表情」 */
       const d = document.createElement('div');
       if (who === '音') { d.className = 'fmg-fx'; d.style.setProperty('--r', (k % 2 ? 8 : -8) + 'deg'); d.textContent = text; return d; }
-      const boss = who === F.boss, u = boss ? bossU : meU;
+      const [nm, ex] = who.split(':'); who = nm;
+      const boss = who === F.boss, u = faceOf(boss, ex);
       d.className = `fmg-p ${boss ? 'boss' : 'me'} k${k}`;
       d.innerHTML = `<span class="fmg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fmg-say"><b>${esc(who)}</b><p>${em(text)}</p></div>`;
       return d;
