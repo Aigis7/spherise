@@ -2199,6 +2199,26 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 .tf-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tf-dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255 / .25)}.tf-dots i.on{background:#ffe7a6}
 
 .tf-nextp{margin:10px 0 0;text-align:center;font-size:.8rem;font-weight:700;color:#9fe6ff}
+
+/* 情報の帯（相手は上・自分は下）：リザーブ・墓地・手札・山札を、帯の上のアイコン＋数字にまとめる。リーダーの丸は帯からはみ出す */
+#oppInfo,#meInfo{position:relative;padding:0 10px;min-height:46px;margin:6px 4px 0;isolation:isolate}
+#oppInfo::before,#meInfo::before{content:"";position:absolute;left:0;right:0;top:50%;height:42px;transform:translateY(-50%);z-index:-1;border-radius:12px;background:linear-gradient(180deg,rgb(14 11 30 / .82),rgb(8 6 18 / .7));border:1px solid rgb(232 200 121 / .28);box-shadow:0 4px 14px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .06)}
+#oppInfo .piles,#meInfo .piles{gap:6px;align-items:center}
+#oppInfo .pile,#meInfo .pile{display:flex;align-items:center;gap:0}
+#oppInfo .pile>span:last-child,#meInfo .pile>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#oppInfo .pile .stack,#meInfo .pile .stack{width:auto;min-width:44px;height:30px;padding:0 8px 0 6px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:.92rem;box-shadow:none;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .14)}
+#oppInfo .pile .stack::before,#meInfo .pile .stack::before{content:"";flex:none;width:11px;height:15px;border-radius:2px;background:var(--pi,#7b6bc4);box-shadow:2px -2px 0 -1px color-mix(in srgb,var(--pi,#7b6bc4) 55%,transparent);opacity:.95}
+#oppInfo .pile,#meInfo .pile{--pi:#7b6bc4}
+#oppInfo .pile.hand,#meInfo .pile.hand{--pi:#e07aa6}
+#oppInfo .pile.grave,#meInfo .pile.grave{--pi:#77708a}
+#oppInfo .pile.reserve,#meInfo .pile.reserve{--pi:#4fe3d0}
+#oppInfo .pile.reserve .stack,#meInfo .pile.reserve .stack{width:auto;height:30px;background:rgb(79 227 208 / .12);border-color:rgb(79 227 208 / .55)}
+#oppInfo .pile.reserve .stack.rsv b,#meInfo .pile.reserve .stack.rsv b{font-size:.95rem}
+#oppInfo .pile.reserve .stack.rsv small,#meInfo .pile.reserve .stack.rsv small{font-size:.64rem}
+#oppInfo .pile .rbadge,#meInfo .pile .rbadge{top:-9px;right:-6px}
+/* リザーブの時間：自分のリザーブだけ大きくして「ここに置く」を見せる（ドラッグの置き場所） */
+#meInfo .pile.reserve.hot .stack{height:auto;min-height:40px;min-width:64px;padding:3px 10px;flex-wrap:wrap;row-gap:0;align-content:center}
+#meInfo .pile.reserve.hot .stack::after{content:"ここに置く";flex-basis:100%;text-align:center;font-family:var(--f-body);font-size:.56rem;font-weight:700;letter-spacing:.05em;color:#7ff0e0;text-shadow:0 0 6px #4fe3d0;line-height:1.2}
 </style>
 
 <div class="wrap">
