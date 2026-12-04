@@ -5613,7 +5613,7 @@ function infoHTML(g, p, isOpp) {
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
-  const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
+  const piles = `<div class="piles">${isOpp ? `<button type="button" class="pile hand" data-pile="hand" data-pi="${p.idx}" aria-label="相手の手札${p.hand.length}枚"><span class="stack">${p.hand.length}</span><span>手札</span></button>` : ''}<button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
 </div>`;
   return center + life + piles;
 }
@@ -5625,7 +5625,7 @@ function stripHTML(g, p, isOpp) {
 function sidePilesHTML(g, p, isOpp) {
   const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
   return `<div class="piles spiles${isOpp ? ' opp' : ' me'}">
-    <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
+    <button type="button" class="pile" data-pile="deck" data-pi="${p.idx}" aria-label="山札${p.deck.length}枚"><span class="stack">${p.deck.length}</span><span>山札</span></button>
     <button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button></div>`;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
