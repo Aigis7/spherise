@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "$room.length <= 40"
+      }
+    },
+    "saves": {
+      "$k": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "$k.length === 64"
+      }
+    },
+    "ids": {
+      "$pid": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "$pid.length === 8"
+      }
+    },
+    "news": {
+      ".read": "auth != null"
+    },
+    "reports": {
+      "$id": {
+        ".write": "auth != null && !data.exists()"
+      }
+    }
+  }
+}
