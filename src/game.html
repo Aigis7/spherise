@@ -1849,6 +1849,34 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fmg-say strong{font-size:1.35em;color:#ffd84a}
 .fmg-p.boss .fmg-say strong{color:#ff6a8a}
 .fmg-fx{align-self:center;justify-self:center;font-weight:900;font-size:clamp(3rem,18vw,6rem);color:#fff;letter-spacing:-.05em;transform:rotate(var(--r));-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #6b2bd1;animation:fmgSlam .3s cubic-bezier(.2,1.6,.4,1)}
+.fci{position:fixed;inset:0;z-index:300;background:#07060f;overflow:hidden;cursor:pointer;animation:fmgIn .25s ease-out}
+.fci::before{content:"";position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgb(255 255 255 / .06) 0 1.2deg,transparent 1.2deg 7deg);pointer-events:none}
+.fci.out{animation:fmgOut .26s ease-in forwards}
+.fci-h{position:absolute;inset:0;overflow:hidden;filter:brightness(.62) saturate(.8);transition:filter .25s}
+.fci-h.on{filter:none}
+.fci-h.boss{clip-path:polygon(0 0,100% 0,100% 40%,0 57%);background:linear-gradient(160deg,#241336,#120b22);animation:fciInL .5s cubic-bezier(.2,1,.3,1)}
+.fci-h.me{clip-path:polygon(0 60%,100% 43%,100% 100%,0 100%);background:linear-gradient(340deg,#3a2c10,#141006);animation:fciInR .5s cubic-bezier(.2,1,.3,1)}
+.fci-face{position:absolute;width:66%;background:center 16%/cover no-repeat}
+.fci-face.swap{animation:fciSwap .22s ease-out}
+.fci-h.boss .fci-face{left:-7%;top:0;height:57%;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+.fci-h.me .fci-face{right:-7%;bottom:0;height:57%;-webkit-mask:linear-gradient(270deg,#000 62%,transparent);mask:linear-gradient(270deg,#000 62%,transparent)}
+.fci-slash{position:absolute;left:-5%;right:-5%;top:50%;height:6px;background:#f4efe2;box-shadow:0 0 0 2px #000,0 0 18px rgb(255 216 74 / .6);transform:translateY(-50%) rotate(-9.6deg);animation:fciSlash .45s ease-out}
+.fci-say{position:absolute;writing-mode:vertical-rl;text-orientation:upright;display:flex;flex-direction:column;align-items:center;gap:4px;animation:fmgSlam .32s cubic-bezier(.2,1.4,.4,1);transition:opacity .25s}
+.fci-say.old{opacity:.8}
+.fci-say b{font-size:.64rem;letter-spacing:.15em;color:#e8c879;white-space:nowrap;align-self:flex-start;text-shadow:0 0 3px #000}
+.fci-say p{margin:0;font-weight:900;font-size:clamp(1rem,4.4vw,1.35rem);line-height:1.4;color:#fff;text-shadow:0 0 1px #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 0 10px rgb(0 0 0 / .7)}
+.fci-say strong{font-size:1.35em;color:#ffd84a}
+.fci-say.boss strong{color:#ff6a8a}
+.fci-say.boss.k0{right:5%;top:7%}
+.fci-say.boss.k1{right:25%;top:10%}
+.fci-say.me.k0{left:25%;top:63%}
+.fci-say.me.k1{left:5%;top:64%}
+.fci-fx{position:absolute;left:0;right:0;top:50%;text-align:center;transform:translateY(-50%) rotate(-9deg);font-weight:900;font-size:clamp(2.6rem,15vw,5rem);color:#fff;-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #6b2bd1;animation:fmgSlam .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+@keyframes fciInL{from{transform:translateX(-40%);opacity:0}}
+@keyframes fciInR{from{transform:translateX(40%);opacity:0}}
+@keyframes fciSlash{from{transform:translateY(-50%) rotate(-9.6deg) scaleX(0)}}
+@keyframes fciSwap{from{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.fci,.fci-h,.fci-say,.fci-fx,.fci-slash,.fci-face.swap{animation:none}}
 .fmg-tag{position:absolute;top:14px;left:14px;font-size:.68rem;letter-spacing:.2em;color:#e8c879}
 .fmg-skip{position:absolute;top:8px;right:10px;font:inherit;font-size:.74rem;padding:5px 12px;border-radius:99px;border:1px solid rgb(255 255 255 / .3);background:rgb(0 0 0 / .4);color:#ddd;cursor:pointer}
 .fmg-tap{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:.7rem;color:#9b95bb;letter-spacing:.2em;animation:fmgBlink 1.6s infinite}
@@ -8094,6 +8122,9 @@ function fateTalk(key, i, kind) {
   const faceOf = (boss, ex) => { const set = boss ? bossF : meF, k = Object.keys(set); return set[ex] || (k.length ? set[k[0]] : boss ? fateFace(key, i) : leaderImage(LEADERS[F.me] || {})); };
   [...Object.values(meF), ...Object.values(bossF)].forEach(u => { const im = new Image(); im.src = u; });  /* 先に読みこんでおく */
   const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  /* セリフが4つまで（効果音は1つまで）なら、カットイン1枚で見せる。多い時は、コマ割りのページで見せる */
+  const says = lines.filter(x => x[0] !== '音'), fxs = lines.length - says.length;
+  if (says.length <= 4 && fxs <= 1 && says.filter(x => x[0].split(':')[0] === F.boss).length <= 2 && says.filter(x => x[0].split(':')[0] !== F.boss).length <= 2) return fateCutin(F, i, kind, lines, faceOf, em);
   const pages = []; for (let k = 0; k < lines.length; k += 3) pages.push(lines.slice(k, k + 3));
   return new Promise(res => {
     const ov = document.createElement('div'); ov.className = 'fmg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
@@ -8120,6 +8151,39 @@ function fateTalk(key, i, kind) {
     };
     ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
     step();
+  });
+}
+/* カットイン1枚：画面を斜めに2つに切る。左上にボス、右下に自分。タップでセリフが1つずつ叩きつけられ、前のセリフも残る。
+   最後のセリフが出たら1枚の絵が完成。もう1回タップで閉じる。顔は、その人の最新のセリフの表情 */
+function fateCutin(F, i, kind, lines, faceOf, em) {
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'fci'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
+    ov.innerHTML = `<div class="fci-h boss"><span class="fci-face"></span></div><div class="fci-h me"><span class="fci-face"></span></div><i class="fci-slash" aria-hidden="true"></i>
+      <small class="fmg-tag">${kind === 'win' ? '勝った後' : '戦う前'}・第${i + 1}戦</small><button class="fmg-skip" type="button">とばす</button><span class="fmg-tap" aria-hidden="true">タップで次へ</span>`;
+    document.body.appendChild(ov);
+    const face = { boss: ov.querySelector('.fci-h.boss .fci-face'), me: ov.querySelector('.fci-h.me .fci-face') };
+    const setFace = (side, u) => { const f = face[side]; if (!u || f.dataset.u === u) return; f.dataset.u = u; f.style.backgroundImage = `url(${u})`; f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap'); };
+    /* はじめの顔：その人の最初のセリフの表情 */
+    for (const side of ['boss', 'me']) { const first = lines.find(x => x[0] !== '音' && (x[0].split(':')[0] === F.boss) === (side === 'boss')); setFace(side, faceOf(side === 'boss', first ? first[0].split(':')[1] : undefined)); }
+    let n = 0, done = false; const cnt = { boss: 0, me: 0 };
+    const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
+    const step = () => {
+      if (n >= lines.length) return end();
+      const [who, text] = lines[n++], d = document.createElement('div');
+      if (who === '音') { d.className = 'fci-fx'; d.textContent = text; sfxSafe('hit'); }
+      else {
+        const [nm, ex] = who.split(':'), side = nm === F.boss ? 'boss' : 'me', k = cnt[side]++;
+        d.className = `fci-say ${side} k${k}`; d.innerHTML = `<b>${esc(nm)}</b><p>${em(text)}</p>`;
+        if (ex) setFace(side, faceOf(side === 'boss', ex));
+        ov.querySelectorAll(`.fci-say.${side}`).forEach(x => x.classList.add('old'));
+        ov.querySelectorAll('.fci-h').forEach(h => h.classList.toggle('on', h.classList.contains(side)));
+        sfxSafe('play');
+      }
+      ov.appendChild(d);
+      if (n >= lines.length) { ov.classList.add('done'); ov.querySelector('.fmg-tap').textContent = 'タップで閉じる'; }
+    };
+    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
+    setTimeout(step, reduceMotion.matches ? 0 : 520);  /* 2人がすべりこんでから、1つ目のセリフ */
   });
 }
 /* 宿命戦の準備：相手はボス（ライフ・領域の段階・リーダー）、自分のリーダーはレティシア */
