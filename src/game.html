@@ -1828,6 +1828,36 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ftl-b{max-width:78%;padding:7px 10px;border-radius:12px;background:rgb(255 255 255 / .07);border:1px solid rgb(255 255 255 / .12)}
 .ftl.l .ftl-b{border-top-left-radius:3px}.ftl.r .ftl-b{border-top-right-radius:3px;background:rgb(255 207 63 / .1)}
 .ftl-b b{display:block;font-size:.7rem;color:#e8c879}.ftl-b p{margin:2px 0 0;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+.fmg{position:fixed;inset:0;z-index:300;background:#07060f;overflow:hidden;cursor:pointer;animation:fmgIn .25s ease-out}
+.fmg::before{content:"";position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 45%,rgb(255 255 255 / .07) 0 1.2deg,transparent 1.2deg 7deg);mask:radial-gradient(circle at 50% 45%,transparent 18%,#000 62%);pointer-events:none}
+.fmg.out{animation:fmgOut .26s ease-in forwards}
+.fmg.shake .fmg-pg{animation:fmgShake .22s}
+.fmg-pg{position:absolute;inset:44px 10px 52px;display:grid;grid-template-rows:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}
+.fmg-p{position:relative;display:flex;align-items:stretch;overflow:hidden;background:#141128;border:3px solid #f4efe2;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0 / .6);animation:fmgSlam .32s cubic-bezier(.2,1.4,.4,1)}
+.fmg-p.k0{clip-path:polygon(0 0,100% 0,100% 86%,0 100%)}
+.fmg-p.k1{clip-path:polygon(0 12%,100% 0,100% 100%,0 88%)}
+.fmg-p.k2{clip-path:polygon(0 0,100% 12%,100% 100%,0 100%)}
+.fmg-p.me{flex-direction:row-reverse}
+.fmg-face{flex:0 0 46%;background:#1c1838 center 18%/cover no-repeat;filter:contrast(1.08) saturate(.9)}
+.fmg-p.boss .fmg-face{box-shadow:inset -40px 0 40px -20px #141128}
+.fmg-p.me .fmg-face{box-shadow:inset 40px 0 40px -20px #141128}
+.fmg-p.boss{background:linear-gradient(120deg,#1a1030,#2a1840)}
+.fmg-p.me{background:linear-gradient(240deg,#2a220c,#3a2c10)}
+.fmg-say{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:30px 6px;writing-mode:vertical-rl;text-orientation:upright;min-width:0;overflow:hidden}
+.fmg-say b{font-size:.66rem;letter-spacing:.15em;color:#e8c879;white-space:nowrap;align-self:flex-start}
+.fmg-say p{margin:0;font-weight:900;font-size:clamp(.95rem,4.2vw,1.3rem);line-height:1.4;color:#fff;text-shadow:0 0 1px #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000;max-height:100%}
+.fmg-say strong{font-size:1.35em;color:#ffd84a}
+.fmg-p.boss .fmg-say strong{color:#ff6a8a}
+.fmg-fx{align-self:center;justify-self:center;font-weight:900;font-size:clamp(3rem,18vw,6rem);color:#fff;letter-spacing:-.05em;transform:rotate(var(--r));-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #6b2bd1;animation:fmgSlam .3s cubic-bezier(.2,1.6,.4,1)}
+.fmg-tag{position:absolute;top:14px;left:14px;font-size:.68rem;letter-spacing:.2em;color:#e8c879}
+.fmg-skip{position:absolute;top:8px;right:10px;font:inherit;font-size:.74rem;padding:5px 12px;border-radius:99px;border:1px solid rgb(255 255 255 / .3);background:rgb(0 0 0 / .4);color:#ddd;cursor:pointer}
+.fmg-tap{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:.7rem;color:#9b95bb;letter-spacing:.2em;animation:fmgBlink 1.6s infinite}
+@keyframes fmgIn{from{opacity:0}}
+@keyframes fmgOut{to{opacity:0}}
+@keyframes fmgSlam{from{transform:scale(1.25);opacity:0}}
+@keyframes fmgShake{25%{transform:translate(-5px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-2px,2px)}}
+@keyframes fmgBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.fmg,.fmg-p,.fmg-fx,.fmg.shake .fmg-pg,.fmg-tap{animation:none}}
 .rw-list li.rw-i em{color:#ffcf3f}.rw-list li.rw-n span{color:#9fe6ff}
 /* プロフィール */
 .hprof{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:999px;padding:2px 10px 2px 2px}
@@ -8048,16 +8078,39 @@ function openFate(key) {
     closeSheet(); setTab('game'); startGame({ fate: { key, i, deck } });
   };
 }
-/* 会話：ルシエラは左、レティシアは右。読み終わったら「つづける」 */
+/* 会話：まんがのコマ割りで見せる。1つのセリフが1コマ。タップで次のコマが叩きつけられる。3コマで次のページ
+   セリフの書き方：[話す人, 文]。文の中の《ことば》は大きく強く出る。改行は \n。
+   ['音', 'ドッ'] は、効果音（大きなカタカナ）だけのコマ */
 function fateTalk(key, i, kind) {
   const F = FATES[key], lines = ((F.talk[i] || {})[kind]) || [];
   if (!lines.length) return Promise.resolve();
   const bossU = fateFace(key, i), meU = leaderImage(LEADERS[F.me] || {});
+  const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  const pages = []; for (let k = 0; k < lines.length; k += 3) pages.push(lines.slice(k, k + 3));
   return new Promise(res => {
-    openModal(`<div class="ftalk"><small class="ft-eye">${['戦う前', '勝った', '負けた'][['before', 'win', 'lose'].indexOf(kind)]}・第${i + 1}戦</small>
-      ${lines.map(([who, text]) => { const boss = who === F.boss, u = boss ? bossU : meU; return `<div class="ftl ${boss ? 'l' : 'r'}"><span class="ftl-ic"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="ftl-b"><b>${esc(who)}</b><p>${esc(text)}</p></div></div>`; }).join('')}
-      <div class="row"><button class="btn primary" type="button" id="ftNext">つづける</button></div></div>`);
-    $('#ftNext').onclick = () => { closeModal(); res(); };
+    const ov = document.createElement('div'); ov.className = 'fmg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
+    ov.innerHTML = `<div class="fmg-pg"></div><small class="fmg-tag">${['戦う前', '勝った', '負けた'][['before', 'win', 'lose'].indexOf(kind)]}・第${i + 1}戦</small><button class="fmg-skip" type="button">とばす</button><span class="fmg-tap" aria-hidden="true">タップで次へ</span>`;
+    document.body.appendChild(ov);
+    const pg = ov.querySelector('.fmg-pg'); let p = 0, n = 0, done = false;
+    const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
+    const panel = (who, text, k) => {
+      const d = document.createElement('div');
+      if (who === '音') { d.className = 'fmg-fx'; d.style.setProperty('--r', (k % 2 ? 8 : -8) + 'deg'); d.textContent = text; return d; }
+      const boss = who === F.boss, u = boss ? bossU : meU;
+      d.className = `fmg-p ${boss ? 'boss' : 'me'} k${k}`;
+      d.innerHTML = `<span class="fmg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fmg-say"><b>${esc(who)}</b><p>${em(text)}</p></div>`;
+      return d;
+    };
+    const step = () => {
+      if (p >= pages.length) return end();
+      if (n === 0) pg.innerHTML = '';
+      const [who, text] = pages[p][n]; pg.appendChild(panel(who, text, n));
+      sfxSafe(who === '音' ? 'hit' : 'play');
+      ov.classList.remove('shake'); void ov.offsetWidth; ov.classList.add('shake');
+      n++; if (n >= pages[p].length) { n = 0; p++; ov.dataset.next = 'page'; } else ov.dataset.next = '';
+    };
+    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
+    step();
   });
 }
 /* 宿命戦の準備：相手はボス（ライフ・領域の段階・リーダー）、自分のリーダーはレティシア */
