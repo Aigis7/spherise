@@ -2467,7 +2467,9 @@ function tgtText(s, card, again) {
   if (again) return k === 'enemyObject' ? 'そのオブジェクト' : k ? 'そのユニット' : 'その対象';
   return CHOSEN_LABEL[k] || '選んだ対象';
 }
-function subText(s, b, card) { const st = ((s.on || {})[b] || {}).steps || []; return st.map(x => stepText(x, card)).join('、'); }
+/* 同じ文が続いたら1つにまとめる（「ランダムな相手のユニット1体を破壊」×2 →「…2体を破壊」） */
+function mergeSame(arr) { const out = []; for (const t of arr) { const last = out[out.length - 1]; if (last && last.t === t) last.n++; else out.push({ t, n: 1 }); } return out.map(x => x.n > 1 && /1体/.test(x.t) ? x.t.replace('1体', `${x.n}体`) : x.n > 1 ? `${x.t}（${x.n}回）` : x.t); }
+function subText(s, b, card) { const st = ((s.on || {})[b] || {}).steps || []; return mergeSame(st.map(x => stepText(x, card))).join('、'); }
 function stepText(s, card, again) {
   const n = s.n ?? 1, T = tgtText(s, card, again);
   switch (s.action) {
@@ -3074,7 +3076,7 @@ function resolveTargets(g, p, src, t, chosen) {
     case 'allEnemies': return units(o);
     case 'allUnits': return [...units(p), ...units(o)];
     case 'randomAlly': return pick(units(p));
-    case 'randomEnemy': return pick(units(o));
+    case 'randomEnemy': { const live = units(o).filter(u => (u.damage || 0) < getHp(u)); return pick(live.length ? live : units(o)); }  /* もう倒れることが決まったユニットは選ばない（「2体破壊」が同じユニットを2回選ばないように） */
     case 'opponent': return [o];
     case 'me': return [p];
   }

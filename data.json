@@ -3484,9 +3484,12 @@
         "win": {
          "steps": [
           {
-           "action": "damage",
-           "n": 2,
-           "target": "allEnemies"
+           "action": "destroy",
+           "target": "randomEnemy"
+          },
+          {
+           "action": "destroy",
+           "target": "randomEnemy"
           }
          ]
         },
@@ -3494,8 +3497,17 @@
          "steps": [
           {
            "action": "damage",
-           "n": 5,
+           "n": 7,
            "target": "opponent"
+          }
+         ]
+        },
+        "lose": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 3,
+           "target": "me"
           }
          ]
         }
