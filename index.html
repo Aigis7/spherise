@@ -1831,6 +1831,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ft-row.lock{opacity:.55;border-style:dashed}
 .ft-face{flex:none;width:52px;height:52px;border-radius:50%;background:#14122c center 20%/cover no-repeat;border:1.5px solid #ffcf3f;display:grid;place-items:center;color:#8f8ab8;font-weight:700}
 .ft-txt{flex:1;display:grid;gap:1px;min-width:0}.ft-txt small{font-size:.66rem;color:#e8c879}.ft-txt b{font-size:.88rem}.ft-txt span{font-size:.68rem;color:#b9b2cf}
+.al-form{display:grid;gap:10px;margin:8px 0}.al-form .fl{display:grid;gap:4px}.al-form input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid rgb(255 255 255 / .25);background:rgb(0 0 0 / .3);color:inherit}
 .ft-test{margin:0 0 8px;padding:6px 8px;border-radius:8px;font-size:.74rem;color:#9fe6ff;background:rgb(80 180 255 / .1);border:1px dashed rgb(120 200 255 / .45)}
 .ft-warn{margin:8px 0 0;font-size:.76rem;color:#ffb38a}.ft-note{margin:8px 0 0;font-size:.74rem;color:#b9b2cf}
 .ftalk{display:grid;gap:10px}
@@ -6323,8 +6324,10 @@ function fbLoad() {
     const base = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
     if (!window.firebase) { await load(base + 'firebase-app-compat.js'); await load(base + 'firebase-auth-compat.js'); await load(base + 'firebase-database-compat.js'); }
     if (!firebase.apps.length) firebase.initializeApp(window.SPHERISE_FIREBASE);
-    const cred = await firebase.auth().signInAnonymously();
-    FB.uid = cred.user.uid; FB.db = firebase.database();
+    /* 前にログインした人（管理者のメールログインなど）がいたら、その人のまま。いなければ名前なしでログイン */
+    const au = firebase.auth(), cur = await new Promise(r => { const off = au.onAuthStateChanged(u => { off(); r(u); }); });
+    const user = cur || (await au.signInAnonymously()).user;
+    FB.uid = user.uid; FB.admin = !user.isAnonymous; FB.db = firebase.database();
     return FB;
   })();
   FB.ready.catch(() => { FB.ready = null; });
@@ -7661,8 +7664,8 @@ function adminRules(uid) {
 async function openAdminSetup() {
   try { await fbLoad(); } catch (e) { openModal('<h3>管理者として登録</h3><p class="note">Firebase につながらなかった。</p><div class="row"><button class="btn" type="button" id="adX">閉じる</button></div>'); $('#adX').onclick = closeModal; return; }
   const rules = adminRules(FB.uid);
-  openModal(`<h3>管理者として登録</h3><p class="note">この端末を管理者にする（もう管理者なら、ルールを新しくする）。下のルールを Firebase の Realtime Database →「ルール」に、前のものと入れかえて貼って「公開」する。この端末の番号（<span class="mono">${esc(FB.uid.slice(0, 6))}…</span>）が入っている。</p>
-    <p class="note">この端末のブラウザのデータを消すと番号が変わる。そのときは、もう一度ここから貼り直す。</p>
+  openModal(`<h3>管理者として登録</h3><p class="note">${FB.admin ? 'ログインした管理者アカウントを管理者にする' : 'この端末を管理者にする'}（もう管理者なら、ルールを新しくする）。下のルールを Firebase の Realtime Database →「ルール」に、前のものと入れかえて貼って「公開」する。${FB.admin ? 'アカウント' : 'この端末'}の番号（<span class="mono">${esc(FB.uid.slice(0, 6))}…</span>）が入っている。</p>
+    <p class="note">${FB.admin ? 'メールでログインした管理者は、どの端末でも同じ番号。ルールを貼るのは1回でいい。' : 'この端末のブラウザのデータを消すと番号が変わる。そのときは、もう一度ここから貼り直す。おすすめは、設定の「管理者ログイン」（メールとパスワード）で入ること。'}</p>
     <textarea id="adRules" readonly rows="8" style="width:100%;font-family:var(--f-mono);font-size:.68rem">${esc(rules)}</textarea>
     <div class="row"><button class="btn primary" type="button" id="adCopy">ルールをコピー</button><button class="btn" type="button" id="adCheck">貼ったので確かめる</button><button class="btn" type="button" id="adX">閉じる</button></div><p class="note" id="adMsg"></p>`);
   $('#adX').onclick = closeModal;
@@ -7670,8 +7673,41 @@ async function openAdminSetup() {
   $('#adCheck').onclick = async () => { ADM.ok = null; const ok = await isAdmin(); $('#adMsg').textContent = ok ? '管理者になった。設定に「管理画面」が出る。' : 'まだ管理者になっていない。ルールが公開されたか確かめて。'; if (ok && activeTab === 'settings') renderSettings(); };
 }
 const fmtDate = t => { if (!t) return '-'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/* 管理者ログイン：Firebase の「メール／パスワード」でログインする。パスワードは Firebase が確かめる（ゲームの中には置かない）。
+   どの端末でも、同じメールとパスワードで入れば同じ管理者になる（ルールは、そのアカウントの番号で1回貼るだけ） */
+function openAdminLogin() {
+  openModal(`<h3>管理者ログイン</h3>
+    <p class="note">Firebase の Authentication で作った、管理者用のメールとパスワードを入れる。</p>
+    <form id="alForm" class="al-form" autocomplete="on">
+      <label class="fl">メール<input type="email" id="alMail" autocomplete="username" required></label>
+      <label class="fl">パスワード<input type="password" id="alPass" autocomplete="current-password" required></label>
+      <div class="row"><button class="btn primary" type="submit" id="alGo">ログイン</button><button class="btn" type="button" id="alX">閉じる</button></div>
+    </form><p class="note" id="alMsg" role="status"></p>
+    <p class="note" style="margin-top:14px">はじめての時：この端末でログインしたあと「ルールを貼る」が出る。その時だけ、ルールを Firebase に貼る。</p>`);
+  $('#alX').onclick = closeModal;
+  $('#alForm').onsubmit = async e => {
+    e.preventDefault(); const msg = $('#alMsg'), btn = $('#alGo'); btn.disabled = true; msg.textContent = 'ログイン中…';
+    try {
+      await fbLoad();
+      const cred = await firebase.auth().signInWithEmailAndPassword($('#alMail').value.trim(), $('#alPass').value);
+      FB.uid = cred.user.uid; FB.admin = true; ADM.ok = null;
+      const ok = await isAdmin();
+      if (ok) { closeModal(); if (activeTab === 'settings') renderSettings(); openAdmin(); }
+      else { closeModal(); openAdminSetup(); }
+    } catch (err) {
+      const c = (err && err.code) || '';
+      msg.textContent = /wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c) ? 'メールかパスワードがちがう。' : /too-many-requests/.test(c) ? '何回もまちがえたので、しばらく待ってからもう一度。' : /operation-not-allowed/.test(c) ? 'Firebase で「メール／パスワード」のログインがオンになっていない。' : 'ログインできなかった。' + (c ? `（${c}）` : '');
+      btn.disabled = false;
+    }
+  };
+}
+async function adminLogout() {
+  try { await fbLoad(); await firebase.auth().signOut(); const cred = await firebase.auth().signInAnonymously(); FB.uid = cred.user.uid; FB.admin = false; } catch (e) { }
+  ADM.ok = false; if (PLAYER.testAll) { PLAYER.testAll = false; try { localStorage.setItem('sphere-testall', '0'); } catch (e) { } }
+  if (activeTab === 'settings') renderSettings();
+}
 async function openAdmin() {
-  if (!(await isAdmin())) return openAdminSetup();
+  if (!(await isAdmin())) return FB.admin ? openAdminSetup() : openAdminLogin();
   openModal(`<h3>管理画面</h3>
     <div class="adm-tabs gtabs" role="tablist">${[['news', 'お知らせ'], ['gift', 'プレゼント'], ['users', '遊んでいる人'], ['reports', '送られた対戦'], ['rooms', '部屋']].map(([k, n], i) => `<button type="button" role="tab" data-adt="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>
     <div id="admBody" class="adm-body"><p class="note">読みこみ中…</p></div>
@@ -9730,7 +9766,7 @@ function renderSettings() {
     <div class="setlist">
       <div class="setrow"><span>名前<small>${esc(PLAYER.name || '（まだない）')}</small></span><button class="btn" type="button" id="setName">変える</button></div>
       <div class="setrow col"><span>ID と 引き継ぎコード<small>スマホを変えた時は「引き継ぐ」で、前のコードを入れる</small></span>${acctCardHTML(SET_SHOWCODE)}<span class="row" style="gap:6px;flex-wrap:wrap">${PLAYER.acct ? `<button class="btn" type="button" id="setShowCode">${SET_SHOWCODE ? 'コードをかくす' : 'コードを見る'}</button>` : ''}<button class="btn" type="button" id="setXfer">引き継ぐ</button></span></div>
-      ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> <button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
+      ${ADM.ok ? '<div class="setrow"><span>管理画面<small>お知らせ・プレゼント・遊んでいる人・送られた対戦・部屋の掃除</small></span><span><button class="btn" type="button" id="setAdminReg">ルールを貼り直す</button> ' + (FB.admin ? '<button class="btn" type="button" id="setAdminOut">ログアウト</button> ' : '') + '<button class="btn primary" type="button" id="setAdmin">開く</button></span></div>' : ''}
       <div class="setrow"><span>チュートリアル<small>ルールの説明と、練習の対戦をもう一度やる</small></span><button class="btn" type="button" id="setTut">もう一度</button></div>
       <div class="setrow"><span>テーマの練習<small>ソワレ・ノクティルカ・夢枕・四季ノ環のしくみを練習する</small></span><button class="btn" type="button" id="setTuts">ひらく</button></div>
       <label class="setrow"><span>音楽<small>テーマごとの曲。昇華するたびに楽器が重なって盛り上がる</small></span><input type="checkbox" id="setBgm" ${BGM.on ? 'checked' : ''}></label>
@@ -9744,7 +9780,7 @@ function renderSettings() {
       ${DATA_STATE.canEdit ? '<div class="setrow"><span>制作ツール<small>カード・デッキ・領域を作る。このページを編集できる人にだけ見えます</small></span><button class="btn" type="button" data-go="tools">開く</button></div>' : ''}
     </div>
     <p class="note" id="setMsg" style="margin-top:10px"></p>
-    ${fbConfigured() && !ADM.ok ? '<p style="text-align:right;margin-top:24px"><button class="linkbtn" type="button" id="setAdminReg" style="opacity:.45;font-size:.72rem">管理者として登録</button></p>' : ''}`;
+    ${fbConfigured() && !ADM.ok ? '<p style="text-align:right;margin-top:24px"><button class="linkbtn" type="button" id="setAdminLogin" style="opacity:.45;font-size:.72rem">管理者ログイン</button></p>' : ''}`;
   if (fbConfigured() && ADM.ok == null) isAdmin().then(ok => { if (ok && activeTab === 'settings') renderSettings(); });
 }
 let SETTINGS_CONFIRM = false, SET_SHOWCODE = false;
@@ -9764,6 +9800,8 @@ $('#settings').addEventListener('click', async e => {
   if (e.target.id === 'setXfer') { openTransfer(); return; }
   if (e.target.id === 'setAdmin') { openAdmin(); return; }
   if (e.target.id === 'setAdminReg') { openAdminSetup(); return; }
+  if (e.target.id === 'setAdminLogin') { openAdminLogin(); return; }
+  if (e.target.id === 'setAdminOut') { adminLogout(); return; }
   if (e.target.id === 'setReset') { SETTINGS_CONFIRM = true; renderSettings(); }
   if (e.target.id === 'setResetNo') { SETTINGS_CONFIRM = false; renderSettings(); }
   if (e.target.id === 'setResetYes') {
