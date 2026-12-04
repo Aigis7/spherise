@@ -8263,7 +8263,7 @@ function renderPacks() {
   const box = $('#packbox'); if (!box) return;
   box.innerHTML = `<h2>ガチャ</h2>${bannerHTML()}
     <div class="gcover v2" aria-hidden="true"><i class="gc-key" style="background-image:url(${GACHA_COVER})"></i><div class="gc-in"><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
-    <div class="hstat" style="justify-content:center">${ptChip()}${shChip()}</div>
+    <div class="hstat" style="justify-content:center">${ptChip()}</div>
     <div class="pk-btns">
       <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
       <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 && !pull10Count() ? 'disabled' : ''}><span>10連</span><small>${PLAYER.testAll ? '無料' : pull10Count() ? `10連ガチャ券を使う（のこり${pull10Count()}枚）` : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
