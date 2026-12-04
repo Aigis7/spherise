@@ -1819,6 +1819,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 
 /* ミッション */
 .msn-chip{font:inherit;font-size:.78rem;cursor:pointer;position:relative}
+.chip2 .ci{width:15px;height:15px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chip2 .ci-pt{stroke:#ffd27a}.chip2 .ci-sh{stroke:#8fe3ff}.chip2 .ci-lstar{stroke:#ffe39a}
+.chip2 .ci-mission + b{font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 遊ぶ人の画面では、上の帯の「SPHERISE」を出さない（ホームへは右の「ホーム」から） */
+body.in-scene:not(.in-game) header .brand{visibility:hidden}
 /* 星あかり */
 .lstar{text-align:center}
 .lstar .ls-eye{display:block;letter-spacing:.4em;font-size:.62rem;color:#9fb4ff;opacity:.85}
@@ -2046,7 +2052,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
   <section id="view-home" class="scene" hidden>
     <div class="orbs" id="homeOrbs" aria-hidden="true"></div>
     <div class="hhead">
-      <div><div class="hlogo" lang="en">SPHERISE</div><span class="hname" id="homeName"></span></div>
+      <div><span class="hname" id="homeName"></span></div>
       <div class="hstat" id="homeStat"></div>
     </div>
     <div class="hbg" id="homeBg" aria-hidden="true"></div>
@@ -7858,12 +7864,24 @@ function bIdx() { const list = builderDecks(); return Math.max(0, list.findIndex
 })();
 /* バナー用のシークレットの影（bsil：シークレットの絵の形。なければ sil） */
 function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).filter(c => c && (c.bsil || c.sil)).map(c => { const v = c.bsil || c.sil; return /[\/.]/.test(v) ? v : '/_blob/' + v; }); }
+/* 上の小さいボタンのアイコン（細い線）。ポイントは金色のコイン、かけらは水色の結晶 */
+const CHIC = {
+  inbox: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4Z"/><path d="M10 20.3a2.1 2.1 0 0 0 4 0"/>',
+  mission: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9.5 3.5h5v2.6h-5Z"/><path d="m8.8 13 2.3 2.3 4.2-4.6"/>',
+  lstar: '<path d="M12 2.8 13.9 9 20.5 11 13.9 13 12 19.4 10.1 13 3.5 11 10.1 9Z"/><path d="M18.6 17.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/>',
+  pt: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="5.4"/><path d="M12 9.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
+  sh: '<path d="M12 2.8 17.6 9 12 21.2 6.4 9Z"/><path d="M6.4 9h11.2M12 2.8 9.6 9 12 21.2 14.4 9Z"/>',
+};
+const chIco = k => `<svg class="ci ci-${k}" viewBox="0 0 24 24" aria-hidden="true">${CHIC[k]}</svg>`;
+/* ポイント・かけらのチップ。label が false なら数字だけ（読み上げでは名前も読む） */
+const ptChip = (label = true) => `<span class="chip2 cur" title="ポイント">${chIco('pt')}${label ? 'ポイント ' : '<span class="vh">ポイント</span>'}<b>${PLAYER.points}</b></span>`;
+const shChip = (label = true) => `<span class="chip2 cur" title="かけら">${chIco('sh')}${label ? 'かけら ' : '<span class="vh">かけら</span>'}<b>${PLAYER.shards}</b></span>`;
 function renderHome() {
   setTimeout(maybeOnboard, 0); setTimeout(maybeLoginStar, 400);
   if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
   if (PLAYER.ready) loadInbox();
   { const pr = ensureProg(), dn = pr.ms.filter(m => m.done).length;
-    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission">ミッション <b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip" id="btnLstar">星あかり${PLAYER.ready && PLAYER.name && loginDue() ? '<i class="msn-dot"></i>' : ''}</button><span class="chip2">ポイント <b>${PLAYER.points}</b></span>`;
+    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">${chIco('inbox')}お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission" aria-label="ミッション ${dn}/${pr.ms.length}">${chIco('mission')}<b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip" id="btnLstar" aria-label="星あかり">${chIco('lstar')}星あかり${PLAYER.ready && PLAYER.name && loginDue() ? '<i class="msn-dot"></i>' : ''}</button>${ptChip(false)}`;
     $('#btnLstar').onclick = () => openLoginStar();
     $('#btnMission').onclick = () => openSheet(missionsHTML(), []); const ib = $('#btnInbox'); if (ib) ib.onclick = () => openInbox(); }
   paintOrbs($('#homeOrbs'), 6);
@@ -8109,7 +8127,7 @@ function renderCollection() {
   const all = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf);
   const nDeckable = all.filter(([, c]) => !noDeck(c)).length;
   const list = all.filter(([id, c]) => !c.token && qMatch(c, CF.q) && (!CF.set || c.set === CF.set) && (!CF.type || c.type === CF.type) && (!CF.rar || (c.rarity || 'C') === CF.rar) && (!CF.own || (CF.own === 'yes' ? ownedCount(id) > 0 : ownedCount(id) === 0)));
-  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div><div class="cprog"><div class="cprog-bar"><i style="width:${Math.round(kinds() / Math.max(1, nDeckable) * 100)}%"></i></div><small>コンプリートまで あと${Math.max(0, nDeckable - kinds())}種類</small></div>
+  $('#collection').innerHTML = `<div class="hhead"><h2>コレクション</h2><div class="hstat"><span class="chip2">持っている <b>${kinds()}</b> / ${nDeckable}種類</span>${ptChip(false)}${shChip(false)}</div></div><div class="cprog"><div class="cprog-bar"><i style="width:${Math.round(kinds() / Math.max(1, nDeckable) * 100)}%"></i></div><small>コンプリートまで あと${Math.max(0, nDeckable - kinds())}種類</small></div>
     <div class="bfilters" style="margin:12px 0">
       <input type="search" id="cfQ" value="${esc(CF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
       <select id="cfSet" aria-label="テーマ"><option value="">すべてのテーマ</option>${setNames().map(s => `<option${s === CF.set ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -8255,7 +8273,7 @@ function renderPacks() {
   const box = $('#packbox'); if (!box) return;
   box.innerHTML = `<h2>ガチャ</h2>${bannerHTML()}
     <div class="gcover v2" aria-hidden="true"><i class="gc-key" style="background-image:url(${GACHA_COVER})"></i><div class="gc-in"><small lang="en">SPHERISE</small><b>スフィアガチャ</b><span>第一弾</span></div></div>
-    <div class="hstat" style="justify-content:center"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div>
+    <div class="hstat" style="justify-content:center">${ptChip()}${shChip()}</div>
     <div class="pk-btns">
       <button class="pk-b" type="button" data-pack="1" ${!PLAYER.testAll && PLAYER.points < PACK.cost1 ? 'disabled' : ''}><span>1回</span><small>${PLAYER.testAll ? '無料' : PACK.cost1 + 'ポイント'}・5枚</small></button>
       <button class="pk-b gold" type="button" data-pack="10" ${!PLAYER.testAll && PLAYER.points < PACK.cost10 && !pull10Count() ? 'disabled' : ''}><span>10連</span><small>${PLAYER.testAll ? '無料' : pull10Count() ? `10連ガチャ券を使う（のこり${pull10Count()}枚）` : PACK.cost10 + 'ポイント'}・ゴールド以上1枚確定</small></button>
@@ -8489,7 +8507,7 @@ function renderStore() {
   const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (PLAYER.testAll || (PLAYER.owned[id] || 0) < 3) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   if (gift && SF.tab === 'deck') SF.tab = 'field';  /* デッキを受け取ったあとは、デッキのページは出さない */
-  box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat"><span class="chip2">ポイント <b>${PLAYER.points}</b></span><span class="chip2">かけら <b>${PLAYER.shards}</b></span></div></div>
+  box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat">${ptChip()}${shChip()}</div></div>
     <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].filter(([k]) => k !== 'deck' || !gift).map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
     ${SF.tab === 'deck' ? `<section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>` : ''}
     ${SF.tab === 'field' ? `<section class="st-sec"><h3>領域交換</h3>
