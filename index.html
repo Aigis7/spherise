@@ -8033,7 +8033,7 @@ const IC = {
    チップは、ストアの「宿命の交換所」で、物語のカードと交換できる。
    ソワレ：プレイヤーはレティシアとして戦う（ソワレのデッキで挑む）。ルシエラの3つの姿と、1段階ずつ戦う。
    持ち物：PLAYER.owned['fate:<key>:inv']（招待状）・':chip'（チップ）・':clear'（クリアした戦いの数 0〜3）
-   会話（talk）は、あとで本文を入れる。今は仮の文 */
+   会話（talk）は、戦う前（before）と勝った後（win）だけ。あとで本文を入れる。今は仮の文 */
 const FATES = {
   soiree: {
     boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア', drop: 0.2,
@@ -8044,9 +8044,9 @@ const FATES = {
     ],
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
-      { before: [['ルシエラ', '（1戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（1戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（1戦目・負けた時の会話。あとで入れる）']] },
-      { before: [['ルシエラ', '（2戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（2戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（2戦目・負けた時の会話。あとで入れる）']] },
-      { before: [['ルシエラ', '（3戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（3戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（3戦目・負けた時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（1戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（1戦目・勝った時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（2戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（2戦目・勝った時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（3戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（3戦目・勝った時の会話。あとで入れる）']] },
     ],
   },
 };
@@ -8099,7 +8099,7 @@ function fateTalk(key, i, kind) {
   const pages = []; for (let k = 0; k < lines.length; k += 3) pages.push(lines.slice(k, k + 3));
   return new Promise(res => {
     const ov = document.createElement('div'); ov.className = 'fmg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
-    ov.innerHTML = `<div class="fmg-pg"></div><small class="fmg-tag">${['戦う前', '勝った', '負けた'][['before', 'win', 'lose'].indexOf(kind)]}・第${i + 1}戦</small><button class="fmg-skip" type="button">とばす</button><span class="fmg-tap" aria-hidden="true">タップで次へ</span>`;
+    ov.innerHTML = `<div class="fmg-pg"></div><small class="fmg-tag">${kind === 'win' ? '勝った後' : '戦う前'}・第${i + 1}戦</small><button class="fmg-skip" type="button">とばす</button><span class="fmg-tap" aria-hidden="true">タップで次へ</span>`;
     document.body.appendChild(ov);
     const pg = ov.querySelector('.fmg-pg'); let p = 0, n = 0, done = false;
     const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
@@ -8139,7 +8139,7 @@ async function finishFate(g, deckId) {
     if (fateN(f.key, 'clear') <= f.i) { PLAYER.owned[`fate:${f.key}:clear`] = f.i + 1; if (f.i + 1 < F.stages.length) extra.push([`第${f.i + 2}戦が解放された`, 0, 'n']); }
     try { await saveProfile(); } catch (e) { }
   }
-  if (g.winner != null) await fateTalk(f.key, f.i, won ? 'win' : 'lose');
+  if (won) await fateTalk(f.key, f.i, 'win');  /* 会話は、戦う前と勝った後だけ */
   if (G === g) setTimeout(() => showResult(g, 0, deckId, extra), 150);
   renderStats();
 }
