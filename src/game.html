@@ -1809,6 +1809,26 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 
 /* ミッション */
 .msn-chip{font:inherit;font-size:.78rem;cursor:pointer;position:relative}
+/* 宿命戦 */
+.fate .ft-eye,.ftalk .ft-eye{display:block;letter-spacing:.32em;font-size:.6rem;color:#e8c879}
+.fate h3{margin:2px 0 4px}
+.ft-lead{margin:0 0 8px;font-size:.8rem;color:#d4cee9}
+.ft-have{margin-bottom:8px}
+.chip2 .ci-inv{stroke:#f2d48a}.chip2 .ci-chip{stroke:#ffcf3f}
+.ft-list{display:grid;gap:6px}
+.ft-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgb(8 10 22 / .6);border:1px solid rgb(255 207 63 / .35)}
+.ft-row.done{border-color:rgb(255 207 63 / .7);box-shadow:inset 0 0 0 1px rgb(255 207 63 / .15)}
+.ft-row.lock{opacity:.55;border-style:dashed}
+.ft-face{flex:none;width:52px;height:52px;border-radius:50%;background:#14122c center 20%/cover no-repeat;border:1.5px solid #ffcf3f;display:grid;place-items:center;color:#8f8ab8;font-weight:700}
+.ft-txt{flex:1;display:grid;gap:1px;min-width:0}.ft-txt small{font-size:.66rem;color:#e8c879}.ft-txt b{font-size:.88rem}.ft-txt span{font-size:.68rem;color:#b9b2cf}
+.ft-warn{margin:8px 0 0;font-size:.76rem;color:#ffb38a}.ft-note{margin:8px 0 0;font-size:.74rem;color:#b9b2cf}
+.ftalk{display:grid;gap:10px}
+.ftl{display:flex;gap:8px;align-items:flex-start}.ftl.r{flex-direction:row-reverse;text-align:right}
+.ftl-ic{flex:none;width:44px;height:44px;border-radius:50%;background:#14122c center 20%/cover no-repeat;border:1.5px solid #ffcf3f}
+.ftl-b{max-width:78%;padding:7px 10px;border-radius:12px;background:rgb(255 255 255 / .07);border:1px solid rgb(255 255 255 / .12)}
+.ftl.l .ftl-b{border-top-left-radius:3px}.ftl.r .ftl-b{border-top-right-radius:3px;background:rgb(255 207 63 / .1)}
+.ftl-b b{display:block;font-size:.7rem;color:#e8c879}.ftl-b p{margin:2px 0 0;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+.rw-list li.rw-i em{color:#ffcf3f}.rw-list li.rw-n span{color:#9fe6ff}
 /* プロフィール */
 .hprof{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:999px;padding:2px 10px 2px 2px}
 .hprof:focus-visible{outline:2px solid #e8c879}
@@ -2136,6 +2156,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
       <button class="btm" type="button" id="btnOnline"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5"/></svg></span><b>友達と対戦</b><small>合言葉で、同じ部屋に入る</small></button>
       <button class="btm" type="button" id="btnPuzzles"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="1.6"/></svg></span><b>詰めスフィア</b><small>1ターンで解くパズル</small><em id="btmPz"></em></button>
       <button class="btm" type="button" id="btnTuts"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5C6.5 5 9.5 5 12 6.5 14.5 5 17.5 5 20 6.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0Z"/><path d="M12 6.5V19"/></svg></span><b>テーマの練習</b><small>テーマのしくみを覚える</small><em id="btmTut"></em></button>
+      <button class="btm" type="button" id="btnFate"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="m4.5 6.8 7.5 6 7.5-6"/><path d="M12 13v5"/><circle cx="12" cy="15.2" r="1.6"/></svg></span><b>宿命戦</b><small>招待状で、テーマのボスに挑む</small><em id="btmFate"></em></button>
       <button class="btm" type="button" id="btnReplays"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="m10.5 9 4 3-4 3Z"/></svg></span><b>リプレイ</b><small>対戦を見返す・送る</small><em id="btmRp"></em></button>
     </div></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
@@ -6143,12 +6164,13 @@ function refreshDeckSelects() {
   if (!USE.done && sv && [...sel.options].some(o => o.value === sv)) { sel.value = sv; USE.done = true; } deckOptions($('#selCpu'), 'soiree', false); deckOptions($('#simA'), 'noctiluca', true); deckOptions($('#simB'), 'soiree', true); }
 async function startGame(opt) {
   const tut = !!(opt && opt.tut), tutKey = tut ? (opt.tut === true ? 'hajimari' : opt.tut) : null;
+  const fate = !tut && opt && opt.fate && FATES[opt.fate.key] ? opt.fate : null, FT = fate ? FATES[fate.key] : null;
   { const r = $('#result'); if (r) r.remove(); }
   if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
   closeModal(); closeSheet();
-  const a = tut ? TUTS[tutKey].deck : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : themes[Math.floor(Math.random() * themes.length)];
+  const a = tut ? TUTS[tutKey].deck : fate ? fate.deck : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : fate ? FT.field : themes[Math.floor(Math.random() * themes.length)];
   if (!a || !b) return;
-  const diff = tut ? 'easy' : getDiff();
+  const diff = tut ? 'easy' : fate ? FT.stages[fate.i].diff : getDiff();
   const r32 = () => Math.floor(Math.random() * 4294967296), cpuId = cpuDeckFor(b, diff);
   const seeds = tut ? {} : { rs: [r32(), r32()], ars: [r32(), r32()], first: Math.random() < 0.5 ? 0 : 1 };
   const g = newGame({ decks: [a, cpuId], ai: [false, true], diffs: [null, diff], ...seeds });
@@ -6156,11 +6178,13 @@ async function startGame(opt) {
   if (!tut) g.coinHeads = seeds.first === 0;
   if (!tut) g.rec = { mode: 'cpu', coinHeads: g.coinHeads, tape: [], diff, rs: seeds.rs, ars: seeds.ars, first: seeds.first, decks: [deckPayload(a), deckPayload(cpuId)] };
   if (tut) setupTutorial(g, tutKey);
+  if (fate) setupFate(g, fate);
   G = g; LAST.life = [null, null]; LAST.dmg = {};
   rememberStage(g.players[0]);
   render();
   const short = [a, b].filter(id => deckCards(id).length !== 40).map(id => (getDeck(id) || {}).name);
   if (short.length) log(g, `注意：${short.join('、')}のデッキが40枚ではありません`, 't');
+  if (fate) { await fateTalk(fate.key, fate.i, 'before'); if (G !== g) return; }
   if (activeTab === 'game') { await vsIntro(g); if (G !== g) return; if (!tut) { await decideFirst(g, 'cpu'); if (G !== g) return; } }
   if (!tut) {
     if (activeTab === 'game') await humanMulligan(g); else { await new Promise(r => { pendingMulligan = r; }); await humanMulligan(g); }
@@ -6176,6 +6200,7 @@ async function startGame(opt) {
   await playFinalBlow(g);
   if (G !== g) return;
   if (g.tut) { await waitGfx(g); finishTutorial(g); return; }
+  if (g.fate) { await finishFate(g, a); return; }
   let pt = 0, extra = [];
   if (g.winner != null) {
     saveResult({ first: g.first === 0, won: g.winner === 0, me: a, cpu: b });
@@ -6184,6 +6209,7 @@ async function startGame(opt) {
       pt = g.winner === 0 ? DIFFS[diff].win : DIFFS[diff].lose;
       await awardPoints(pt);
       extra = await progressAfterGame(g, a, diff, false);
+      { const fd = fateDrop(g, a); if (fd) { extra.push(fd); try { await saveProfile(); } catch (e) { } } }
       log(g, `${pt}ポイント手に入れた（合計${PLAYER.points}）`, 't'); render();
     }
   }
@@ -6524,10 +6550,11 @@ function rewardHTML(g, pt, extra) {
   const rows = [];
   if (pt) rows.push([g.winner === 0 ? '勝利' : '対戦', pt, 'b']);
   for (const x of extra) rows.push([x[0], x[1], x[2] || (/^ミッション|ミッションを全部/.test(x[0]) ? 'm' : 'b')]);
-  const tot = rows.reduce((a, x) => a + x[1], 0);
-  return `<div class="wide rw" style="--n:${rows.length}"><div class="rw-head"><small>手に入れたもの</small><b class="rw-tot" data-to="${tot}">+0</b></div>
-    <ul class="rw-list">${rows.map((x, i) => `<li class="rw-${x[2]}" style="--d:${(0.35 + i * 0.32).toFixed(2)}s"><i aria-hidden="true"></i><span>${esc(x[0])}</span><em>+${x[1]}</em></li>`).join('')}</ul>
-    <div class="rw-sum">合計 ${PLAYER.points} ポイント</div></div>`;
+  const tot = rows.reduce((a, x) => a + (x[2] === 'i' || x[2] === 'n' ? 0 : x[1]), 0);  /* i：アイテム（枚数）、n：お知らせ。ポイントの合計には入れない */
+  const ptRow = rows.some(x => x[2] !== 'i' && x[2] !== 'n');  /* ポイントが1つもない時（宿命戦など）は、合計を出さない */
+  return `<div class="wide rw" style="--n:${rows.length}"><div class="rw-head"><small>手に入れたもの</small>${ptRow ? `<b class="rw-tot" data-to="${tot}">+0</b>` : ''}</div>
+    <ul class="rw-list">${rows.map((x, i) => `<li class="rw-${x[2]}" style="--d:${(0.35 + i * 0.32).toFixed(2)}s"><i aria-hidden="true"></i><span>${esc(x[0])}</span>${x[2] === 'n' ? '' : `<em>${x[2] === 'i' ? '×' : '+'}${x[1]}</em>`}</li>`).join('')}</ul>
+    ${ptRow ? `<div class="rw-sum">合計 ${PLAYER.points} ポイント</div>` : ''}</div>`;
 }
 function countUpReward(el) {
   const b = el.querySelector('.rw-tot'); if (!b) return;
@@ -6558,9 +6585,9 @@ function showResult(g, pt, deckId, extra) {
         ${pt || (extra && extra.length) ? rewardHTML(g, pt, extra || []) : ''}
       </div>
       <div class="rs-btns">
-        <button class="rs-b gold" type="button" data-rs="again">もう一度</button>
+        <button class="rs-b gold" type="button" data-rs="again">${g.fate ? '宿命戦へ' : 'もう一度'}</button>
         ${g.rec && g.rec.saved ? '<button class="rs-b" type="button" data-rs="replay">リプレイを見る</button>' : ''}
-        <button class="rs-b" type="button" data-rs="deck">デッキを変える</button>
+        ${g.fate ? '' : '<button class="rs-b" type="button" data-rs="deck">デッキを変える</button>'}
         <button class="rs-b" type="button" data-rs="home">ホームへ</button>
       </div>
     </div>`;
@@ -6570,6 +6597,7 @@ function showResult(g, pt, deckId, extra) {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-rs]'); if (!b) return;
     el.remove();
+    if (b.dataset.rs === 'again' && g.fate) { G = null; setTab('battle'); openFate(g.fate.key); return; }
     if (b.dataset.rs === 'again') { if (g.net) { G = null; setTab('battle'); openOnline(); } else startGame(); }
     if (b.dataset.rs === 'replay') { const r = replays().find(x => x.id === g.rec.saved); if (r) startReplay(r); }
     if (b.dataset.rs === 'deck') { G = null; setTab('builder'); }
@@ -6583,6 +6611,7 @@ $('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnTuts').addEventListener('click', () => openThemeTuts());
 $('#btnPuzzles').addEventListener('click', () => openPuzzles());
+$('#btnFate').addEventListener('click', () => openFate('soiree'));
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -7959,6 +7988,113 @@ const IC = {
     store: '<path d="M4 9h16l-1.3 10.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="M12 12.5v4M10 14.5h4"/>',
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
+/* ================= 宿命戦（テーマのボスと戦う） =================
+   CPU戦にそのテーマのデッキで勝つと、たまに「招待状」が落ちる。招待状1枚で1戦。勝つと次の戦いが解放され、「チップ」が手に入る。
+   チップは、ストアの「宿命の交換所」で、物語のカードと交換できる。
+   ソワレ：プレイヤーはレティシアとして戦う（ソワレのデッキで挑む）。ルシエラの3つの姿と、1段階ずつ戦う。
+   持ち物：PLAYER.owned['fate:<key>:inv']（招待状）・':chip'（チップ）・':clear'（クリアした戦いの数 0〜3）
+   会話（talk）は、あとで本文を入れる。今は仮の文 */
+const FATES = {
+  soiree: {
+    boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア', drop: 0.2,
+    stages: [
+      { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
+      { lv: 2, card: 's_lucielle2', life: 28, diff: 'normal', chips: 1 },
+      { lv: 3, card: 's_lucielle3', life: 30, diff: 'hard', chips: 2 },
+    ],
+    shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
+    talk: [
+      { before: [['ルシエラ', '（1戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（1戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（1戦目・負けた時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（2戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（2戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（2戦目・負けた時の会話。あとで入れる）']] },
+      { before: [['ルシエラ', '（3戦目・戦う前の会話。あとで入れる）']], win: [['レティシア', '（3戦目・勝った時の会話。あとで入れる）']], lose: [['ルシエラ', '（3戦目・負けた時の会話。あとで入れる）']] },
+    ],
+  },
+};
+const fateN = (key, k) => (PLAYER.owned && PLAYER.owned[`fate:${key}:${k}`]) || 0;
+const fateAdd = (key, k, n) => { PLAYER.owned[`fate:${key}:${k}`] = Math.max(0, fateN(key, k) + n); };
+/* その宿命戦に使えるデッキ：選んでいるデッキがそのテーマならそれ、なければ使える同じテーマのデッキ */
+function fateDeck(key) {
+  const F = FATES[key], ok = id => id && deckField(id) === F.field && getDeck(id) && !deckProblems(getDeck(id)).length;
+  const cur = $('#selMe').value; if (ok(cur)) return cur;
+  return [...$('#selMe').options].map(o => o.value).find(ok) || null;
+}
+/* CPU戦のあと：そのテーマのデッキで勝ったら、たまに招待状 */
+function fateDrop(g, deckId) {
+  if (g.winner !== 0 || g.borrow || g.fate) return null;
+  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i']; }
+  return null;
+}
+const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
+function fateHTML(key) {
+  const F = FATES[key], clear = fateN(key, 'clear'), inv = fateN(key, 'inv'), deck = fateDeck(key);
+  return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦：${esc(F.boss)}</h3>
+    <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.boss)}の卓につく。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
+    <div class="hstat ft-have"><span class="chip2">${chIco('inbox').replace('ci-inbox', 'ci-inv')}${esc(F.inv)} <b>${inv}</b></span><span class="chip2">${chIco('pt').replace('ci-pt', 'ci-chip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
+    <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
+      return `<div class="ft-row${open ? '' : ' lock'}${done ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
+        <div class="ft-txt"><small>第${i + 1}戦${done ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
+        ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
+    ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキでCPUに勝つと、たまに手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
+    <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button></div></div>`;
+}
+function openFate(key) {
+  openSheet(fateHTML(key), []);
+  const box = document.querySelector('#sheetBox .fate'); if (!box) return;
+  box.onclick = async e => {
+    if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
+    const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
+    const i = +b.dataset.fgo, deck = fateDeck(key); if (!deck || fateN(key, 'inv') < 1 || i > fateN(key, 'clear')) return;
+    fateAdd(key, 'inv', -1); try { await saveProfile(); } catch (err) { }
+    closeSheet(); setTab('game'); startGame({ fate: { key, i, deck } });
+  };
+}
+/* 会話：ルシエラは左、レティシアは右。読み終わったら「つづける」 */
+function fateTalk(key, i, kind) {
+  const F = FATES[key], lines = ((F.talk[i] || {})[kind]) || [];
+  if (!lines.length) return Promise.resolve();
+  const bossU = fateFace(key, i), meU = leaderImage(LEADERS[F.me] || {});
+  return new Promise(res => {
+    openModal(`<div class="ftalk"><small class="ft-eye">${['戦う前', '勝った', '負けた'][['before', 'win', 'lose'].indexOf(kind)]}・第${i + 1}戦</small>
+      ${lines.map(([who, text]) => { const boss = who === F.boss, u = boss ? bossU : meU; return `<div class="ftl ${boss ? 'l' : 'r'}"><span class="ftl-ic"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="ftl-b"><b>${esc(who)}</b><p>${esc(text)}</p></div></div>`; }).join('')}
+      <div class="row"><button class="btn primary" type="button" id="ftNext">つづける</button></div></div>`);
+    $('#ftNext').onclick = () => { closeModal(); res(); };
+  });
+}
+/* 宿命戦の準備：相手はボス（ライフ・領域の段階・リーダー）、自分のリーダーはレティシア */
+function setupFate(g, f) {
+  const F = FATES[f.key], st = F.stages[f.i], me = g.players[0], op = g.players[1];
+  g.fate = f; g.rec = null;  /* ライフや段階を変えているので、リプレイには残さない */
+  op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
+  if (LEADERS[F.me]) me.leader = F.me;
+  log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
+}
+async function finishFate(g, deckId) {
+  const f = g.fate, F = FATES[f.key], st = F.stages[f.i], won = g.winner === 0, extra = [];
+  if (g.winner != null) saveResult({ first: g.first === 0, won, me: deckId, cpu: F.field });
+  if (won && !g.borrow) {
+    fateAdd(f.key, 'chip', st.chips); extra.push([F.chip, st.chips, 'i']);
+    if (fateN(f.key, 'clear') <= f.i) { PLAYER.owned[`fate:${f.key}:clear`] = f.i + 1; if (f.i + 1 < F.stages.length) extra.push([`第${f.i + 2}戦が解放された`, 0, 'n']); }
+    try { await saveProfile(); } catch (e) { }
+  }
+  if (g.winner != null) await fateTalk(f.key, f.i, won ? 'win' : 'lose');
+  if (G === g) setTimeout(() => showResult(g, 0, deckId, extra), 150);
+  renderStats();
+}
+function fateShopHTML() {
+  return Object.entries(FATES).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
+    <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>
+    <div class="hstat"><span class="chip2">${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
+    <div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, can = !full && fateN(key, 'chip') >= x.cost;
+      return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `チップ <b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
+}
+function openFateTrade(key, id) {
+  const F = FATES[key], x = F.shop.find(y => y.id === id), c = STORE.cards[id]; if (!x || !c) return;
+  const o = realCount(id), have = fateN(key, 'chip'), ok = o < 3 && have >= x.cost;
+  openModal(`<h3>「${esc(c.name)}」と交換する？</h3><p>${esc(F.chip)} ${x.cost}枚で1枚。持っている：${o}枚・チップ：${have}枚</p>${o >= 3 ? '<p class="note">もう3枚持っている。</p>' : have < x.cost ? '<p class="note">チップが足りない。</p>' : ''}
+    <div class="row">${ok ? '<button class="btn primary" type="button" id="fxOk">交換する</button>' : ''}<button class="btn" type="button" id="fxNo">やめる</button></div>`);
+  $('#fxNo').onclick = closeModal;
+  const b = $('#fxOk'); if (b) b.onclick = async () => { if (fateN(key, 'chip') < x.cost || realCount(id) >= 3) return; fateAdd(key, 'chip', -x.cost); PLAYER.owned[id] = (PLAYER.owned[id] || 0) + 1; closeModal(); try { await saveProfile(); } catch (e) { } sfxSafe('lv'); renderStore(); };
+}
 /* ================= プロフィール（自分だけ見る） =================
    PLAYER.prof = { icon: 'c:カードID' か リーダーのID, bio: ひとこと, fav: お気に入りのカードID }。ホームの左上（アイコンと名前）から開く。
    戦績はこの端末の記録（loadStats）。集めたもの：コレクション・星図・星あかりの日数 */
@@ -8131,7 +8267,8 @@ function renderBattle() {
   $('#btLeader').innerHTML = '';
   { const pz = PUZZLES.filter(q => pzCleared(q.id)).length, tk = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'], td = tk.filter(k => k === 'hajimari' ? PLAYER.owned['mk:tut'] : PLAYER.owned['tut:' + k]).length, rp = replays().length;
     const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
-    set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない'); }
+    set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない');
+    set('#btmFate', `招待状 ${fateN('soiree', 'inv')}・${fateN('soiree', 'clear')}/${FATES.soiree.stages.length}`); }
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
     $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><span>勝ち ${d.win}pt</span></button>`).join('')}</div><p class="dp-desc">${esc((DIFFS[cur] || {}).desc || '')}（負けても ${(DIFFS[cur] || {}).lose}pt）</p>`; }
@@ -8683,7 +8820,7 @@ function renderStore() {
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   if (gift && SF.tab === 'deck') SF.tab = 'field';  /* デッキを受け取ったあとは、デッキのページは出さない */
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat">${ptChip()}${shChip()}</div></div>
-    <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換']].filter(([k]) => k !== 'deck' || !gift).map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
+    <div class="gtabs st-tabs" role="tablist">${[['deck', 'デッキ'], ['field', '領域交換'], ['shard', 'かけら交換'], ['fate', '宿命の交換所']].filter(([k]) => k !== 'deck' || !gift).map(([k, n]) => `<button type="button" role="tab" aria-selected="${SF.tab === k}" data-stab="${k}">${n}</button>`).join('')}</div>
     ${SF.tab === 'deck' ? `<section class="st-sec"><h3>はじめてのプレゼント</h3>${giftHTML}</section>` : ''}
     ${SF.tab === 'field' ? `<section class="st-sec"><h3>領域交換</h3>
       <p class="note" style="margin:0">ガチャで出る「領域交換権」1枚か、かけら${PACK.craft.L}で、持っていないテーマの領域と交換できる。長押しで領域の説明。</p>
@@ -8697,9 +8834,11 @@ function renderStore() {
         <select id="sfRar" aria-label="レア度"><option value="">すべてのレア度</option>${RORDER.map(r => `<option value="${r}"${r === SF.rar ? ' selected' : ''}>${RNAME[r]}（かけら${PACK.craft[r]}）</option>`).join('')}</select>
       </div>
       <div class="cgrid">${items.map(([id, c]) => { const o = PLAYER.testAll ? 3 : (PLAYER.owned[id] || 0), cost = craftCost(id, false), full = o >= 3; return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(id)}" data-scraft="${esc(id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `かけら <b>${cost}</b>・持っている${o}枚`}</span></div>`; }).join('') || '<p class="note">条件に合うカードがありません（3枚持っているカードは出ません）。</p>'}</div>
-    </section>` : ''}`;
+    </section>` : ''}
+    ${SF.tab === 'fate' ? fateShopHTML() : ''}`;
 }
 $('#store').addEventListener('click', e => {
+  const fx = e.target.closest('[data-fx]'); if (fx) { const [k, id] = fx.dataset.fx.split(':'); openFateTrade(k, id); return; }
   const st = e.target.closest('[data-stab]'); if (st) { SF.tab = st.dataset.stab; renderStore(); return; }
   const tt = e.target.closest('[data-tuttheme]'); if (tt) { startThemeTut(tt.dataset.tuttheme); return; }
   const t = e.target.closest('[data-gift]');
