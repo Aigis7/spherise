@@ -4936,7 +4936,9 @@ function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
 async function playStrike(ev) {
   const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.max(0, g.lifeHold[ev.who] - ev.n); if (g) rerender(g); };
   const st = $('#stage'), sel = ev.who === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox', orb = document.querySelector(sel);
-  if (!st || !orb || GFX.fast || activeTab !== 'game') { done(); return gsleep(GFX.fast ? 60 : 200); }
+  /* レティシアのトランプ投げ（cards）は見せ場なので、前の演出を連打して早送りになっていても飛ばさない（リプレイの早送りだけは別） */
+  const keep = ev.style === 'cards' && !(g && g.replay), fast = GFX.fast && !keep, wait = keep ? (ms => new Promise(r => setTimeout(r, ms))) : gsleep;
+  if (!st || !orb || fast || activeTab !== 'game') { done(); return gsleep(fast ? 60 : 200); }
   const sr = st.getBoundingClientRect(), r = orb.getBoundingClientRect(), x1 = r.left + r.width / 2 - sr.left, y1 = r.top + r.height / 2 - sr.top, big = ev.n >= 5;
   /* 飛ぶもの：出したユニットの場所から（なければ帯の真ん中から） */
   if (ev.style !== 'none' && !reduceMotion.matches) {
@@ -4945,7 +4947,7 @@ async function playStrike(ev) {
     if (ev.style === 'cards' && fx3Ready()) {
       /* レティシア：本物みたいなトランプが3枚、回りながら飛ぶ */
       const L = fx3(); [0, 1, 2].forEach(k => L.add({ p0: [sr.left + x0, sr.top + y0], p1: [sr.left + (x0 + x1) / 2 + (k - 1) * 60, sr.top + (y0 + y1) / 2 - 50], p2: [sr.left + x1, sr.top + y1], mode: 0, arrive: 1, delay: k * .11, life: .62, size: 54, front: 1 + k, back: 0, asp: .7, spin: 16 + k * 3, tilt: RND(.6, 1.2) }));
-      fx3Emit(L); await gsleep(840);
+      fx3Emit(L); await wait(840);
     } else if (ev.style === 'cards') {
       const ps = [0, 1, 2].map(k => { const c = document.createElement('div'); c.className = 'strike-card'; c.innerHTML = `<i>${['♠', '♥', '♦'][k]}</i>`; st.appendChild(c);
         const dx = (k - 1) * 34, rot = 540 + k * 120;
@@ -4964,7 +4966,7 @@ async function playStrike(ev) {
   done();
   const o2 = document.querySelector(sel); if (o2 && !reduceMotion.matches) { o2.classList.remove('struck'); void o2.offsetWidth; o2.classList.add('struck'); }
   setTimeout(() => num.remove(), 1100);
-  await gsleep(big ? 800 : 500);
+  await wait(big ? 800 : 500);
 }
 /* 浮く文字：前の演出（ルーレットなど）が待っていれば、その後に出す（結果が先にばれないように） */
 /* 昇華・季節：演出が待っていればその後に。なければ少し待って（ターンの帯とも重ならないように） */
@@ -8194,7 +8196,7 @@ function fateTalk(key, i, kind) {
     const ov = document.createElement('div'); ov.className = 'fmg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
     ov.innerHTML = `<div class="fmg-pg"></div><small class="fmg-tag">${kind === 'win' ? '勝った後' : '戦う前'}・第${i + 1}戦</small><button class="fmg-skip" type="button">とばす</button><span class="fmg-tap" aria-hidden="true">タップで次へ</span>`;
     document.body.appendChild(ov);
-    const pg = ov.querySelector('.fmg-pg'); let p = 0, n = 0, done = false;
+    const pg = ov.querySelector('.fmg-pg'); let p = 0, n = 0, done = false, lockT = 0;  /* lockT：連打で飛ばないように、セリフが出てからしばらくはタップを受けない */
     const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
     const panel = (who, text, k) => {  /* who は「話す人」か「話す人:表情」 */
       const d = document.createElement('div');
@@ -8212,8 +8214,9 @@ function fateTalk(key, i, kind) {
       sfxSafe(who === '音' ? 'hit' : 'play');
       ov.classList.remove('shake'); void ov.offsetWidth; ov.classList.add('shake');
       n++; if (n >= pages[p].length) { n = 0; p++; ov.dataset.next = 'page'; } else ov.dataset.next = '';
+      lockT = Date.now() + (reduceMotion.matches ? 250 : 650);
     };
-    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
+    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); if (Date.now() < lockT) return; step(); });
     step();
   });
 }
@@ -8229,7 +8232,7 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
     const setFace = (side, u) => { const f = face[side]; if (!u || f.dataset.u === u) return; f.dataset.u = u; f.style.backgroundImage = `url(${u})`; f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap'); };
     /* はじめの顔：その人の最初のセリフの表情 */
     for (const side of ['boss', 'me']) { const first = lines.find(x => x[0] !== '音' && (x[0].split(':')[0] === F.boss) === (side === 'boss')); setFace(side, faceOf(side === 'boss', first ? first[0].split(':')[1] : undefined)); }
-    let n = 0, done = false; const cnt = { boss: 0, me: 0 };
+    let n = 0, done = false, lockT = Infinity; const cnt = { boss: 0, me: 0 };  /* lockT：1つ目のセリフが出るまでと、出てからしばらくはタップを受けない（連打で飛ばないように） */
     const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
     const step = () => {
       if (n >= lines.length) return end();
@@ -8246,8 +8249,9 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
       }
       ov.appendChild(d);
       if (n >= lines.length) { ov.classList.add('done'); ov.querySelector('.fmg-tap').textContent = 'タップで閉じる'; }
+      lockT = Date.now() + (reduceMotion.matches ? 250 : n >= lines.length ? 900 : 650);
     };
-    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); step(); });
+    ov.addEventListener('click', e => { if (e.target.closest('.fmg-skip')) return end(); if (Date.now() < lockT) return; step(); });
     setTimeout(step, reduceMotion.matches ? 0 : 520);  /* 2人がすべりこんでから、1つ目のセリフ */
   });
 }
@@ -8265,7 +8269,7 @@ async function fatePurge(g) {
       ov.innerHTML = `<div class="fpg-band"><span class="fpg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fpg-say"><b>${esc(F.boss)}</b><p>${em(text)}</p></div></div>`;
       document.body.appendChild(ov); sfxSafe('swing');
       let done = false; const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 320); };
-      ov.addEventListener('click', end); setTimeout(end, 2200);
+      const t0 = Date.now(); ov.addEventListener('click', () => { if (Date.now() - t0 >= (reduceMotion.matches ? 300 : 1600)) end(); }); setTimeout(end, 2200);  /* 最初の1.6秒は、タップしても閉じない */
     });
     if (G !== g) return;
   }
