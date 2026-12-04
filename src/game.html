@@ -2176,7 +2176,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 
 .rsvover strong{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
 /* 左下のリザーブを指す矢印 */
-.rsvarrow{position:absolute;left:24px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
+.rsvarrow{position:absolute;left:88px;bottom:16px;width:22px;height:22px;border-left:4px solid #7ff0e0;border-bottom:4px solid #7ff0e0;transform:rotate(-45deg);filter:drop-shadow(0 0 6px #4fe3d0);animation:rsvArrow 1s ease-in-out infinite}
 @keyframes rsvArrow{50%{translate:0 8px}}
 @media (prefers-reduced-motion: reduce){.rsvarrow{animation:none}}
 
@@ -5625,8 +5625,8 @@ function stripHTML(g, p, isOpp) {
 function sidePilesHTML(g, p, isOpp) {
   const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
   return `<div class="piles spiles${isOpp ? ' opp' : ' me'}">
-    <button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button>
-    <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button></div>`;
+    <button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
+    <button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button></div>`;
 }
 const isMyTurn = g => !g.over && g.cur === 0 && !g.players[0].isAI && !g.players[0].remote && !g.busy;
 const isMyMain = g => isMyTurn(g) && g.phase === 'main';
