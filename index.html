@@ -7596,26 +7596,26 @@ function lstarSVG(lit, today, fresh) {
     <div class="ls-labels">${LSTAR.map((r, i) => `<span class="${i < lit ? 'on' : ''}${i === today ? ' now' : ''}" style="left:${((22 + i / 6 * 260) / 320 * 100).toFixed(1)}%">${lstarShort(r)}</span>`).join('')}</div>`;
 }
 function openLoginStar() {
+  /* 今日のぶんがまだなら、ひらいた時に自動で灯す（灯す前を少し見せてから、星が光る） */
   const L = loginState(), due = loginDue(), k = L.n % 7;
-  /* 今日のぶんをまだともしていない：k 番目が今日。ともした後：k-1 番目まで灯っている */
-  const lit = due ? k : (k === 0 ? 7 : k), todayI = due ? k : -1, r = LSTAR[k];
+  const lit = due ? k : (k === 0 ? 7 : k), r = LSTAR[k];
   openModal(`<div class="lstar"><small class="ls-eye" lang="en">STARLIGHT</small><h3>星あかり</h3>
     <p class="ls-lead">ひらいた日に、星がひとつ灯る。7つ目が灯ると、スフィアがひらく。</p>
-    <div class="ls-box" id="lsBox">${lstarSVG(lit, todayI, false)}</div>
+    <div class="ls-box" id="lsBox">${lstarSVG(lit, due ? k : -1, false)}</div>
     <div class="ls-today" id="lsToday" aria-live="polite">${due ? `今日の星：<b>${lstarName(r)}</b>` : `今日の星は、もう灯っている。次は<b>${lstarName(LSTAR[k])}</b>。`}</div>
     <p class="ls-note">来られない日があっても、星は消えない。次にひらいた日に、続きの星が灯る。</p>
-    <div class="row">${due ? '<button class="btn primary" type="button" id="lsGo">星を灯す</button>' : ''}<button class="btn${due ? '' : ' primary'}" type="button" id="lsClose">${due ? 'あとで' : 'とじる'}</button></div></div>`);
+    <div class="row"><button class="btn primary" type="button" id="lsClose">とじる</button></div></div>`);
   $('#lsClose').onclick = () => { closeModal(); renderHome(); };
-  const go = $('#lsGo'); if (go) go.onclick = async () => {
-    go.disabled = true;
-    const got = claimLoginStar(); if (!got) { closeModal(); return; }
+  if (!due) return;
+  const got = claimLoginStar(); if (!got) return;
+  saveProfile().catch(() => { });
+  setTimeout(() => {
+    const box = $('#lsBox'), td = $('#lsToday'); if (!box || !td) return;
     const n2 = loginState().n, lit2 = n2 % 7 === 0 ? 7 : n2 % 7;
-    $('#lsBox').innerHTML = lstarSVG(lit2, -1, true);
-    $('#lsToday').innerHTML = got.k === 'pull10' ? `スフィアがひらいた！ <b>10連ガチャ券</b>を手に入れた。ガチャで使える。` : `<b>${lstarName(got)}</b> を手に入れた。`;
+    box.innerHTML = lstarSVG(lit2, -1, true);
+    td.innerHTML = got.k === 'pull10' ? `スフィアがひらいた！ <b>10連ガチャ券</b>を手に入れた。ガチャで使える。` : `<b>${lstarName(got)}</b> を手に入れた。`;
     try { sfx(got.k === 'pull10' ? 'lv' : 'coin'); } catch (e) { }
-    go.remove(); $('#lsClose').textContent = 'とじる'; $('#lsClose').classList.add('primary'); $('#lsClose').focus();
-    try { await saveProfile(); } catch (e) { }
-  };
+  }, 700);
 }
 function claimLoginStar() {
   const L = loginState(); if (L.day === todayKey()) return null;
