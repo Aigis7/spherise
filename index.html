@@ -1835,6 +1835,29 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .pf-who small{font-size:.7rem;color:#b9b2cf}
 .pf-bio{all:unset;cursor:pointer;font-size:.84rem;color:#e9e3ff;padding:5px 9px;border-radius:8px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1);word-break:break-all}
 .pf-bio.empty{color:#9a94c0;border-style:dashed}
+.ncard{position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:380px;margin:0 auto;aspect-ratio:1.72;border-radius:14px;padding:12px 12px 10px;box-sizing:border-box;display:grid;grid-template-columns:62px minmax(0,1fr) 74px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px;row-gap:4px;background:linear-gradient(135deg,#1d1a3c,#0b0a1c 60%,#14102a);border:1.5px solid color-mix(in srgb,var(--nc) 70%,transparent);box-shadow:0 8px 24px rgb(0 0 0 / .5),inset 0 1px 0 rgb(255 255 255 / .08);color:#efeaff;text-align:left}
+.nc-bg{position:absolute;inset:0;z-index:-2;background:center 25%/cover no-repeat;opacity:.22;filter:blur(2px) saturate(1.1);mask-image:linear-gradient(90deg,transparent 15%,#000 75%);-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000 75%)}
+.nc-arc{position:absolute;z-index:-1;left:-30%;right:-30%;top:58%;height:120%;border-radius:50%;border-top:1px solid color-mix(in srgb,var(--nc) 55%,transparent);box-shadow:0 -10px 30px -12px color-mix(in srgb,var(--nc) 45%,transparent)}
+.nc-brand{grid-column:1/3;font-size:.5rem;letter-spacing:.28em;color:color-mix(in srgb,var(--nc) 85%,#fff)}
+.nc-ic{all:unset;grid-column:1;grid-row:2;align-self:start;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#3a3470,#14122c);border:2px solid var(--nc);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 40%,transparent)}
+button.nc-ic,button.nc-bio,button.nc-fav{cursor:pointer}
+.nc-ic i{width:100%;height:100%;background:center 20%/cover no-repeat}.nc-ic b{font-size:1.5rem;color:#ffe39a}
+.nc-main{grid-column:2;grid-row:2;display:grid;align-content:start;gap:2px;min-width:0}
+.nc-name{font-size:1.15rem;line-height:1.2;color:#fff5d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-id{font-size:.62rem;color:#b9b2cf}
+.nc-bio{all:unset;margin-top:3px;font-size:.74rem;line-height:1.35;color:#e9e3ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.nc-bio.empty{color:#9a94c0;text-decoration:underline dashed}
+.nc-fav{all:unset;grid-column:3;grid-row:1/3;position:relative;display:grid;place-items:end center;border-radius:8px;overflow:hidden;aspect-ratio:3/4;align-self:start;border:1.5px solid color-mix(in srgb,var(--nc) 80%,#fff 0%);box-shadow:0 4px 10px rgb(0 0 0 / .5);transform:rotate(3deg)}
+.nc-fav i{position:absolute;inset:0;background:center 20%/cover no-repeat}
+.nc-fav small{position:relative;width:100%;padding:8px 3px 3px;font-size:.5rem;text-align:center;background:linear-gradient(180deg,transparent,rgb(0 0 0 / .8));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-fav .rar{position:absolute;top:3px;right:3px;transform:scale(.7)}
+.nc-fav.empty{place-items:center;border-style:dashed;background:rgb(255 255 255 / .04)}.nc-fav.empty small{background:none;color:#c9c1a0;white-space:normal;font-size:.56rem;padding:0}
+.nc-stats{grid-column:1/4;grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:6px;border-top:1px solid rgb(255 255 255 / .1)}
+.nc-stats span{display:grid;justify-items:center;line-height:1.15}
+.nc-stats small{font-size:.52rem;color:#b9b2cf;white-space:nowrap}
+.nc-stats b{font-size:.86rem;color:#ffe39a}.nc-stats em{font-style:normal;font-size:.58rem;color:#b9b2cf}
+.pf-list{display:grid;gap:4px}.pf-list p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:8px 10px;border-radius:9px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .15);font-size:.8rem}.pf-list small{color:#b9b2cf}
+.pf-tip{margin:6px 0 0;text-align:center;font-size:.68rem;color:#a8a3cf}
 .pf-h{margin:14px 0 6px;font-size:.8rem;letter-spacing:.12em;color:#e8c879}
 .pf-h small{font-size:.66rem;color:#a8a3cf;letter-spacing:0}
 .pf-fav{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;width:132px;margin:0 auto;border-radius:12px;overflow:hidden}
@@ -7959,6 +7982,11 @@ function profIconHTML(size) {
 function profCardChoices(withArts) {
   return sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf && realCount(id) > 0 && imageUrl(c) && (withArts || c.type === 'unit')).map(([id]) => id);
 }
+function profTopDeck() {
+  const cnt = {}; loadStats().forEach(r => { if (r.me) cnt[r.me] = (cnt[r.me] || 0) + 1; });
+  const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0], td = top && getDeck(top[0]);
+  return td ? esc(td.name || '') + `（${top[1]}試合）` : 'まだない';
+}
 function profStatsHTML() {
   const a = loadStats(), w = a.filter(r => r.won).length;
   const cnt = {}; a.forEach(r => { if (r.me) cnt[r.me] = (cnt[r.me] || 0) + 1; });
@@ -7966,19 +7994,34 @@ function profStatsHTML() {
   return `<div class="pf-grid"><div><small>試合</small><b>${a.length}</b></div><div><small>勝ち</small><b>${w}</b></div><div><small>勝率</small><b>${a.length ? Math.round(w / a.length * 100) + '%' : '-'}</b></div></div>
     <p class="pf-line"><small>よく使うデッキ</small><span>${td ? esc(td.name || '') + `（${top[1]}試合）` : 'まだない'}</span></p>`;
 }
+/* 名刺：あとで対戦相手にも見せるので、中身は「ふつうのデータ」にしておく（IDだけ。絵はこっちで引く）
+   d = { name, pid, icon, bio, fav, games, wins, coll, collMax, stars } */
+function profData() {
+  const P = prof(), a = loadStats();
+  return { name: PLAYER.name || '', pid: (PLAYER.acct && PLAYER.acct.pid) || '', icon: P.icon || '', bio: P.bio || '', fav: P.fav && realCount(P.fav) > 0 ? P.fav : '',
+    games: a.length, wins: a.filter(r => r.won).length, coll: kinds(), collMax: Object.values(STORE.cards).filter(c => !c.token && !c.secretOf && !noDeck(c)).length, stars: STARS.filter(starLit).length };
+}
+function nameCardHTML(d, edit) {
+  const fav = d.fav && STORE.cards[d.fav], iu = profIconUrl(d.icon), fu = fav ? imageUrl(fav) : null;
+  const col = fav ? COLORS[cardColor(fav)] : iu && d.icon.startsWith('c:') && STORE.cards[d.icon.slice(2)] ? COLORS[cardColor(STORE.cards[d.icon.slice(2)])] : null;
+  const T = edit ? 'button type="button"' : 'div', E = edit ? 'button' : 'div';
+  const rate = d.games ? Math.round(d.wins / d.games * 100) + '%' : '-';
+  return `<div class="ncard" style="--nc:${col && col !== '#9aa3b8' ? col : '#e8c879'}">
+    <i class="nc-bg" aria-hidden="true"${fu || iu ? ` style="background-image:url(${fu || iu})"` : ''}></i><i class="nc-arc" aria-hidden="true"></i>
+    <small class="nc-brand" lang="en">SPHERISE ・ PLAYER CARD</small>
+    <${T} class="nc-ic"${edit ? ' data-pf="icon" aria-label="アイコンを変える"' : ''}>${iu ? `<i style="background-image:url(${iu})"></i>` : `<b>${esc((d.name || '?').slice(0, 1))}</b>`}</${E}>
+    <div class="nc-main"><b class="nc-name">${esc(d.name || '名前なし')}</b>${d.pid ? `<small class="nc-id">ID <span class="mono">${esc(d.pid)}</span></small>` : ''}
+      <${T} class="nc-bio${d.bio ? '' : ' empty'}"${edit ? ' data-pf="bio"' : ''}>${d.bio ? esc(d.bio) : edit ? 'ひとことを書く' : ''}</${E}></div>
+    <${T} class="nc-fav${fav ? '' : ' empty'}"${edit ? ` data-pf="fav" aria-label="お気に入りのカードを${fav ? '変える' : '選ぶ'}"` : ''}${fav ? ` title="${esc(fav.name)}"` : ''}>${fav ? `<i style="background-image:url(${fu})"></i><span class="rar ${['C', 'R', 'SR', 'L', 'RR'].includes(fav.rarity) ? fav.rarity : 'C'}"></span><small>${esc(fav.name)}</small>` : `<small>${edit ? 'お気に入り<br>を選ぶ' : ''}</small>`}</${E}>
+    <div class="nc-stats"><span><small>勝ち</small><b>${d.wins}</b></span><span><small>勝率</small><b>${rate}</b></span><span><small>コレクション</small><b>${d.coll}<em>/${d.collMax}</em></b></span><span><small>星図</small><b>${d.stars}<em>/${STARS.length}</em></b></span></div>
+  </div>`;
+}
 function profileHTML() {
-  const P = prof(), fav = P.fav && STORE.cards[P.fav] && realCount(P.fav) > 0 ? STORE.cards[P.fav] : null;
-  const nDeckable = Object.values(STORE.cards).filter(c => !c.token && !c.secretOf && !noDeck(c)).length;
-  const lit = STARS.filter(starLit).length, days = ((PLAYER.prog || {}).login || {}).n || 0;
-  return `<div class="pf">
-    <div class="pf-head"><button type="button" class="pf-ic" data-pf="icon" aria-label="アイコンを変える">${profIconHTML()}<em aria-hidden="true">変える</em></button>
-      <div class="pf-who"><b>${esc(PLAYER.name || '')}</b>${PLAYER.acct && PLAYER.acct.pid ? `<small>ID <span class="mono">${esc(PLAYER.acct.pid)}</span></small>` : ''}
-      <button type="button" class="pf-bio${P.bio ? '' : ' empty'}" data-pf="bio">${P.bio ? esc(P.bio) : 'ひとことを書く'}</button></div></div>
-    <h4 class="pf-h">お気に入りのカード</h4>
-    <button type="button" class="pf-fav${fav ? '' : ' empty'}" data-pf="fav" aria-label="お気に入りのカードを${fav ? '変える' : '選ぶ'}">${fav ? `<span class="card ${fav.type}">${cardFace(fav)}</span><em>変える</em>` : '<span>カードを選ぶ</span>'}</button>
-    <h4 class="pf-h">戦績 <small>（この端末）</small></h4>${profStatsHTML()}
-    <h4 class="pf-h">集めたもの</h4>
-    <div class="pf-grid"><div><small>コレクション</small><b>${kinds()}<span>/${nDeckable}</span></b></div><div><small>星図</small><b>${lit}<span>/${STARS.length}</span></b></div><div><small>星あかり</small><b>${days}<span>日</span></b></div></div>
+  const d = profData(), days = ((PLAYER.prog || {}).login || {}).n || 0;
+  return `<div class="pf">${nameCardHTML(d, true)}
+    <p class="pf-tip">名刺のアイコン・ひとこと・カードを押すと変えられる。</p>
+    <h4 class="pf-h">くわしく</h4>
+    <div class="pf-list"><p><small>試合（この端末）</small><span>${d.games}試合・${d.wins}勝</span></p><p><small>よく使うデッキ</small><span>${profTopDeck()}</span></p><p><small>星あかり</small><span>${days}日</span></p></div>
   </div>`;
 }
 function openProfile() {
