@@ -1831,6 +1831,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ft-row.lock{opacity:.55;border-style:dashed}
 .ft-face{flex:none;width:52px;height:52px;border-radius:50%;background:#14122c center 20%/cover no-repeat;border:1.5px solid #ffcf3f;display:grid;place-items:center;color:#8f8ab8;font-weight:700}
 .ft-txt{flex:1;display:grid;gap:1px;min-width:0}.ft-txt small{font-size:.66rem;color:#e8c879}.ft-txt b{font-size:.88rem}.ft-txt span{font-size:.68rem;color:#b9b2cf}
+.ft-test{margin:0 0 8px;padding:6px 8px;border-radius:8px;font-size:.74rem;color:#9fe6ff;background:rgb(80 180 255 / .1);border:1px dashed rgb(120 200 255 / .45)}
 .ft-warn{margin:8px 0 0;font-size:.76rem;color:#ffb38a}.ft-note{margin:8px 0 0;font-size:.74rem;color:#b9b2cf}
 .ftalk{display:grid;gap:10px}
 .ftl{display:flex;gap:8px;align-items:flex-start}.ftl.r{flex-direction:row-reverse;text-align:right}
@@ -8118,19 +8119,21 @@ function fateDeck(key) {
 }
 /* CPU戦のあと：そのテーマのデッキで勝ったら、たまに招待状 */
 function fateDrop(g, deckId) {
-  if (g.winner !== 0 || g.borrow || g.fate) return null;
+  if (g.winner !== 0 || g.borrow || g.fate || PLAYER.testAll) return null;
   for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i']; }
   return null;
 }
 const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
 function fateHTML(key) {
-  const F = FATES[key], clear = fateN(key, 'clear'), inv = fateN(key, 'inv'), deck = fateDeck(key);
+  /* テストモード：全部の戦いが開いていて、招待状なしで何回でも挑める（チップと進み具合は変わらない） */
+  const T = !!PLAYER.testAll, F = FATES[key], clear = T ? F.stages.length : fateN(key, 'clear'), inv = T ? 1 : fateN(key, 'inv'), deck = fateDeck(key);
   return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦：${esc(F.boss)}</h3>
     <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.boss)}の卓につく。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
-    <div class="hstat ft-have"><span class="chip2">${chIco('inbox').replace('ci-inbox', 'ci-inv')}${esc(F.inv)} <b>${inv}</b></span><span class="chip2">${chIco('pt').replace('ci-pt', 'ci-chip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
+    ${T ? '<p class="ft-test">テストモード：どの戦いにも、招待状なしで何回でも挑める。チップと進み具合は変わらない。</p>' : ''}
+    <div class="hstat ft-have"><span class="chip2">${chIco('inbox').replace('ci-inbox', 'ci-inv')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('pt').replace('ci-pt', 'ci-chip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
-      return `<div class="ft-row${open ? '' : ' lock'}${done ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
-        <div class="ft-txt"><small>第${i + 1}戦${done ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
+      return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
+        <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
     ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキでCPUに勝つと、たまに手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button></div></div>`;
@@ -8141,8 +8144,8 @@ function openFate(key) {
   box.onclick = async e => {
     if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
     const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
-    const i = +b.dataset.fgo, deck = fateDeck(key); if (!deck || fateN(key, 'inv') < 1 || i > fateN(key, 'clear')) return;
-    fateAdd(key, 'inv', -1); try { await saveProfile(); } catch (err) { }
+    const i = +b.dataset.fgo, deck = fateDeck(key), T = !!PLAYER.testAll; if (!deck || (!T && (fateN(key, 'inv') < 1 || i > fateN(key, 'clear')))) return;
+    if (!T) { fateAdd(key, 'inv', -1); try { await saveProfile(); } catch (err) { } }
     closeSheet(); setTab('game'); startGame({ fate: { key, i, deck } });
   };
 }
@@ -8261,7 +8264,8 @@ function setupFate(g, f) {
 async function finishFate(g, deckId) {
   const f = g.fate, F = FATES[f.key], st = F.stages[f.i], won = g.winner === 0, extra = [];
   if (g.winner != null) saveResult({ first: g.first === 0, won, me: deckId, cpu: F.field });
-  if (won && !g.borrow) {
+  if (won && PLAYER.testAll) extra.push(['テストモード：チップと進み具合は変わらない', 0, 'n']);
+  else if (won && !g.borrow) {
     fateAdd(f.key, 'chip', st.chips); extra.push([F.chip, st.chips, 'i']);
     if (fateN(f.key, 'clear') <= f.i) { PLAYER.owned[`fate:${f.key}:clear`] = f.i + 1; if (f.i + 1 < F.stages.length) extra.push([`第${f.i + 2}戦が解放された`, 0, 'n']); }
     try { await saveProfile(); } catch (e) { }
@@ -8458,7 +8462,7 @@ function renderBattle() {
   { const pz = PUZZLES.filter(q => pzCleared(q.id)).length, tk = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'], td = tk.filter(k => k === 'hajimari' ? PLAYER.owned['mk:tut'] : PLAYER.owned['tut:' + k]).length, rp = replays().length;
     const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
     set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない');
-    set('#btmFate', `招待状 ${fateN('soiree', 'inv')}・${fateN('soiree', 'clear')}/${FATES.soiree.stages.length}`); }
+    set('#btmFate', PLAYER.testAll ? 'テスト：自由に挑める' : `招待状 ${fateN('soiree', 'inv')}・${fateN('soiree', 'clear')}/${FATES.soiree.stages.length}`); }
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
     $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><span>勝ち ${d.win}pt</span></button>`).join('')}</div><p class="dp-desc">${esc((DIFFS[cur] || {}).desc || '')}（負けても ${(DIFFS[cur] || {}).lose}pt）</p>`; }
