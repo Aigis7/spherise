@@ -2253,6 +2253,16 @@ body.in-game .mat:has(#phase .tgtmsg) #phase,body.in-game .mat:has(#phase [data-
 body.in-game .mat:has(#phase .tgtmsg) #phase .hint,body.in-game .mat:has(#phase [data-act="new"]) #phase .hint{display:block}
 body.in-game .mat:has(#phase .tgtmsg) #phase .msg,body.in-game .mat:has(#phase [data-act="new"]) #phase .msg{flex:1 1 160px;white-space:normal;text-align:left}
 body.in-game .mat:has(#phase .tgtmsg) :is(#oppMid,#meMid),body.in-game .mat:has(#phase [data-act="new"]) :is(#oppMid,#meMid){display:none}
+
+/* リザーブの時間（慣れた人用）：盤面の下に細い帯だけ */
+.rsvbar{position:absolute;left:0;right:0;bottom:2px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;border-radius:12px;background:rgb(6 30 34 / .86);border:1px solid rgb(79 227 208 / .55);box-shadow:0 0 16px rgb(79 227 208 / .25);pointer-events:none}
+.rb-txt{min-width:0;font-size:.72rem;color:#bff8ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-txt b{font-family:var(--f-display);font-weight:400;color:#7ff0e0;margin-right:8px;letter-spacing:.06em;text-shadow:0 0 8px #4fe3d0}
+.rb-txt em{font-style:normal;margin-left:6px;color:#7ff0e0;font-weight:700}
+.rb-btns{display:flex;gap:6px;flex:none}
+.rb-btns .sbtn{pointer-events:auto;padding:5px 10px;font-size:.72rem;background:rgb(8 30 34 / .9);border-color:#4fe3d0;color:#dffcf7}
+.rb-btns .sbtn.bonus{background:linear-gradient(180deg,#7ff0e0,#2fb8a8);color:#032a26;border:0;box-shadow:0 0 12px rgb(79 227 208 / .6)}
+body.drag-reserve .rsvbar{opacity:.45}
 </style>
 
 <div class="wrap">
@@ -5751,6 +5761,11 @@ function render() {
   $('#meBoard').classList.toggle('rsvzone', rz);
   if (rz) {
     const left = me.reserveLeft;
+    /* 慣れた人（チュートリアル以外で3試合以上）は、盤面を隠さない細い帯にする。はじめのうちとチュートリアルは大きい説明 */
+    if (g.rsvSmall == null) g.rsvSmall = !g.tut && loadStats().length >= 3;
+    if (g.rsvSmall) {
+      $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvbar"><span class="rb-txt"><b>リザーブ</b>手札を1枚、右下へ<em>あと${left}枚</em></span><span class="rb-btns">${me.bonus && left === 1 ? '<button class="sbtn bonus" type="button" data-act="bonus">2枚置く</button>' : ''}<button class="sbtn" type="button" data-act="skipReserve">${left === 1 ? '置かずに進む' : 'もう置かない'}</button></span></div>`);
+    } else
     $('#meBoard').insertAdjacentHTML('beforeend', `<div class="rsvover"><b>リザーブフェーズ</b><span>手札を1枚、右下の光っている<strong>リザーブ</strong>までドラッグして置く（あと${left}枚）</span><i class="rsvarrow" aria-hidden="true"></i>
       <div class="rsvbtns">${me.bonus && left === 1 ? '<button class="sbtn bonus" type="button" data-act="bonus">2枚置く<small>後攻ボーナス・1回だけ</small></button>' : ''}
       <button class="sbtn" type="button" data-act="skipReserve">${left === 1 ? '置かずに進む' : 'もう置かずに進む'}<small>メインフェーズへ</small></button></div></div>`);
