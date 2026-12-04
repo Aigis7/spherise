@@ -1872,6 +1872,7 @@ button.nc-ic,button.nc-bio,button.nc-fav{cursor:pointer}
 .pf-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:52dvh;overflow:auto;padding:4px}
 .pf-pick button{all:unset;cursor:pointer;aspect-ratio:3/4;border-radius:8px;background:center 20%/cover no-repeat;border:2px solid transparent;box-shadow:0 2px 6px rgb(0 0 0 / .4)}
 .pf-pick button.round{aspect-ratio:1;border-radius:50%}
+.pf-pick button.sec{position:relative;border-color:#c9a8ff;box-shadow:0 0 8px rgb(190 150 255 / .6)}.pf-pick button.sec::after{content:'SECRET';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:.42rem;letter-spacing:.1em;padding:1px 4px;border-radius:4px;background:rgb(40 20 70 / .85);color:#e6d4ff}
 .pf-pick button.on{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}
 .pf-pick button:focus-visible{border-color:#e8c879}
 .chip2 .ci{width:15px;height:15px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -7980,7 +7981,10 @@ function profIconHTML(size) {
 }
 /* 選べるもの：持っているカード（絵があるもの）と、持っているリーダーのスキン */
 function profCardChoices(withArts) {
-  return sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !c.token && !c.secretOf && realCount(id) > 0 && imageUrl(c) && (withArts || c.type === 'unit')).map(([id]) => id);
+  /* シークレットのイラスト（もとのID_sec）も、持っていれば選べる。いちばん前に並べる */
+  const ok = ([id, c]) => !c.token && realCount(id) > 0 && imageUrl(c) && (withArts || c.type === 'unit');
+  const all = sortCards(Object.entries(STORE.cards)).filter(ok);
+  return [...all.filter(([, c]) => c.secretOf), ...all.filter(([, c]) => !c.secretOf)].map(([id]) => id);
 }
 function profTopDeck() {
   const cnt = {}; loadStats().forEach(r => { if (r.me) cnt[r.me] = (cnt[r.me] || 0) + 1; });
@@ -8045,11 +8049,11 @@ function editProfBio() {
 }
 function pickProf(k) {
   const isIcon = k === 'icon', P = prof();
-  const skins = isIcon ? Object.keys(LEADERS).filter(id => LEADERS[id].special && leaderOwned(id)) : [];
-  const items = [...skins.map(id => ({ v: id, u: leaderImage(LEADERS[id]), nm: LEADERS[id].name + '（スキン）' })), ...profCardChoices(!isIcon).map(id => ({ v: isIcon ? 'c:' + id : id, u: imageUrl(STORE.cards[id]), nm: STORE.cards[id].name }))];
+  const skins = isIcon ? Object.keys(LEADERS).filter(id => LEADERS[id].special && leaderOwned(id) && !(LEADERS[id].card && realCount(secId(LEADERS[id].card)) > 0)) : [];  /* シークレットのイラストを持っていれば、同じ絵のスキンは出さない */
+  const items = [...skins.map(id => ({ v: id, u: leaderImage(LEADERS[id]), nm: LEADERS[id].name + '（スキン）' })), ...profCardChoices(!isIcon).map(id => ({ v: isIcon ? 'c:' + id : id, u: imageUrl(STORE.cards[id]), nm: STORE.cards[id].name + (STORE.cards[id].secretOf ? '（シークレット）' : ''), sec: !!STORE.cards[id].secretOf }))];
   const cur = isIcon ? P.icon : P.fav;
-  openModal(`<h3>${isIcon ? 'アイコンを選ぶ' : 'お気に入りのカードを選ぶ'}</h3><p class="note">${isIcon ? '持っているユニットと、リーダーのスキンから選べる。' : '持っているカードから選べる。'}</p>
-    <div class="pf-pick">${items.map(x => `<button type="button" class="${isIcon ? 'round' : ''}${x.v === cur ? ' on' : ''}" data-v="${esc(x.v)}" aria-label="${esc(x.nm)}" title="${esc(x.nm)}" style="background-image:url(${x.u})"></button>`).join('') || '<p class="note">まだない。</p>'}</div>
+  openModal(`<h3>${isIcon ? 'アイコンを選ぶ' : 'お気に入りのカードを選ぶ'}</h3><p class="note">${isIcon ? '持っているユニットと、リーダーのスキン、シークレットのイラストから選べる。' : '持っているカードから選べる。シークレットのイラストも選べる。'}</p>
+    <div class="pf-pick">${items.map(x => `<button type="button" class="${isIcon ? 'round' : ''}${x.sec ? ' sec' : ''}${x.v === cur ? ' on' : ''}" data-v="${esc(x.v)}" aria-label="${esc(x.nm)}" title="${esc(x.nm)}" style="background-image:url(${x.u})"></button>`).join('') || '<p class="note">まだない。</p>'}</div>
     <div class="row">${cur ? '<button class="btn" type="button" id="pfClr">はずす</button>' : ''}<button class="btn" type="button" id="pfNo">やめる</button></div>`);
   $('#pfNo').onclick = closeModal;
   const clr = $('#pfClr'); if (clr) clr.onclick = async () => { if (isIcon) P.icon = ''; else P.fav = ''; closeModal(); await saveProf(); openProfile(); };
