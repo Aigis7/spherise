@@ -1815,6 +1815,15 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 遊ぶ人の画面では、上の帯の「SPHERISE」を出さない（ホームへは右の「ホーム」から） */
 body.in-scene:not(.in-game) header .brand{visibility:hidden}
+/* 下のタブ */
+.gnav{position:fixed;left:0;right:0;bottom:0;z-index:42;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgb(14 16 30 / .94),rgb(5 6 12 / .98));border-top:1px solid rgb(232 200 121 / .28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gnav[hidden]{display:none}
+.gnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:5px 0 4px;border-radius:10px;font-size:.6rem;font-weight:700;color:#b9b2a0;letter-spacing:-.02em;white-space:nowrap}
+.gnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.gnav button[aria-current]{color:#ffe39a;background:rgb(232 200 121 / .12)}
+.gnav button:focus-visible{outline:2px solid #e8c879;outline-offset:-2px}
+body.has-gnav .scene{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-bottom,0px));padding-bottom:8px}
 /* 星あかり */
 .lstar{text-align:center}
 .lstar .ls-eye{display:block;letter-spacing:.4em;font-size:.62rem;color:#9fb4ff;opacity:.85}
@@ -2021,6 +2030,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
     <button class="btn" id="btnMenu" type="button" aria-controls="side" aria-expanded="false">ログ・メニュー</button>
     <button class="btn" type="button" data-go="home" id="btnHome">ホーム</button>
   </header>
+  <nav id="gnav" class="gnav" aria-label="画面の移動" hidden></nav>
   <div id="dataBanner" class="banner" hidden></div>
 
   <!-- タイトル -->
@@ -6583,7 +6593,8 @@ function setTab(t) {
   document.body.classList.toggle('lock', t === 'title' || t === 'home' || t === 'packs');
   requestAnimationFrame(fitStage);
   VIEWS.forEach(v => { const el = $('#view-' + v); if (el) el.hidden = v !== t; });
-  $('#hdr').hidden = t === 'title' || t === 'home';
+  $('#hdr').hidden = t === 'title' || t === 'home' || GNAV_VIEWS.includes(t);
+  renderGnav(t);
   $('#toolTabs').hidden = !TOOLS.includes(t);
   document.querySelectorAll('#toolTabs .tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
   $('#btnMenu').hidden = t !== 'game';
@@ -7866,6 +7877,24 @@ const chIco = k => `<svg class="ci ci-${k}" viewBox="0 0 24 24" aria-hidden="tru
 /* ポイント・かけらのチップ。label が false なら数字だけ（読み上げでは名前も読む） */
 const ptChip = (label = true) => `<span class="chip2 cur" title="ポイント">${chIco('pt')}${label ? 'ポイント ' : '<span class="vh">ポイント</span>'}<b>${PLAYER.points}</b></span>`;
 const shChip = (label = true) => `<span class="chip2 cur" title="かけら">${chIco('sh')}${label ? 'かけら ' : '<span class="vh">かけら</span>'}<b>${PLAYER.shards}</b></span>`;
+/* 細い線のアイコン（ホームの下のボタンと、下のタブで使う） */
+const IC = {
+  home: '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.3 9.6V19.5h11.4V9.6"/><path d="M10 19.5v-5h4v5"/>',
+    deck: '<rect x="5" y="4" width="11" height="16" rx="2"/><path d="M9 4.5 17.5 3a2 2 0 0 1 2.3 1.6l2 11.5a2 2 0 0 1-1.6 2.3L16 19.2"/><circle cx="10.5" cy="12" r="2"/>',
+    coll: '<path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="m12 10.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3Z"/>',
+    gacha: '<circle cx="12" cy="12" r="6.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/><path d="M9.5 9.5a3.2 3.2 0 0 1 2.5-1.2"/>',
+    store: '<path d="M4 9h16l-1.3 10.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="M12 12.5v4M10 14.5h4"/>',
+    set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+};
+/* 下のタブ：ホーム以外の遊ぶ人の画面で、いつも下に出す。ホームに戻らなくても、となりの画面へ行ける */
+const GNAV_VIEWS = ['battle', 'builder', 'collection', 'packs', 'store', 'settings'];
+function renderGnav(t) {
+  const nav = $('#gnav'); if (!nav) return;
+  const on = GNAV_VIEWS.includes(t); nav.hidden = !on; document.body.classList.toggle('has-gnav', on);
+  if (!on) return;
+  const items = [['home', 'home', 'ホーム'], ['builder', 'deck', 'デッキ'], ['collection', 'coll', 'コレクション'], ['packs', 'gacha', 'ガチャ'], ['store', 'store', 'ストア'], ['settings', 'set', '設定']];
+  nav.innerHTML = items.map(([v, ic, nm]) => `<button type="button" data-go="${v}"${v === t ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${nm}</span></button>`).join('');
+}
 function renderHome() {
   setTimeout(maybeOnboard, 0); setTimeout(maybeLoginStar, 400);
   if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
@@ -7891,14 +7920,6 @@ function renderHome() {
     $('#homeOrb').innerHTML = `<button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(d.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button>
       <div class="hpick"><small class="hlabel">使用デッキ</small><b>${esc(d.name || '')}</b><small><span class="cdot" style="--cc:${col}"></span>${esc((STORE.fields[d.field] || {}).name || '')}・タップで変える</small></div>`;
   } else $('#homeOrb').innerHTML = '';
-  /* 細い線のアイコン */
-  const IC = {
-    deck: '<rect x="5" y="4" width="11" height="16" rx="2"/><path d="M9 4.5 17.5 3a2 2 0 0 1 2.3 1.6l2 11.5a2 2 0 0 1-1.6 2.3L16 19.2"/><circle cx="10.5" cy="12" r="2"/>',
-    coll: '<path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="m12 10.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3Z"/>',
-    gacha: '<circle cx="12" cy="12" r="6.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/><path d="M9.5 9.5a3.2 3.2 0 0 1 2.5-1.2"/>',
-    store: '<path d="M4 9h16l-1.3 10.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="M12 12.5v4M10 14.5h4"/>',
-    set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
-  };
   const g = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   $('#homeNav').innerHTML = `
     <button type="button" data-go="builder">${g('deck')}<span>デッキ</span></button>
