@@ -444,3 +444,7 @@
 ## 宿命戦のギミック「ディーラーは一人で十分」
 - `fatePurge`：先攻後攻のあと、両方の場にディーラーがいたら、帯のカットイン（FATES.soiree.purge のセリフ）→ 両方の場のディーラーを砕く。
 - `g.oneDealer` の間は placeDealer で場に出さない。ボス（席1）は `p.vd` にディーラーのカードを持ち、boardSum/boardHas/dealerStand が数える。自分の側のディーラー効果はなくなる。
+
+## 宿命戦：ボスは指輪をもらわない・デッキの入れ替え
+- `bossNoGrant`：ボスが昇華しても s_ring は手札に来ない。
+- `bossSwap`：ボスの山札と配った手札で s_letizia → s_lucielle_u に入れ替える。s_lucielle_u はまだないので、今はレティシアのまま。

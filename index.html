@@ -3573,7 +3573,7 @@ async function runTurn(g) {
     if (!g.sim && g === G && p.idx === 0) rememberStage(p);
     if (!g.sim && g === G && p.field.lv === 3) { g.busy = true; rerender(g); await gsleep(GFX.fast ? 100 : 2200); g.busy = false; }  /* 待つ間は操作させない（引く前に動けてしまうため） */
     if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `昇華　${stageOf(p).name}`, skyOf(p).glow, 700); }
-    for (const cid of grantsOf(stageOf(p))) if (C[cid]) { p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
+    for (const cid of grantsOf(stageOf(p))) if (C[cid] && !(g.fate && p.idx === 1 && (FATES[g.fate.key].bossNoGrant || []).includes(cid))) {  /* 宿命戦：ボスは「約束の指輪」をもらわない（レティシアの物） */ p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
   }
   let fopt;
   if (!p.isAI && !g.sim && g === G) {
@@ -8096,6 +8096,8 @@ const FATES = {
     },
     /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる） */
     purge: ['ルシエラ:冷たい', 'ディーラーは\n《一人で十分》'],
+    bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
+    bossSwap: { s_letizia: 's_lucielle_u' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },
@@ -8247,6 +8249,9 @@ async function fatePurge(g) {
 function setupFate(g, f) {
   const F = FATES[f.key], st = F.stages[f.i], me = g.players[0], op = g.players[1];
   g.fate = f; g.rec = null;  /* ライフや段階を変えているので、リプレイには残さない */
+  /* ボスのデッキ：レティシアは入れず、ボス用のカードに入れ替える（山札と、もう配った手札の両方） */
+  const sw = id => { const t = (F.bossSwap || {})[id]; return t && C[t] ? t : id; };
+  op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
   op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
   if (LEADERS[F.me]) me.leader = F.me;
   log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
