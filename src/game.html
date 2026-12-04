@@ -1816,9 +1816,9 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 /* 遊ぶ人の画面では、上の帯の「SPHERISE」を出さない（ホームへは右の「ホーム」から） */
 body.in-scene:not(.in-game) header .brand{visibility:hidden}
 /* 下のタブ */
-.gnav{position:fixed;left:0;right:0;bottom:0;z-index:42;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgb(14 16 30 / .94),rgb(5 6 12 / .98));border-top:1px solid rgb(232 200 121 / .28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gnav{position:fixed;left:0;right:0;bottom:0;z-index:42;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgb(14 16 30 / .94),rgb(5 6 12 / .98));border-top:1px solid rgb(232 200 121 / .28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .gnav[hidden]{display:none}
-.gnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:5px 0 4px;border-radius:10px;font-size:.6rem;font-weight:700;color:#b9b2a0;letter-spacing:-.02em;white-space:nowrap}
+.gnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:5px 0 4px;border-radius:10px;font-size:.66rem;font-weight:700;color:#b9b2a0;letter-spacing:-.02em;white-space:nowrap}
 .gnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .gnav button[aria-current]{color:#ffe39a;background:rgb(232 200 121 / .12)}
 .gnav button:focus-visible{outline:2px solid #e8c879;outline-offset:-2px}
@@ -7892,7 +7892,7 @@ function renderGnav(t) {
   const nav = $('#gnav'); if (!nav) return;
   const on = GNAV_VIEWS.includes(t); nav.hidden = !on; document.body.classList.toggle('has-gnav', on);
   if (!on) return;
-  const items = [['home', 'home', 'ホーム'], ['builder', 'deck', 'デッキ'], ['collection', 'coll', 'コレクション'], ['packs', 'gacha', 'ガチャ'], ['store', 'store', 'ストア'], ['settings', 'set', '設定']];
+  const items = [['home', 'home', 'ホーム'], ['builder', 'deck', 'デッキ'], ['collection', 'coll', 'コレクション'], ['packs', 'gacha', 'ガチャ'], ['store', 'store', 'ストア']];  /* 設定はホームの下のボタンから（ここは5つにして広く） */
   nav.innerHTML = items.map(([v, ic, nm]) => `<button type="button" data-go="${v}"${v === t ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${nm}</span></button>`).join('');
 }
 function renderHome() {
