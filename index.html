@@ -1935,7 +1935,10 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 .acct-row b{font-size:1.05rem;color:#ffe7a6}
 .acct-row.secret{border-color:rgb(255 122 106 / .45)}
 .setrow.col{flex-direction:column;align-items:stretch}
-.inbox h3{margin:6px 0 8px}
+.inbox h3{margin:6px 0 8px;display:flex;align-items:center;gap:6px}
+.inbox h3 .ci{width:20px;height:20px;fill:none;stroke:#e8c879;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib-all{display:flex;justify-content:flex-end;margin:0 0 8px}
+.chip2.ico{padding:4px 9px}.chip2.ico .ci{margin-right:0}
 .ib-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgb(8 10 22 / .55);border:1px solid rgb(232 200 121 / .3)}
 .ib-row.done{opacity:.6}
 .ib-row b{display:block;font-size:.88rem}
@@ -7437,28 +7440,41 @@ async function loadInbox(force) {
   } catch (e) { CLOUD.loaded = false; }
   if (activeTab === 'home') renderHome();
 }
-function inboxUnread() { const seen = newsSeen(); return (CLOUD.news || []).some(n => !seen.includes(n.id)) || (CLOUD.mail || []).some(m => !m.claimed); }
-function inboxHTML() {
-  const mail = CLOUD.mail || [], news = CLOUD.news || [];
-  const d = t => { if (!t) return ''; const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
-  return `<div class="inbox"><h3>プレゼント</h3>${mail.length ? mail.map(m => `<div class="ib-row${m.claimed ? ' done' : ''}"><div><b>${esc(m.title)}</b>${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${[m.points ? `ポイント ${m.points}` : '', m.shards ? `かけら ${m.shards}` : ''].filter(Boolean).join('・')}</small></div>${m.claimed ? '<span class="ib-got">受け取りずみ</span>' : `<button class="btn primary" type="button" data-claim="${esc(m.id)}">受け取る</button>`}</div>`).join('') : '<p class="note">今はない。</p>'}
-    <h3>お知らせ</h3>${news.length ? news.map(n => `<div class="ib-row news"><div><small>${d(n.at)}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p></div></div>`).join('') : '<p class="note">今はない。</p>'}</div>`;
+/* お知らせとプレゼントは別々の箱。どちらもホームの上のボタンから（まだ見ていない・受け取っていないものがあれば赤い点） */
+const newsUnread = () => { const seen = newsSeen(); return (CLOUD.news || []).some(n => !seen.includes(n.id)); };
+const mailUnread = () => (CLOUD.mail || []).some(m => !m.claimed);
+function inboxUnread() { return newsUnread() || mailUnread(); }
+function newsHTML() {
+  const news = CLOUD.news || [], d = t => { if (!t) return ''; const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  return `<div class="inbox"><h3>${chIco('inbox')}お知らせ</h3>${news.length ? news.map(n => `<div class="ib-row news"><div><small>${d(n.at)}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p></div></div>`).join('') : '<p class="note">今はない。</p>'}</div>`;
 }
-function openInbox() {
+function mailHTML() {
+  const mail = CLOUD.mail || [], left = mail.filter(m => !m.claimed);
+  return `<div class="inbox gifts"><h3>${chIco('gift')}プレゼント</h3>${left.length > 1 ? `<div class="ib-all"><button class="btn primary" type="button" data-claim-all>まとめて受け取る（${left.length}件）</button></div>` : ''}${mail.length ? mail.map(m => `<div class="ib-row${m.claimed ? ' done' : ''}"><div><b>${esc(m.title)}</b>${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${[m.points ? `ポイント ${m.points}` : '', m.shards ? `かけら ${m.shards}` : ''].filter(Boolean).join('・')}</small></div>${m.claimed ? '<span class="ib-got">受け取りずみ</span>' : `<button class="btn primary" type="button" data-claim="${esc(m.id)}">受け取る</button>`}</div>`).join('') : '<p class="note">今はない。</p>'}</div>`;
+}
+function openNews() {
   try { localStorage.setItem('sphere-news-seen', JSON.stringify((CLOUD.news || []).map(n => n.id))); } catch (e) { }
-  openSheet(inboxHTML(), []);
-  const box = document.querySelector('.inbox');
-  if (box) box.addEventListener('click', async e => {
-    const b = e.target.closest('[data-claim]'); if (!b) return;
-    const m = (CLOUD.mail || []).find(x => x.id === b.dataset.claim); if (!m || m.claimed) return;
-    b.disabled = true;
-    try { const k = await acctKey(); const r = await FB.db.ref(`saves/${k}/mail/${m.id}/claimed`).transaction(c => c ? undefined : true); if (!r.committed) { m.claimed = true; return openInbox(); } }
-    catch (err) { b.disabled = false; return; }
-    m.claimed = true; PLAYER.points += m.points; PLAYER.shards += m.shards;
-    try { await saveProfile(); } catch (err) { }
-    sfxSafe('lv'); openInbox(); if (activeTab === 'home') renderHome();
-  });
+  openSheet(newsHTML(), []);
   if (activeTab === 'home') renderHome();
+}
+/* 1件受け取る。ほかの端末で先に受け取っていたら、受け取りずみにするだけ */
+async function claimMail(m) {
+  try { const k = await acctKey(); const r = await FB.db.ref(`saves/${k}/mail/${m.id}/claimed`).transaction(c => c ? undefined : true); if (!r.committed) { m.claimed = true; return false; } }
+  catch (err) { return null; }
+  m.claimed = true; PLAYER.points += m.points; PLAYER.shards += m.shards; return true;
+}
+function openMail() {
+  openSheet(mailHTML(), []);
+  const box = document.querySelector('.inbox.gifts');
+  if (box) box.addEventListener('click', async e => {
+    const all = e.target.closest('[data-claim-all]'), b = e.target.closest('[data-claim]'); if (!all && !b) return;
+    const list = all ? (CLOUD.mail || []).filter(m => !m.claimed) : [(CLOUD.mail || []).find(x => x.id === b.dataset.claim)].filter(m => m && !m.claimed);
+    if (!list.length) return;
+    box.querySelectorAll('button').forEach(x => x.disabled = true);
+    let got = 0; for (const m of list) if (await claimMail(m)) got++;
+    if (got) { try { await saveProfile(); } catch (err) { } sfxSafe('lv'); }
+    openMail(); if (activeTab === 'home') renderHome();
+  });
 }
 /* ================= 管理画面（管理者の端末だけ） =================
    管理者は、Firebase のルールに書いた匿名ログインの番号（uid）で決まる。admin を読めたら管理者。
@@ -7878,6 +7894,7 @@ function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).fil
 /* 上の小さいボタンのアイコン（細い線）。ポイントは金色のコイン、かけらは水色の結晶 */
 const CHIC = {
   inbox: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4Z"/><path d="M10 20.3a2.1 2.1 0 0 0 4 0"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><rect x="3" y="6.5" width="18" height="3" rx="1"/><path d="M12 6.5V20"/><path d="M12 6.5c-1.5-3.2-5.5-3.2-5 0M12 6.5c1.5-3.2 5.5-3.2 5 0"/>',
   mission: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9.5 3.5h5v2.6h-5Z"/><path d="m8.8 13 2.3 2.3 4.2-4.6"/>',
   lstar: '<path d="M12 2.8 13.9 9 20.5 11 13.9 13 12 19.4 10.1 13 3.5 11 10.1 9Z"/><path d="M18.6 17.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/>',
   pt: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="5.4"/><path d="M12 9.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
@@ -7910,9 +7927,9 @@ function renderHome() {
   if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
   if (PLAYER.ready) loadInbox();
   { const pr = ensureProg(), dn = pr.ms.filter(m => m.done).length;
-    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip" id="btnInbox" aria-label="お知らせとプレゼント">${chIco('inbox')}お知らせ${inboxUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission" aria-label="ミッション ${dn}/${pr.ms.length}">${chIco('mission')}<b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip" id="btnLstar" aria-label="星あかり">${chIco('lstar')}星あかり${PLAYER.ready && PLAYER.name && loginDue() ? '<i class="msn-dot"></i>' : ''}</button>${ptChip(false)}`;
+    $('#homeStat').innerHTML = `${fbConfigured() ? `<button type="button" class="chip2 msn-chip ico" id="btnNews" aria-label="お知らせ" title="お知らせ">${chIco('inbox')}${newsUnread() ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip ico" id="btnMail" aria-label="プレゼント" title="プレゼント">${chIco('gift')}${mailUnread() ? '<i class="msn-dot"></i>' : ''}</button>` : ''}<button type="button" class="chip2 msn-chip" id="btnMission" aria-label="ミッション ${dn}/${pr.ms.length}">${chIco('mission')}<b>${dn}/${pr.ms.length}</b>${dn < pr.ms.length || !pr.first ? '<i class="msn-dot"></i>' : ''}</button><button type="button" class="chip2 msn-chip" id="btnLstar" aria-label="星あかり">${chIco('lstar')}星あかり${PLAYER.ready && PLAYER.name && loginDue() ? '<i class="msn-dot"></i>' : ''}</button>${ptChip(false)}`;
     $('#btnLstar').onclick = () => openLoginStar();
-    $('#btnMission').onclick = () => openSheet(missionsHTML(), []); const ib = $('#btnInbox'); if (ib) ib.onclick = () => openInbox(); }
+    $('#btnMission').onclick = () => openSheet(missionsHTML(), []); const bn = $('#btnNews'); if (bn) bn.onclick = () => openNews(); const bm = $('#btnMail'); if (bm) bm.onclick = () => openMail(); }
   paintOrbs($('#homeOrbs'), 6);
   { const hs = $('#homeStar'); hs.innerHTML = starStripHTML(); const bs = $('#btnStars'); if (bs) bs.onclick = openStars;
     if (PLAYER.ready) checkStarsQuiet().then(ch => { if (ch && activeTab === 'home') renderHome(); }); }
