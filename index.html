@@ -2310,6 +2310,11 @@ body.drag-reserve .rsvbar{opacity:.45}
 #oppInfo>.piles,#meInfo>.piles{justify-self:stretch;border-radius:22px 12px 12px 22px;justify-content:flex-end}
 #oppInfo>.pcenter .piles{height:auto;padding:0;background:none;border:0;box-shadow:none}
 #oppInfo,#meInfo{column-gap:8px}
+
+/* 編集画面：選んだ領域は1行だけ */
+.bfline{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 12px;border-radius:12px;background:rgb(255 255 255 / .04);border:1px solid rgb(255 255 255 / .1);font-size:.8rem}
+.bfline small{font-size:.62rem;letter-spacing:.2em;color:var(--s-gold,#e8c879)}
+.bfline b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -8809,7 +8814,8 @@ function renderBuilder(keep) {
       ${BUILD.isNew ? '' : (BUILD.confirmDel ? '<button class="btn danger" type="button" data-bdelyes>本当に消す</button><button class="btn" type="button" data-bdelno>やめる</button>' : '<button class="btn danger" type="button" data-bdel>削除</button>')}
     </div>
     <p class="note" id="bMsg" style="margin:6px 0 0">${esc(BUILD.msg || '')}${BUILD.undo ? ' <button class="linkbtn" type="button" data-bundo>元に戻す</button>' : ''}</p>
-    <h3>領域</h3><p class="note" style="margin:0 0 6px">デッキの色は領域で決まる。入れられるのは、同じ色のカードと無色のカードだけ。</p><div class="bfields">${fields}</div>
+    ${BUILD.showFields || !d.field ? `<h3>領域</h3><p class="note" style="margin:0 0 6px">デッキの色は領域で決まる。入れられるのは、同じ色のカードと無色のカードだけ。${d.field ? ' <button class="linkbtn" type="button" data-bfclose>閉じる</button>' : ''}</p><div class="bfields">${fields}</div>`
+      : `<p class="bfline"><small>領域</small><span class="cdot" style="--cc:${COLORS[dcol] || '#9aa3b8'}"></span><b>${esc((STORE.fields[d.field] || {}).name || '')}</b><button class="linkbtn" type="button" data-bfopen>変える</button></p>`}
     ${leaderPickHTML(d)}
     <div class="bmain">
       <div>
@@ -8877,7 +8883,10 @@ $('#builder').addEventListener('click', async e => {
     const col = deckColor(d), keep = (d.list || []).filter(x => { const c = STORE.cards[x.id]; return !c || cardColor(c) === '無' || cardColor(c) === col; });
     const gone = (d.list || []).reduce((a, x) => a + x.n, 0) - keep.reduce((a, x) => a + x.n, 0);
     d.list = keep; BUILD.msg = gone ? `色が合わないカードを${gone}枚外した。` : ''; BUILD.undo = gone ? before : null;
+    BUILD.showFields = false;  /* 選んだら、領域の一覧はたたむ（最初の1回以外は、1行だけ） */
     if (BUILD.pickField) { BUILD.pickField = false; sfx('play'); window.scrollTo(0, 0); } return renderBuilder(); }
+  if (ds.bfopen != null) { BUILD.showFields = true; return renderBuilder(true); }
+  if (ds.bfclose != null) { BUILD.showFields = false; return renderBuilder(true); }
   if (ds.bundo != null && BUILD.undo) { BUILD.deck.field = BUILD.undo.field; BUILD.deck.list = BUILD.undo.list; BUILD.undo = null; BUILD.msg = '元に戻した。'; return renderBuilder(); }
   if (ds.bcost != null) { BF.cost = ds.bcost; return renderBuilder(); }
   if (ds.badd) { bChange(ds.badd, 1); sfx('play'); return renderBuilder(true); }
