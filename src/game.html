@@ -2253,6 +2253,18 @@ body.in-game .mat:has(#phase .tgtmsg) :is(#oppMid,#meMid),body.in-game .mat:has(
 .rb-btns .sbtn{pointer-events:auto;padding:5px 10px;font-size:.72rem;background:rgb(8 30 34 / .9);border-color:#4fe3d0;color:#dffcf7}
 .rb-btns .sbtn.bonus{background:linear-gradient(180deg,#7ff0e0,#2fb8a8);color:#032a26;border:0;box-shadow:0 0 12px rgb(79 227 208 / .6)}
 body.drag-reserve .rsvbar{opacity:.45}
+
+/* デッキ一覧の上：使用中のデッキ（1行） */
+.buse{display:flex;align-items:center;gap:12px;margin:8px 0 16px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgb(20 16 40 / .85),rgb(10 8 22 / .85));border:1px solid rgb(232 200 121 / .35);box-shadow:0 6px 18px rgb(0 0 0 / .35)}
+.bu-orb{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--lc);box-shadow:0 0 12px color-mix(in srgb,var(--lc) 55%,transparent);background:#0c0a1c}
+.bu-orb span{display:block;width:100%;height:100%;background:center/cover no-repeat}
+.bu-info{flex:1;min-width:0;display:grid;gap:1px}
+.bu-info small{font-size:.6rem;letter-spacing:.2em;color:var(--s-gold,#e8c879)}
+.bu-info b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bu-info em{font-style:normal;font-size:.66rem;color:var(--s-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buse .btn.bu-go{flex:none;white-space:nowrap;background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);color:#2a1a00;border:0;font-weight:700}
+.dtile.sel{box-shadow:0 0 0 2px var(--s-gold,#e8c879),0 0 14px rgb(232 200 121 / .35)}
+.dtile.sel .dinfo b::after{content:"使用中";margin-left:6px;font-size:.56rem;padding:1px 6px;border-radius:999px;background:var(--s-gold,#e8c879);color:#2a1a00;vertical-align:middle}
 </style>
 
 <div class="wrap">
@@ -8172,6 +8184,14 @@ function bcarHTML() {
   const act = cur ? `<button class="hplay small${using ? ' using' : ''}" type="button" data-buse="${esc(cur.id)}" ${using ? 'disabled' : ''}><span>${using ? '✓ 使用デッキ' : '使用デッキにする'}</span></button>${cur.mine ? `<button class="btn bsub" type="button" data-bopen="${esc(cur.id)}">このデッキを編集</button>` : ''}<button class="btn bsub bgo" type="button" data-bplay="${esc(cur.id)}">このデッキで対戦へ →</button>` : '';
   return `<div class="bsph"><div class="carousel" id="bCar" tabindex="0" role="listbox" aria-label="デッキを選ぶ。左右にスライド">${orbs}</div><div class="hpick">${pick}</div>${act}</div>`;
 }
+/* デッキ一覧の上：今使っているデッキを1行で（前の大きいスフィアのかわり）。デッキを変えるのは、ホームか、デッキのタイル */
+function bUsingHTML() {
+  const id = $('#selMe').value, x = builderDecks().find(y => y.id === id); if (!x) return '';
+  const col = COLORS[deckColor(x.d)] || '#9aa3b8', img = deckCoverImg(x.d, x.id);
+  return `<div class="buse"><span class="bu-orb" style="--lc:${col}">${img ? `<span style="background-image:url(${img})"></span>` : ''}</span>
+    <span class="bu-info"><small>使用中のデッキ</small><b>${esc(x.d.name || '')}</b><em><span class="cdot" style="--cc:${col}"></span>${x.kind}・${esc((STORE.fields[x.d.field] || {}).name || '')}・${deckTotal(x.d)}枚</em></span>
+    <button class="btn primary bu-go" type="button" data-bplay="${esc(x.id)}">対戦へ →</button></div>`;
+}
 function layoutCar(idx, drag) {
   const car = $('#bCar'); if (!car) return;
   const items = [...car.querySelectorAll('.sph')];
@@ -8661,12 +8681,13 @@ function renderBuilder(keep) {
   const box = $('#builder');
   if (!BUILD) {
     const saved = BSAVED.msg; BSAVED.msg = '';
-    const mine = Object.entries(PLAYER.decks).map(([id, d]) => deckTileHTML(id, d, 'マイデッキ', false, 'data-bopen')).join('');
+    const useId = $('#selMe').value;
+    const mine = Object.entries(PLAYER.decks).map(([id, d]) => deckTileHTML(id, d, 'マイデッキ', id === useId, 'data-bopen')).join('');
     const st = myStarters().map(([id, d]) => deckTileHTML(id, d, 'スターター', false, 'data-bcopy')).join('');
-    box.innerHTML = `<h2>デッキを作る</h2>${bcarHTML()}${saved ? `<p class="bsaved" role="status">${esc(saved)}</p>` : ''}<p class="lead">持っているカードで、40枚のデッキを組みます。同じカードは3枚まで。</p>
+    box.innerHTML = `<h2>デッキを作る</h2>${bUsingHTML()}${saved ? `<p class="bsaved" role="status">${esc(saved)}</p>` : ''}
       <h3>マイデッキ</h3><div class="tiles"><button class="dtile new" type="button" data-bnew>＋ 新しいデッキ</button>${mine}</div>
       <h3>スターターデッキをもとに作る</h3><div class="tiles">${st}</div>
-      <p class="note" style="margin-top:14px">保存先：${playerStore()}</p>`;
+      <p class="note" style="margin-top:14px">持っているカードで、40枚のデッキを組む。同じカードは3枚まで。<br>保存先：${playerStore()}</p>`;
     requestAnimationFrame(() => layoutCar(bIdx(), 0));
     return;
   }
