@@ -2266,26 +2266,40 @@ body.drag-reserve .rsvbar{opacity:.45}
 .dtile.sel{box-shadow:0 0 0 2px var(--s-gold,#e8c879),0 0 14px rgb(232 200 121 / .35)}
 .dtile.sel .dinfo b::after{content:"使用中";margin-left:6px;font-size:.56rem;padding:1px 6px;border-radius:999px;background:var(--s-gold,#e8c879);color:#2a1a00;vertical-align:middle}
 
-/* デッキのメニュー */
-.modal.dsheet .box{width:min(420px,100%);padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#191536,#0f0c22);border:1px solid rgb(232 200 121 / .45);box-shadow:0 20px 50px rgb(0 0 0 / .6)}
-.ds-box{display:grid}
-.ds-head{display:flex;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid rgb(255 255 255 / .08)}
-.ds-ttl{flex:1;min-width:0;display:grid;gap:3px}
-.ds-ttl b{font-size:1.05rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ds-ttl small{font-size:.68rem;color:var(--s-muted)}
-.ds-ttl .ng{color:#ff9d9d}
-.ds-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255 / .08);color:#ddd;font-size:1.2rem;cursor:pointer}
-.ds-body{display:grid;gap:9px;padding:14px;max-height:70vh;overflow:auto}
-.modal.dsheet .btn.ds-b{width:100%;box-sizing:border-box;border-radius:12px;padding:12px 14px;font-weight:700;letter-spacing:.08em;display:grid;gap:2px;justify-items:center}
-.modal.dsheet .btn.ds-b small{font-size:.62rem;font-weight:400;letter-spacing:0;opacity:.8}
-.modal.dsheet .btn.ds-use{padding:14px;border:0;color:#2a1a00;background:linear-gradient(180deg,#fff0c4,#e8c879 55%,#c99a3f);box-shadow:0 0 0 1px rgb(255 240 200 / .5) inset,0 4px 14px rgb(232 200 121 / .3)}
-.modal.dsheet .btn.ds-use:disabled{opacity:.7}
-.modal.dsheet .btn.ds-del{background:rgb(120 24 32 / .55);border-color:#ff8a8a;color:#ffd6d6;margin-top:4px}
-.ds-warn{margin:4px 0 6px;text-align:center;line-height:1.7;color:#f1eefc}
-.ds-warn small{color:var(--s-muted)}
-.ds-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.ds-cards .card{position:relative;width:auto;height:auto;aspect-ratio:5/7}
-.ds-n{position:absolute;right:4px;bottom:4px;z-index:6;font-family:var(--f-mono);font-weight:700;font-size:.72rem;padding:1px 6px;border-radius:999px;background:#0c0a1c;color:#ffd27a;border:1px solid #ffd27a88}
+
+/* デッキのページ */
+.dp-hero{display:grid;justify-items:center;gap:6px;margin:10px 0 14px;text-align:center}
+.dp-orb{width:132px;height:132px;border-radius:50%;overflow:hidden;border:2px solid var(--lc);box-shadow:0 0 0 6px color-mix(in srgb,var(--lc) 14%,transparent),0 0 40px color-mix(in srgb,var(--lc) 55%,transparent);background:#0c0a1c}
+.dp-orb span{display:block;width:100%;height:100%;background:center/cover no-repeat}
+.dp-name{margin:6px 0 0;font-size:1.3rem}
+.dp-sub{margin:0;font-size:.72rem;color:var(--s-muted)}
+.dp-st{margin:0;font-size:.72rem;color:#9fe8b8}.dp-st.ng{color:#ff9d9d}
+.dp-acts{display:flex;justify-content:center;gap:18px;margin-top:10px}
+.dp-act{all:unset;cursor:pointer;display:grid;justify-items:center;gap:5px;width:64px}
+.dp-ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lc) 45%,#1a1636),#0c0a1c);border:1px solid color-mix(in srgb,var(--lc) 70%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--lc) 35%,transparent)}
+.dp-ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dp-act small{font-size:.64rem;color:#e7e3f4;white-space:nowrap}
+.dp-act.use .dp-ico{background:radial-gradient(circle at 35% 30%,#fff0c4,#c99a3f);border-color:#ffe7a6;box-shadow:0 0 16px rgb(232 200 121 / .6)}
+.dp-act.use .dp-ico svg{stroke:#2a1a00}
+.dp-act:disabled{cursor:default}.dp-act:disabled .dp-ico{filter:saturate(.6);opacity:.75}
+.dp-act:focus-visible .dp-ico{outline:2px solid #ffd27a;outline-offset:3px}
+.dp-stats{display:grid;gap:4px;justify-items:center;margin:0 0 12px;padding:10px;border-radius:14px;background:rgb(255 255 255 / .03);border:1px solid rgb(255 255 255 / .08)}
+.dp-types{margin:0;display:flex;gap:14px;font-size:.7rem;color:var(--s-muted)}.dp-types b{color:#fff}
+.dp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.dp-cards .pcard .card{height:140px}
+.dp-cards .pcard .own{font-size:.74rem}
+.dp-hero .dp-name::before{display:none}
+.dp-stats .curve{width:min(100%,320px);height:84px}
+.dp-del{margin:22px 0 8px;text-align:center;font-size:.74rem;color:var(--s-muted)}
+.dp-del .linkbtn{color:#c9c3e0}.dp-del .linkbtn.danger{color:#ff9d9d;font-weight:700}
+
+/* 情報の帯：1本の帯にリーダーの丸が重なる形をやめて、丸の左右に分かれた2つの帯にする（丸は帯の外で、そのまま立つ） */
+#oppInfo::before,#meInfo::before{display:none}
+#oppInfo>.pcenter,#meInfo>.pcenter,#oppInfo>.piles,#meInfo>.piles{height:42px;box-sizing:border-box;padding:0 6px;display:flex;align-items:center;background:linear-gradient(180deg,rgb(14 11 30 / .82),rgb(8 6 18 / .7));border:1px solid rgb(232 200 121 / .28);box-shadow:0 4px 14px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .06)}
+#oppInfo>.pcenter,#meInfo>.pcenter{justify-self:stretch;border-radius:12px 22px 22px 12px;justify-content:flex-start}
+#oppInfo>.piles,#meInfo>.piles{justify-self:stretch;border-radius:22px 12px 12px 22px;justify-content:flex-end}
+#oppInfo>.pcenter .piles{height:auto;padding:0;background:none;border:0;box-shadow:none}
+#oppInfo,#meInfo{column-gap:8px}
 </style>
 
 <div class="wrap">
@@ -8205,42 +8219,46 @@ function bcarHTML() {
   const act = cur ? `<button class="hplay small${using ? ' using' : ''}" type="button" data-buse="${esc(cur.id)}" ${using ? 'disabled' : ''}><span>${using ? '✓ 使用デッキ' : '使用デッキにする'}</span></button>${cur.mine ? `<button class="btn bsub" type="button" data-bopen="${esc(cur.id)}">このデッキを編集</button>` : ''}<button class="btn bsub bgo" type="button" data-bplay="${esc(cur.id)}">このデッキで対戦へ →</button>` : '';
   return `<div class="bsph"><div class="carousel" id="bCar" tabindex="0" role="listbox" aria-label="デッキを選ぶ。左右にスライド">${orbs}</div><div class="hpick">${pick}</div>${act}</div>`;
 }
-/* デッキのタイルを押した時のメニュー：使う・編集・中身を見る・複製・削除（スターターは、使う・中身を見る・マイデッキにする） */
-function openDeckSheet(id, view) {
-  const x = builderDecks().find(y => y.id === id); if (!x) return;
+/* デッキのページ：開いたらすぐ中身（カードとコストのグラフ）が見える。操作はスフィアの下の丸いアイコン。消すのはいちばん下の小さい文字 */
+const DPI = {
+  use: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.7 2.7L16.2 9.4"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M5 19l1-4L15.5 5.5a2 2 0 0 1 3 3L9 18z"/><path d="M13.5 7.5l3 3"/></svg>',
+  dup: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',
+  mine: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  go: '<svg viewBox="0 0 24 24"><path d="M6 12h11M13 7l5 5-5 5"/></svg>',
+};
+function deckPageHTML(id) {
+  const x = builderDecks().find(y => y.id === id); if (!x) return '';
   const d = x.d, col = COLORS[deckColor(d)] || '#9aa3b8', img = deckCoverImg(d, id), probs = deckProblems(d), using = $('#selMe').value === id;
-  const head = `<div class="ds-head"><span class="bu-orb" style="--lc:${col}">${img ? `<span style="background-image:url(${img})"></span>` : ''}</span>
-    <span class="ds-ttl"><b>${esc(d.name || '名前なし')}</b><small>${x.kind}・${esc((STORE.fields[d.field] || {}).name || '')}・${deckTotal(d)}枚・${probs.length ? '<span class="ng">' + esc(probs[0]) + '</span>' : '対戦に使える'}</small></span>
-    <button class="ds-x" type="button" data-ds="close" aria-label="閉じる">×</button></div>`;
-  let body;
-  if (view === 'list') {
-    const rows = (d.list || []).filter(r => C[r.id]).sort((a, b) => (C[a.id].cost - C[b.id].cost) || String(C[a.id].name).localeCompare(String(C[b.id].name)));
-    body = `<div class="cards ds-cards">${rows.map(r => `<button type="button" class="card ${C[r.id].type}" data-dsc="${esc(r.id)}">${cardFace(C[r.id])}<span class="ds-n">×${r.n}</span></button>`).join('')}</div>
-      <button class="btn ds-b" type="button" data-ds="back">← もどる</button>`;
-  } else if (view === 'del') {
-    body = `<p class="ds-warn">「${esc(d.name || '')}」を消す？<br><small>消したデッキは、もどせない。</small></p>
-      <button class="btn danger ds-b" type="button" data-ds="delyes">消す</button><button class="btn ds-b" type="button" data-ds="back">やめる</button>`;
-  } else {
-    body = `<button class="btn primary ds-b ds-use" type="button" data-ds="use"${using || probs.length ? ' disabled' : ''}>${using ? '✓ 使用中' : probs.length ? 'まだ使えない' : 'このデッキを使う'}</button>
-      ${x.mine ? '<button class="btn ds-b" type="button" data-ds="edit">編集</button>' : ''}
-      <button class="btn ds-b" type="button" data-ds="list">中身を見る</button>
-      ${x.mine ? '<button class="btn ds-b" type="button" data-ds="dup">複製</button><button class="btn danger ds-b ds-del" type="button" data-ds="del">デッキを削除</button>'
-        : '<button class="btn ds-b" type="button" data-ds="copy">マイデッキにする<small>これをもとに、自分のデッキを作る</small></button>'}`;
-  }
-  openModal(`<div class="ds-box">${head}<div class="ds-body">${body}</div></div>`);
-  $('#modal').classList.add('dsheet');
-  $('#modalBox').querySelectorAll('[data-dsc]').forEach(b => b.onclick = () => openCardInfo({ cid: b.dataset.dsc, owner: -1 }, true));
-  $('#modalBox').querySelectorAll('[data-ds]').forEach(b => b.onclick = async () => {
-    const a = b.dataset.ds;
-    if (a === 'close') return closeModal();
-    if (a === 'list' || a === 'del') return openDeckSheet(id, a);
-    if (a === 'back') return openDeckSheet(id);
-    if (a === 'use') { setUse(id); try { localStorage.setItem('sphere-builder-deck', id); } catch (e) { } closeModal(); if (tutJumpForDeck(id)) return; sfx('play'); return renderBuilder(); }
-    if (a === 'edit') { closeModal(); BUILD = { id, isNew: false, deck: clone(PLAYER.decks[id]) }; return renderBuilder(); }
-    if (a === 'copy') { closeModal(); const src = clone(STORE.decks[id]); src.name = (src.name || '') + '（マイデッキ）'; src.list = (src.list || []).map(r => ({ id: r.id, n: Math.min(r.n, ownedCount(r.id)) })).filter(r => r.n > 0); BUILD = { id: newId('p'), isNew: true, deck: src }; return renderBuilder(); }
-    if (a === 'dup') { b.disabled = true; const nd = clone(PLAYER.decks[id]); nd.name = (nd.name || '') + '（コピー）'; try { await savePlayerDeck(newId('p'), nd); BSAVED.msg = `「${nd.name}」を作った。`; } catch (e) { BSAVED.msg = '複製できなかった。'; } closeModal(); return renderBuilder(); }
-    if (a === 'delyes') { b.disabled = true; try { await deletePlayerDeck(id); BSAVED.msg = `「${d.name || ''}」を消した。`; } catch (e) { BSAVED.msg = '消せなかった。'; } closeModal(); return renderBuilder(); }
-  });
+  const rows = (d.list || []).filter(r => C[r.id]).sort((a, b) => (C[a.id].cost - C[b.id].cost) || String(C[a.id].name).localeCompare(String(C[b.id].name)));
+  const curve = Array.from({ length: 7 }, () => 0), types = {}; rows.forEach(r => { curve[Math.min(6, C[r.id].cost)] += r.n; types[C[r.id].type] = (types[C[r.id].type] || 0) + r.n; });
+  const mx = Math.max(1, ...curve);
+  const act = (key, label, attr, dis) => `<button type="button" class="dp-act ${key}" ${attr}${dis ? ' disabled' : ''}><span class="dp-ico" aria-hidden="true">${DPI[key]}</span><small>${label}</small></button>`;
+  const acts = [
+    using ? act('use', '使用中', 'data-bvnone', true) : act('use', probs.length ? 'まだ使えない' : '使う', `data-bvuse="${esc(id)}"`, probs.length > 0),
+    x.mine ? act('edit', '編集', `data-bopen="${esc(id)}"`) : act('mine', 'マイデッキに', `data-bvcopy="${esc(id)}"`),
+    x.mine ? act('dup', '複製', `data-bvdup="${esc(id)}"`) : '',
+    using && !probs.length ? act('go', '対戦へ', `data-bplay="${esc(id)}"`) : '',
+  ].join('');
+  const saved = BSAVED.msg; BSAVED.msg = '';
+  const del = !x.mine ? '' : BVIEW_DEL
+    ? `<p class="dp-del ask">「${esc(d.name || '')}」を消す？ もどせない。 <button class="linkbtn danger" type="button" data-bvdelyes="${esc(id)}">消す</button> <button class="linkbtn" type="button" data-bvdel="no">やめる</button></p>`
+    : `<p class="dp-del"><button class="linkbtn" type="button" data-bvdel="ask">このデッキを消す</button></p>`;
+  return `<div class="bbar"><button class="btn" type="button" data-bvback>← 一覧へ</button></div>
+    ${saved ? `<p class="bsaved" role="status">${esc(saved)}</p>` : ''}
+    <div class="dp-hero" style="--lc:${col}">
+      <span class="dp-orb">${img ? `<span style="background-image:url(${img})"></span>` : ''}</span>
+      <h2 class="dp-name">${esc(d.name || '名前なし')}</h2>
+      <p class="dp-sub"><span class="cdot" style="--cc:${col}"></span>${x.kind}・${esc((STORE.fields[d.field] || {}).name || '領域なし')}・${deckTotal(d)}枚</p>
+      <p class="dp-st${probs.length ? ' ng' : ''}">${probs.length ? esc(probs[0]) : using ? 'このデッキで対戦する' : '対戦に使える'}</p>
+      <div class="dp-acts">${acts}</div>
+    </div>
+    <div class="dp-stats">
+      <div class="curve" aria-label="コストごとの枚数">${curve.map((v, i) => `<div><em>${v || ''}</em><i style="height:${Math.round(v / mx * 48)}px"></i><span>${i === 6 ? '6+' : i}</span></div>`).join('')}</div>
+      <p class="dp-types">${Object.entries(TYPE).map(([k, v]) => types[k] ? `<span>${v} <b>${types[k]}</b></span>` : '').join('')}</p>
+    </div>
+    <div class="dp-cards">${rows.map(r => `<button type="button" class="pcard dp-card" data-cinfo="${esc(r.id)}" aria-label="${esc(C[r.id].name)}・${r.n}枚"><span class="card ${C[r.id].type}">${cardFace(C[r.id])}</span><span class="own">×<b>${r.n}</b></span></button>`).join('')}</div>
+    ${del}`;
 }
 /* デッキ一覧の上：今使っているデッキを1行で（前の大きいスフィアのかわり）。デッキを変えるのは、ホームか、デッキのタイル */
 function bUsingHTML() {
@@ -8713,7 +8731,7 @@ $('#view-battle').addEventListener('click', e => {
 });
 
 /* ================= 18. デッキを作る ================= */
-let BUILD = null;
+let BUILD = null, BVIEW = null, BVIEW_DEL = false;  /* BVIEW：一覧で押したデッキのページ */
 /* デッキのリーダー：デッキに入っているカードから選ぶ。選んだ絵がスフィアに出る */
 function leaderPickHTML(d) {
   const ids = leaderChoices(d), cur = d.leader && ids.includes(d.leader) ? d.leader : '';
@@ -8737,6 +8755,7 @@ const BSAVED = { msg: '' };
 function renderBuilder(keep) {
   if (keep) return keepScroll($('#builder'), () => renderBuilder());
   const box = $('#builder');
+  if (!BUILD && BVIEW) { const h = deckPageHTML(BVIEW); if (h) { box.innerHTML = h; return; } BVIEW = null; }
   if (!BUILD) {
     const saved = BSAVED.msg; BSAVED.msg = '';
     const useId = $('#selMe').value;
@@ -8831,7 +8850,13 @@ $('#builder').addEventListener('click', async e => {
   if (ds.bplay) { setUse(ds.bplay); try { localStorage.setItem('sphere-builder-deck', ds.bplay); } catch (e) { } if (tutJumpForDeck(ds.bplay)) return; sfx('play'); return setTab('battle'); }
   if (ds.bleader != null && BUILD) { if (ds.bleader) BUILD.deck.leader = ds.bleader; else delete BUILD.deck.leader; BUILD.dirty = true; sfx('play'); return renderBuilder(); }
   if (ds.bnew != null) { BUILD = { id: newId('p'), isNew: true, deck: { name: '新しいデッキ', field: '', list: [] }, pickField: true }; return renderBuilder(); }
-  if (ds.bsheet) return openDeckSheet(ds.bsheet);
+  if (ds.bsheet) { BVIEW = ds.bsheet; BVIEW_DEL = false; window.scrollTo(0, 0); return renderBuilder(); }
+  if (ds.bvback != null) { BVIEW = null; return renderBuilder(); }
+  if (ds.bvuse) { setUse(ds.bvuse); try { localStorage.setItem('sphere-builder-deck', ds.bvuse); } catch (e) { } if (tutJumpForDeck(ds.bvuse)) return; sfx('play'); return renderBuilder(); }
+  if (ds.bvdup) { t.disabled = true; const nd = clone(PLAYER.decks[ds.bvdup]); nd.name = (nd.name || '') + '（コピー）'; const nid = newId('p'); try { await savePlayerDeck(nid, nd); BVIEW = nid; BSAVED.msg = `「${nd.name}」を作った。`; } catch (err) { BSAVED.msg = '複製できなかった。'; } return renderBuilder(); }
+  if (ds.bvdel != null) { BVIEW_DEL = ds.bvdel === 'ask'; return renderBuilder(); }
+  if (ds.bvdelyes) { t.disabled = true; const nm = (PLAYER.decks[ds.bvdelyes] || {}).name || ''; try { await deletePlayerDeck(ds.bvdelyes); BVIEW = null; BSAVED.msg = `「${nm}」を消した。`; } catch (err) { BSAVED.msg = '消せなかった。'; } BVIEW_DEL = false; return renderBuilder(); }
+  if (ds.bvcopy) { const src = clone(STORE.decks[ds.bvcopy]); src.name = (src.name || '') + '（マイデッキ）'; src.list = (src.list || []).map(x => ({ id: x.id, n: Math.min(x.n, ownedCount(x.id)) })).filter(x => x.n > 0); BUILD = { id: newId('p'), isNew: true, deck: src }; return renderBuilder(); }
   if (ds.bopen) { BUILD = { id: ds.bopen, isNew: false, deck: clone(PLAYER.decks[ds.bopen]) }; return renderBuilder(); }
   if (ds.bcopy) { const src = clone(STORE.decks[ds.bcopy]); src.name = (src.name || '') + '（マイデッキ）'; src.list = (src.list || []).map(x => ({ id: x.id, n: Math.min(x.n, ownedCount(x.id)) })).filter(x => x.n > 0); BUILD = { id: newId('p'), isNew: true, deck: src }; return renderBuilder(); }
   if (!BUILD) return;
