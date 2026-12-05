@@ -2315,6 +2315,21 @@ body.drag-reserve .rsvbar{opacity:.45}
 .bfline{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 12px;border-radius:12px;background:rgb(255 255 255 / .04);border:1px solid rgb(255 255 255 / .1);font-size:.8rem}
 .bfline small{font-size:.62rem;letter-spacing:.2em;color:var(--s-gold,#e8c879)}
 .bfline b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 編集画面：リーダーの1行・タブ（スマホの幅だけ） */
+.bfline .lp.mini{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;border:1px solid var(--lc);display:grid;place-items:center}
+.bfline .lp.mini{position:relative;background:#05060b}.bfline .lp.mini .ldr-img{position:absolute;inset:0;background:center 18%/cover no-repeat}.bfline .lp.mini .ldr-svg{width:100%;height:100%;display:block}
+.bfline+.bfline{margin-top:6px}
+.btabs{display:none}
+@media (max-width:860px){
+  .btabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 10px;padding:4px;border-radius:14px;background:rgb(10 8 24 / .92);border:1px solid rgb(255 255 255 / .12);backdrop-filter:blur(6px)}
+  .btabs button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:10px;font-size:.8rem;font-weight:700;color:#c9c3e0}
+  .btabs button.sel{background:linear-gradient(180deg,rgb(232 200 121 / .25),rgb(232 200 121 / .1));color:#fff;box-shadow:inset 0 0 0 1px rgb(232 200 121 / .55)}
+  .btabs b{font-family:var(--f-mono);margin-left:4px}.btabs b.ok{color:#9fe8b8}.btabs b.ng{color:#ffb38a}
+  .bmain.tab-deck>:not(.bdeck){display:none}
+  .bmain.tab-add>.bdeck{display:none}
+  .bmain.tab-deck .drows{max-height:none}
+}
 </style>
 
 <div class="wrap">
@@ -8748,6 +8763,13 @@ $('#view-battle').addEventListener('click', e => {
 /* ================= 18. デッキを作る ================= */
 let BUILD = null, BVIEW = null, BVIEW_DEL = false;  /* BVIEW：一覧で押したデッキのページ */
 /* デッキのリーダー：デッキに入っているカードから選ぶ。選んだ絵がスフィアに出る */
+/* 編集画面のタブ（スマホの幅だけ）：デッキの中身／カードを足す。空のデッキは「足す」から */
+function bTab() { if (!BUILD.tab) BUILD.tab = deckTotal(BUILD.deck) ? 'deck' : 'add'; return BUILD.tab; }
+/* リーダーは、ふだんは1行。［変える］で選ぶ一覧を出す */
+function leaderLineHTML(d) {
+  const ids = leaderChoices(d), cur = d.leader && ids.includes(d.leader) ? d.leader : '', L = cur ? leaderDef(cur) : null;
+  return `<p class="bfline"><small>リーダー</small>${L ? `<span class="lp mini${L.special ? ' sp' : ''}" style="--lc:${COLORS[L.color] || '#9aa3b8'}">${leaderArt(cur)}</span>` : ''}<b>${L ? esc(L.name) + (L.special ? '（シークレット）' : '') : 'おまかせ'}</b><button class="linkbtn" type="button" data-blopen>変える</button></p>`;
+}
 function leaderPickHTML(d) {
   const ids = leaderChoices(d), cur = d.leader && ids.includes(d.leader) ? d.leader : '';
   const nameOf = id => { const L = leaderDef(id); return L ? (L.special ? L.name + '（シークレット）' : L.name) : ''; };
@@ -8816,8 +8838,9 @@ function renderBuilder(keep) {
     <p class="note" id="bMsg" style="margin:6px 0 0">${esc(BUILD.msg || '')}${BUILD.undo ? ' <button class="linkbtn" type="button" data-bundo>元に戻す</button>' : ''}</p>
     ${BUILD.showFields || !d.field ? `<h3>領域</h3><p class="note" style="margin:0 0 6px">デッキの色は領域で決まる。入れられるのは、同じ色のカードと無色のカードだけ。${d.field ? ' <button class="linkbtn" type="button" data-bfclose>閉じる</button>' : ''}</p><div class="bfields">${fields}</div>`
       : `<p class="bfline"><small>領域</small><span class="cdot" style="--cc:${COLORS[dcol] || '#9aa3b8'}"></span><b>${esc((STORE.fields[d.field] || {}).name || '')}</b><button class="linkbtn" type="button" data-bfopen>変える</button></p>`}
-    ${leaderPickHTML(d)}
-    <div class="bmain">
+    ${BUILD.showLeader ? leaderPickHTML(d).replace('<div class="ldrpick">', '<p class="note" style="margin:-2px 0 6px"><button class="linkbtn" type="button" data-blclose>閉じる</button></p><div class="ldrpick">') : leaderLineHTML(d)}
+    <div class="btabs" role="tablist" aria-label="表示の切りかえ">${[['deck', `デッキの中身 <b class="${n === 40 ? 'ok' : 'ng'}">${n}/40</b>`], ['add', 'カードを足す']].map(([k, v]) => `<button type="button" role="tab" data-btab="${k}" aria-selected="${bTab() === k}" class="${bTab() === k ? 'sel' : ''}">${v}</button>`).join('')}</div>
+    <div class="bmain tab-${bTab()}">
       <div>
         <div class="bfilters">
           <input type="search" id="bfQ" value="${esc(BF.q)}" placeholder="名前・テーマ・効果で探す" aria-label="カードを探す">
@@ -8864,7 +8887,7 @@ $('#builder').addEventListener('click', async e => {
   const ds = t.dataset;
   if (ds.buse) { setUse(ds.buse); if (tutJumpForDeck(ds.buse)) return; sfx('play'); return renderBuilder(); }
   if (ds.bplay) { setUse(ds.bplay); try { localStorage.setItem('sphere-builder-deck', ds.bplay); } catch (e) { } if (tutJumpForDeck(ds.bplay)) return; sfx('play'); return setTab('battle'); }
-  if (ds.bleader != null && BUILD) { if (ds.bleader) BUILD.deck.leader = ds.bleader; else delete BUILD.deck.leader; BUILD.dirty = true; sfx('play'); return renderBuilder(); }
+  if (ds.bleader != null && BUILD) { if (ds.bleader) BUILD.deck.leader = ds.bleader; else delete BUILD.deck.leader; BUILD.dirty = true; BUILD.showLeader = false; sfx('play'); return renderBuilder(true); }
   if (ds.bnew != null) { BUILD = { id: newId('p'), isNew: true, deck: { name: '新しいデッキ', field: '', list: [] }, pickField: true }; return renderBuilder(); }
   if (ds.bsheet) { BVIEW = ds.bsheet; BVIEW_DEL = false; window.scrollTo(0, 0); return renderBuilder(); }
   if (ds.bvback != null) { BVIEW = null; return renderBuilder(); }
@@ -8885,6 +8908,9 @@ $('#builder').addEventListener('click', async e => {
     d.list = keep; BUILD.msg = gone ? `色が合わないカードを${gone}枚外した。` : ''; BUILD.undo = gone ? before : null;
     BUILD.showFields = false;  /* 選んだら、領域の一覧はたたむ（最初の1回以外は、1行だけ） */
     if (BUILD.pickField) { BUILD.pickField = false; sfx('play'); window.scrollTo(0, 0); } return renderBuilder(); }
+  if (ds.btab) { BUILD.tab = ds.btab; window.scrollTo(0, Math.min(window.scrollY, ($('.btabs') || { offsetTop: 0 }).offsetTop)); return renderBuilder(true); }
+  if (ds.blopen != null) { BUILD.showLeader = true; return renderBuilder(true); }
+  if (ds.blclose != null) { BUILD.showLeader = false; return renderBuilder(true); }
   if (ds.bfopen != null) { BUILD.showFields = true; return renderBuilder(true); }
   if (ds.bfclose != null) { BUILD.showFields = false; return renderBuilder(true); }
   if (ds.bundo != null && BUILD.undo) { BUILD.deck.field = BUILD.undo.field; BUILD.deck.list = BUILD.undo.list; BUILD.undo = null; BUILD.msg = '元に戻した。'; return renderBuilder(); }
