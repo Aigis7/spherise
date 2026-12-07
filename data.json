@@ -3643,6 +3643,17 @@
      ]
     },
     {
+     "steps": [
+      {
+       "action": "addCard",
+       "id": "s_lastcard",
+       "n": 1,
+       "once": true
+      }
+     ],
+     "trigger": "play"
+    },
+    {
      "trigger": "gamble",
      "steps": [
       {
@@ -3669,6 +3680,28 @@
    ],
    "token": true,
    "type": "unit"
+  },
+  "s_lastcard": {
+   "artPrompt": "静まり返った決戦の卓の上に、伏せられたトランプが1枚だけ置かれている。黒い手袋の指先がそのカードに触れている。カードのまわりに白と金の光の輪。手だけが見える。カードの表は描かない。",
+   "color": "黄",
+   "cost": 1,
+   "effects": [
+    {
+     "steps": [
+      {
+       "action": "replay"
+      }
+     ],
+     "trigger": "play"
+    }
+   ],
+   "glyph": "star",
+   "name": "最後の一枚",
+   "needs": "s_lucielle_u3",
+   "rarity": "RR",
+   "set": "ソワレ",
+   "token": true,
+   "type": "art"
   }
  },
  "decks": {

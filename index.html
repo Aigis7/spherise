@@ -2592,7 +2592,7 @@ function newId(prefix) { return prefix + Date.now().toString(36) + Math.random()
 /* ================= 1. 文章の自動生成 ================= */
 const TRIG_LABEL = { artUse: '自分がアーツを使った時', ascend: '自分の領域が昇華した時', play: '場に出た時', death: '破壊された時', start: '自分のターン開始時', end: '自分のターン終了時', countdownEnd: 'カウントが0になった時', use: 'カードを使った時', gambleWin: '自分が勝負に勝った時', gambleLose: '自分が勝負に負けた時', gamble: '自分が勝負をするたび', unit: '自分がユニットを出した時', allyDeath: '自分のほかのユニットが破壊された時', seasonChange: '自分の季節が変わった時' };
 const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時', enter: 'この段階になった時' };
-const ACT_LABEL = { reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', fixNext: '次の勝負をいちばん強い結果にする' };
+const ACT_LABEL = { reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', addCard: '手札にカードを加える', fixNext: '次の勝負をいちばん強い結果にする' };
 const GAME_LABEL = { dice: 'サイコロ', blackjack: 'ブラックジャック', poker: 'ポーカー' };
 const BRANCH_LABEL = { win: '勝ち', lose: '負け', seven: 'ちょうど7で勝ち', three: '3枚そろい', straight: '階段', pair: '2枚そろい', red: '赤（奇数）', black: '黒（偶数）', yes: '払ったら' };
 const RANK_NAME = { three: '3枚そろい', straight: '階段', pair: '2枚そろい', none: 'ばらばら' };
@@ -2606,7 +2606,7 @@ const ACT_TARGETS = {
   heal: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly', 'me'],
   buff: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly'],
   destroy: ['chosen', 'randomEnemy', 'randomAlly', 'allEnemies', 'allUnits'],
-  gamble: [], roulette: [], optPay: [], payLife: [], peek: [], fixNext: [], replay: [],
+  gamble: [], roulette: [], optPay: [], payLife: [], peek: [], fixNext: [], replay: [], addCard: [],
   search: [],
   revive: [],
   reserveBlast: [],
@@ -2669,6 +2669,7 @@ function stepText(s, card, again) {
     case 'seasonStrike': return `相手に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ`;
     case 'freeze': return `${T}を眠らせる（次の相手のターンも起きない）`;
     case 'summon': return `「${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す`;
+    case 'addCard': return `手札に「${cardName(s.id)}」を${n > 1 ? n + '枚' : ''}加える${s.once ? '（この試合で1回だけ）' : ''}`;
     case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
     case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}`;
     case 'topUnit': return `山札の上を1枚見る。それがユニットなら手札に加える${s.bottom ? '。ユニットでなければ山札の下に送る' : ''}`;
@@ -3464,6 +3465,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
   if (s.action === 'summon') { summon(g, p, s.id, n); return; }
+  if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「最後の一枚」を手札に */
   if (s.action === 'reviveAll') {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
     const k = s.per ? Math.floor(p.grave.length / s.per) : 0;
@@ -3502,7 +3504,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     const u = p.board.find(x => x && (need ? x.cid === need : x.uid !== (src && src.uid)));
     if (!u) { log(g, '効果をもう一度起こすユニットがいない'); return; }
     log(g, `「${C[u.cid].name}」の効果をもう一度起こす（すべての結果）`);
-    gq(g, { kind: 'promise', who: p.idx === 0 && !p.isAI ? 'あなた' : p.name, title: '約束の指輪' });
+    gq(g, { kind: 'promise', who: p.idx === 0 && !p.isAI ? 'あなた' : p.name, title: src && C[src.cid] ? C[src.cid].name : '約束の指輪' });
     p.tf = p.tf || {}; p.tf.all = true;
     try { runTrigger(g, p, u, 'play', null, {}); } finally { p.tf.all = false; }
     return;
@@ -3833,6 +3835,7 @@ function stepValue(g, p, s, t, card) {
     }
     case 'seasonStrike': { const k = (p.field.changes || 0) * n; return k * 1.6 + (o.life <= k ? 100 : 0); }
     case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o).filter(u => !u.frozen); if (!us.length) return 0; const sum = us.reduce((a, u) => a + getAtk(g, u), 0); return s.target === 'allEnemies' ? 1 + sum * 1.2 : 2 + sum / us.length; }
+    case 'addCard': return C[s.id] ? 3 * n : 0;
     case 'summon': { const free = p.board.filter(x => !x).length, k = Math.min(n, free), c = C[s.id]; return c ? k * (2 + c.atk + c.hp * 0.8) : 0; }
     case 'revive': { const b = bestGrave(p, s.excludeSelf && card ? card.id : null); return b && emptySlot(p) >= 0 ? 8 + C[b].cost * 2 : 0; }
     case 'payLife': return -n * (p.life <= 10 ? 3 : 1.2);
@@ -7063,6 +7066,7 @@ function stepsEditor(list, p, mode, flips, depth) {
       const tsel = Object.keys(tmap).length ? `<label class="fl">だれに<select data-f="${sp}.target">${opts(tmap, s.target)}</select></label>` : '';
       let extra = '';
       if (s.action === 'seasonStrike') extra += `<label class="fl">1回あたりのダメージ<input type="number" data-num data-f="${sp}.n" value="${s.n ?? 1}" min="1" max="5"></label>`;
+      if (s.action === 'addCard') extra += `<label class="fl">加えるカード<select data-f="${sp}.id">${opts(Object.fromEntries(Object.entries(STORE.cards).filter(([, c]) => c.token).map(([id, c]) => [id, c.name || id])), s.id, '選ぶ')}</select></label><label class="fl">枚数<input type="number" data-num data-f="${sp}.n" value="${s.n ?? 1}" min="1" max="3"></label>`;
       if (s.action === 'summon') extra += `<label class="fl">出すカード<select data-f="${sp}.id">${opts(Object.fromEntries(Object.entries(STORE.cards).filter(([, c]) => c.token && c.type === 'unit').map(([id, c]) => [id, c.name || id])), s.id, '選ぶ')}</select></label><label class="fl">数<input type="number" data-num data-f="${sp}.n" value="${s.n ?? 1}" min="1" max="5"></label>`;
       if (['draw', 'damage', 'heal', 'buff', 'reserveBlast', 'payLife', 'optPay', 'peek'].includes(s.action)) extra += `<label class="fl">${s.action === 'buff' ? '攻撃力' : s.action === 'reserveBlast' ? '1枚あたりのダメージ' : s.action === 'peek' ? '枚数' : s.action === 'draw' ? '枚数' : (s.action === 'payLife' || s.action === 'optPay') ? '払うライフ' : '数'}<input type="number" data-num data-f="${sp}.n" value="${s.n ?? 1}" min="-20" max="99"></label>`;
       if (s.action === 'buff') extra += `<label class="fl">体力<input type="number" data-num data-f="${sp}.hp" value="${s.hp ?? ''}" min="-20" max="20"></label><label class="chk"><input type="checkbox" data-f="${sp}.temp" ${s.temp ? 'checked' : ''}>このターンだけ</label>`;
@@ -7104,7 +7108,7 @@ function fixStep(model, path) {
   if (tl.length && !tl.includes(s.target)) s.target = tl[0];
   if (!tl.length) delete s.target;
   if (s.action !== 'search') delete s.filter;
-  if (s.action !== 'summon') delete s.id;
+  if (s.action !== 'summon' && s.action !== 'addCard') delete s.id;
   if (s.action !== 'buff') { delete s.hp; delete s.temp; }
   if (s.action !== 'gamble') { delete s.game; delete s.need; }
   else if (!s.game) s.game = 'dice';
@@ -8381,7 +8385,7 @@ const FATES = {
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
-  trump: { stages: [2], cid: 's_lucielle_u3', line: '' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
+  trump: { stages: [2], cid: 's_lastcard', line: '' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },

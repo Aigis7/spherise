@@ -7,7 +7,7 @@
 <style>
 /* VOICE everyday（自分用の作業の道具）
    IDEA カジノの卓のチップケース：人物ごとの引き出しに、絵がカードのように並ぶ
-   PICTURE いちばん上は「今いる絵」：3戦目の微笑みの作り直し用
+   PICTURE いちばん上は「今いる絵」：ルシエラの切り札〈最後の一枚〉のカード絵
    COLOUR 深い緑のフェルト、金、象牙の文字、赤（ルシエラ）と薄紫（レティシア）
    TYPE Shippori Mincho B1 + Zen Kaku Gothic New
    LAYOUT PCは参考2枚＋プロンプトを横に、その下に人物ごとの棚。スマホは縦に積む */
@@ -63,18 +63,21 @@ p{margin:0}
   <section class="now" aria-labelledby="nowh">
     <div>
       <span class="tag">いま作る絵</span>
-      <h2 id="nowh">3戦目・微笑み（作り直し済み）</h2>
-      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">微笑みは作り直して、ティアラもそろった。また作り直す時は、この1枚を渡す。</p>
+      <h2 id="nowh">ルシエラの切り札〈最後の一枚〉のカード絵</h2>
+      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">この1枚を Gemini に渡す。光と色の参考。カードの絵だから横長。</p>
       <div class="pair">
-        <div class="shot"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="3戦目のルシエラの会話の顔（静か）" width="480" height="643"></a><b>もとの1枚</b><small>3戦目の会話の顔「静か」</small><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div>
+        <div class="shot"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="ルシエラ〈宿命の審判〉のカードの絵" width="480" height="300"></a><b>光と色の参考</b><small>カード〈宿命の審判〉</small><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div>
       </div>
     </div>
     <div class="prompts">
-      <article class="prompt"><header><b>微笑み</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
-表情：口を閉じたまま、相手を認めるような、やわらかい微笑み。目元も少しやわらげる。
-・ティアラの形、目の色、髪、服、手の位置、背景、絵柄は変えない。
+      <article class="prompt"><header><b>最後の一枚</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">添付した絵と同じ絵柄・同じ光の色で、横長（16:10）のカードの絵を描いてください。
+・静まり返った決戦のテーブルの上に、伏せたトランプが1枚だけ置かれている。
+・黒い手袋をはめた指先が、そのカードの上にそっと触れている。手だけが見えて、顔や体は描かない。
+・カードのまわりに、白と金の光の輪が静かに広がる。
+・カードの表は描かない（裏の模様だけ）。
+・背景は白と金の光に包まれた決戦の場。少しぼかす。
 ・文字やロゴは入れない。</pre></article>
-      <div class="faces" aria-label="表情"><span><b>静か</b>できた</span><span><b>微笑み</b>作り直してできた</span><span><b>審判</b>できた</span></div>
+      <div class="faces" aria-label="メモ"><span><b>絵ができたら</b>ゲームの「最後の一枚」に入れる</span></div>
     </div>
   </section>
 </div>
