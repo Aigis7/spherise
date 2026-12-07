@@ -3526,6 +3526,149 @@
      ]
     }
    ]
+  },
+  "s_lucielle_u2": {
+   "atk": 5,
+   "color": "黄",
+   "cost": 5,
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "gamble",
+       "game": "blackjack",
+       "on": {
+        "win": {
+         "steps": [
+          {
+           "action": "destroy",
+           "target": "randomEnemy"
+          },
+          {
+           "action": "destroy",
+           "target": "randomEnemy"
+          }
+         ]
+        },
+        "seven": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 7,
+           "target": "opponent"
+          }
+         ]
+        },
+        "lose": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 3,
+           "target": "me"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "trigger": "gamble",
+     "steps": [
+      {
+       "action": "buff",
+       "n": 1,
+       "target": "self"
+      }
+     ]
+    }
+   ],
+   "epithet": "喝采の女主人",
+   "hp": 4,
+   "image": "img/s_lucielle2.jpg",
+   "name": "ルシエラ",
+   "rarity": "L",
+   "set": "ソワレ",
+   "tags": [
+    "ギャンブラー"
+   ],
+   "token": true,
+   "type": "unit"
+  },
+  "s_lucielle_u3": {
+   "atk": 5,
+   "color": "黄",
+   "cost": 5,
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "gamble",
+       "game": "blackjack",
+       "on": {
+        "win": {
+         "steps": [
+          {
+           "action": "destroy",
+           "target": "randomEnemy"
+          },
+          {
+           "action": "destroy",
+           "target": "randomEnemy"
+          }
+         ]
+        },
+        "seven": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 7,
+           "target": "opponent"
+          }
+         ]
+        },
+        "lose": {
+         "steps": [
+          {
+           "action": "damage",
+           "n": 3,
+           "target": "me"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "trigger": "gamble",
+     "steps": [
+      {
+       "action": "buff",
+       "n": 1,
+       "target": "self"
+      },
+      {
+       "action": "damage",
+       "n": 1,
+       "target": "opponent"
+      }
+     ]
+    }
+   ],
+   "epithet": "終幕の審判",
+   "hp": 4,
+   "image": "img/s_lucielle3.jpg",
+   "name": "ルシエラ",
+   "rarity": "L",
+   "set": "ソワレ",
+   "tags": [
+    "ギャンブラー"
+   ],
+   "token": true,
+   "type": "unit"
   }
  },
  "decks": {

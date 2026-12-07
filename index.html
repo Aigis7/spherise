@@ -3343,7 +3343,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
   if (outcome === 'win') { const wd = boardSum(p, 'winDamage'); if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
   if (g.over) return;
-  for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); }
+  for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) { runTrigger(g, p, u, 'gamble'); if (!g.over && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); } }
   fieldTrigger(g, p, 'gamble', null);
 }
 function aiPay(g, p, s) { return p.life > (s.n || 1) + 8; }
@@ -8379,9 +8379,9 @@ const FATES = {
     /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる） */
     purge: ['ルシエラ:冷たい', '失礼。\nディーラーは\n《私だけ》でいいの'],
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
-    bossSwap: { s_letizia: 's_lucielle_u' },
+    bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
-  trump: { stages: [2], cid: 's_lucielle_u', line: '' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
+  trump: { stages: [2], cid: 's_lucielle_u3', line: '' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },
@@ -8538,7 +8538,7 @@ function setupFate(g, f) {
   const F = FATES[f.key], st = F.stages[f.i], me = g.players[0], op = g.players[1];
   g.fate = f; g.rec = null;  /* ライフや段階を変えているので、リプレイには残さない */
   /* ボスのデッキ：レティシアは入れず、ボス用のカードに入れ替える（山札と、もう配った手札の両方） */
-  const sw = id => { const t = (F.bossSwap || {})[id]; return t && C[t] ? t : id; };
+  const bs = Array.isArray(F.bossSwap) ? F.bossSwap[f.i] || {} : F.bossSwap || {}, sw = id => { const t = bs[id]; return t && C[t] ? t : id; };  /* bossSwap は段階ごとの配列でもいい */
   op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
   op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
   if (LEADERS[F.me]) me.leader = F.me;
