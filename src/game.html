@@ -3455,7 +3455,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
   if (s.action === 'summon') { summon(g, p, s.id, n); return; }
-  if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「最後の一枚」を手札に */
+  if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「運命の一枚」を手札に */
   if (s.action === 'reviveAll') {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
     const k = s.per ? Math.floor(p.grave.length / s.per) : 0;
