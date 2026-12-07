@@ -7,7 +7,7 @@
 <style>
 /* VOICE everyday（自分用の作業の道具）
    IDEA カジノの卓のチップケース：人物ごとの引き出しに、絵がカードのように並ぶ
-   PICTURE いちばん上は「今いる絵」：次に作る2戦目の参考2枚を大きく並べる
+   PICTURE いちばん上は「今いる絵」：2戦目の余裕の顔と、表情ちがいのプロンプト
    COLOUR 深い緑のフェルト、金、象牙の文字、赤（ルシエラ）と薄紫（レティシア）
    TYPE Shippori Mincho B1 + Zen Kaku Gothic New
    LAYOUT PCは参考2枚＋プロンプトを横に、その下に人物ごとの棚。スマホは縦に積む */
@@ -63,24 +63,22 @@ p{margin:0}
   <section class="now" aria-labelledby="nowh">
     <div>
       <span class="tag">いま作る絵</span>
-      <h2 id="nowh">2戦目のルシエラ・会話の顔</h2>
-      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">この2枚を Gemini に渡す。1枚目は形（構図・大きさ）、2枚目は服と背景の参考。</p>
+      <h2 id="nowh">2戦目のルシエラ・表情ちがい</h2>
+      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">この1枚だけを Gemini に渡す。表情のプロンプトを1つずつ使う。</p>
       <div class="pair">
-        <div class="shot"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="1戦目のルシエラの会話の顔（余裕）" width="480" height="643"></a><b>① 形の参考</b><small>1戦目の会話の顔「余裕」</small><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div>
-        <div class="shot"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="ルシエラ〈狂騒の女主人〉のカードの絵" width="480" height="300"></a><b>② 服と背景の参考</b><small>カード〈狂騒の女主人〉</small><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div>
+        <div class="shot"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="2戦目のルシエラの会話の顔（余裕）" width="480" height="643"></a><b>もとの1枚</b><small>2戦目の会話の顔「余裕」</small><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div>
       </div>
     </div>
     <div class="prompts">
-      <article class="prompt"><header><b>もとの1枚</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">1枚目の女性と同じ人物・同じ絵柄で、胸から上の縦長（3:4）の絵を描いてください。
-・構図は1枚目と同じ：体を少し右に向け、黒い手袋の指をあごに当てる。視線は画面の右のほう。
-・服は2枚目に合わせる：黒いベスト、白いシャツ、金の蝶ネクタイ、黒い手袋に、赤いマントを肩に羽織る。
-・長いウェーブの金髪、紫がかった目。
-・表情：口の端を上げた、余裕のある挑発的な笑み。
-・背景は2枚目のような、赤い照明のカジノ。舞うトランプとチップ、熱狂する客の影。背景は少しぼかす。
+      <article class="prompt"><header><b>熱狂</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：口を大きく開けて、心から楽しそうに笑う。目は少し細めて、ほおが上がる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
 ・文字やロゴは入れない。</pre></article>
-      <article class="prompt"><header><b>表情を変える（もとの1枚を渡して）</b><button class="copy" type="button" data-p="p2">コピー</button></header><pre id="p2">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
-表情：</pre></article>
-      <div class="faces" aria-label="表情の案"><span><b>熱狂</b>口を大きく開けて楽しそうに笑う</span><span><b>挑発</b>まぶたを少し下ろし、口の端だけで笑う（もとの1枚）</span><span><b>本気</b>笑いが消えて、まっすぐ鋭くにらむ</span></div>
+      <article class="prompt"><header><b>本気</b><button class="copy" type="button" data-p="p2">コピー</button></header><pre id="p2">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：笑いが消えて、口を閉じ、まっすぐ鋭くにらむ。まゆを少し寄せる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></article>
+      <div class="faces" aria-label="表情の案"><span><b>余裕</b>できた（もとの1枚）</span><span><b>熱狂</b>これから</span><span><b>本気</b>これから</span></div>
     </div>
   </section>
 </div>
@@ -88,13 +86,14 @@ p{margin:0}
 <div class="band" style="padding-top:0">
   <section class="shelf" style="--c:var(--red)" aria-labelledby="luch">
     <h2 id="luch">ルシエラ</h2>
-    <p class="sub">共通：長いウェーブの金髪、紫がかった目。黒いベスト・白いシャツ・金の蝶ネクタイ・黒い手袋（ドレスではない）。</p>
+    <p class="sub">共通：長いウェーブの金髪、灰緑の目。黒いベスト・白いシャツ・金の蝶ネクタイ・黒い手袋（ドレスではない）。</p>
     <h3>会話の顔</h3>
     <div class="row">
       <div class="shot"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・余裕</b><code>img/talk/luc1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div>
       <div class="shot"><a class="pic" href="img/talk/luc1_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_glee.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・楽しそう</b><code>img/talk/luc1_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_glee.jpg">絵をコピー</button></div>
       <div class="shot"><a class="pic" href="img/talk/luc1_cold.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_cold.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・冷たい</b><code>img/talk/luc1_cold.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_cold.jpg">絵をコピー</button></div>
-      <div class="miss">2戦目の顔<br>（これから作る）</div>
+      <div class="shot"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・余裕</b><code>img/talk/luc2_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div>
+      <div class="miss">2戦目の熱狂・本気<br>（これから作る）</div>
       <div class="miss">3戦目の顔<br>（まだ）</div>
     </div>
     <h3>カードの絵</h3>
