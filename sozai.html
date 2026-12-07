@@ -7,7 +7,7 @@
 <style>
 /* VOICE everyday（自分用の作業の道具）
    IDEA カジノの卓のチップケース：人物ごとの引き出しに、絵がカードのように並ぶ
-   PICTURE いちばん上は「今いる絵」：〈運命の一枚〉の作り直し
+   PICTURE いちばん上は「今いる絵」：ボスのルシエラのカード絵（熱狂の女主人・終幕の審判）
    COLOUR 深い緑のフェルト、金、象牙の文字、赤（ルシエラ）と薄紫（レティシア）
    TYPE Shippori Mincho B1 + Zen Kaku Gothic New
    LAYOUT PCは参考2枚＋プロンプトを横に、その下に人物ごとの棚。スマホは縦に積む */
@@ -63,21 +63,28 @@ p{margin:0}
   <section class="now" aria-labelledby="nowh">
     <div>
       <span class="tag">いま作る絵</span>
-      <h2 id="nowh">〈運命の一枚〉のカード絵（作り直し）</h2>
-      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">今の絵は、客の側から手をのばしているように見える。ディーラーはテーブルの向こう側に立って、こちらへカードを出す。今の絵を渡して、構図だけ変える。</p>
+      <h2 id="nowh">ボスのルシエラのカード絵（2戦目・3戦目）</h2>
+      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">顔の絵を渡す。ディーラーのカード絵とはちがう場面にする（同じ場に2枚並ぶので）。</p>
       <div class="pair">
-        <div class="shot"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="今の〈運命の一枚〉の絵" width="480" height="300"></a><b>今の絵</b><small>色と光と服の参考</small><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div>
+        <div class="shot"><a class="pic" href="img/talk/luc2_fever.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_fever.jpg" alt="" width="480" height="643"></a><b>2戦目：顔の参考</b><small>会話の顔「熱狂」</small><button class="copy icopy" type="button" data-src="img/talk/luc2_fever.jpg">絵をコピー</button></div>
+        <div class="shot"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="" width="480" height="643"></a><b>3戦目：顔の参考</b><small>会話の顔「静か」</small><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div>
       </div>
     </div>
     <div class="prompts">
-      <article class="prompt"><header><b>運命の一枚</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">添付した絵と同じ絵柄・同じ光・同じテーブルと部屋で、構図を変えた横長（16:10）の絵を描いてください。
-・客の席から、テーブルの向かい側を見た構図にする。
-・向かい側に、白い服に金の刺しゅうの袖のディーラーが立っている。胸から下だけが見えて、顔は画面の上で切れて見えない。
-・ディーラーは黒い手袋の指先で、伏せたトランプ1枚を、テーブルの上でこちら（見ている人）へすべらせている。
-・カードのまわりに、白と金の光の輪が広がる。
-・カードの表は描かない（裏の模様だけ）。
+      <article class="prompt"><header><b>〈熱狂の女主人〉</b><button class="copy" type="button" data-p="p1">コピー</button></header><pre id="p1">添付した絵の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+・カジノのテーブルの向こう側に立ち、赤いマントを大きくひるがえして、両手でトランプを空へばらまいている。
+・口を大きく開けて笑う。熱狂のまっただ中。
+・まわりに金と赤のチップが雨のように降る。後ろで客の影が手を上げてさわいでいる。
+・赤い照明。上半身が画面の中央に来るように。
 ・文字やロゴは入れない。</pre></article>
-      <div class="faces" aria-label="メモ"><span><b>このあと</b>熱狂の女主人・終幕の審判のカード絵</span></div>
+      <article class="prompt"><header><b>〈終幕の審判〉</b><button class="copy" type="button" data-p="p2">コピー</button></header><pre id="p2">添付した絵の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+・白と金の光に包まれた静かな決戦の場で、テーブルの向こう側に立ち、トランプを1枚、指ではさんで顔の横にかかげている。
+・カードの表は見せない（裏だけ）。
+・笑わず、相手を見定めるような静かな目でこちらを見る。
+・まわりのトランプが白い光の輪になって、ゆっくり回っている。
+・上半身が画面の中央に来るように。
+・文字やロゴは入れない。</pre></article>
+      <div class="faces" aria-label="メモ"><span><b>運命の一枚</b>できた</span><span><b>熱狂の女主人</b>これから</span><span><b>終幕の審判</b>これから</span></div>
     </div>
   </section>
 </div>
@@ -101,7 +108,7 @@ p{margin:0}
     </div>
     <h3>カードの絵</h3>
     <div class="row wide">
-      <div class="shot"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="" loading="lazy" width="480" height="300"></a><b>切り札〈運命の一枚〉</b><small>伏せたトランプに黒い手袋の指先。白と金の光の輪。</small><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="" loading="lazy" width="480" height="300"></a><b>切り札〈運命の一枚〉</b><small>テーブルの向こうのディーラーが、伏せたトランプをこちらへすべらせる。</small><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div>
       <div class="shot"><a class="pic" href="img/s_lucielle1.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle1.jpg" alt="" loading="lazy" width="480" height="300"></a><b>1戦目〈宵の支配人〉</b><small>カードを扇に広げて落ち着いて微笑む。暗いカジノ。</small><button class="copy icopy" type="button" data-src="img/s_lucielle1.jpg">絵をコピー</button></div>
       <div class="shot"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="" loading="lazy" width="480" height="300"></a><b>2戦目〈狂騒の女主人〉</b><small>赤いマント。両手を広げて大きく笑う。赤い照明、舞うカード。</small><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div>
       <div class="shot"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="" loading="lazy" width="480" height="300"></a><b>3戦目〈宿命の審判〉</b><small>白と金のドレスとマント、小さなティアラ。カードが光の輪になる。</small><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div>
