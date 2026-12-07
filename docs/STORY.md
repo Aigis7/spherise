@@ -31,7 +31,7 @@
 |---|---|---|---|
 | <img src="../img/s_letizia.jpg" width="240"> | img/s_letizia.jpg | カード〈微笑む勝負師〉 | 全身に近い。白いスーツに黒いシャツ、白いネクタイ（金のタイピン）。カジノの卓でカードを持ち、横にチップの山。金色のスポットライト。 |
 | <img src="../img/ld_letizia.jpg" width="160"> | img/ld_letizia.jpg | リーダー・シークレット | 胸から上。カードを1枚こちらに向けて、不敵に笑う。紫の髪が大きくなびく。 |
-| <img src="../img/ld_letizia_hurt.jpg" width="160"> | img/ld_letizia_hurt.jpg | リーダーのダメージ時 | 上と同じ構図で、片目をつぶって歯を食いしばる。 |
+| <img src="../img/ld_letizia_hurt.jpg" width="160"> | img/ld_letizia_hurt.jpg | リーダーのダメージ時 | 上と同じ構図で、片目をつぶって歯を食いしばる。この絵から作った動画 img/ld_letizia_hurt.mp4／.webm（1.4秒・384×384・音なし）を、ダメージを受けた時に流す。 |
 
 - 共通：長い薄紫の髪、金色の目、白いスーツ、黒いシャツ、白いネクタイ。
 
