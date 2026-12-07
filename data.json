@@ -3696,6 +3696,7 @@
     }
    ],
    "glyph": "star",
+   "image": "img/s_lastcard.jpg",
    "name": "最後の一枚",
    "needs": "s_lucielle_u3",
    "rarity": "RR",
