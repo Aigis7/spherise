@@ -8462,7 +8462,8 @@ function fateTalk(key, i, kind) {
   const fc = F.faces || {}, bossF = (fc.boss || [])[i] || {}, meF = fc.me || {};
   const faceOf = (boss, ex) => { const set = boss ? bossF : meF, k = Object.keys(set); return set[ex] || (k.length ? set[k[0]] : boss ? fateFace(key, i) : leaderImage(LEADERS[F.me] || {})); };
   [...Object.values(meF), ...Object.values(bossF)].forEach(u => { const im = new Image(); im.src = u; });  /* 先に読みこんでおく */
-  const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  /* 縦書き（文字を全部立てている）なので、「…」は横に並んでしまう。縦の「︙」にする */
+  const em = t => esc(t.replace(/…/g, '︙')).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   /* セリフが4つまで（効果音は1つまで）なら、カットイン1枚で見せる。多い時は、コマ割りのページで見せる */
   const says = lines.filter(x => x[0] !== '音'), fxs = lines.length - says.length;
   if (says.length <= 4 && fxs <= 1 && says.filter(x => x[0].split(':')[0] === F.boss).length <= 2 && says.filter(x => x[0].split(':')[0] !== F.boss).length <= 2) return fateCutin(F, i, kind, lines, faceOf, em);
