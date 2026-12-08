@@ -3354,7 +3354,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   else if (outcome === 'lose') runBranch(g, p, src, s, 'lose', chosen, opt);
   if (g.over) return;
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
-  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); const mwd = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinDamage || 0 : 0; if (mwd) { log(g, `${FATES[g.fate.key].meName}の追い打ち`); dmgPlayer(g, o, mwd); if (g.over) return; } if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
+  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); const mwd = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinDamage || 0 : 0; if (mwd) { log(g, `${FATES[g.fate.key].meName}の追い打ち`); dmgPlayer(g, o, mwd); if (g.over) return; } const mwh = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinHeal || 0 : 0; if (mwh && p.life < 25) { p.life = Math.min(25, p.life + mwh); log(g, `${FATES[g.fate.key].meName}のライフが${mwh}回復`); } if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
   if (g.over) return;
   for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) { runTrigger(g, p, u, 'gamble'); if (!g.over && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); } }
   fieldTrigger(g, p, 'gamble', null);
