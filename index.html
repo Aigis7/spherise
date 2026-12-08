@@ -8385,7 +8385,7 @@ const FATES = {
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 28, diff: 'normal', chips: 1 },
-      { lv: 3, card: 's_lucielle3', life: 30, diff: 'hard', chips: 2 },
+      { lv: 3, card: 's_lucielle3', life: 30, diff: 'hard', chips: 2, meLv: 2 },  /* meLv：自分の領域をこの段階から始める（第3戦は強いので、第二昇華から） */
     ],
     /* 会話の顔（表情ごと）。最初の表情が、表情を書かなかった時の顔。ルシエラは段階ごと（まだない段階はカードの絵を使う） */
     faces: {
@@ -8563,6 +8563,7 @@ function setupFate(g, f) {
   op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
   op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
   if (LEADERS[F.me]) me.leader = F.me;
+  if (st.meLv && me.field.lv < st.meLv) { me.field.lv = st.meLv; placeDealer(g, me); }
   log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
 }
 async function finishFate(g, deckId) {
