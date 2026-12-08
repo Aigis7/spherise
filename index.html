@@ -6506,7 +6506,7 @@ async function startGame(opt) {
       pt = g.winner === 0 ? DIFFS[diff].win : DIFFS[diff].lose;
       await awardPoints(pt);
       extra = await progressAfterGame(g, a, diff, false);
-      { const fd = fateDrop(g, a); if (fd) { extra.push(fd); try { await saveProfile(); } catch (e) { } } }
+      { const fd = fateDrop(g, a, diff); if (fd) { extra.push(fd); try { await saveProfile(); } catch (e) { } } }
       log(g, `${pt}ポイント手に入れた（合計${PLAYER.points}）`, 't'); render();
     }
   }
@@ -8374,14 +8374,14 @@ const IC = {
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
 /* ================= 宿命戦（テーマのボスと戦う） =================
-   CPU戦にそのテーマのデッキで勝つと、たまに「招待状」が落ちる。招待状1枚で1戦。勝つと次の戦いが解放され、「チップ」が手に入る。
+   CPU戦（エキスパート）にそのテーマのデッキで勝つと、ときどき「招待状」が落ちる（F.drop の確率、F.dropDiff の強さだけ）。招待状1枚で1戦。勝つと次の戦いが解放され、「チップ」が手に入る。
    チップは、ストアの「宿命の交換所」で、物語のカードと交換できる。
    ソワレ：プレイヤーはレティシアとして戦う（ソワレのデッキで挑む）。ルシエラの3つの姿と、1段階ずつ戦う。
    持ち物：PLAYER.owned['fate:<key>:inv']（招待状）・':chip'（チップ）・':clear'（クリアした戦いの数 0〜3）
    会話（talk）は、戦う前（before）と勝った後（win）だけ。あとで本文を入れる。今は仮の文 */
 const FATES = {
   soiree: {
-    boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア', drop: 0.2,
+    boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア', drop: 0.5, dropDiff: 'hard',
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 25, diff: 'normal', chips: 1 },
@@ -8418,10 +8418,10 @@ function fateDeck(key) {
   const cur = $('#selMe').value; if (ok(cur)) return cur;
   return [...$('#selMe').options].map(o => o.value).find(ok) || null;
 }
-/* CPU戦のあと：そのテーマのデッキで勝ったら、たまに招待状 */
-function fateDrop(g, deckId) {
+/* CPU戦のあと：そのテーマのデッキで、エキスパートに勝ったら、ときどき招待状 */
+function fateDrop(g, deckId, diff) {
   if (g.winner !== 0 || g.borrow || g.fate || PLAYER.testAll) return null;
-  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
+  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && (!F.dropDiff || diff === F.dropDiff) && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
   return null;
 }
 const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
@@ -8436,7 +8436,7 @@ function fateHTML(key) {
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
         <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
-    ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキでCPUに勝つと、たまに手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
+    ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button></div></div>`;
 }
 function openFate(key) {
