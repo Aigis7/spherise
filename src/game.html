@@ -2392,7 +2392,6 @@ body.drag-reserve .rsvbar{opacity:.45}
       <button class="btm" type="button" id="btnOnline"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5"/></svg></span><b>友達と対戦</b><small>合言葉で、同じ部屋に入る</small></button>
       <button class="btm" type="button" id="btnPuzzles"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="1.6"/></svg></span><b>詰めスフィア</b><small>1ターンで解くパズル</small><em id="btmPz"></em></button>
       <button class="btm" type="button" id="btnTuts"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5C6.5 5 9.5 5 12 6.5 14.5 5 17.5 5 20 6.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0Z"/><path d="M12 6.5V19"/></svg></span><b>テーマの練習</b><small>テーマのしくみを覚える</small><em id="btmTut"></em></button>
-      <button class="btm" type="button" id="btnFate"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="m4.5 6.8 7.5 6 7.5-6"/><path d="M12 13v5"/><circle cx="12" cy="15.2" r="1.6"/></svg></span><b>宿命戦</b><small>招待状で、テーマのボスに挑む</small><em id="btmFate"></em></button>
       <button class="btm" type="button" id="btnReplays"><span class="btm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="m10.5 9 4 3-4 3Z"/></svg></span><b>リプレイ</b><small>対戦を見返す・送る</small><em id="btmRp"></em></button>
     </div></div>
     <select id="selMe" hidden aria-hidden="true"></select><select id="selCpu" hidden aria-hidden="true"></select>
@@ -6887,7 +6886,7 @@ function showResult(g, pt, deckId, extra) {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-rs]'); if (!b) return;
     el.remove();
-    if (b.dataset.rs === 'again' && g.fate) { G = null; setTab('battle'); openFate(g.fate.key); return; }
+    if (b.dataset.rs === 'again' && g.fate) { G = null; setTab('home'); openFate(g.fate.key); return; }
     if (b.dataset.rs === 'again') { if (g.net) { G = null; setTab('battle'); openOnline(); } else startGame(); }
     if (b.dataset.rs === 'replay') { const r = replays().find(x => x.id === g.rec.saved); if (r) startReplay(r); }
     if (b.dataset.rs === 'deck') { G = null; setTab('builder'); }
@@ -6901,7 +6900,6 @@ $('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnTuts').addEventListener('click', () => openThemeTuts());
 $('#btnPuzzles').addEventListener('click', () => openPuzzles());
-$('#btnFate').addEventListener('click', () => openFate('soiree'));
 $('#btnHomeFate').addEventListener('click', () => openFate('soiree'));
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
@@ -8758,8 +8756,7 @@ function renderBattle() {
   $('#btLeader').innerHTML = '';
   { const pz = PUZZLES.filter(q => pzCleared(q.id)).length, tk = ['hajimari', 'soiree', 'noctiluca', 'yumemakura', 'shiki'], td = tk.filter(k => k === 'hajimari' ? PLAYER.owned['mk:tut'] : PLAYER.owned['tut:' + k]).length, rp = replays().length;
     const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
-    set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない');
-    set('#btmFate', PLAYER.testAll ? 'テスト：自由に挑める' : `招待状 ${fateN('soiree', 'inv')}・${fateN('soiree', 'clear')}/${FATES.soiree.stages.length}`); }
+    set('#btmPz', `クリア ${pz}/${PUZZLES.length}`); set('#btmTut', `済 ${td}/${tk.length}`); set('#btmRp', rp ? `${rp}件` : 'まだない');}
   if (probs.length) $('#btMine').insertAdjacentHTML('beforeend', `<p class="btwarn">このデッキでは対戦できません：${esc(probs.join('、'))}。デッキを変えてください。</p>`);
   { const cur = getDiff();
     $('#btDiff').innerHTML = `<h3>相手の強さ</h3><div class="diffpick" role="radiogroup" aria-label="相手の強さ">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-pick-diff="${k}" class="${k === cur ? 'sel' : ''} d-${k}"><i class="dstar" aria-hidden="true">${'★'.repeat({ easy: 1, normal: 2, hard: 3 }[k])}${'☆'.repeat(3 - { easy: 1, normal: 2, hard: 3 }[k])}</i><b>${esc(d.name)}</b><span>勝ち ${d.win}pt</span></button>`).join('')}</div><p class="dp-desc">${esc((DIFFS[cur] || {}).desc || '')}（負けても ${(DIFFS[cur] || {}).lose}pt）</p>`; }
