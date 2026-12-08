@@ -1886,6 +1886,8 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fpg-say b{font-size:.72rem;letter-spacing:.3em;color:#e8c879}
 .fpg-say p{margin:0;font-weight:900;font-size:clamp(1.2rem,5.8vw,2.2rem);line-height:1.3;white-space:nowrap;color:#fff;text-shadow:0 0 1px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000;animation:fmgSlam .32s .22s cubic-bezier(.2,1.5,.4,1) backwards}
 .fpg-say strong{color:#ff6a8a;font-size:1.15em}
+.fpg.me .fpg-band{background:linear-gradient(100deg,#0c1a2e,#16304a 55%,#0a1220);box-shadow:0 0 0 2px #000,0 0 40px rgb(122 200 255 / .5)}
+.fpg.me .fpg-say strong{color:#7ad0ff}
 @keyframes fpgIn{from{transform:rotate(-8deg) translateX(-100%)}}
 @keyframes fpgOut{to{opacity:0;transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.fpg,.fpg-band,.fpg-say p{animation:none}}
@@ -3655,7 +3657,7 @@ function play(g, p, inst, t, opt) { g.playing = (g.playing || 0) + 1; const was 
 function playInner(g, p, inst, t, opt) {
   const c = C[inst.cid];
   if (isCutin(c) && !(opt && opt.cutDone)) gq(g, { kind: 'cutin', cid: c.id, opp: p.idx !== 0 });
-  else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) gq(g, { kind: 'trump', cid: c.id, who: p.name, line: FATES[g.fate.key].trump.line });  /* 宿命戦の切り札：予告してから見せる */
+  else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) { const T = FATES[g.fate.key].trump; if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); gq(g, { kind: 'trump', cid: c.id, who: p.name, line: T.cut ? '' : T.line }); }  /* 宿命戦の切り札：ルシエラのカットイン → 予告してから見せる */  /* 宿命戦の切り札：予告してから見せる */
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
@@ -5198,6 +5200,7 @@ async function playGfx(ev) {
   if (ev.kind === 'cutin') return playCutin(ev);
   if (ev.kind === 'oppplay') return playOppCard(ev);
   if (ev.kind === 'trump') return playTrump(ev);
+  if (ev.kind === 'charcut') return playCharCut(ev);
   if (ev.kind === 'entrance') return playEntrance(ev);
   if (ev.kind === 'finisher') return playFinisher(ev);
   const t = (ms) => GFX.fast || reduceMotion.matches ? gsleep(Math.min(ms, 120)) : gsleep(ms);
@@ -6190,6 +6193,8 @@ async function humanPlay(g, inst, t) {
   g.undoRsv = null;
   const me = g.players[0], c = C[inst.cid], h0 = me.hand.indexOf(inst);
   const opt = {};
+  const mc = g.fate && canPlay(g, me, inst) && !g.sim && (FATES[g.fate.key].meCuts || {})[c.id];  /* 宿命戦：指輪を使う時はレティシアのカットイン */
+  if (mc) { g.busy = true; render(); await playCharCut({ side: 'me', name: FATES[g.fate.key].meName, ex: mc[0], text: mc[1] }); g.busy = false; }
   if (isCutin(c) && canPlay(g, me, inst) && !g.sim) { g.busy = true; render(); await playCutin({ cid: c.id, opp: false }); g.busy = false; opt.cutDone = true; }
   const rex = playSteps(c).some(s => s.action === 'revive' && s.excludeSelf) ? c.id : null;
   const rmax = (playSteps(c).find(s => s.action === 'revive') || {}).maxCost;
@@ -8466,7 +8471,8 @@ const FATES = {
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
-  trump: { stages: [2], cid: 's_lastcard', line: '運命は、楽しんでいる者に味方するの' },  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
+  trump: { stages: [2], cid: 's_lastcard', line: '運命は、楽しんでいる者に味方するの', cut: ['微笑み', '運命は、\n《楽しんでいる者》に\n味方するの'] },  /* cut＝切り札の前のルシエラのカットイン［表情, セリフ］ */
+    meCuts: { s_ring: ['勝負', 'この勝負、\n《全部》もらう'] },  /* レティシアがこのカードを使う時のカットイン */  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
     shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },
@@ -8596,20 +8602,35 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
 }
 /* 「ディーラーは一人で十分」：お互いの場のディーラーを、ボスが破壊する。カットインのあと、2枚が砕ける。
    そのあとは、どちらの場にもディーラーは出ない。ボスはディーラーの効果だけを持つ（p.vd）。自分の側の効果はなくなる */
+/* キャラのカットイン（ななめの帯に顔と大きなセリフ）。宿命戦の始め・指輪・切り札で使う。
+   side 'me' は色を変える。hold のあいだはタップしても閉じない */
+function charCut(name, face, text, o = {}) {
+  const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'fpg' + (o.who === 'me' ? ' me' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', `${name}のカットイン`);
+    ov.innerHTML = `<div class="fpg-band"><span class="fpg-face"${face ? ` style="background-image:url(${face})"` : ''}></span><div class="fpg-say"><b>${esc(name)}</b><p>${em(text)}</p></div></div>`;
+    document.body.appendChild(ov); sfxSafe(o.sfx || 'swing');
+    let done = false; const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 320); };
+    const t0 = Date.now(), hold = reduceMotion.matches ? 300 : (o.hold || 1200);
+    ov.addEventListener('click', () => { if (Date.now() - t0 >= hold) end(); }); setTimeout(end, o.auto || 2200);
+  });
+}
+/* 宿命戦の顔の絵：side 'me'／'boss'、表情 ex（なければ最初の表情） */
+function fateFaceOf(g, side, ex) {
+  const f = g.fate, F = FATES[f.key], fs = F.faces || {}, set = (side === 'me' ? fs.me : (fs.boss || [])[f.i]) || {};
+  return set[ex] || Object.values(set)[0] || '';
+}
+async function playCharCut(ev) {
+  if (activeTab !== 'game' || !G || !G.fate) return;
+  await charCut(ev.name, fateFaceOf(G, ev.side, ev.ex), ev.text, { who: ev.side, hold: 900, auto: 2000, sfx: ev.side === 'me' ? 'lv' : 'swing' });
+}
 async function fatePurge(g) {
   const f = g.fate, F = FATES[f.key]; if (!F.purge) return;
   const ds = g.players.map(p => dealerOf(p)).filter(Boolean); if (ds.length < 2) return;
   const show = !g.sim && g === G && activeTab === 'game';
   if (show) {
     const [who, text] = Array.isArray(F.purge[0]) ? F.purge[f.i] || F.purge[0] : F.purge, ex = who.split(':')[1], set = ((F.faces || {}).boss || [])[f.i] || {}, u = set[ex] || Object.values(set)[0] || fateFace(f.key, f.i);
-    const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-    await new Promise(res => {
-      const ov = document.createElement('div'); ov.className = 'fpg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ルシエラのカットイン');
-      ov.innerHTML = `<div class="fpg-band"><span class="fpg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fpg-say"><b>${esc(F.boss)}</b><p>${em(text)}</p></div></div>`;
-      document.body.appendChild(ov); sfxSafe('swing');
-      let done = false; const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 320); };
-      const t0 = Date.now(); ov.addEventListener('click', () => { if (Date.now() - t0 >= (reduceMotion.matches ? 300 : 1600)) end(); }); setTimeout(end, 2200);  /* 最初の1.6秒は、タップしても閉じない */
-    });
+    await charCut(F.boss, u, text, { who: 'boss', hold: 1600, auto: 2200 });
     if (G !== g) return;
   }
   for (const u of ds) { if (show) fxUnitDeath(u, g); }
