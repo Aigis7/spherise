@@ -8387,9 +8387,9 @@ const FATES = {
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 25, diff: 'normal', chips: 1 },
-      { lv: 3, card: 's_lucielle3', life: 25, diff: 'hard', chips: 2, meLv: 3, bossNoDrawWins: true, bossWinDamage: 1 },
+      { lv: 3, card: 's_lucielle3', life: 25, diff: 'hard', chips: 2, meLv: 3, bossNoDrawWins: true },
       /* 第3戦は強すぎたので：meLv＝自分の領域もこの段階から（とちゅうの段階でもらえるカードももらう）。
-         bossNoDrawWins＝ボスは「引き分けは勝ち」を使わない。bossWinDamage＝ボスの「勝負に勝つたびのダメージ」の上限 */
+         bossNoDrawWins＝ボスは「引き分けは勝ち」を使わない。bossWinDamage＝ボスの「勝負に勝つたびのダメージ」の上限（今は使っていない。2のまま） */
     ],
     /* 会話の顔（表情ごと）。最初の表情が、表情を書かなかった時の顔。ルシエラは段階ごと（まだない段階はカードの絵を使う） */
     faces: {
