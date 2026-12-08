@@ -2173,7 +2173,7 @@ body:has(#modal:not([hidden])) .turnbanner{opacity:0!important}
 .fgoal .meter i{width:10px;height:10px}
 .fgoal .mnum{font-family:var(--f-mono);font-weight:700;font-size:.8rem;color:var(--fglow)}
 .fgoal.pend em{color:var(--s-gold);text-shadow:0 0 8px rgb(255 210 122 / .6)}
-.fgoal.fin{grid-template-areas:"e"}.fgoal.fin em{color:var(--fglow)}
+.fgoal.fdone{grid-template-areas:"e"}.fgoal.fdone em{color:var(--fglow)}
 @media (max-width:600px){.fgoal em{font-size:.74rem}.fgoal .meter i{width:8px;height:8px}.fb2 .fname b{font-size:.8rem}}
 
 .rsvover strong{color:#7ff0e0;text-shadow:0 0 8px #4fe3d0}
@@ -5688,7 +5688,7 @@ function fieldHTML(g, p) {
   const cyc = F.cycle, nm = F.stages[stageIdx(p)].name, head = cyc ? `${SEASONS[p.field.season || 0]}・${nm}` : nm;
   /* 左に名前と段階、右に「昇華まで：やること ○○○」を短く。長い文は読まれないので、くわしくはタップで */
   let goal, full = '';
-  if (!c) goal = `<span class="fgoal fin"><em>最終段階</em></span>`;
+  if (!c) goal = `<span class="fgoal fdone"><em>最終段階</em></span>`;
   else if (p.field.pending) { goal = `<span class="fgoal pend"><small>${cyc ? '季節' : '昇華'}</small><em>次のターンに${cyc ? '進む' : '昇華！'}</em></span>`; full = cyc ? '季節が進む：次の自分のターン開始時' : '昇華待機中：次の自分のターン開始時'; }
   else {
     const v = Math.min(condValue(p), c.n);
