@@ -684,6 +684,6 @@
 
 ## キャラのカットイン（指輪・運命の一枚）
 - 宿命戦の始めの帯（.fpg）を `charCut(name, face, text, o)` に切り出した。fatePurge もこれを使う。
-- `FATES.soiree.meCuts = { s_ring: ['勝負', 'この勝負、\n《全部》もらう'] }`：自分が指輪を使う時、RRのカード演出の前にレティシアの帯（青い色 `.fpg.me`）。humanPlay で出す。
+- `FATES.soiree.meCuts = { s_ring: ['勝負', '私はもう\n《負けない》\nこの指輪に\n誓って']（セリフはユーザー案） }`：自分が指輪を使う時、RRのカード演出の前にレティシアの帯（青い色 `.fpg.me`）。humanPlay で出す。
 - `trump.cut = ['微笑み', '運命は、\n《楽しんでいる者》に\n味方するの']`：ボスが運命の一枚を出す時、gq に `charcut` → `trump`（line は空）の順。セリフは帯に移した。
 - 375×667 で両方はみ出しなし（scratchpad/cc.js）。
