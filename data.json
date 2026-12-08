@@ -3221,7 +3221,8 @@
      "trigger": "start",
      "steps": [
       {
-       "action": "peek",
+       "action": "draw",
+       "target": "me",
        "n": 1
       }
      ]
