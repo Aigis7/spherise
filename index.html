@@ -3301,7 +3301,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   const o = other(g, p), game = s.game || 'dice', live = !g.sim && g === G;
   const who = p.idx === 0 && !p.isAI ? 'あなた' : p.name;
   let outcome, rank = null, res = null, ev = null;
-  const all = !!(p.tf && p.tf.all);
+  const all = !!(p.tf && p.tf.all), fa = !!p.fateAllWin;  /* fa：宿命戦で約束の指輪を使ったあと（勝負は全部勝ち） */
   if (p.tf && p.tf.fix && !all) {
     p.tf.fix = false;
     outcome = 'win';
@@ -3311,7 +3311,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
     ev = { kind: 'promise', who, title: GAME_LABEL[game] };
   } else if (game === 'dice') {
     const roll = g.tut && p.idx === 0 && g.tut.dice && g.tut.dice.length ? g.tut.dice.shift() : 1 + Math.floor(rand(p) * 6), bonus = boardSum(p, 'diceBonus'), v = roll + bonus, need = s.need || 4;
-    outcome = all || v >= need ? 'win' : 'lose';
+    outcome = all || fa || v >= need ? 'win' : 'lose';
     log(g, `${p.name}のサイコロ：${roll}${bonus ? `+${bonus}＝${v}` : ''}（${need}以上で勝ち）`);
     ev = { kind: 'dice', who, title: 'サイコロ', roll, bonus, need };
   } else if (game === 'poker') {
@@ -3319,12 +3319,13 @@ function resolveGamble(g, p, src, s, chosen, opt) {
     for (let i = 0; i < 3; i++) { const c = revealTop(p); if (c != null) cards.push(c); }
     rank = pokerRank(cards.map(cardCost));
     toBottom(p, cards);
+    if (fa && !all && rank === 'none') rank = 'pair';  /* 役なしでも、いちばん弱い役で勝ち */
     outcome = all || rank !== 'none' ? 'win' : 'lose';
     log(g, `${p.name}のポーカー：${cards.map(c => C[c].name + '（' + cardCost(c) + '）').join('・')} → ${all ? 'すべての役' : RANK_NAME[rank]}`);
     ev = { kind: 'poker', who, title: 'ポーカー', cards, rank, all };
   } else {
     res = (opt && opt.bj && opt.bj.length) ? opt.bj.shift() : bjAuto(p);
-    outcome = all ? 'win' : res.outcome;
+    outcome = all || fa ? 'win' : res.outcome;
     if (all) res.seven = true;
     log(g, `${p.name}のブラックジャック：自分${res.sum}${res.sum > 7 ? '（バースト）' : ''} 対 ディーラー${res.house}${res.house > 7 ? '（バースト）' : ''}`);
     if (!(opt && opt.bjShown) && res.mine) ev = { kind: 'blackjack', who, title: 'ブラックジャック', mine: res.mine, house: res.houseCards || [], sum: res.sum, houseSum: res.house };
@@ -3353,7 +3354,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   else if (outcome === 'lose') runBranch(g, p, src, s, 'lose', chosen, opt);
   if (g.over) return;
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
-  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
+  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); const mwd = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinDamage || 0 : 0; if (mwd) { log(g, `${FATES[g.fate.key].meName}の追い打ち`); dmgPlayer(g, o, mwd); if (g.over) return; } if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
   if (g.over) return;
   for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) { runTrigger(g, p, u, 'gamble'); if (!g.over && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); } }
   fieldTrigger(g, p, 'gamble', null);
@@ -3518,6 +3519,10 @@ function doStepInner(g, p, src, s, chosen, opt) {
     gq(g, { kind: 'promise', who: p.idx === 0 && !p.isAI ? 'あなた' : p.name, title: src && C[src.cid] ? C[src.cid].name : '約束の指輪' });
     p.tf = p.tf || {}; p.tf.all = true;
     try { runTrigger(g, p, u, 'play', null, {}); } finally { p.tf.all = false; }
+    if (g.fate && p.idx === 0 && !p.fateAllWin && FATES[g.fate.key].meRingAllWin && src && src.cid === 's_ring') {
+      p.fateAllWin = true; log(g, `約束の指輪：これから${p.name}の勝負は、全部勝ちになる`, 't');
+      if (!g.sim && g === G) fxSay(g, 'これからの勝負は、全部勝ち', '#ffd27a', true);
+    }
     return;
   }
   if (s.action === 'fixNext') { p.tf = p.tf || {}; p.tf.fix = true; log(g, `${p.name}の次の勝負は、いちばん強い結果になる`); if (!g.sim && g === G) fxSay(g, '約束', '#ffd27a', true); return; }
@@ -3953,6 +3958,7 @@ function aiReserve(g, p) {
       if (c.type === 'art') s += 2;
       if (c.cost <= r + 1) s -= 5;
       if (r >= 5) s = -c.cost;
+      if (c.needs) s -= 30;  /* 約束の指輪・運命の一枚など、決まったユニットと組むカードはリザーブに置かない */
       if (s > bs) { bs = s; best = inst; }
     }
     placeReserve(g, p, best);
@@ -6419,6 +6425,7 @@ function leaderInfoHTML(idx) {
     lines.push(`<p><b>ディーラーの効果（〈${esc(d.epithet || '')}〉${esc(d.name)}）</b><br>${esc(e.join(''))}</p>`);
   }
   if (boss && fst.bossNoDrawWins) lines.push(`<p><b>宿命戦のきまり</b><br>領域の「引き分けは勝ち」を使えない。</p>`);
+  if (fate && !boss && (fate.meWinDamage || fate.meRingAllWin)) lines.push(`<p><b>${esc(fate.meName)}の力（宿命戦だけ）</b><br>${fate.meWinDamage ? `自分が勝負に勝つたび、相手に${fate.meWinDamage}ダメージ。` : ''}${fate.meRingAllWin ? `「約束の指輪」を使ったあと、自分の勝負は全部勝ちになる。${p.fateAllWin ? '（今、全部勝ち）' : ''}` : ''}</p>`);
   if (fate && !boss && fst.meLv) lines.push(`<p><b>宿命戦のきまり</b><br>領域は${LV_NAME[fst.meLv - 1]}から始まる。${fst.meLv >= 3 ? 'とちゅうで手に入るカードも、最初から手札にある。' : ''}</p>`);
   if (fate && boss) lines.push(`<p class="note">ディーラーは始めにどちらも壊れる。そのあと、ディーラーの効果は${esc(fate.boss)}だけが持つ。</p>`);
   if (!lines.length) lines.push('<p>リーダーの効果はない。</p>');
@@ -8410,7 +8417,9 @@ const IC = {
    会話（talk）は、戦う前（before）と勝った後（win）だけ。あとで本文を入れる。今は仮の文 */
 const FATES = {
   soiree: {
-    boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア', drop: 0.5, dropDiff: 'hard',
+    boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア',
+    /* レティシアだけの力（宿命戦の全部の戦い）：meWinDamage＝勝負に勝つたび相手にダメージ。meRingAllWin＝約束の指輪を使ったあと、自分の勝負は全部勝ち */
+    meWinDamage: 1, meRingAllWin: true, drop: 0.5, dropDiff: 'hard',
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 25, diff: 'normal', chips: 1 },
