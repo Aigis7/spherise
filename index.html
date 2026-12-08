@@ -5744,7 +5744,7 @@ function infoHTML(g, p, isOpp) {
   /* シークレットのリーダー：ライフが5以下でピンチの見た目（ひびと、弱く点滅する光） */
   const pinch = LD && LD.special && life0 <= 5 && life0 > 0 && !g.over ? ' pinch' : '';
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span></button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" data-holdleader="${p.idx}" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span></button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
@@ -5912,7 +5912,7 @@ function cinfoEl() { let el = $('#cinfo'); if (!el) { el = document.createElemen
 function openCardInfo(t, fresh) { if (!t) return; if (fresh) CINFO.length = 0; CINFO.push(t); drawCardInfo(); }
 function drawCardInfo() {
   const el = cinfoEl(), t = CINFO[CINFO.length - 1]; if (!t) return closeCardInfo();
-  el.innerHTML = `<div class="holdpeek cinfo-box" role="dialog" aria-label="説明"><div class="cinfo-bar">${CINFO.length > 1 ? '<button type="button" class="btn" data-cback>← 戻る</button>' : '<span></span>'}<button type="button" class="btn" data-cix aria-label="閉じる">閉じる</button></div><div class="detail">${t.field ? fieldInfoHTML(t.field) : detailHTML(t)}</div></div>`;
+  el.innerHTML = `<div class="holdpeek cinfo-box" role="dialog" aria-label="説明"><div class="cinfo-bar">${CINFO.length > 1 ? '<button type="button" class="btn" data-cback>← 戻る</button>' : '<span></span>'}<button type="button" class="btn" data-cix aria-label="閉じる">閉じる</button></div><div class="detail">${infoBodyHTML(t)}</div></div>`;
   el.hidden = false; const b = el.querySelector('.cinfo-box'); if (b) b.scrollTop = 0;
 }
 function closeCardInfo() { CINFO.length = 0; const el = $('#cinfo'); if (el) { el.hidden = true; el.innerHTML = ''; } }
@@ -6398,8 +6398,35 @@ function fieldInfoHTML(fid) {
   const f = STORE.fields[fid] || {}, im = (f.stages || [])[0] && f.stages[0].image ? imageUrl(f.stages[0]) : null;
   return `<div class="dcard" style="--cc:${COLORS[fieldColor(f)] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">領域：${esc(F.name)}</div><div class="dk dtype">${esc(fieldColor(f))}${F.cycle ? '・春→夏→秋→冬とめぐる' : ''}</div>${st}</div>`;
 }
+/* 長押しの説明：領域・リーダー・カード */
+const infoBodyHTML = t => t.field ? fieldInfoHTML(t.field) : t.leader != null ? leaderInfoHTML(t.leader) : detailHTML(t);
+/* リーダーの説明：ディーラーの効果（宿命戦のボスは、ディーラーを壊したあと自分で持つ）と、宿命戦だけのきまり */
+function leaderInfoHTML(idx) {
+  const g = G; if (!g || !g.players[idx]) return '';
+  const p = g.players[idx], L = leaderDef(p.leader) || {}, lc = L.card && (STORE.cards[L.card] || C[L.card]);
+  const fate = g.fate ? FATES[g.fate.key] : null, fst = fate ? fate.stages[g.fate.i] : null, boss = !!(fate && idx === 1);
+  const bc = boss ? STORE.cards[fst.card] || C[fst.card] : null;
+  const name = boss && bc ? `〈${bc.epithet || ''}〉${fate.boss}` : (lc && lc.epithet ? `〈${lc.epithet}〉` : '') + (L.name || p.name);
+  const im = boss && bc ? imageUrl(bc) : L.image || (lc ? imageUrl(lc) : null);
+  const lines = [];
+  const d = p.vd && C[p.vd];
+  if (d) {
+    const e = [];
+    if (d.diceBonus) e.push(`自分のサイコロの目+${d.diceBonus}。`);
+    if (d.bustSave) e.push('ブラックジャックでバーストした時、1ターンに1回、最後の1枚をなかったことにする。');
+    if (d.winDamage) e.push(`自分が勝負に勝つたび、相手に${fst && boss && fst.bossWinDamage != null ? Math.min(d.winDamage, fst.bossWinDamage) : d.winDamage}ダメージ。`);
+    if (d.dealerStand) e.push(`ブラックジャックで、ディーラーは合計${d.dealerStand}で止まる。`);
+    lines.push(`<p><b>ディーラーの効果（〈${esc(d.epithet || '')}〉${esc(d.name)}）</b><br>${esc(e.join(''))}</p>`);
+  }
+  if (boss && fst.bossNoDrawWins) lines.push(`<p><b>宿命戦のきまり</b><br>領域の「引き分けは勝ち」を使えない。</p>`);
+  if (fate && !boss && fst.meLv) lines.push(`<p><b>宿命戦のきまり</b><br>領域は${LV_NAME[fst.meLv - 1]}から始まる。${fst.meLv >= 3 ? 'とちゅうで手に入るカードも、最初から手札にある。' : ''}</p>`);
+  if (fate && boss) lines.push(`<p class="note">ディーラーは始めにどちらも壊れる。そのあと、ディーラーの効果は${esc(fate.boss)}だけが持つ。</p>`);
+  if (!lines.length) lines.push('<p>リーダーの効果はない。</p>');
+  return `<div class="dcard" style="--cc:${COLORS[p.color] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">リーダー：${esc(name)}</div><div class="dk dtype">${esc(p.name)}・ライフ ${Math.max(0, p.life)}</div>${lines.join('')}</div>`;
+}
 function holdTarget(e) {
   const hf = e.target.closest('[data-holdfield]'); if (hf && FIELDS[hf.dataset.holdfield]) return { field: hf.dataset.holdfield };
+  const hl = e.target.closest('[data-holdleader]'); if (hl && G) return { leader: +hl.dataset.holdleader };
   const mg = e.target.closest('#modal .card[data-uid]'); if (mg && G) { const inst = findInst(+mg.dataset.uid); if (inst) return inst; }
   const g = e.target.closest('.mat .card[data-uid]');
   if (g && G) { const inst = findInst(+g.dataset.uid); if (inst && (inst.owner === 0 || G.players[inst.owner].board.includes(inst))) return inst; }
@@ -6409,7 +6436,7 @@ function holdTarget(e) {
   return null;
 }
 function holdEl() { let el = $('#holdpeek'); if (!el) { el = document.createElement('div'); el.id = 'holdpeek'; el.className = 'holdpeek'; el.hidden = true; el.setAttribute('role', 'status'); document.body.appendChild(el); } return el; }
-function showHold(inst) { if (G && G.tut && !G.tut.held) { G.tut.held = true; setTimeout(() => { if (G && G.tut) render(); }, 0); } const el = holdEl(); el.innerHTML = `<div class="detail">${inst.field ? fieldInfoHTML(inst.field) : detailHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
+function showHold(inst) { if (G && G.tut && !G.tut.held) { G.tut.held = true; setTimeout(() => { if (G && G.tut) render(); }, 0); } const el = holdEl(); el.innerHTML = `<div class="detail">${infoBodyHTML(inst)}</div>`; el.classList.toggle('bottom', inst.owner === 1); el.hidden = false; HOLD.shown = true; hidePeek(); }
 function hideHold() { clearTimeout(HOLD.t); HOLD.t = null; const was = HOLD.shown; HOLD.shown = false; HOLD.id = null; const el = $('#holdpeek'); if (el) el.hidden = true; return was; }
 document.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
@@ -6429,7 +6456,7 @@ document.addEventListener('pointermove', e => {
   if (hideHold()) { holdEatUntil = Date.now() + 700; if (e.type === 'pointerup' && t) openCardInfo(t, true); }
 }));
 addEventListener('blur', hideHold);
-document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], [data-holdfield], .mat .card[data-uid], #modal .card')) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold], [data-holdfield], [data-holdleader], .mat .card[data-uid], #modal .card')) e.preventDefault(); });
 
 /* 戦績 */
 const KEY = 'ryoiki-proto-stats-v1';
