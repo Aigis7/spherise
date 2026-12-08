@@ -3320,7 +3320,9 @@ function resolveGamble(g, p, src, s, chosen, opt) {
     if (!(opt && opt.bjShown) && res.mine) ev = { kind: 'blackjack', who, title: 'ブラックジャック', mine: res.mine, house: res.houseCards || [], sum: res.sum, houseSum: res.house };
   }
   if (outcome === 'draw') {
-    if (stageOf(p).drawWins) { outcome = 'win'; log(g, '引き分けは勝ちになる（宿命の決戦場）'); }
+    const fst = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null;
+    if (stageOf(p).drawWins && fst && fst.bossNoDrawWins) log(g, `引き分け（宿命戦の${p.name}は、引き分けを勝ちにできない）`);
+    else if (stageOf(p).drawWins) { outcome = 'win'; log(g, '引き分けは勝ちになる（宿命の決戦場）'); }
     else if (s.drawWinsWith && p.board.some(u => u && u.cid === s.drawWinsWith)) { outcome = 'win'; log(g, `引き分けは勝ちになる（${C[s.drawWinsWith].name}）`); }
     else log(g, '引き分け');
   }
@@ -3341,7 +3343,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   else if (outcome === 'lose') runBranch(g, p, src, s, 'lose', chosen, opt);
   if (g.over) return;
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
-  if (outcome === 'win') { const wd = boardSum(p, 'winDamage'); if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
+  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
   if (g.over) return;
   for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) { runTrigger(g, p, u, 'gamble'); if (!g.over && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); } }
   fieldTrigger(g, p, 'gamble', null);
@@ -8375,7 +8377,9 @@ const FATES = {
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 25, diff: 'normal', chips: 1 },
-      { lv: 3, card: 's_lucielle3', life: 25, diff: 'hard', chips: 2, meLv: 2 },  /* meLv：自分の領域をこの段階から始める（第3戦は強いので、第二昇華から） */
+      { lv: 3, card: 's_lucielle3', life: 25, diff: 'hard', chips: 2, meLv: 3, bossNoDrawWins: true, bossWinDamage: 1 },
+      /* 第3戦は強すぎたので：meLv＝自分の領域もこの段階から（とちゅうの段階でもらえるカードももらう）。
+         bossNoDrawWins＝ボスは「引き分けは勝ち」を使わない。bossWinDamage＝ボスの「勝負に勝つたびのダメージ」の上限 */
     ],
     /* 会話の顔（表情ごと）。最初の表情が、表情を書かなかった時の顔。ルシエラは段階ごと（まだない段階はカードの絵を使う） */
     faces: {
@@ -8424,7 +8428,7 @@ function fateHTML(key) {
     <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
-        <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
+        <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
     ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button></div></div>`;
@@ -8553,7 +8557,11 @@ function setupFate(g, f) {
   op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
   op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
   if (LEADERS[F.me]) me.leader = F.me;
-  if (st.meLv && me.field.lv < st.meLv) { me.field.lv = st.meLv; placeDealer(g, me); }
+  if (st.meLv && me.field.lv < st.meLv) {
+    const sts = FIELDS[me.field.id].stages;
+    for (let l = me.field.lv + 1; l <= st.meLv; l++) for (const cid of grantsOf(sts[l - 1])) if (C[cid]) { me.hand.push(mk(cid, 0)); log(g, `${me.name}の手札に「${C[cid].name}」が加わった`); }
+    me.field.lv = st.meLv; placeDealer(g, me);
+  }
   log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
 }
 async function finishFate(g, deckId) {
