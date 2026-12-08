@@ -313,6 +313,12 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .strike-card:first-child i{color:#1d1d2b}
 .strike-num{position:absolute;z-index:42;pointer-events:none;font-family:var(--f-display);font-size:2.2rem;color:#ff7a5c;-webkit-text-stroke:1px #2a0a06;text-shadow:0 0 14px rgb(255 90 60 / .9),0 2px 0 #000;transform:translate(-50%,-50%);animation:stNum 1.05s ease-out forwards;white-space:nowrap}
 .strike-num.big{font-size:3.4rem}
+.healfx{position:absolute;z-index:41;pointer-events:none;transform:translate(-50%,-50%)}
+.healfx .hf-ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid #7dffa8;box-shadow:0 0 18px #4fff96,inset 0 0 14px rgb(80 255 150 / .6);animation:hfRing .8s ease-out forwards}
+.healfx .hf-p{position:absolute;left:50%;bottom:10%;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff,#7dffa8 55%,transparent 70%);box-shadow:0 0 8px #4fff96;opacity:0;animation:hfUp .85s ease-out var(--d) forwards}
+@keyframes hfRing{0%{transform:scale(.7);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes hfUp{0%{transform:translate(var(--x),0);opacity:0}25%{opacity:1}100%{transform:translate(var(--x),-70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.healfx .hf-ring{animation:hfFade .6s ease-out forwards}@keyframes hfFade{0%{opacity:1}100%{opacity:0}}}
 .strike-num.heal{color:#7dffa8;-webkit-text-stroke:1px #062a12;text-shadow:0 0 14px rgb(80 255 150 / .8),0 2px 0 #000}
 .strike-flash{position:absolute;z-index:41;pointer-events:none;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;background:radial-gradient(circle,rgb(255 240 200 / .95),rgb(255 120 70 / .45) 40%,transparent 70%);animation:stFlash .55s ease-out forwards}
 @keyframes stNum{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.3)}35%{transform:translate(-50%,-75%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
@@ -3344,7 +3350,7 @@ function resolveGamble(g, p, src, s, chosen, opt) {
   else if (outcome === 'lose') runBranch(g, p, src, s, 'lose', chosen, opt);
   if (g.over) return;
   if (outcome === 'lose' && stageOf(p).penalty) { log(g, `代償：${p.name}に${stageOf(p).penalty}ダメージ`); dmgPlayer(g, p, stageOf(p).penalty); }
-  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); const mwd = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinDamage || 0 : 0; if (mwd) { log(g, `${FATES[g.fate.key].meName}の追い打ち`); dmgPlayer(g, o, mwd); if (g.over) return; } const mwh = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinHeal || 0 : 0; if (mwh && p.life < 25) { p.life = Math.min(25, p.life + mwh); log(g, `${FATES[g.fate.key].meName}のライフが${mwh}回復`); } if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
+  if (outcome === 'win') { let wd = boardSum(p, 'winDamage'); const fsw = g.fate && p.idx === 1 ? FATES[g.fate.key].stages[g.fate.i] : null; if (wd && fsw && fsw.bossWinDamage != null) wd = Math.min(wd, fsw.bossWinDamage); const mwd = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinDamage || 0 : 0; if (mwd) { log(g, `${FATES[g.fate.key].meName}の追い打ち`); dmgPlayer(g, o, mwd); if (g.over) return; } const mwh = g.fate && p.idx === 0 ? FATES[g.fate.key].meWinHeal || 0 : 0; if (mwh && p.life < 25) { const hn = Math.min(25, p.life + mwh) - p.life; p.life += hn; log(g, `${FATES[g.fate.key].meName}のライフが${hn}回復`); if (!g.sim && g === G && g.playing) { g.lifeHold = g.lifeHold || [0, 0]; g.lifeHold[p.idx] -= hn; gq(g, { kind: 'heal', who: p.idx, n: hn }); } } if (wd) { log(g, 'ディーラーの裁き'); dmgPlayer(g, o, wd); } }
   if (g.over) return;
   for (const u of [...p.board]) { if (g.over) return; if (u && p.board.includes(u)) { runTrigger(g, p, u, 'gamble'); if (!g.over && p.board.includes(u)) runTrigger(g, p, u, outcome === 'win' ? 'gambleWin' : outcome === 'lose' ? 'gambleLose' : '_none'); } }
   fieldTrigger(g, p, 'gamble', null);
@@ -4837,6 +4843,7 @@ function sfx(kind) {
   if (kind === 'lv') { [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .05, i * .08)); }
   if (kind === 'turn') { tone(392, .12, 'sine', .05); tone(587, .2, 'sine', .05, .1); }
   if (kind === 'swing') { tone(300, .12, 'sawtooth', .03, 0, 400); }
+  if (kind === 'heal') { [659, 880, 1175].forEach((f, i) => tone(f, .22, 'sine', .045, i * .07)); }
 }
 document.addEventListener('pointerdown', () => audio(), { once: true });
 /* ================= BGM（プログラムで作る曲）=================
@@ -5105,6 +5112,22 @@ async function waitGfx(g) {
   if (g === G && !g.sim && g.fxq && g.fxq.length) { await drainGfx(g); rerender(g); await gsleep(600); await idle(); }
 }
 function gq(g, ev) { if (!g.sim && g === G) (g.fxq = g.fxq || []).push(ev); }
+/* 回復の演出：ライフの丸が緑に光って、光の粒が上る。「+N」が出て、その時に数字が増える */
+async function playHeal(ev) {
+  const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.min(0, g.lifeHold[ev.who] + ev.n); (LAST.noPop = LAST.noPop || [])[ev.who] = 1; if (g) rerender(g); };
+  const st = $('#stage'), orb = document.querySelector(ev.who === 0 ? '#meInfo .lifebox' : '#oppInfo .lifebox');
+  if (!st || !orb || GFX.fast || activeTab !== 'game') { done(); return gsleep(GFX.fast ? 60 : 200); }
+  const sr = st.getBoundingClientRect(), r = orb.getBoundingClientRect(), x = r.left + r.width / 2 - sr.left, y = r.top + r.height / 2 - sr.top;
+  const fx = document.createElement('div'); fx.className = 'healfx'; Object.assign(fx.style, { left: x + 'px', top: y + 'px', width: r.width + 'px', height: r.height + 'px' });
+  if (!reduceMotion.matches) fx.innerHTML = '<i class="hf-ring"></i>' + Array.from({ length: 9 }, (_, k) => `<i class="hf-p" style="--x:${(Math.random() * 2 - 1) * r.width * .55}px;--d:${(k * .06).toFixed(2)}s;--s:${(4 + Math.random() * 4).toFixed(1)}px"></i>`).join('');
+  else fx.innerHTML = '<i class="hf-ring"></i>';
+  st.appendChild(fx); sfxSafe('heal');
+  await gsleep(260);
+  const num = document.createElement('div'); num.className = 'strike-num life heal'; num.textContent = '+' + ev.n; Object.assign(num.style, { left: x + 'px', top: y + 'px' }); st.appendChild(num);
+  done();
+  setTimeout(() => num.remove(), 1100); setTimeout(() => fx.remove(), 1000);
+  return gsleep(650);
+}
 /* 直接ダメージの演出：光の玉（レティシアはトランプ、大技は無し）が当たったら、ライフの丸に「-7」が出て、その時に数字が減る */
 async function playStrike(ev) {
   const g = G, done = () => { if (g && g.lifeHold) g.lifeHold[ev.who] = Math.max(0, g.lifeHold[ev.who] - ev.n); if (shown) (LAST.noPop = LAST.noPop || [])[ev.who] = 1; if (g) rerender(g); };
@@ -5160,6 +5183,7 @@ function gfxBox(title) {
 function gfxResult(el, text, kind) { const r = el.querySelector('.gres'); r.className = 'gres show ' + kind; r.textContent = text; }
 async function playGfx(ev) {
   if (ev.kind === 'strike') return playStrike(ev);
+  if (ev.kind === 'heal') return playHeal(ev);
   if (ev.kind === 'float') { fxText(ev.text, ev.color, ev.small); if (ev.sfx) sfx(ev.sfx); return gsleep(GFX.fast || reduceMotion.matches ? 150 : 750); }
   if (ev.kind === 'cutin') return playCutin(ev);
   if (ev.kind === 'oppplay') return playOppCard(ev);
@@ -6415,8 +6439,8 @@ function leaderInfoHTML(idx) {
     lines.push(`<p><b>ディーラーの効果（〈${esc(d.epithet || '')}〉${esc(d.name)}）</b><br>${esc(e.join(''))}</p>`);
   }
   if (boss && fst.bossNoDrawWins) lines.push(`<p><b>宿命戦のきまり</b><br>領域の「引き分けは勝ち」を使えない。</p>`);
-  if (fate && !boss && (fate.meWinDamage || fate.meRingAllWin)) lines.push(`<p><b>${esc(fate.meName)}の力（宿命戦だけ）</b><br>${fate.meWinDamage ? `自分が勝負に勝つたび、相手に${fate.meWinDamage}ダメージ。` : ''}${fate.meRingAllWin ? `「約束の指輪」を使ったあと、自分の勝負は全部勝ちになる。${p.fateAllWin ? '（今、全部勝ち）' : ''}` : ''}</p>`);
-  if (fate && !boss && fst.meLv) lines.push(`<p><b>宿命戦のきまり</b><br>領域は${LV_NAME[fst.meLv - 1]}から始まる。${fst.meLv >= 3 ? 'とちゅうで手に入るカードも、最初から手札にある。' : ''}</p>`);
+  if (fate && !boss && (fate.meWinDamage || fate.meWinHeal || fate.meRingAllWin)) lines.push(`<p><b>${esc(fate.meName)}の力（宿命戦だけ）</b><br>${fate.meWinDamage ? `自分が勝負に勝つたび、相手に${fate.meWinDamage}ダメージ。` : ''}${fate.meWinHeal ? `自分が勝負に勝つたび、ライフが${fate.meWinHeal}回復する。` : ''}${fate.meRingAllWin ? `「約束の指輪」を使ったあと、自分の勝負は全部勝ちになる。${p.fateAllWin ? '（今、全部勝ち）' : ''}` : ''}</p>`);
+  if (fate && !boss && fst.meLv) lines.push(`<p><b>宿命戦のきまり</b><br>領域は${LV_NAME[fst.meLv - 1]}から始まる。${fst.meLv >= 3 ? 'とちゅうで手に入るカード（約束の指輪）は、マリガンのあとで手札に加わる。' : ''}</p>`);
   if (fate && boss) lines.push(`<p class="note">ディーラーは始めにどちらも壊れる。そのあと、ディーラーの効果は${esc(fate.boss)}だけが持つ。</p>`);
   if (!lines.length) lines.push('<p>リーダーの効果はない。</p>');
   return `<div class="dcard" style="--cc:${COLORS[p.color] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">リーダー：${esc(name)}</div><div class="dk dtype">${esc(p.name)}・ライフ ${Math.max(0, p.life)}</div>${lines.join('')}</div>`;
@@ -6514,6 +6538,7 @@ async function startGame(opt) {
     aiMulligan(g, g.players[1]);
   }
   if (G !== g) return;
+  if (fate) fateGiveGrants(g);
   g.phase = 'start';
   await gameLoop(g);
   if (!g.abandoned) saveReplay(g);  /* 終わったらすぐ残す（すぐ画面を離れても残るように） */
@@ -8408,8 +8433,8 @@ const IC = {
 const FATES = {
   soiree: {
     boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア',
-    /* レティシアだけの力（宿命戦の全部の戦い）：meWinDamage＝勝負に勝つたび相手にダメージ。meRingAllWin＝約束の指輪を使ったあと、自分の勝負は全部勝ち */
-    meWinDamage: 1, meRingAllWin: true, drop: 0.5, dropDiff: 'hard',
+    /* レティシアだけの力（宿命戦の全部の戦い）：meWinDamage＝勝負に勝つたび相手にダメージ。meWinHeal＝勝負に勝つたび自分が回復。meRingAllWin＝約束の指輪を使ったあと、自分の勝負は全部勝ち */
+    meWinDamage: 0, meWinHeal: 1, meRingAllWin: true, drop: 0.5, dropDiff: 'hard',
     stages: [
       { lv: 1, card: 's_lucielle1', life: 25, diff: 'normal', chips: 1 },
       { lv: 2, card: 's_lucielle2', life: 25, diff: 'normal', chips: 1 },
@@ -8584,6 +8609,12 @@ async function fatePurge(g) {
   log(g, `${F.boss}「ディーラーは一人で十分」――ディーラーの効果は${F.boss}だけが持つ`, 't');
   if (show) { rerender(g); await gsleep(700); }
 }
+/* 宿命戦：マリガンのあとで、とちゅうの段階のカード（約束の指輪）を手札に加える */
+function fateGiveGrants(g) {
+  const me = g.players[0], ids = g.fateGrant || []; g.fateGrant = [];
+  for (const cid of ids) { me.hand.push(mk(cid, 0)); log(g, `${me.name}の手札に「${C[cid].name}」が加わった`, 't'); }
+  if (ids.length && !g.sim && g === G) { render(); fxSay(g, `「${ids.map(c => C[c].name).join('」「')}」が手札に加わった`, '#ffd27a', true); sfxSafe('lv'); }
+}
 /* 宿命戦の準備：相手はボス（ライフ・領域の段階・リーダー）、自分のリーダーはレティシア */
 function setupFate(g, f) {
   const F = FATES[f.key], st = F.stages[f.i], me = g.players[0], op = g.players[1];
@@ -8595,7 +8626,8 @@ function setupFate(g, f) {
   if (LEADERS[F.me]) me.leader = F.me;
   if (st.meLv && me.field.lv < st.meLv) {
     const sts = FIELDS[me.field.id].stages;
-    for (let l = me.field.lv + 1; l <= st.meLv; l++) for (const cid of grantsOf(sts[l - 1])) if (C[cid]) { me.hand.push(mk(cid, 0)); log(g, `${me.name}の手札に「${C[cid].name}」が加わった`); }
+    g.fateGrant = [];  /* とちゅうの段階でもらえるカード：マリガンのあとで手札に加える（マリガンには入れない） */
+    for (let l = me.field.lv + 1; l <= st.meLv; l++) for (const cid of grantsOf(sts[l - 1])) if (C[cid]) g.fateGrant.push(cid);
     me.field.lv = st.meLv; placeDealer(g, me);
   }
   log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
