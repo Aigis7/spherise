@@ -1825,7 +1825,8 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fate h3{margin:2px 0 4px}
 .ft-lead{margin:0 0 8px;font-size:.8rem;color:#d4cee9}
 .ft-have{margin-bottom:8px}
-.chip2 .ci-inv{stroke:#f2d48a}.chip2 .ci-chip{stroke:#ffcf3f}
+.ci-invite,.chip2 .ci.ci-invite{stroke:#f2d48a}.ci-fchip,.chip2 .ci.ci-fchip{stroke:#ffcf3f}
+.st-card .own .ci{width:13px;height:13px;vertical-align:-2px;margin-right:2px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ft-list{display:grid;gap:6px}
 .ft-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgb(8 10 22 / .6);border:1px solid rgb(255 207 63 / .35)}
 .ft-row.done{border-color:rgb(255 207 63 / .7);box-shadow:inset 0 0 0 1px rgb(255 207 63 / .15)}
@@ -2033,6 +2034,7 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 .rw-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
 .rw-list li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;font-size:.74rem;color:#e9e3cf;padding:3px 6px;border-radius:6px;opacity:0;transform:translateX(-10px);animation:rwIn .45s cubic-bezier(.2,.9,.3,1.1) var(--d) forwards}
 .rw-list li i{width:10px;height:10px;background:#d8c38e;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.rw-list li i.rw-ico{width:14px;height:14px;clip-path:none;background:none;display:grid}.rw-list li i.rw-ico .ci{width:14px;height:14px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rw-list li.rw-m i{clip-path:circle(42%);background:#9fc4ff}
 .rw-list li.rw-f i{width:14px;height:6px;clip-path:polygon(0 40%,70% 0,100% 50%,70% 100%,0 60%);background:linear-gradient(90deg,transparent,#cfe6ff);filter:drop-shadow(0 0 3px #9fd0ff)}
 .rw-list li.rw-f{color:#e4f0ff}
@@ -6839,11 +6841,11 @@ async function playFinalBlow(g) {
 function rewardHTML(g, pt, extra) {
   const rows = [];
   if (pt) rows.push([g.winner === 0 ? '勝利' : '対戦', pt, 'b']);
-  for (const x of extra) rows.push([x[0], x[1], x[2] || (/^ミッション|ミッションを全部/.test(x[0]) ? 'm' : 'b')]);
+  for (const x of extra) rows.push([x[0], x[1], x[2] || (/^ミッション|ミッションを全部/.test(x[0]) ? 'm' : 'b'), x[3]]);
   const tot = rows.reduce((a, x) => a + (x[2] === 'i' || x[2] === 'n' ? 0 : x[1]), 0);  /* i：アイテム（枚数）、n：お知らせ。ポイントの合計には入れない */
   const ptRow = rows.some(x => x[2] !== 'i' && x[2] !== 'n');  /* ポイントが1つもない時（宿命戦など）は、合計を出さない */
   return `<div class="wide rw" style="--n:${rows.length}"><div class="rw-head"><small>手に入れたもの</small>${ptRow ? `<b class="rw-tot" data-to="${tot}">+0</b>` : ''}</div>
-    <ul class="rw-list">${rows.map((x, i) => `<li class="rw-${x[2]}" style="--d:${(0.35 + i * 0.32).toFixed(2)}s"><i aria-hidden="true"></i><span>${esc(x[0])}</span>${x[2] === 'n' ? '' : `<em>${x[2] === 'i' ? '×' : '+'}${x[1]}</em>`}</li>`).join('')}</ul>
+    <ul class="rw-list">${rows.map((x, i) => `<li class="rw-${x[2]}" style="--d:${(0.35 + i * 0.32).toFixed(2)}s">${x[3] ? `<i class="rw-ico" aria-hidden="true">${chIco(x[3])}</i>` : '<i aria-hidden="true"></i>'}<span>${esc(x[0])}</span>${x[2] === 'n' ? '' : `<em>${x[2] === 'i' ? '×' : '+'}${x[1]}</em>`}</li>`).join('')}</ul>
     ${ptRow ? `<div class="rw-sum">合計 ${PLAYER.points} ポイント</div>` : ''}</div>`;
 }
 function countUpReward(el) {
@@ -8342,6 +8344,9 @@ function bannerSils() { return Object.keys(SECRETS).map(b => STORE.cards[b]).fil
 /* 上の小さいボタンのアイコン（細い線）。ポイントは金色のコイン、かけらは水色の結晶 */
 const CHIC = {
   inbox: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4Z"/><path d="M10 20.3a2.1 2.1 0 0 0 4 0"/>',
+  /* 宿命戦：招待状（封筒とろうの封印）・チップ（ふちに模様のあるカジノのチップ） */
+  invite: '<rect x="3.5" y="6" width="17" height="12.5" rx="1.6"/><path d="m3.8 6.6 8.2 6.3 8.2-6.3"/><circle cx="12" cy="14.6" r="2.3"/>',
+  fchip: '<circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.4"/><path d="M12 3.7v3.1M12 17.2v3.1M3.7 12h3.1M17.2 12h3.1M6.1 6.1l2.2 2.2M15.7 15.7l2.2 2.2M17.9 6.1l-2.2 2.2M8.3 15.7l-2.2 2.2"/>',
   gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><rect x="3" y="6.5" width="18" height="3" rx="1"/><path d="M12 6.5V20"/><path d="M12 6.5c-1.5-3.2-5.5-3.2-5 0M12 6.5c1.5-3.2 5.5-3.2 5 0"/>',
   mission: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9.5 3.5h5v2.6h-5Z"/><path d="m8.8 13 2.3 2.3 4.2-4.6"/>',
   lstar: '<path d="M12 2.8 13.9 9 20.5 11 13.9 13 12 19.4 10.1 13 3.5 11 10.1 9Z"/><path d="M18.6 17.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/>',
@@ -8405,7 +8410,7 @@ function fateDeck(key) {
 /* CPU戦のあと：そのテーマのデッキで勝ったら、たまに招待状 */
 function fateDrop(g, deckId) {
   if (g.winner !== 0 || g.borrow || g.fate || PLAYER.testAll) return null;
-  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i']; }
+  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
   return null;
 }
 const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
@@ -8415,7 +8420,7 @@ function fateHTML(key) {
   return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦：${esc(F.boss)}</h3>
     <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.boss)}の卓につく。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
     ${T ? '<p class="ft-test">テストモード：どの戦いにも、招待状なしで何回でも挑める。チップと進み具合は変わらない。</p>' : ''}
-    <div class="hstat ft-have"><span class="chip2">${chIco('inbox').replace('ci-inbox', 'ci-inv')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('pt').replace('ci-pt', 'ci-chip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
+    <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
         <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚` : `第${i}戦に勝つと解放`}</span></div>
@@ -8553,7 +8558,7 @@ async function finishFate(g, deckId) {
   if (g.winner != null) saveResult({ first: g.first === 0, won, me: deckId, cpu: F.field });
   if (won && PLAYER.testAll) extra.push(['テストモード：チップと進み具合は変わらない', 0, 'n']);
   else if (won && !g.borrow) {
-    fateAdd(f.key, 'chip', st.chips); extra.push([F.chip, st.chips, 'i']);
+    fateAdd(f.key, 'chip', st.chips); extra.push([F.chip, st.chips, 'i', 'fchip']);
     if (fateN(f.key, 'clear') <= f.i) { PLAYER.owned[`fate:${f.key}:clear`] = f.i + 1; if (f.i + 1 < F.stages.length) extra.push([`第${f.i + 2}戦が解放された`, 0, 'n']); }
     try { await saveProfile(); } catch (e) { }
   }
@@ -8564,9 +8569,9 @@ async function finishFate(g, deckId) {
 function fateShopHTML() {
   return Object.entries(FATES).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
     <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>
-    <div class="hstat"><span class="chip2">${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
+    <div class="hstat"><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
     <div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, can = !full && fateN(key, 'chip') >= x.cost;
-      return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `チップ <b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
+      return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `<span role="img" aria-label="チップ">${chIco('fchip')}</span><b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
 }
 function openFateTrade(key, id) {
   const F = FATES[key], x = F.shop.find(y => y.id === id), c = STORE.cards[id]; if (!x || !c) return;
