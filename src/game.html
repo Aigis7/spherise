@@ -8375,8 +8375,12 @@ const FATES = {
       me: { ふつう: 'img/talk/leti_normal.jpg', 笑み: 'img/talk/leti_smirk.jpg', 驚き: 'img/talk/leti_surprise.jpg', 勝負: 'img/talk/leti_serious.jpg' },
       boss: [{ 余裕: 'img/talk/luc1_calm.jpg', 楽しそう: 'img/talk/luc1_glee.jpg', 冷たい: 'img/talk/luc1_cold.jpg' }, { 余裕: 'img/talk/luc2_calm.jpg', 楽しそう: 'img/talk/luc2_glee.jpg', 熱狂: 'img/talk/luc2_fever.jpg', 本気: 'img/talk/luc2_serious.jpg' }, { 静か: 'img/talk/luc3_calm.jpg', 微笑み: 'img/talk/luc3_smile.jpg', 審判: 'img/talk/luc3_judge.jpg' }],
     },
-    /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる） */
-    purge: ['ルシエラ:冷たい', '失礼。\nディーラーは\n《私だけ》でいいの'],
+    /* 宿命戦の始め：お互いの場にディーラーのルシエラがいたら、ボスが両方とも破壊する（ディーラーはボスだけになる）。段階ごとのセリフ */
+    purge: [
+      ['ルシエラ:冷たい', '失礼。\nディーラーは\n《私だけ》でいいの'],
+      ['ルシエラ:熱狂', 'ディーラーは\n私ひとり。\nこの時間は\n《誰にも》譲らない'],
+      ['ルシエラ:審判', '決着を\nつけましょう。\n裁くのは\n《私ひとり》'],
+    ],
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
@@ -8514,7 +8518,7 @@ async function fatePurge(g) {
   const ds = g.players.map(p => dealerOf(p)).filter(Boolean); if (ds.length < 2) return;
   const show = !g.sim && g === G && activeTab === 'game';
   if (show) {
-    const [who, text] = F.purge, ex = who.split(':')[1], set = ((F.faces || {}).boss || [])[f.i] || {}, u = set[ex] || Object.values(set)[0] || fateFace(f.key, f.i);
+    const [who, text] = Array.isArray(F.purge[0]) ? F.purge[f.i] || F.purge[0] : F.purge, ex = who.split(':')[1], set = ((F.faces || {}).boss || [])[f.i] || {}, u = set[ex] || Object.values(set)[0] || fateFace(f.key, f.i);
     const em = t => esc(t).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
     await new Promise(res => {
       const ov = document.createElement('div'); ov.className = 'fpg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ルシエラのカットイン');
