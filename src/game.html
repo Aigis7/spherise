@@ -1225,6 +1225,14 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .hplay small{font-size:.72rem;font-weight:700;opacity:.75}
 .hplay::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255 / .7) 50%,transparent 60%);background-size:260% 100%;background-position:160% 0;animation:csheen 3.6s ease-in-out infinite}
 .hplay:disabled{opacity:.4;cursor:default}
+/* ホーム：対戦するの右に、宿命戦の入り口。招待状があれば数を出す */
+.hplayrow{justify-self:center;display:flex;align-items:stretch;gap:10px;width:min(410px,92%)}
+.hplayrow .hplay{flex:1 1 auto;width:auto;min-width:0}
+.hfate{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:78px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:24px;position:relative;color:#ffe7a6;background:linear-gradient(180deg,#3a1d52,#160b26);box-shadow:0 0 0 1px #e8c879 inset,0 0 20px rgb(255 106 138 / .35),0 10px 24px rgb(0 0 0 / .5)}
+.hfate svg{width:24px;height:24px;fill:none;stroke:#f2d48a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hfate b{font-size:.72rem;font-weight:900;letter-spacing:.12em;margin-left:.12em}
+.hfate em{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ff6a8a;color:#fff;font:700 .7rem/20px var(--f-mono);font-style:normal;text-align:center;box-shadow:0 0 0 2px #160b26}
+.hfate:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .hplay.small{padding:10px 18px;width:min(280px,80%)}
 .hplay.using{opacity:1;background:linear-gradient(180deg,#3a4a6e,#1b2340);color:#ffe7a6;box-shadow:0 0 0 1px #e8c879}
 .hplay.using::after{display:none}
@@ -2366,7 +2374,7 @@ body.drag-reserve .rsvbar{opacity:.45}
     <div class="horb" id="homeOrb"></div>
     <div id="homeStar"></div>
     <div id="homePu"></div>
-    <button class="hplay" type="button" data-go="battle"><span>対戦する</span><small>CPUと戦う</small></button>
+    <div class="hplayrow"><button class="hplay" type="button" data-go="battle"><span>対戦する</span><small>CPUと戦う</small></button><button class="hfate" type="button" id="btnHomeFate" aria-label="宿命戦"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="1.6"/><path d="m3.8 6.6 8.2 6.3 8.2-6.3"/><circle cx="12" cy="14.6" r="2.3"/></svg><b>宿命戦</b><em id="hfInv" hidden></em></button></div>
     <nav class="hnav" id="homeNav" aria-label="メニュー"></nav>
   </section>
 
@@ -6894,6 +6902,7 @@ $('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnTuts').addEventListener('click', () => openThemeTuts());
 $('#btnPuzzles').addEventListener('click', () => openPuzzles());
 $('#btnFate').addEventListener('click', () => openFate('soiree'));
+$('#btnHomeFate').addEventListener('click', () => openFate('soiree'));
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -8675,6 +8684,7 @@ function renderGnav(t) {
   nav.innerHTML = items.map(([v, ic, nm]) => `<button type="button" data-go="${v}"${v === t ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${nm}</span></button>`).join('');
 }
 function renderHome() {
+  { const n = PLAYER.testAll ? 0 : fateN('soiree', 'inv'), e = $('#hfInv'); if (e) { e.hidden = !n; e.textContent = n; } const b = $('#btnHomeFate'); if (b) b.setAttribute('aria-label', n ? `宿命戦（招待状 ${n}枚）` : '宿命戦'); }
   setTimeout(maybeOnboard, 0); setTimeout(maybeLoginStar, 400);
   if (PLAYER.ready && PLAYER.name && !PLAYER.acct && fbConfigured() && !CLOUD.issuing) { CLOUD.issuing = true; issueAccount().then(ac => { if (ac && activeTab === 'home') renderHome(); }).catch(() => { CLOUD.issuing = false; }); }
   if (PLAYER.ready) loadInbox();
