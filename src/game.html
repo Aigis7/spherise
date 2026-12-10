@@ -370,7 +370,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .gf-pc{position:relative;display:grid;place-items:center;width:100%;height:100%}
 .gf-pc i{font-style:normal;font-size:2.4rem;line-height:1;color:#141a33}
 .gf-pc b{position:absolute;left:6px;top:3px;font-size:1rem!important;color:#141a33}
-.gf-line{margin:2px 0 0;white-space:pre-line;text-align:center;font-family:var(--f-display);font-size:1.15rem;line-height:1.6;letter-spacing:.12em;color:#fff;text-shadow:0 0 14px #8fb4ff,0 0 3px #e8c879;animation:gfLine .6s cubic-bezier(.2,1,.3,1) both}
+.gf-line{margin:2px 0 0;white-space:pre-line;text-align:center;font-family:var(--f-display);font-size:1.4rem;line-height:1.6;letter-spacing:.14em;color:#fff;text-shadow:0 0 14px #8fb4ff,0 0 3px #e8c879;animation:gfLine .6s cubic-bezier(.2,1,.3,1) both}
 @keyframes gfFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @keyframes gfLine{from{opacity:0;transform:translateY(8px);letter-spacing:.4em}}
 @keyframes gfxIn{from{opacity:0}}
@@ -5316,7 +5316,7 @@ async function playGfx(ev) {
 }
 function sfxSafe(k) { try { sfx(k); } catch (e) { } }
 /* 運命は、私の味方：一回ふつうに捲って「外れ」を見せる → 金の光で書きかわる → 一言。見せるだけ（勝ちは先に決まっている） */
-const FATE_LINE = 'いいえ。\n運命は、私の味方';
+const FATE_LINE = '私の勝ちは必然';
 async function fateGamble(el, body, ev, t) {
   el.classList.add('gfate');
   const pick = (n, ok) => { const a = (ev.pool || []).slice().sort(() => Math.random() - .5); for (let i = 0; i < 40; i++) { const r = a.slice(i % Math.max(1, a.length)).concat(a).slice(0, n); if (r.length === n && ok(r)) return r; a.sort(() => Math.random() - .5); } return null; };
