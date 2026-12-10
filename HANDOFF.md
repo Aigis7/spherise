@@ -687,3 +687,11 @@
 - `FATES.soiree.meCuts = { s_ring: ['勝負', '私はもう\n《負けない》\nこの指輪に\n誓って']（セリフはユーザー案） }`：自分が指輪を使う時、RRのカード演出の前にレティシアの帯（青い色 `.fpg.me`）。humanPlay で出す。
 - `trump.cut = ['微笑み', '運命は、\n《楽しんでいる者》に\n味方するの']`：ボスが運命の一枚を出す時、gq に `charcut` → `trump`（line は空）の順。セリフは帯に移した。
 - 375×667 で両方はみ出しなし（scratchpad/cc.js）。
+
+## 交換所のカード「運命は、私の味方」
+- 新カード s_myfate（アーツ3・黄・SR仮・賭け・`shopOnly`）。効果：pick 3（rest:'bottom'）→ fixNext。DB（cards/s_myfate version 1）と data.json。絵はまだ（素材置き場の一番上）。
+- `FATES.soiree.shop = [{ id: 's_myfate', cost: 5 }]`。仮の3枚は交換所から外した（ガチャにはそのまま）。
+- `shopOnly` のカードは packPool（ガチャ）とストアのかけら交換に出さない。
+- pick に rest:'bottom'（残りを山札の下）を足した。説明文・選ぶ画面・ログも対応。
+- fixNext の吹き出しを「約束」→「運命」に（fixNext を使うのはこのカードだけ）。
+- シミュ（ソワレ hard 対 ほか4デッキ hard、各240戦）：元のデッキ 57.1%／チップの雨2枚→このカード2枚 58.8%／3枚 58.3%。誤差の範囲。強すぎない。

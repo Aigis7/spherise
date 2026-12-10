@@ -2678,7 +2678,7 @@ function stepText(s, card, again) {
     case 'summon': return `「${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す`;
     case 'addCard': return `手札に「${cardName(s.id)}」を${n > 1 ? n + '枚' : ''}加える${s.once ? '（この試合で1回だけ）' : ''}`;
     case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
-    case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}`;
+    case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : s.rest === 'bottom' ? '山札の下に送る' : '山札の上に戻す'}`;
     case 'topUnit': return `山札の上を1枚見る。それがユニットなら手札に加える${s.bottom ? '。ユニットでなければ山札の下に送る' : ''}`;
     case 'ramp': return '山札の上を1枚、リザーブに置く（次のターンから使える）';
     case 'deploy': return `自分の山札からユニットをランダムに${n}体まで、場の空いているところに出す（場に出た時の効果は起きない）`;
@@ -3441,6 +3441,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     const got = top[i], rest = top.filter((_, j) => j !== i);
     p.hand.push(mk(got, p.idx));
     if (s.rest === 'grave') { p.grave.push(...rest); log(g, `${p.name}が山札の上${k}枚から1枚を手札に加え、残りを墓地に送った`); }
+    else if (s.rest === 'bottom') { p.deck.unshift(...rest); log(g, `${p.name}が山札の上${k}枚から1枚を手札に加え、残りを山札の下に送った`); }
     else { p.deck.push(...rest.slice().reverse()); log(g, `${p.name}が山札の上${k}枚から1枚を手札に加えた`); }
     return;
   }
@@ -3523,7 +3524,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     }
     return;
   }
-  if (s.action === 'fixNext') { p.tf = p.tf || {}; p.tf.fix = true; log(g, `${p.name}の次の勝負は、いちばん強い結果になる`); if (!g.sim && g === G) fxSay(g, '約束', '#ffd27a', true); return; }
+  if (s.action === 'fixNext') { p.tf = p.tf || {}; p.tf.fix = true; log(g, `${p.name}の次の勝負は、いちばん強い結果になる`); if (!g.sim && g === G) fxSay(g, '運命', '#ffd27a', true); return; }
   if (s.action === 'peek') {
     const k = Math.min(n, p.deck.length);
     const order = opt && opt.peeks && opt.peeks.length ? opt.peeks.shift() : null;
@@ -6085,7 +6086,7 @@ function humanPick(g, p, n, rest) {
     const k = Math.min(n, p.deck.length); if (!k) return resolve(0);
     const top = p.deck.slice(p.deck.length - k).reverse();
     /* カードをタップ → 効果を見る。下のボタンで手札に加える */
-    openModal(`<h3>山札の上${k}枚</h3><p class="note">手札に加えるカードを1枚選ぶ。残りは${rest === 'grave' ? '墓地に送る' : '山札の上に戻す'}。カードをタップすると効果が見られる。</p>
+    openModal(`<h3>山札の上${k}枚</h3><p class="note">手札に加えるカードを1枚選ぶ。残りは${rest === 'grave' ? '墓地に送る' : rest === 'bottom' ? '山札の下に送る' : '山札の上に戻す'}。カードをタップすると効果が見られる。</p>
       <div class="felt velvet"><div class="peekrow">${top.map((cid, i) => `<div class="peekc pickc"><button type="button" class="pk-look" data-pklook="${i}" aria-label="「${esc(C[cid] ? C[cid].name : '')}」の効果を見る">${miniFace(cid)}</button><span class="pk-n">${i ? i + 1 + '枚目' : 'いちばん上'}</span><button type="button" class="btn primary pk-take" data-pk="${i}">手札に</button></div>`).join('')}</div></div>`);
     const box = $('#modalBox');
     box.querySelectorAll('[data-pklook]').forEach(el => el.onclick = () => { sfx('play'); openCardInfo({ cid: top[+el.dataset.pklook], owner: -1 }, true); });
@@ -8463,7 +8464,7 @@ const FATES = {
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
   trump: { stages: [2], cid: 's_lastcard', line: '運命は、楽しんでいる者に味方するの', cut: ['微笑み', '運命は、\n《楽しんでいる者》に\n味方するの'] },  /* cut＝切り札の前のルシエラのカットイン［表情, セリフ］ */
     meCuts: { s_ring: ['勝負', '私はもう\n《負けない》\nこの指輪に\n誓って'] },  /* レティシアがこのカードを使う時のカットイン */  /* ボスのデッキで入れ替えるカード（入れ替え先のカードができるまでは、そのまま） */
-    shop: [{ id: 's_notover', cost: 1 }, { id: 's_raise', cost: 2 }, { id: 's_fall', cost: 4 }],
+    shop: [{ id: 's_myfate', cost: 5 }],  /* 成長したレティシアの一場面。交換所だけ（shopOnly） */
     talk: [
       { before: [['ルシエラ:余裕', 'ようこそ、\n《噂の勝負師》さん'], ['レティシア:笑み', '御託はいいわ。\nさあ、始めましょう']], win: [['ルシエラ:楽しそう', '流石ね。もっと\n《楽しませて》ちょうだい'], ['レティシア:勝負', 'まだ勝負は\n始まったばかりよ']] },
       { before: [['ルシエラ:熱狂', '盛り上がってきたわね。\nもっと、もっと《熱くさせて》'], ['レティシア:笑み', 'お望み通り、\n付き合ってあげる。\n《火傷》しても知らないわよ']], win: [['ルシエラ:本気', '……やるじゃない。\n《ここまで》とは\n思わなかったわ'], ['レティシア:勝負', '負けるわけには\nいかないの。\n次で《終わり》にするわ']] },
@@ -9089,7 +9090,7 @@ const RORDER = ['C', 'R', 'SR', 'L'];
 const RNAME = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', SEC: 'シークレット' };
 function packPool() {
   const by = { C: [], R: [], SR: [], L: [] };
-  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || isSecretCard(c) || c.set === 'はじまりの灯') continue; const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
+  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || isSecretCard(c) || c.shopOnly || c.set === 'はじまりの灯') continue;  /* shopOnly＝宿命の交換所だけで手に入る */ const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
   if (missingFields().length > ticketCount()) by.L.push({ kind: 'ticket', id: 'field' });
   return by;
 }
@@ -9426,7 +9427,7 @@ function renderStore() {
     ? `<p class="note" style="margin:0 0 10px">受け取りずみ：「${esc((STORE.decks[(STORE.decks[gift] || {}).base] || STORE.decks[gift] || {}).name || gift)}」のデッキ（マイデッキに入っている）。ほかのテーマのカードは、ガチャで集められる。</p><div class="gifts">${tiles}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-go="packs">ガチャへ</button></div>`
     : `<p class="lead" style="max-width:none">好きなテーマのデッキを<b>1つだけ</b>、無料でもらえる。40枚のデッキ（そのカードと、テーマの領域）がもらえて、マイデッキに入る。主人公やゴールドのカードは2枚まで入っている。3枚目はガチャで集めて、強くしていこう。あとから変えられないので、よく選んで。</p><div class="gifts">${tiles}</div>`;
   /* かけら交換：もう3枚持っているカードは出さない（テストモードでは全部出す） */
-  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && (PLAYER.testAll || (PLAYER.owned[id] || 0) < 3) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
+  const items = sortCards(Object.entries(STORE.cards)).filter(([id, c]) => !noDeck(c) && !c.secretOf && !c.shopOnly && (PLAYER.testAll || (PLAYER.owned[id] || 0) < 3) && (!SF.set || c.set === SF.set) && (!SF.rar || (c.rarity || 'C') === SF.rar) && qMatch(c, SF.q));
   const fields = Object.entries(STORE.fields).filter(([fid]) => PACK_FIELDS.includes(fid));
   if (gift && SF.tab === 'deck') SF.tab = 'field';  /* デッキを受け取ったあとは、デッキのページは出さない */
   box.innerHTML = `<div class="hhead"><h2>ストア</h2><div class="hstat">${ptChip()}${shChip()}</div></div>
