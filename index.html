@@ -8687,20 +8687,22 @@ async function finishFate(g, deckId) {
   if (G === g) setTimeout(() => showResult(g, 0, deckId, extra), 150);
   renderStats();
 }
+/* 交換所は、最後の戦い（最終段階）に勝つまで交換できない。テストモードは全部できる */
+const fateShopOpen = key => !!PLAYER.testAll || fateN(key, 'clear') >= FATES[key].stages.length;
 function fateShopHTML() {
   return Object.entries(FATES).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
-    <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>
+    <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>${fateShopOpen(key) ? '' : `<p class="note st-lock" style="margin:6px 0 0">最後の戦い（第${F.stages.length}戦）で${esc(F.boss)}に勝つと、交換できるようになる。</p>`}
     <div class="hstat"><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
-    <div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, can = !full && fateN(key, 'chip') >= x.cost;
-      return `<div class="ccard st-card${full ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : `<span role="img" aria-label="チップ">${chIco('fchip')}</span><b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
+    <div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, lock = !fateShopOpen(key);
+      return `<div class="ccard st-card${full || lock ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : lock ? '最後の戦いに勝つと交換できる' : `<span role="img" aria-label="チップ">${chIco('fchip')}</span><b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
 }
 function openFateTrade(key, id) {
   const F = FATES[key], x = F.shop.find(y => y.id === id), c = STORE.cards[id]; if (!x || !c) return;
-  const o = realCount(id), have = fateN(key, 'chip'), ok = o < 3 && have >= x.cost;
-  openModal(`<h3>「${esc(c.name)}」と交換する？</h3><p>${esc(F.chip)} ${x.cost}枚で1枚。持っている：${o}枚・チップ：${have}枚</p>${o >= 3 ? '<p class="note">もう3枚持っている。</p>' : have < x.cost ? '<p class="note">チップが足りない。</p>' : ''}
+  const o = realCount(id), have = fateN(key, 'chip'), lock = !fateShopOpen(key), ok = !lock && o < 3 && have >= x.cost;
+  openModal(`<h3>「${esc(c.name)}」と交換する？</h3><p>${esc(F.chip)} ${x.cost}枚で1枚。持っている：${o}枚・チップ：${have}枚</p>${lock ? `<p class="note">最後の戦い（第${F.stages.length}戦）で${esc(F.boss)}に勝つと、交換できるようになる。</p>` : o >= 3 ? '<p class="note">もう3枚持っている。</p>' : have < x.cost ? '<p class="note">チップが足りない。</p>' : ''}
     <div class="row">${ok ? '<button class="btn primary" type="button" id="fxOk">交換する</button>' : ''}<button class="btn" type="button" id="fxNo">やめる</button></div>`);
   $('#fxNo').onclick = closeModal;
-  const b = $('#fxOk'); if (b) b.onclick = async () => { if (fateN(key, 'chip') < x.cost || realCount(id) >= 3) return; fateAdd(key, 'chip', -x.cost); PLAYER.owned[id] = (PLAYER.owned[id] || 0) + 1; closeModal(); try { await saveProfile(); } catch (e) { } sfxSafe('lv'); renderStore(); };
+  const b = $('#fxOk'); if (b) b.onclick = async () => { if (!fateShopOpen(key) || fateN(key, 'chip') < x.cost || realCount(id) >= 3) return; fateAdd(key, 'chip', -x.cost); PLAYER.owned[id] = (PLAYER.owned[id] || 0) + 1; closeModal(); try { await saveProfile(); } catch (e) { } sfxSafe('lv'); renderStore(); };
 }
 /* ================= プロフィール（自分だけ見る） =================
    PLAYER.prof = { icon: 'c:カードID' か リーダーのID, bio: ひとこと, fav: お気に入りのカードID }。ホームの左上（アイコンと名前）から開く。
