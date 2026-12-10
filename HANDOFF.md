@@ -714,3 +714,4 @@
 - 説明は2つに分けた：`fateGuideAll()`（宿命戦そのもの。初回は PLAYER.owned['fate:_:guide']）と `fateGuide(key)`（編。初回は 'fate:<key>:guide'）。ページ送りは共通の `pagedGuide(title, pages)`。
 - 編の画面（openFate）に「← 宿命戦」ボタン（data-fmenu）で、編を選ぶ画面へもどる。見出しは「ソワレ編：ルシエラ」（FATES.soiree.arc）。
 - 結果画面の「もう一度」は、今までどおり編の画面（openFate）へ。
+- 宿命戦の説明（fateGuideAll）の文をユーザー案に：宿命戦とは／キーアイテム／交換所。
