@@ -700,3 +700,4 @@
 - `RARITY.F = 'フェイト'`。宿命の交換所だけのカード用。s_myfate を F に（DB version 2、data.json）。
 - 見た目（CSS `.rar.F` と `.card:has(.plate .rar.F)`）：しるしは、かたむいた白いトランプに♠。縁は黒と金で、conic-gradient の光の筋が `--hang` で回る（3.2秒で1周）。::after にトランプのしるしの模様（SVG）がゆっくり流れる、::before に金の照り返し。動きを減らす設定では止まる。
 - 並び順（RK）は L と同じ先頭。ガチャ（RORDER）には入らない。
+- 加工を「蒼金の星環」に変えた（黒と金・トランプ模様はやめた）：padding 5px、紺と金の縁を conic の光が回る、box-shadow で金の二重線、::before に4すみの金の飾り（SVG）、::after に照り返し、.art::after に星座（SVG）と青紫の照り返し（cfholo）。しるし（トランプに♠）はそのまま。
