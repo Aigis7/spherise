@@ -708,3 +708,9 @@
 - s_myfate のひとこと：「この勝負、楽しかったわ」（DB version 5、data.json）。
 - 交換所のロック：`fateShopOpen(key)`＝clear が段階の数以上（テストモードは常に開く）。ロック中は、カードを暗くして「最後の戦いに勝つと交換できる」、交換の画面にもボタンを出さない。押した時も確かめる。
 - 宿命戦の説明：`fateGuide(key)`（.tfpg のページ送り、4ページ）。初めて openFate した時だけ出す（PLAYER.owned['fate:<key>:guide']）。宿命戦の画面に「説明を見る」ボタン。ルールのページは FATES.<key>.rules（1行ずつ）。
+
+## 宿命戦を「編」に分けた
+- ホームの宿命戦ボタン → `openFateMenu()`（編を選ぶ画面）。`FATE_ARCS`＝ソワレ編（key:'soiree'）／ノクティルカ編／夢枕編／四季ノ環編。key がない（FATES にない）編は「準備中」。新しい編を作ったら、FATES に足して FATE_ARCS に key を入れる。
+- 説明は2つに分けた：`fateGuideAll()`（宿命戦そのもの。初回は PLAYER.owned['fate:_:guide']）と `fateGuide(key)`（編。初回は 'fate:<key>:guide'）。ページ送りは共通の `pagedGuide(title, pages)`。
+- 編の画面（openFate）に「← 宿命戦」ボタン（data-fmenu）で、編を選ぶ画面へもどる。見出しは「ソワレ編：ルシエラ」（FATES.soiree.arc）。
+- 結果画面の「もう一度」は、今までどおり編の画面（openFate）へ。

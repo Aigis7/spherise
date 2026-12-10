@@ -1854,6 +1854,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .ft-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgb(8 10 22 / .6);border:1px solid rgb(255 207 63 / .35)}
 .ft-row.done{border-color:rgb(255 207 63 / .7);box-shadow:inset 0 0 0 1px rgb(255 207 63 / .15)}
 .ft-row.lock{opacity:.55;border-style:dashed}
+.fate .ft-back{float:right;font-size:.72rem;padding:4px 10px;min-height:0}
 .ft-face{flex:none;width:52px;height:52px;border-radius:50%;background:#14122c center 20%/cover no-repeat;border:1.5px solid #ffcf3f;display:grid;place-items:center;color:#8f8ab8;font-weight:700}
 .ft-txt{flex:1;display:grid;gap:1px;min-width:0}.ft-txt small{font-size:.66rem;color:#e8c879}.ft-txt b{font-size:.88rem}.ft-txt span{font-size:.68rem;color:#b9b2cf}
 .al-form{display:grid;gap:10px;margin:8px 0}.al-form .fl{display:grid;gap:4px}.al-form input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid rgb(255 255 255 / .25);background:rgb(0 0 0 / .3);color:inherit}
@@ -6987,7 +6988,7 @@ $('#btnOnline').addEventListener('click', () => openOnline());
 $('#btnReplays').addEventListener('click', () => openReplays());
 $('#btnTuts').addEventListener('click', () => openThemeTuts());
 $('#btnPuzzles').addEventListener('click', () => openPuzzles());
-$('#btnHomeFate').addEventListener('click', () => openFate('soiree'));
+$('#btnHomeFate').addEventListener('click', () => openFateMenu());
 $('#btnNew').addEventListener('click', () => { if (deckProblems(getDeck($('#selMe').value)).length) { renderBattle(); return; } setTab('game'); startGame(); });
 $('#btnRestart').addEventListener('click', () => { setMenu(false); startGame(); });
 $('#btnSim').addEventListener('click', async () => {
@@ -8458,6 +8459,7 @@ const IC = {
    会話（talk）は、戦う前（before）と勝った後（win）だけ。あとで本文を入れる。今は仮の文 */
 const FATES = {
   soiree: {
+    arc: 'ソワレ編',
     boss: 'ルシエラ', field: 'soiree', inv: 'ルシエラの招待状', chip: 'ルシエラのチップ', me: 'ld_letizia', meName: 'レティシア',
     /* レティシアだけの力（宿命戦の全部の戦い）：meWinDamage＝勝負に勝つたび相手にダメージ。meWinHeal＝勝負に勝つたび自分が回復。meRingAllWin＝約束の指輪を使ったあと、自分の勝負は全部勝ち */
     meWinDamage: 0, meWinHeal: 1, meRingAllWin: true, drop: 0.5, dropDiff: 'hard',
@@ -8512,7 +8514,7 @@ const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card];
 function fateHTML(key) {
   /* テストモード：全部の戦いが開いていて、招待状なしで何回でも挑める（チップと進み具合は変わらない） */
   const T = !!PLAYER.testAll, F = FATES[key], clear = T ? F.stages.length : fateN(key, 'clear'), inv = T ? 1 : fateN(key, 'inv'), deck = fateDeck(key);
-  return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦：${esc(F.boss)}</h3>
+  return `<div class="fate"><button class="btn ft-back" type="button" data-fmenu>← 宿命戦</button><small class="ft-eye" lang="en">FATE DUEL</small><h3>${esc(F.arc || '')}：${esc(F.boss)}</h3>
     <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.boss)}の卓につく。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
     ${T ? '<p class="ft-test">テストモード：どの戦いにも、招待状なしで何回でも挑める。チップと進み具合は変わらない。</p>' : ''}
     <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
@@ -8523,23 +8525,56 @@ function fateHTML(key) {
     ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button><button class="btn" type="button" data-fguide>説明を見る</button></div></div>`;
 }
-/* 宿命戦の説明（初めて開いた時に1回。あとは「説明を見る」から）。ページは .tfpg で、1枚ずつ「次へ」でめくる */
-function fateGuide(key) {
-  const F = FATES[key], n = F.stages.length, dname = esc((STORE.decks[F.field] || {}).name || ''), page = (t, body) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4><div class="tf-intro">${body}</div></div>`;
-  const pages = [
-    page('宿命戦ってなに？', `<p>物語の<b>ボス戦</b>。あなたは<b>${esc(F.meName)}</b>として、${esc(F.boss)}の卓につく。</p><p>戦いは全部で<b>${n}つ</b>。勝つと、次の戦いへ進める。</p><p>使えるのは、${dname}の領域のデッキだけ。</p>`),
-    page('招待状', `<p>戦うには<b>${esc(F.inv)}</b>が1枚いる。挑むと、勝っても負けても1枚なくなる。</p><p>${esc(F.inv)}は、${dname}のデッキで<b>エキスパートのCPU</b>に勝つと、ときどき手に入る。</p><p>勝った戦いにも、もう一度挑める。</p>`),
-    page('この宿命戦のルール', (F.rules || []).map(r => `<p>${esc(r)}</p>`).join('')),
-    page('チップと交換所', `<p>勝つと<b>${esc(F.chip)}</b>が手に入る。</p><p>最後の戦い（第${n}戦）に勝つと、<b>宿命の交換所</b>で、チップを物語のカードと交換できるようになる。</p>`),
-  ];
+/* 説明のページ送り（.tfpg を1枚ずつ「次へ」でめくる）。閉じたら解決する */
+function pagedGuide(title, pages) {
   return new Promise(res => {
-    openModal(`<div class="tf-panel"><h3>宿命戦：${esc(F.boss)}</h3>${pages.join('')}</div><div class="tf-dots" aria-hidden="true"></div><div class="row"><button class="btn" type="button" id="tfBack" hidden>もどる</button><button class="btn primary" type="button" id="tfOk">次へ</button></div>`);
+    openModal(`<div class="tf-panel"><h3>${title}</h3>${pages.join('')}</div><div class="tf-dots" aria-hidden="true"></div><div class="row"><button class="btn" type="button" id="tfBack" hidden>もどる</button><button class="btn primary" type="button" id="tfOk">次へ</button></div>`);
     const pgs = [...document.querySelectorAll('#modalBox .tfpg')]; let k = 0;
-    const show = () => { pgs.forEach((x, i) => { x.hidden = i !== k; }); $('#tfOk').textContent = k < pgs.length - 1 ? '次へ' : 'わかった'; $('#tfBack').hidden = k === 0; const d = $('#modalBox .tf-dots'); if (d) d.innerHTML = pgs.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join(''); };
+    const show = () => { pgs.forEach((x, i) => { x.hidden = i !== k; }); $('#tfOk').textContent = k < pgs.length - 1 ? '次へ' : 'わかった'; $('#tfBack').hidden = k === 0; const d = $('#modalBox .tf-dots'); if (d) d.innerHTML = pgs.length > 1 ? pgs.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('') : ''; };
     show();
     $('#tfBack').onclick = () => { if (k > 0) { k--; show(); } };
     $('#tfOk').onclick = () => { if (k < pgs.length - 1) { k++; sfxSafe('play'); show(); return; } closeModal(); res(); };
   });
+}
+const guidePage = (t, body) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4><div class="tf-intro">${body}</div></div>`;
+/* 宿命戦そのものの説明（宿命戦を初めて開いた時に1回。あとは「説明を見る」から） */
+function fateGuideAll() {
+  return pagedGuide('宿命戦', [
+    guidePage('宿命戦ってなに？', '<p>物語の<b>ボス戦</b>。テーマごとに「編」がある。</p><p>それぞれの編で、そのテーマの主人公になって、ボスと戦う。</p><p>1つの編の戦いは全部で<b>3つ</b>。勝つと、次の戦いへ進める。</p>'),
+    guidePage('招待状', '<p>戦うには、その編の<b>招待状</b>が1枚いる。挑むと、勝っても負けても1枚なくなる。</p><p>招待状は、その編のテーマの領域のデッキで<b>エキスパートのCPU</b>に勝つと、ときどき手に入る。</p><p>勝った戦いにも、もう一度挑める。</p>'),
+    guidePage('チップと交換所', '<p>勝つと、その編の<b>チップ</b>が手に入る。</p><p>その編の最後の戦いに勝つと、<b>宿命の交換所</b>で、チップを物語のカードと交換できるようになる。</p>'),
+  ]);
+}
+/* 編の説明（その編を初めて開いた時に1回。あとは編の画面の「説明を見る」から） */
+function fateGuide(key) {
+  const F = FATES[key], n = F.stages.length, dname = esc((STORE.decks[F.field] || {}).name || ''), prize = F.shop.map(x => STORE.cards[x.id]).filter(Boolean).map(c => `「${esc(c.name)}」`).join('、');
+  return pagedGuide(`${esc(F.arc || '')}：${esc(F.boss)}`, [
+    guidePage(esc(F.arc || ''), `<p>あなたは<b>${esc(F.meName)}</b>として、${esc(F.boss)}の卓につく。戦いは全部で${n}つ。</p><p>使えるのは、${dname}の領域のデッキだけ。</p><p>${esc(F.inv)}は、${dname}のデッキでエキスパートのCPUに勝つと、ときどき手に入る。</p>`),
+    guidePage('この編のルール', (F.rules || []).map(r => `<p>・${esc(r)}</p>`).join('')),
+    guidePage('ごほうび', `<p>勝つと<b>${esc(F.chip)}</b>が手に入る。</p><p>第${n}戦に勝つと、交換所で${prize || '物語のカード'}と交換できるようになる。</p>`),
+  ]);
+}
+/* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */
+const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編' }, { name: '夢枕編' }, { name: '四季ノ環編' }];
+function fateMenuHTML() {
+  const T = !!PLAYER.testAll;
+  return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦</h3>
+    <p class="ft-lead">物語のボス戦。編を選んで挑む。</p>
+    <div class="ft-list">${FATE_ARCS.map(a => { const F = a.key && FATES[a.key];
+      if (!F) return `<div class="ft-row lock"><span class="ft-face">?</span><div class="ft-txt"><small>${esc(a.name)}</small><b>準備中</b><span>まだ遊べない</span></div></div>`;
+      const n = F.stages.length, clear = fateN(a.key, 'clear'), inv = fateN(a.key, 'inv'), u = fateFace(a.key, 0);
+      return `<div class="ft-row${clear >= n && !T ? ' done' : ''}"><span class="ft-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="ft-txt"><small>${esc(a.name)}${clear >= n && !T ? '・全部勝った' : ''}</small><b>${esc(F.boss)}</b><span>${T ? 'テストモード' : `${esc(F.inv)} ${inv}枚・${clear}/${n}戦 勝った`}</span></div><button class="btn primary" type="button" data-farc="${esc(a.key)}">開く</button></div>`; }).join('')}</div>
+    <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button><button class="btn" type="button" data-fguide>説明を見る</button></div></div>`;
+}
+function openFateMenu() {
+  openSheet(fateMenuHTML(), []);
+  const box = document.querySelector('#sheetBox .fate'); if (!box) return;
+  if (!fateN('_', 'guide')) { PLAYER.owned['fate:_:guide'] = 1; saveProfile().catch(() => { }); fateGuideAll(); }
+  box.onclick = e => {
+    if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
+    if (e.target.closest('[data-fguide]')) { fateGuideAll(); return; }
+    const b = e.target.closest('[data-farc]'); if (b) { closeSheet(); openFate(b.dataset.farc); }
+  };
 }
 function openFate(key) {
   openSheet(fateHTML(key), []);
@@ -8548,6 +8583,7 @@ function openFate(key) {
   if (!fateN(key, 'guide')) { PLAYER.owned[`fate:${key}:guide`] = 1; saveProfile().catch(() => { }); fateGuide(key); }
   box.onclick = async e => {
     if (e.target.closest('[data-fguide]')) { fateGuide(key); return; }
+    if (e.target.closest('[data-fmenu]')) { closeSheet(); openFateMenu(); return; }
     if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
     const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
     const i = +b.dataset.fgo, deck = fateDeck(key), T = !!PLAYER.testAll; if (!deck || (!T && (fateN(key, 'inv') < 1 || i > fateN(key, 'clear')))) return;
