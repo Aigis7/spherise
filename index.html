@@ -2721,7 +2721,8 @@ function effectText(e, card) {
   else if (!isArtPlay) pre += (((!card || card.type === 'object') && FIELD_TRIG_LABEL[e.trigger]) || TRIG_LABEL[e.trigger] || '') + (e.lv ? '、' : '：');
   const steps = e.steps || [], flips = e.flips || 0;
   let named = false;
-  const join = arr => arr.map(s => { let t = stepText(s, card, named && s.target === 'chosen'); if (s.when) t = `${whenText(s.when)}なら、${t}`; if (s.target === 'chosen') named = true; return t; }).join('、');
+  /* 手順は「、」でつなぐ。ただし、前の手順の中に「。」がある時と、次が「このターン、」で始まる時は「。」で区切る（長い文が読みにくいので） */
+  const join = arr => arr.map(s => { let t = stepText(s, card, named && s.target === 'chosen'); if (s.when) t = `${whenText(s.when)}なら、${t}`; if (s.target === 'chosen') named = true; return t; }).reduce((acc, t, i, a) => i === 0 ? t : acc + (a[i - 1].includes('。') || t.startsWith('このターン、') ? '。' : '、') + t, '');
   if (e.when) pre += `${whenText(e.when)}なら、`;
   let body;
   if (!flips) body = join(steps);
