@@ -8475,6 +8475,11 @@ const FATES = {
     /* 初めて宿命戦を開いた時の説明の「この宿命戦のルール」（1行ずつ） */
     intro: ['《レティシア》と《ルシエラ》の運命が仕組んだ決戦。', '互いの全てを賭けて、ぶつかり合う。'],
     rules: ['使えるのは、領域がソワレで、《レティシアが入ったデッキ》だけ。', '自分の場のルシエラの効果は無くなる。', 'リーダーに特別な効果がつく。リーダーのアイコンを長押しすると確認できる。', 'ルシエラは、戦いが進むほど強くなる。'],
+    /* 最終戦を初めて戦う時の、リーダーの効果の説明（1行ずつ・《》で強調）。効果の数字を変えたら、ここも直す */
+    leaderGuide: {
+      me: ['《レティシアの力》：勝負に勝つたび、ライフが1回復する。', '領域は第三昇華から始まる。', '約束の指輪は、マリガンのあとで手札に加わる。', '「約束の指輪」を使用したあと、今後の勝負は勝ちになる。'],
+      boss: ['《ルシエラの効果》：自分のサイコロの目+1。', 'ブラックジャックでバーストしたとき、1ターンに1回、最後の1枚をなかったことにする。', '自分が勝負に勝つたび、相手に2ダメージ。'],
+    },
     needCard: 's_letizia',  /* このカード（シークレットも可）が入ったデッキでないと挑めない */
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
@@ -8707,8 +8712,10 @@ async function fatePurge(g) {
 async function fateLeaderGuide(g) {
   const f = g.fate, F = FATES[f.key]; if (g.sim || g !== G || activeTab !== 'game' || f.i !== F.stages.length - 1 || fateN(f.key, 'lguide')) return;
   PLAYER.owned[`fate:${f.key}:lguide`] = 1; saveProfile().catch(() => { });
-  const pg = (t, i) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4>${leaderInfoHTML(i)}</div>`;
-  await pagedGuide('最終戦：リーダーの効果', [pg(`${esc(F.meName)}（あなた）`, 0), pg(esc(F.boss), 1) + '<p class="note" style="margin-top:8px">リーダーのアイコンを長押しすると、試合中もいつでも確認できる。</p>']);
+  /* 文は FATES.<key>.leaderGuide（me／boss。1行ずつ・《》で強調）。ないときは長押しの表示（leaderInfoHTML）を使う */
+  const LG = F.leaderGuide, em = t => esc(t).replace(/《(.+?)》/g, '<b>$1</b>');
+  const pg = (t, i, arr) => arr ? guidePage(t, arr.map(r => `<p>${em(r)}</p>`).join('')) : `<div class="tfpg"><h4 class="tf-pt">${t}</h4>${leaderInfoHTML(i)}</div>`;
+  await pagedGuide('最終戦：リーダーの効果', [pg(esc(F.meName), 0, LG && LG.me), pg(esc(F.boss), 1, LG && LG.boss) + '<p class="note" style="margin-top:8px">リーダーのアイコンを長押しすると、試合中もいつでも確認できる。</p>']);
 }
 function fateGiveGrants(g) {
   const me = g.players[0], ids = g.fateGrant || []; g.fateGrant = [];

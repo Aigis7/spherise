@@ -717,3 +717,4 @@
 - 宿命戦の説明（fateGuideAll）の文をユーザー案に：宿命戦とは／キーアイテム／交換所。
 - ソワレ編の説明を2ページに（FATES.soiree.intro／rules。《》で強調）。ごほうびのページは消した。挑めるデッキに条件：FATES.soiree.needCard='s_letizia'（baseOf で見るのでシークレットも可）。fateDeck で確かめる。足りない時の注意文も変えた。
 - 最終戦のリーダー効果の説明：`fateLeaderGuide(g)`。startGame の fateGiveGrants のあとで await。最終段階・初回だけ（PLAYER.owned['fate:<key>:lguide']）。中身は leaderInfoHTML(0/1)。
+- 最終戦のリーダー説明の文をユーザー案に（FATES.soiree.leaderGuide.me／boss）。長押しの表示とは別の文になったので、効果の数字を変えたらここも直すこと。
