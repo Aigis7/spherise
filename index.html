@@ -8482,7 +8482,9 @@ const FATES = {
       ['ルシエラ:審判', '決着を\nつけましょう。\n裁くのは\n《私ひとり》'],
     ],
     /* 初めて宿命戦を開いた時の説明の「この宿命戦のルール」（1行ずつ） */
-    rules: ['戦いの始めに、ルシエラがお互いの場のディーラーを壊す。そのあと、ディーラーの力はルシエラだけが使う。', 'レティシアの力：勝負に勝つたび、ライフが1回復する。', '約束の指輪を使うと、その試合の勝負はこれから全部勝ちになる。', 'ルシエラは、戦いが進むほど強くなる。'],
+    intro: ['《レティシア》と《ルシエラ》の運命が仕組んだ決戦。', '互いの全てを賭けて、ぶつかり合う。'],
+    rules: ['使えるのは、領域がソワレで、《レティシアが入ったデッキ》だけ。', '自分の場のルシエラの効果は無くなる。', 'リーダーに特別な効果がつく。リーダーのアイコンを長押しすると確認できる。', 'ルシエラは、戦いが進むほど強くなる。'],
+    needCard: 's_letizia',  /* このカード（シークレットも可）が入ったデッキでないと挑めない */
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
@@ -8500,7 +8502,7 @@ const fateN = (key, k) => (PLAYER.owned && PLAYER.owned[`fate:${key}:${k}`]) || 
 const fateAdd = (key, k, n) => { PLAYER.owned[`fate:${key}:${k}`] = Math.max(0, fateN(key, k) + n); };
 /* その宿命戦に使えるデッキ：選んでいるデッキがそのテーマならそれ、なければ使える同じテーマのデッキ */
 function fateDeck(key) {
-  const F = FATES[key], ok = id => id && deckField(id) === F.field && getDeck(id) && !deckProblems(getDeck(id)).length;
+  const F = FATES[key], ok = id => id && deckField(id) === F.field && getDeck(id) && !deckProblems(getDeck(id)).length && (!F.needCard || (getDeck(id).list || []).some(x => x.n > 0 && baseOf(x.id) === F.needCard));
   const cur = $('#selMe').value; if (ok(cur)) return cur;
   return [...$('#selMe').options].map(o => o.value).find(ok) || null;
 }
@@ -8522,7 +8524,7 @@ function fateHTML(key) {
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
         <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
-    ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
+    ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域で${F.needCard && STORE.cards[F.needCard] ? `、「${esc(STORE.cards[F.needCard].name)}」が入った` : 'を使った'}デッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button><button class="btn" type="button" data-fguide>説明を見る</button></div></div>`;
 }
 /* 説明のページ送り（.tfpg を1枚ずつ「次へ」でめくる）。閉じたら解決する */
@@ -8547,11 +8549,10 @@ function fateGuideAll() {
 }
 /* 編の説明（その編を初めて開いた時に1回。あとは編の画面の「説明を見る」から） */
 function fateGuide(key) {
-  const F = FATES[key], n = F.stages.length, dname = esc((STORE.decks[F.field] || {}).name || ''), prize = F.shop.map(x => STORE.cards[x.id]).filter(Boolean).map(c => `「${esc(c.name)}」`).join('、');
+  const F = FATES[key], em = t => esc(t).replace(/《(.+?)》/g, '<b>$1</b>');
   return pagedGuide(`${esc(F.arc || '')}：${esc(F.boss)}`, [
-    guidePage(esc(F.arc || ''), `<p>あなたは<b>${esc(F.meName)}</b>として、${esc(F.boss)}の卓につく。戦いは全部で${n}つ。</p><p>使えるのは、${dname}の領域のデッキだけ。</p><p>${esc(F.inv)}は、${dname}のデッキでエキスパートのCPUに勝つと、ときどき手に入る。</p>`),
-    guidePage('この編のルール', (F.rules || []).map(r => `<p>・${esc(r)}</p>`).join('')),
-    guidePage('ごほうび', `<p>勝つと<b>${esc(F.chip)}</b>が手に入る。</p><p>第${n}戦に勝つと、交換所で${prize || '物語のカード'}と交換できるようになる。</p>`),
+    guidePage(esc(F.arc || ''), (F.intro || []).map(r => `<p>${em(r)}</p>`).join('')),
+    guidePage('ルール', (F.rules || []).map(r => `<p>・${em(r)}</p>`).join('')),
   ]);
 }
 /* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */

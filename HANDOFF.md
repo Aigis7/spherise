@@ -715,3 +715,4 @@
 - 編の画面（openFate）に「← 宿命戦」ボタン（data-fmenu）で、編を選ぶ画面へもどる。見出しは「ソワレ編：ルシエラ」（FATES.soiree.arc）。
 - 結果画面の「もう一度」は、今までどおり編の画面（openFate）へ。
 - 宿命戦の説明（fateGuideAll）の文をユーザー案に：宿命戦とは／キーアイテム／交換所。
+- ソワレ編の説明を2ページに（FATES.soiree.intro／rules。《》で強調）。ごほうびのページは消した。挑めるデッキに条件：FATES.soiree.needCard='s_letizia'（baseOf で見るのでシークレットも可）。fateDeck で確かめる。足りない時の注意文も変えた。
