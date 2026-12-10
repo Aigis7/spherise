@@ -718,3 +718,10 @@
 - ソワレ編の説明を2ページに（FATES.soiree.intro／rules。《》で強調）。ごほうびのページは消した。挑めるデッキに条件：FATES.soiree.needCard='s_letizia'（baseOf で見るのでシークレットも可）。fateDeck で確かめる。足りない時の注意文も変えた。
 - 最終戦のリーダー効果の説明：`fateLeaderGuide(g)`。startGame の fateGiveGrants のあとで await。最終段階・初回だけ（PLAYER.owned['fate:<key>:lguide']）。中身は leaderInfoHTML(0/1)。
 - 最終戦のリーダー説明の文をユーザー案に（FATES.soiree.leaderGuide.me／boss）。長押しの表示とは別の文になったので、効果の数字を変えたらここも直すこと。
+
+## ホームの星図の重なりを直した（2026-12-10）
+- 原因：`#view-home` の球の行（minmax(0,1fr)）に、背の低い画面だと球とデッキ名が入りきらず、星図ボタンや上のチップに重なっていた。
+- `.horb` を size コンテナにして、球の大きさを行の高さ（cqh）で決めるようにした。高さが 188px 未満なら球は出さず、デッキ名だけ出す。
+- 背の低い画面（高さ600以下）と幅360以下の画面では、ピックアップを詰める：題は1行で、値段の行は出さない。`.hpu-t{min-width:0}` と `.hpu-go{white-space:nowrap}` を入れて、横にはみ出さないようにした。
+- デッキ名の場所をボタン扱いにした（role=button、Enter/Spaceで押せる）。
+- 確かめたサイズ：320×568、320×640、360×640、375×667、390×844、768×1024、1280×800。どれも重なりなし、横スクロールなし。

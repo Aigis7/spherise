@@ -1273,6 +1273,12 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 @media (max-width:600px){body.in-scene #view-home{min-height:100dvh;padding-bottom:max(34px,calc(14px + env(safe-area-inset-bottom,0px)))}}
 .horb{display:grid;align-content:center;justify-items:center;gap:12px;min-height:0}
 .horb .sph{position:relative;left:auto;top:auto;transform:none;width:min(62vw,260px,30dvh)}
+/* 背の低い画面で、球と使用デッキが上下（チップや星図）にはみ出さないように：球の大きさを、この行の高さ（cqh）から使用デッキの文字の分を引いた大きさまでにする */
+.horb{container-type:size}
+@supports (width:1cqh){.horb .sph{width:clamp(64px,calc(100cqh - 124px),min(62vw,260px,30dvh))}}
+/* それでも入らないほど低い時（小さいスマホでチップが2段になる時など）は、球を出さずに使用デッキの文字だけにする。ピックアップも1行ずつに詰める */
+@container (max-height:188px){.horb .sph{display:none}}
+.horb .hpick{cursor:pointer}.horb .hpick:focus-visible{outline:2px solid #ffd27a;outline-offset:4px;border-radius:8px}
 .horb .sph:focus-visible{outline:2px solid #ffd27a;outline-offset:6px}
 .hlabel{font-size:.66rem!important;letter-spacing:.3em;color:#e8c879!important;font-weight:700}
 .hnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 6px 6px;border-radius:16px;background:linear-gradient(180deg,rgb(20 26 46 / .75),rgb(7 8 14 / .85));border:1px solid rgb(232 200 121 / .3);backdrop-filter:blur(6px)}
@@ -1673,6 +1679,9 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .hpu-t small{display:block;font-family:var(--f-logo);font-size:.56rem;letter-spacing:.34em;color:#e8c879}
 .hpu-t b{display:block;font-size:.95rem;color:#fff;letter-spacing:.06em}
 .hpu-t span{display:block;font-size:.68rem;color:#cbc3e6}
+.hpu-t{min-width:0}.hpu-go{white-space:nowrap}
+/* 背の低い画面・幅のせまい画面：ピックアップを詰める（題は1行、値段の行は出さない）。ホームの球の場所をあけるため */
+@media (max-height:600px),(max-width:360px){.hpu-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hpu-t span{display:none}.hpu-art{height:44px}.horb .hpick b{font-size:1.15rem}}
 .hpu-go{font-size:.7rem;font-weight:700;color:#2a1a00;background:linear-gradient(180deg,#fff0c4,#e8c879);border-radius:999px;padding:4px 10px}
 .hpu:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
 .hplay{background:linear-gradient(180deg,#fff3cf,#e8c879 55%,#c08f36);box-shadow:0 0 0 1px rgb(255 245 215 / .7) inset,0 0 26px rgb(232 200 121 / .45),0 10px 24px rgb(0 0 0 / .5)}
@@ -8310,6 +8319,8 @@ function paintTitle() {
 $('#view-title').addEventListener('click', () => { audio(); sfx('turn'); setTab('home'); });
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
+/* ボタンでない data-go（role=button。ホームの使用デッキの文字など）は、Enter／スペースでも押せる */
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = e.target.closest && e.target.closest('[data-go][role=button]'); if (b) { e.preventDefault(); b.click(); } });
 function lastTool() { try { const t = localStorage.getItem('ryoiki-tool'); if (['cards', 'decks', 'fields', 'data'].includes(t)) return t; } catch (e) { } return 'cards'; }
 const kinds = () => Object.entries(STORE.cards).filter(([id, c]) => !noDeck(c) && !c.secretOf && realCount(id) > 0).length;
 function homeDecks() {
@@ -8902,7 +8913,7 @@ function renderHome() {
   if (d) {
     const col = COLORS[deckColor(d)] || '#9aa3b8', img = deckCoverImg(d, id);
     $('#homeOrb').innerHTML = `<button type="button" class="sph on" data-go="builder" aria-label="使用デッキ：${esc(d.name || '')}。タップでデッキを変える" style="--lc:${col}">${img ? `<span class="sph-img" style="background-image:url(${img})"></span>` : ''}<span class="sph-gloss"></span><span class="sph-ring"></span></button>
-      <div class="hpick"><small class="hlabel">使用デッキ</small><b>${esc(d.name || '')}</b><small><span class="cdot" style="--cc:${col}"></span>${esc((STORE.fields[d.field] || {}).name || '')}・タップで変える</small></div>`;
+      <div class="hpick" data-go="builder" role="button" tabindex="0" aria-label="使用デッキ：${esc(d.name || '')}。タップでデッキを変える"><small class="hlabel">使用デッキ</small><b>${esc(d.name || '')}</b><small><span class="cdot" style="--cc:${col}"></span>${esc((STORE.fields[d.field] || {}).name || '')}・タップで変える</small></div>`;
   } else $('#homeOrb').innerHTML = '';
   const g = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   $('#homeNav').innerHTML = `
