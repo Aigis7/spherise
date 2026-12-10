@@ -8479,6 +8479,8 @@ const FATES = {
       ['ルシエラ:熱狂', 'ディーラーは\n私ひとり。\nこの時間は\n《誰にも》譲らない'],
       ['ルシエラ:審判', '決着を\nつけましょう。\n裁くのは\n《私ひとり》'],
     ],
+    /* 初めて宿命戦を開いた時の説明の「この宿命戦のルール」（1行ずつ） */
+    rules: ['戦いの始めに、ルシエラがお互いの場のディーラーを壊す。そのあと、ディーラーの力はルシエラだけが使う。', 'レティシアの力：勝負に勝つたび、ライフが1回復する。', '約束の指輪を使うと、その試合の勝負はこれから全部勝ちになる。', 'ルシエラは、戦いが進むほど強くなる。'],
     bossNoGrant: ['s_ring'],  /* ボスが昇華しても手に入らないカード */
     bossSwap: [{ s_letizia: 's_lucielle_u' }, { s_letizia: 's_lucielle_u2' }, { s_letizia: 's_lucielle_u3' }],  /* 段階ごとに、ボスのルシエラのカードが変わる */
   /* 切り札の予告：第3戦（i=2）だけ、ボスがこのカードを出す時に「裏向きのトランプがすべりこんで、表に返る」演出。line はあとで決める（空なら出さない） */
@@ -8519,12 +8521,33 @@ function fateHTML(key) {
         <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
     ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域を使ったデッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
-    <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button></div></div>`;
+    <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button><button class="btn" type="button" data-fguide>説明を見る</button></div></div>`;
+}
+/* 宿命戦の説明（初めて開いた時に1回。あとは「説明を見る」から）。ページは .tfpg で、1枚ずつ「次へ」でめくる */
+function fateGuide(key) {
+  const F = FATES[key], n = F.stages.length, dname = esc((STORE.decks[F.field] || {}).name || ''), page = (t, body) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4><div class="tf-intro">${body}</div></div>`;
+  const pages = [
+    page('宿命戦ってなに？', `<p>物語の<b>ボス戦</b>。あなたは<b>${esc(F.meName)}</b>として、${esc(F.boss)}の卓につく。</p><p>戦いは全部で<b>${n}つ</b>。勝つと、次の戦いへ進める。</p><p>使えるのは、${dname}の領域のデッキだけ。</p>`),
+    page('招待状', `<p>戦うには<b>${esc(F.inv)}</b>が1枚いる。挑むと、勝っても負けても1枚なくなる。</p><p>${esc(F.inv)}は、${dname}のデッキで<b>エキスパートのCPU</b>に勝つと、ときどき手に入る。</p><p>勝った戦いにも、もう一度挑める。</p>`),
+    page('この宿命戦のルール', (F.rules || []).map(r => `<p>${esc(r)}</p>`).join('')),
+    page('チップと交換所', `<p>勝つと<b>${esc(F.chip)}</b>が手に入る。</p><p>最後の戦い（第${n}戦）に勝つと、<b>宿命の交換所</b>で、チップを物語のカードと交換できるようになる。</p>`),
+  ];
+  return new Promise(res => {
+    openModal(`<div class="tf-panel"><h3>宿命戦：${esc(F.boss)}</h3>${pages.join('')}</div><div class="tf-dots" aria-hidden="true"></div><div class="row"><button class="btn" type="button" id="tfBack" hidden>もどる</button><button class="btn primary" type="button" id="tfOk">次へ</button></div>`);
+    const pgs = [...document.querySelectorAll('#modalBox .tfpg')]; let k = 0;
+    const show = () => { pgs.forEach((x, i) => { x.hidden = i !== k; }); $('#tfOk').textContent = k < pgs.length - 1 ? '次へ' : 'わかった'; $('#tfBack').hidden = k === 0; const d = $('#modalBox .tf-dots'); if (d) d.innerHTML = pgs.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join(''); };
+    show();
+    $('#tfBack').onclick = () => { if (k > 0) { k--; show(); } };
+    $('#tfOk').onclick = () => { if (k < pgs.length - 1) { k++; sfxSafe('play'); show(); return; } closeModal(); res(); };
+  });
 }
 function openFate(key) {
   openSheet(fateHTML(key), []);
   const box = document.querySelector('#sheetBox .fate'); if (!box) return;
+  /* 初めて開いた時だけ、説明を出す（PLAYER.owned['fate:<key>:guide']） */
+  if (!fateN(key, 'guide')) { PLAYER.owned[`fate:${key}:guide`] = 1; saveProfile().catch(() => { }); fateGuide(key); }
   box.onclick = async e => {
+    if (e.target.closest('[data-fguide]')) { fateGuide(key); return; }
     if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
     const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
     const i = +b.dataset.fgo, deck = fateDeck(key), T = !!PLAYER.testAll; if (!deck || (!T && (fateN(key, 'inv') < 1 || i > fateN(key, 'clear')))) return;
