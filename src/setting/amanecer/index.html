@@ -1,0 +1,346 @@
+<meta charset="utf-8">
+<title>アマネセル設定資料</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: ノクティルカの設定資料と同じ組み方。夜明けの色（朝焼けのオレンジと金）の暗い1テーマ。
+   上にバンド名と世界観、5人のカード（設定画はまだなので枠だけ）、設定画のプロンプト、最後にコピー用の設定資料 */
+:root{
+  --bg:#1a1220; --surface:#251a2c; --surface-2:#30223a; --ink:#fbf1e6; --muted:#c9b4ae; --line:#4a3346;
+  --glow:#ffb347; --sky:#ff7a8a;
+  --f-display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.7;
+  background-image:radial-gradient(60rem 30rem at 80% -12%,rgb(255 179 71 / .18),transparent 60%),radial-gradient(50rem 28rem at 0% 0%,rgb(255 122 138 / .12),transparent 60%)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px;display:grid;gap:28px}
+.hero{display:grid;gap:8px}
+.eyebrow{font-size:.75rem;letter-spacing:.3em;color:var(--glow);font-weight:700}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.1;letter-spacing:.06em;text-shadow:0 0 18px rgb(255 179 71 / .5)}
+h1 .sun{display:inline-block;width:.6em;height:.3em;margin-left:.18em;vertical-align:.12em;background:var(--glow);border-radius:.3em .3em 0 0;box-shadow:0 0 16px var(--glow)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+h2{font-size:.8rem;letter-spacing:.2em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.world{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.box h3{margin:0 0 6px;font-size:.95rem}
+.box p,.box ul{margin:0;font-size:.86rem;color:var(--muted)}
+.box ul{padding-left:1.1em}
+.members{display:grid;gap:18px}
+.member{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media (max-width:720px){.member{grid-template-columns:minmax(0,1fr)}}
+.member img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1024/637}
+.ph{display:grid;place-items:center;aspect-ratio:1024/637;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,var(--surface-2)),var(--surface-2));color:var(--muted);font-size:.85rem;text-align:center;padding:16px}
+.ph b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.5rem;color:var(--c);letter-spacing:.1em;margin-bottom:4px}
+.mbody{padding:16px 18px;display:grid;gap:8px;align-content:start;border-left:4px solid var(--c)}
+@media (max-width:720px){.mbody{border-left:0;border-top:4px solid var(--c)}}
+.epi{font-size:.8rem;color:var(--c);font-weight:700;letter-spacing:.08em}
+.name{font-family:var(--f-display);font-weight:400;font-size:1.9rem;line-height:1.1;margin:0}
+.role{font-size:.8rem;color:var(--muted)}
+.pair{font-size:.76rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:4px;border:1px solid rgb(255 255 255 / .3)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:.84rem}
+dt{color:var(--muted);font-weight:700;white-space:nowrap}
+dd{margin:0}
+.stages{margin:4px 0 0;padding-left:1.2em;font-size:.82rem}
+.stages li{margin:2px 0}
+.copy{display:grid;gap:8px}
+.copyhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{font:inherit;font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--glow);background:transparent;color:var(--glow);cursor:pointer}
+.btn:hover{background:rgb(255 179 71 / .12)}
+.btn:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+textarea{width:100%;min-height:340px;font-family:var(--f-body);font-size:.8rem;line-height:1.6;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+.msg{font-size:.8rem;color:var(--muted)}
+.tips{font-size:.84rem;color:var(--muted);margin:0;padding-left:1.2em}
+.tips li{margin:2px 0}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media (max-width:720px){.ref{grid-template-columns:minmax(0,1fr)}}
+.ref img{display:block;width:100%;height:auto}
+.ref .mbody{--c:var(--glow)}
+.imgbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+.imgbar button{font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid rgb(255 255 255 / .3);background:rgb(255 255 255 / .08);color:inherit}
+.imgbar button:hover{border-color:var(--glow)}
+.imgbar button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.imgbar .imsg{font-size:.72rem;opacity:.8;align-self:center}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pitem{display:grid;gap:6px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pitem small{color:var(--muted);font-size:.74rem}
+.pitem textarea{background:var(--surface-2);min-height:0}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">CHARACTER SHEET</span>
+    <h1>アマネセル<span class="sun" aria-hidden="true"></span></h1>
+    <p class="lead">夜明けを連れてくる、5人組のガールズバンド。朝や光の側の「亜人」の少女たちが、尖塔の街のライブハウスに乗りこんでくる。ノクティルカの5人と、1人ずつ対になっている。</p>
+  </header>
+
+  <section>
+    <h2>世界観と画風</h2>
+    <div class="world">
+      <div class="box"><h3>街</h3><p>ノクティルカと同じ、ゴシックな尖塔がそびえる現代の街。アマネセルの絵は、夜明けや朝の光の中で描く。</p></div>
+      <div class="box"><h3>色</h3><p>朝焼けのオレンジと金、うすいピンクの空、白い光。ノクティルカ（夜の青紫・青緑）の反対。</p></div>
+      <div class="box"><h3>演奏</h3><p>演奏すると、音が朝の光や光の羽になってあふれ出す。メンバーごとに、光の色が違う。</p></div>
+      <div class="box"><h3>目印</h3><p>5人とも、朝日の形の金のピンをどこかに付けている。ノクティルカの青緑のしずくのピンと対。</p></div>
+      <div class="box"><h3>画風</h3><ul><li>ノクティルカの設定画と同じ画風</li><li>線は細め、日本のアニメらしいやわらかいセル塗り</li><li>横長16:10、描くものは中央</li><li>文字・枠は入れない。既存の作品やキャラクターに似せない</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>メンバー</h2>
+    <div class="members">
+      <article class="member" style="--c:#ff6a3d">
+        <div class="ph"><span><b>ASHERA</b>設定画はまだ</span></div>
+        <div class="mbody">
+          <span class="epi">〈夜明け前の火〉〈燃えあがる翼〉〈暁の不死鳥〉</span>
+          <p class="name">アシェラ</p>
+          <span class="role">ボーカル＆ギター／不死鳥の亜人・17歳くらい</span>
+          <span class="pair">対になる相手：リオラ（セイレーン）　海の歌声と、空の歌声</span>
+          <div class="chips"><span class="chip"><span class="sw" style="background:#e5352b"></span>赤</span><span class="chip"><span class="sw" style="background:#f4c44a"></span>金</span><span class="chip"><span class="sw" style="background:#fff8ef"></span>白</span></div>
+          <dl>
+            <dt>髪</dt><dd>肩より少し長い。根元が赤で、毛先にいくほど金。毛先が火のようにゆらぐ</dd>
+            <dt>目</dt><dd>金</dd>
+            <dt>特徴</dt><dd>背中に火の羽、耳のうしろに小さな赤い羽毛</dd>
+            <dt>服</dt><dd>白とオレンジのステージ衣装。短い白のジャケット、すそが炎の形のスカート</dd>
+            <dt>性格</dt><dd>明るい自信家。はっきり言い切る。歌で人を救いたい</dd>
+          </dl>
+          <ol class="stages">
+            <li>〈夜明け前の火〉羽は小さい。服はきちんとしている</li>
+            <li>〈燃えあがる翼〉羽が大きく広がり、まわりに火の粉が舞う</li>
+            <li>〈暁の不死鳥〉服が白と金になり、羽は光でできている。髪の先が朝焼けの色</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="member" style="--c:#d9a43a">
+        <div class="ph"><span><b>SOLEA</b>設定画はまだ</span></div>
+        <div class="mbody">
+          <p class="name">ソレア</p>
+          <span class="role">ギター／獅子の亜人</span>
+          <span class="pair">対になる相手：ウルカ（人狼）　月の狼と、太陽の獅子</span>
+          <div class="chips"><span class="chip"><span class="sw" style="background:#d9a43a"></span>金</span><span class="chip"><span class="sw" style="background:#7a4b28"></span>茶</span></div>
+          <dl>
+            <dt>髪</dt><dd>金茶色で、ボリュームのあるウェーブ。たてがみのように広がる</dd>
+            <dt>目</dt><dd>琥珀</dd>
+            <dt>特徴</dt><dd>丸い獅子の耳、先に房のあるしっぽ</dd>
+            <dt>服</dt><dd>茶色の革のジャケット、白いシャツ、金のアクセサリー</dd>
+            <dt>性格</dt><dd>堂々としていて、口数は少ない。でも演奏は熱い。前に出なくても目立つ</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="member" style="--c:#4caf6a">
+        <div class="ph"><span><b>VERDE</b>設定画はまだ</span></div>
+        <div class="mbody">
+          <p class="name">ヴェルデ</p>
+          <span class="role">ベース／トカゲの亜人</span>
+          <span class="pair">対になる相手：ノクス（死神）　終わらせるものと、しっぽが生えなおすもの</span>
+          <div class="chips"><span class="chip"><span class="sw" style="background:#2f7d4a"></span>緑</span><span class="chip"><span class="sw" style="background:#d8c39a"></span>砂色</span></div>
+          <dl>
+            <dt>髪</dt><dd>深い緑のショートボブ</dd>
+            <dt>目</dt><dd>金色で、たての瞳</dd>
+            <dt>特徴</dt><dd>ほおと腕に、ところどころ緑のうろこ。長いしっぽ</dd>
+            <dt>服</dt><dd>砂色のオーバーオール、緑のシャツ、日よけの帽子</dd>
+            <dt>性格</dt><dd>冷静で理屈っぽい。よくしゃべるけど冷めている。日なたが好き</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="member" style="--c:#f2c230">
+        <div class="ph"><span><b>ARO</b>設定画はまだ</span></div>
+        <div class="mbody">
+          <p class="name">アロ</p>
+          <span class="role">ドラム／ひばりの亜人</span>
+          <span class="pair">対になる相手：ガルナ（ガーゴイル）　飛べない石の翼と、空高く上がる鳥</span>
+          <div class="chips"><span class="chip"><span class="sw" style="background:#a8743f"></span>茶</span><span class="chip"><span class="sw" style="background:#f2c230"></span>黄</span></div>
+          <dl>
+            <dt>髪</dt><dd>明るい茶色のショート。頭のてっぺんに冠羽のようなはね毛</dd>
+            <dt>目</dt><dd>こげ茶</dd>
+            <dt>特徴</dt><dd>耳のところに小さな茶色の羽、ほっぺにそばかす。背中に翼はない</dd>
+            <dt>服</dt><dd>黄色のパーカー、デニムのショートパンツ、スニーカー</dd>
+            <dt>性格</dt><dd>早起きで、おしゃべり。いつも鼻歌を歌っている。人なつっこい</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="member" style="--c:#9bd88a">
+        <div class="ph"><span><b>LILIA</b>設定画はまだ</span></div>
+        <div class="mbody">
+          <p class="name">リリア</p>
+          <span class="role">キーボード／ドリアード（木の精）の亜人</span>
+          <span class="pair">対になる相手：フィーネ（幽霊）　体のない子と、地面に根を張る子</span>
+          <div class="chips"><span class="chip"><span class="sw" style="background:#b9e3a6"></span>うすい緑</span><span class="chip"><span class="sw" style="background:#ffffff"></span>白</span></div>
+          <dl>
+            <dt>髪</dt><dd>うすい緑の長い髪。小さな葉っぱと白い百合の花がまざる</dd>
+            <dt>目</dt><dd>若葉の色</dd>
+            <dt>特徴</dt><dd>葉っぱの形のとがった耳、指先が少し木の肌のよう</dd>
+            <dt>服</dt><dd>白いワンピースに、つた模様の緑のカーディガン。はだしか草のサンダル</dd>
+            <dt>性格</dt><dd>おっとりしてやさしい。みんなのお姉さん。誰とでもすぐ仲よくなる</dd>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="copy">
+    <h2 style="margin:0">画風の参考（いっしょに添付する絵）</h2>
+    <article class="ref">
+      <img src="ref_riora.jpg" alt="ノクティルカのリオラの設定画。夜の街でマイクスタンドの前に立つ、紺と青緑の長い髪の少女。">
+      <div class="mbody">
+        <p class="name" style="font-size:1.3rem">リオラの設定画</p>
+        <p class="tips" style="padding:0;margin:0">アマネセルの5人の設定画を、ノクティルカと同じ画風にそろえるための見本。プロンプトといっしょに添付する。リオラそのものは描かせない（プロンプトに書いてある）。</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="copy" id="sheets">
+    <h2 style="margin:0">設定画のプロンプト</h2>
+    <p class="lead" style="max-width:none">1枚ずつ「コピー」してGeminiに貼る。上の「リオラの設定画」をいっしょに添付する。できた絵は、誰の絵か言ってチャットで送る。</p>
+    <ul class="tips">
+      <li>アシェラから作る。アシェラができたら、ほかの4人はアシェラの絵も添付すると、バンドの雰囲気がそろう。</li>
+      <li>絵柄がずれてきたら、会話を新しくして貼り直す。</li>
+      <li>直してほしいときは、前の絵を直させるより、新しく描かせたほうが変わりやすい。</li>
+    </ul>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>アシェラ</b><br><small>添付：リオラの設定画</small></div><span><button class="btn" type="button" data-copy="p_ashera">コピー</button> <span class="msg" data-msg="p_ashera" aria-live="polite"></span></span></div>
+        <textarea id="p_ashera" rows="7" readonly aria-label="アシェラの設定画のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+画風は、添付した絵（別のバンドの少女の設定画）に合わせる。添付の少女そのものは描かない。
+世界観：ゴシックな尖塔がそびえる現代の街の、夜明け。人ではない特徴を少しだけ持つ「亜人」の少女たちのガールズバンド「アマネセル」。色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+描くもの：アシェラ（ボーカルとギター／不死鳥の亜人）の設定画。17歳くらいの少女。全身が見える立ち姿で、エレキギターを肩から下げ、マイクスタンドの前に立つ。明るく自信のある笑顔で、こちらをまっすぐ見る。
+髪は肩より少し長く、根元が赤で毛先にいくほど金色のグラデーション。毛先が炎のようにふわりとゆらぐ。目は金色。背中に小さな炎の翼、耳のうしろに小さな赤い羽毛。
+白とオレンジのステージ衣装：短い白のジャケット、オレンジのインナー、すそが炎の形のスカート、白いブーツ。胸元に朝日の形の金のピン。
+背景は夜明けの尖塔の街の通り。空がオレンジと金に染まりはじめ、まわりに小さな火の粉と光の羽が舞う。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>ソレア</b><br><small>添付：リオラの設定画（できていればアシェラの設定画も）</small></div><span><button class="btn" type="button" data-copy="p_solea">コピー</button> <span class="msg" data-msg="p_solea" aria-live="polite"></span></span></div>
+        <textarea id="p_solea" rows="7" readonly aria-label="ソレアの設定画のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+画風は、添付した絵に合わせる。添付の少女たちそのものは描かない。
+世界観：ゴシックな尖塔がそびえる現代の街の、夜明け。人ではない特徴を少しだけ持つ「亜人」の少女たちのガールズバンド「アマネセル」。色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+描くもの：ソレア（ギター／獅子の亜人）の設定画。少女。全身が見える立ち姿で、金色のエレキギターを低く構える。堂々として落ち着いた表情、口元に小さな笑み。
+髪は金茶色で、ボリュームのある長いウェーブ。たてがみのように大きく広がる。目は琥珀色。頭に丸い獅子の耳、先に房のある獅子のしっぽ。
+茶色の革のジャケット、白いシャツ、金のアクセサリー、黒のスキニーパンツ、茶色のブーツ。ジャケットの襟に朝日の形の金のピン。
+背景は夜明けの尖塔の街の屋上。朝日が後ろから差しこみ、ギターの音が金色の光になってあふれる。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>ヴェルデ</b><br><small>添付：リオラの設定画（できていればアシェラの設定画も）</small></div><span><button class="btn" type="button" data-copy="p_verde">コピー</button> <span class="msg" data-msg="p_verde" aria-live="polite"></span></span></div>
+        <textarea id="p_verde" rows="7" readonly aria-label="ヴェルデの設定画のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+画風は、添付した絵に合わせる。添付の少女たちそのものは描かない。
+世界観：ゴシックな尖塔がそびえる現代の街の、夜明け。人ではない特徴を少しだけ持つ「亜人」の少女たちのガールズバンド「アマネセル」。色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+描くもの：ヴェルデ（ベース／トカゲの亜人）の設定画。少女。朝日の当たる石段に腰かけて、ベースをひざにのせている。冷めた表情で、少しだけ笑う。全身が見えるように。
+髪は深い緑のショートボブ。目は金色で、瞳孔がたてに細い。ほおと腕に、ところどころ緑のうろこ。長い緑のトカゲのしっぽ。
+砂色のオーバーオール、緑のシャツ、つばの広い日よけの帽子、ブーツ。帽子に朝日の形の金のピン。
+背景は夜明けの尖塔の街の石段。やわらかい朝日が当たり、ベースの低い音が緑がかった光の波になって広がる。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>アロ</b><br><small>添付：リオラの設定画（できていればアシェラの設定画も）</small></div><span><button class="btn" type="button" data-copy="p_aro">コピー</button> <span class="msg" data-msg="p_aro" aria-live="polite"></span></span></div>
+        <textarea id="p_aro" rows="7" readonly aria-label="アロの設定画のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+画風は、添付した絵に合わせる。添付の少女たちそのものは描かない。
+世界観：ゴシックな尖塔がそびえる現代の街の、夜明け。人ではない特徴を少しだけ持つ「亜人」の少女たちのガールズバンド「アマネセル」。色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+描くもの：アロ（ドラム／ひばりの亜人）の設定画。小柄な少女。全身が見える立ち姿で、ドラムスティックを両手に持ち、片足で軽く跳ねる。口をあけて楽しそうに歌う、元気で人なつっこい笑顔。
+髪は明るい茶色のショート。頭のてっぺんに、ひばりの冠羽のようなはね毛が立っている。目はこげ茶。ほっぺにそばかす。耳のところに小さな茶色の羽。背中に大きな翼はない。
+黄色のパーカー、デニムのショートパンツ、白いスニーカー。パーカーの胸に朝日の形の金のピン。
+背景は夜明けの尖塔の街の通り。空高くで小鳥が鳴き、スティックを打つ音が黄色い光の粒になってはじける。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>リリア</b><br><small>添付：リオラの設定画（できていればアシェラの設定画も）</small></div><span><button class="btn" type="button" data-copy="p_lilia">コピー</button> <span class="msg" data-msg="p_lilia" aria-live="polite"></span></span></div>
+        <textarea id="p_lilia" rows="7" readonly aria-label="リリアの設定画のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+画風は、添付した絵に合わせる。添付の少女たちそのものは描かない。
+世界観：ゴシックな尖塔がそびえる現代の街の、夜明け。人ではない特徴を少しだけ持つ「亜人」の少女たちのガールズバンド「アマネセル」。色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+描くもの：リリア（キーボード／ドリアードの亜人）の設定画。少女。全身が見える立ち姿で、キーボードの前に立ち、おっとりとやさしく微笑む。
+髪はうすい緑の腰までの長い髪で、小さな葉っぱと白い百合の花がまざっている。目は若葉の色。葉っぱの形のとがった耳。指先が少しだけ木の肌のよう。
+白いワンピースに、つたの模様の緑のカーディガン、はだし。髪飾りとして朝日の形の金のピン。
+背景は夜明けの尖塔の街の小さな広場。足元の石畳のすきまから草と小さな花が芽吹き、鍵盤の音がやわらかい緑と白の光になってあふれる。</textarea></div>
+    </div>
+  </section>
+
+  <section class="copy">
+    <div class="copyhead"><h2 style="margin:0">設定資料（画像生成AIに貼る用）</h2><span><button class="btn" type="button" id="copyBtn">コピー</button> <span class="msg" id="copyMsg" aria-live="polite"></span></span></div>
+    <textarea id="sheet" readonly aria-label="設定資料の本文">これから、オリジナルのカードゲームのイラストを何枚もお願いします。
+全部、下の設定と画風でそろえてください。既存の作品やキャラクターには似せないでください。
+添付した5人の設定画を、それぞれのキャラクターの見た目の基準にしてください。
+
+【画風】
+線は細め、日本のアニメらしいやわらかいセル塗り。鮮やかな色。
+横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。
+白いふちどりや枠は付けず、背景を画面いっぱいに描く。
+絵の中に文字・ロゴ・数字を入れない。
+
+【世界観】
+ゴシックな尖塔がそびえる現代の街。アマネセルの絵は、夜明けや朝の光の中で描く。
+人ではない特徴を少しだけ持つ「亜人」の少女たちが、バンドをしている。
+色は朝焼けのオレンジと金、うすいピンクの空、白い光。演奏すると、音が朝の光や光の羽になってあふれ出す。
+
+【バンド：アマネセル】
+5人組のガールズバンド。全員、朝日の形の金のピンをどこかに付けている。
+
+アシェラ（ボーカルとギター／不死鳥の亜人）
+17歳くらい。肩より少し長い髪、根元が赤で毛先にいくほど金。毛先が炎のようにゆらぐ。金色の目。背中に炎の翼、耳のうしろに小さな赤い羽毛。
+白とオレンジのステージ衣装（短い白のジャケット、すそが炎の形のスカート）。明るい自信家。
+
+ソレア（ギター／獅子の亜人）
+金茶色のボリュームのある長いウェーブ、たてがみのように広がる。琥珀色の目。丸い獅子の耳、先に房のあるしっぽ。
+茶色の革のジャケット、白いシャツ、金のアクセサリー。堂々として口数が少ない。
+
+ヴェルデ（ベース／トカゲの亜人）
+深い緑のショートボブ。金色で瞳孔がたてに細い目。ほおと腕に緑のうろこ、長いしっぽ。
+砂色のオーバーオール、緑のシャツ、つばの広い日よけの帽子。冷静で理屈っぽい。
+
+アロ（ドラム／ひばりの亜人）
+小柄。明るい茶色のショート、頭のてっぺんに冠羽のようなはね毛。こげ茶の目、そばかす。耳のところに小さな茶色の羽（背中に翼はない）。
+黄色のパーカー、デニムのショートパンツ、スニーカー。おしゃべりで、いつも鼻歌。
+
+リリア（キーボード／ドリアードの亜人）
+うすい緑の腰までの長い髪に、小さな葉っぱと白い百合の花。若葉色の目。葉っぱの形のとがった耳、指先が少し木の肌。
+白いワンピースに、つた模様の緑のカーディガン、はだし。おっとりしてやさしい。</textarea>
+    <ul class="tips">
+      <li>5人の設定画ができてから使う。新しい会話では、この文章と5人の設定画をいっしょに渡す。</li>
+    </ul>
+  </section>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const t = document.getElementById('sheet'), m = document.getElementById('copyMsg');
+  navigator.clipboard.writeText(t.value).then(() => { m.textContent = 'コピーしました'; }).catch(() => { t.focus(); t.select(); m.textContent = '選択しました。手動でコピーしてください'; });
+});
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.copy, t = document.getElementById(id), m = document.querySelector(`[data-msg="${id}"]`);
+  navigator.clipboard.writeText(t.value).then(() => { m.textContent = 'コピーしました'; }).catch(() => { t.focus(); t.select(); m.textContent = '選択しました。手動でコピーしてください'; });
+}));
+
+/* 参考の絵をコピー・保存する */
+(function () {
+  async function pngBlob(img) {
+    const res = await fetch(img.currentSrc || img.src); const b = await res.blob();
+    if (b.type === 'image/png') return b;
+    const bmp = await createImageBitmap(b);
+    const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext('2d').drawImage(bmp, 0, 0);
+    return await new Promise(r => cv.toBlob(r, 'image/png'));
+  }
+  document.querySelectorAll('article img').forEach(img => {
+    const art = img.closest('article'); if (!art) return;
+    const bar = document.createElement('div'); bar.className = 'imgbar';
+    bar.innerHTML = '<button type="button" data-act="copy">画像をコピー</button><button type="button" data-act="save">画像を保存</button><span class="imsg" aria-live="polite"></span>';
+    const body = art.querySelector('.mbody');
+    if (body) body.insertBefore(bar, body.firstChild); else art.appendChild(bar);
+    bar.style.padding = '0';
+    const msg = bar.querySelector('.imsg');
+    bar.querySelector('[data-act="copy"]').addEventListener('click', async () => {
+      msg.textContent = 'コピー中…';
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no');
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob(img) })]);
+        msg.textContent = 'コピーしました。そのまま貼り付けられます';
+      } catch (e) { msg.textContent = 'コピーできませんでした。「画像を保存」か、画像を長押しして保存してください'; }
+    });
+    bar.querySelector('[data-act="save"]').addEventListener('click', async () => {
+      try {
+        const res = await fetch(img.currentSrc || img.src); const b = await res.blob();
+        const filename = 'リオラの設定画' + (b.type === 'image/png' ? '.png' : '.jpg');
+        const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+        if (dl) { await dl.save({ filename, data: b }); msg.textContent = '保存しました'; return; }
+        const url = URL.createObjectURL(b); const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+        msg.textContent = '保存しました';
+      } catch (e) { msg.textContent = e && e.code === 'declined' ? '保存をやめました' : '保存できませんでした。画像を長押しして保存してください'; }
+    });
+  });
+})();
+</script>

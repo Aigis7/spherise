@@ -17,6 +17,7 @@
 | 公開用 index.html の作り方 | `python3 src/make_site.py` |
 | 公開用のデータ | `data.json`（カード・デッキ・領域・絵の設定）、`img/`（カードと背景と動画） |
 | 設定資料のページ | `src/setting/soiree/`（`https://claude.ai/artifact/Vp5X6ozWuvezhyVMc3rWfS`）、`src/setting/noctiluca/`（`https://claude.ai/artifact/Ccm9dowTa4nESSpK4spAmn`） |
+| アマネセル（ノクティルカ編のボスのバンド）の設定資料と設定画のプロンプト | `src/setting/amanecer/`（`https://claude.ai/artifact/HfCDprKx7Fb2vbdCpkqKqR`）。設定画はまだ。参考にリオラの設定画（ref_riora.jpg）を files で一緒に公開する |
 | 夢枕の設定画（ルルナ、ムウ、ブラン、ジグ、グリム）と設定資料のページ | `src/setting/yumemakura/`（`https://claude.ai/artifact/VfcxHaniiB9cvFJC4ru4gm`） |
 | 四季ノ環の設定画（環、霞、青嵐、稲穂、六花）と設定資料のページ | `src/setting/shiki/`（`https://claude.ai/artifact/JrfF1Xu23WeqicJdnhKseo`） |
 | はじまりの灯の設定資料のページ（さすらいの旅人、絵のプロンプト） | `src/setting/hajimari/`（`https://claude.ai/artifact/EMVxQSZh1o8VtvT3hCeYob`） |
