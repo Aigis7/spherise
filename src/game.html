@@ -6556,6 +6556,7 @@ async function startGame(opt) {
   }
   if (G !== g) return;
   if (fate) fateGiveGrants(g);
+  if (fate) { await fateLeaderGuide(g); if (G !== g) return; }
   g.phase = 'start';
   await gameLoop(g);
   if (!g.abandoned) saveReplay(g);  /* 終わったらすぐ残す（すぐ画面を離れても残るように） */
@@ -8702,6 +8703,13 @@ async function fatePurge(g) {
   if (show) { rerender(g); await gsleep(700); }
 }
 /* 宿命戦：マリガンのあとで、とちゅうの段階のカード（約束の指輪）を手札に加える */
+/* 最終戦を初めて戦う時（マリガンと指輪のあと）、お互いのリーダーの効果を説明する。中身は長押しの表示（leaderInfoHTML）と同じ */
+async function fateLeaderGuide(g) {
+  const f = g.fate, F = FATES[f.key]; if (g.sim || g !== G || activeTab !== 'game' || f.i !== F.stages.length - 1 || fateN(f.key, 'lguide')) return;
+  PLAYER.owned[`fate:${f.key}:lguide`] = 1; saveProfile().catch(() => { });
+  const pg = (t, i) => `<div class="tfpg"><h4 class="tf-pt">${t}</h4>${leaderInfoHTML(i)}</div>`;
+  await pagedGuide('最終戦：リーダーの効果', [pg(`${esc(F.meName)}（あなた）`, 0), pg(esc(F.boss), 1) + '<p class="note" style="margin-top:8px">リーダーのアイコンを長押しすると、試合中もいつでも確認できる。</p>']);
+}
 function fateGiveGrants(g) {
   const me = g.players[0], ids = g.fateGrant || []; g.fateGrant = [];
   for (const cid of ids) { me.hand.push(mk(cid, 0)); log(g, `${me.name}の手札に「${C[cid].name}」が加わった`, 't'); }
