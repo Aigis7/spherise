@@ -69,7 +69,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .sky.me{bottom:0;background:linear-gradient(0deg,var(--top),var(--bot))}
 .sky.has-img.opp{background:linear-gradient(180deg,rgb(6 5 14 / .5),rgb(6 5 14 / .2) 55%,rgb(6 5 14 / .65)),var(--stage-img) center/cover no-repeat}
 .sky.has-img.me{background:linear-gradient(0deg,rgb(6 5 14 / .55),rgb(6 5 14 / .2) 55%,rgb(6 5 14 / .65)),var(--stage-img) center/cover no-repeat}
-.sky.has-img .city{display:none}
+.sky.has-img .city,.sky.has-img .moon{display:none}  /* 領域の絵がある時は、昔の飾り（街並み・最終段階の月）を出さない。月がリーダーの丸に見えて邪魔だった */
 .sky.has-img .glow{opacity:.12}
 .stagethumb{width:200px;max-width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--surface-2) center/cover no-repeat;border:1px solid var(--line)}
 .sky-fx{position:absolute;inset:0;pointer-events:none}
