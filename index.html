@@ -2226,6 +2226,36 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 /* 切り札の予告 */
 .trump{position:absolute;inset:0;z-index:66;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,rgb(40 18 60 / .55),rgb(3 2 8 / .88) 70%);cursor:pointer;animation:ocIn .3s ease-out both}
 .trump.out{opacity:0;transition:opacity .25s}
+.curtain{position:absolute;inset:0;z-index:66;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 0%,#3a1a0c,#0a0507 72%);animation:ocIn .25s ease-out both}
+.curtain.out{opacity:0;transition:opacity .25s}
+.cc-stage{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgb(255 190 110 / .16),rgb(40 18 8 / .0) 70%);border-top:1px solid rgb(255 200 130 / .35)}
+.cc-beam{position:absolute;left:50%;top:-10%;width:130%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgb(255 214 150 / .38),transparent 62%);opacity:0;transition:opacity .6s .25s}
+.curtain.open .cc-beam{opacity:1}
+.cc-cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#5a0f1c 0 14px,#7c1a28 14px 26px,#4a0b16 26px 34px);box-shadow:inset 0 -40px 60px rgb(0 0 0 / .5);transition:transform .75s cubic-bezier(.6,0,.3,1)}
+.cc-cur.l{left:0;border-right:2px solid #d9a64a}.cc-cur.r{right:0;border-left:2px solid #d9a64a}
+.curtain.open .cc-cur.l{transform:translateX(-92%)}.curtain.open .cc-cur.r{transform:translateX(92%)}
+.cc-val{position:absolute;left:0;right:0;top:0;height:9%;background:repeating-linear-gradient(90deg,#6a1322 0 18px,#8a2232 18px 36px);border-bottom:2px solid #d9a64a;border-radius:0 0 40% 40% / 0 0 100% 100%;z-index:2}
+.cc-head{position:absolute;left:0;right:0;top:13%;text-align:center;opacity:0;transform:translateY(-6px);transition:.5s .35s}
+.curtain.open .cc-head{opacity:1;transform:none}
+.cc-head small{display:block;font-size:11px;letter-spacing:.32em;color:#f0c27a}
+.cc-head b{display:block;margin-top:4px;font-size:22px;letter-spacing:.08em;background:linear-gradient(180deg,#fff3d6,#ffb04a 70%,#e2762a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgb(255 160 70 / .5))}
+.cc-row{position:absolute;left:12px;right:12px;top:31%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
+.cc-u{width:64px;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s,filter .2s}
+.curtain.many .cc-u{width:54px}
+.cc-u.in{opacity:.55;transform:none}.cc-u.in.gone{opacity:.22}
+.cc-u.lit{opacity:1;filter:drop-shadow(0 0 8px rgb(255 190 100 / .75))}.cc-u.lit.gone{opacity:.42;filter:none}
+.cc-art{aspect-ratio:3/4;border-radius:6px;background-size:cover;background-position:center;border:1px solid rgb(255 210 150 / .5);display:grid;place-items:center}
+.cc-art svg{width:70%}
+.cc-u span{display:block;margin-top:3px;font-size:9.5px;color:#f6e3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.curtain.bow .cc-u{transition:transform .32s ease-in;transform:translateY(12px) scale(.94)}
+.curtain.bow.done .cc-u{transform:none;transition:transform .3s ease-out}
+.cc-num{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);opacity:0;transition:opacity .3s .5s;display:flex;align-items:baseline;gap:4px;color:#ffe2b0;text-shadow:0 0 14px rgb(255 150 60 / .8)}
+.curtain.open .cc-num{opacity:1}
+.curtain.reveal{background:transparent;transition:background .3s}.curtain.reveal>*:not(.cc-num){opacity:0;transition:opacity .3s}
+.cc-num i{font-style:normal;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}
+.cc-num small{font-size:14px}
+.cc-num.tick i{animation:ccTick .22s ease-out}
+@keyframes ccTick{0%{transform:scale(1.35)}100%{transform:none}}
 .tr-box{display:grid;justify-items:center;gap:8px;max-width:min(82%,300px)}
 .tr-cap{font-size:.8rem;font-weight:700;letter-spacing:.4em;color:#e8c879;text-shadow:0 0 10px rgb(232 200 121 / .7);opacity:0;animation:trCap .5s .9s ease-out forwards}
 .tr-card{position:relative;width:clamp(130px,38vw,170px);aspect-ratio:5/7;perspective:900px;animation:trSlide 1s cubic-bezier(.15,.8,.25,1) both}
@@ -3309,12 +3339,12 @@ function afterDeath(g, u) {
   if (!g.over) fieldTrigger(g, p, 'allyDeath', C[u.cid]);
 }
 /* このゲームで場に出たユニットの数（出した・呼んだ・墓地から戻した、全部） */
-function noteEnter(p, cid) { if (C[cid] && C[cid].type === 'unit') p.entered = (p.entered || 0) + 1; }
+function noteEnter(p, cid, u) { if (!C[cid] || C[cid].type !== 'unit') return; p.entered = (p.entered || 0) + 1; (p.enteredList = p.enteredList || []).push({ cid, uid: u ? u.uid : null }); }  /* enteredList＝カーテンコールの演出で並べる */
 function summon(g, p, cid, n, play) {
   if (!C[cid]) return;
   for (let i = 0; i < n; i++) {
     const s = emptySlot(p); if (s < 0) { log(g, '盤面に空きがない'); return; }
-    const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[s] = u; seasonSync(g, p); noteEnter(p, cid);
+    const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[s] = u; seasonSync(g, p); noteEnter(p, cid, u);
     log(g, `${p.name}の場に「${C[cid].name}」が出た`);
     if (play) { runTrigger(g, p, u, 'play'); if (g.over) return; }  /* play＝出たユニットの「場に出た時」も起こす（アシェラの復活） */
   }
@@ -3564,7 +3594,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
       const idx = p.deck.map((cid, j) => C[cid] && C[cid].type === 'unit' ? j : -1).filter(j => j >= 0);
       if (!idx.length) break;
       const j = idx[Math.floor(rand(p) * idx.length)], cid = p.deck.splice(j, 1)[0];
-      const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++; noteEnter(p, cid);
+      const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++; noteEnter(p, cid, u);
     }
     seasonSync(g, p);
     log(g, `${p.name}の山札から、ユニットが${put}体場に出た`, 't');
@@ -3586,7 +3616,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
       const slot = emptySlot(p); if (slot < 0) break;
       const cid = graveUnits(p).filter(x => s.maxCost == null || C[x].cost <= s.maxCost).sort((a, b) => C[b].cost - C[a].cost)[0]; if (!cid) break;
       p.grave.splice(p.grave.lastIndexOf(cid), 1);
-      const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; u.atkMod += k; u.hpMod += k; noteEnter(p, cid);
+      const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; u.atkMod += k; u.hpMod += k; noteEnter(p, cid, u);
       if (s.grantOn && s.grantOn.id === cid) u.deathGrant = s.grantOn.grant;
       if (s.hp1) u.damage = Math.max(0, getHp(u) - 1);
       seasonSync(g, p);
@@ -3650,7 +3680,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     if (!cid || cid === ex || !graveUnits(p).includes(cid) || !okc(cid)) cid = graveUnits(p).filter(x => x !== ex && okc(x)).sort((a, b) => C[b].cost - C[a].cost)[0] || null;
     if (!cid) { log(g, '墓地にユニットがいない'); return; }
     p.grave.splice(p.grave.lastIndexOf(cid), 1);
-    const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; seasonSync(g, p); noteEnter(p, cid);
+    const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; seasonSync(g, p); noteEnter(p, cid, u);
     log(g, `${p.name}の「${C[cid].name}」が墓地から戻ってきた`);
     runTrigger(g, p, u, 'play');
     return;
@@ -3752,11 +3782,12 @@ function playInner(g, p, inst, t, opt) {
   else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) { const T = FATES[g.fate.key].trump; if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); gq(g, { kind: 'trump', cid: c.id, who: p.name, line: T.cut ? '' : T.line }); }  /* 宿命戦の切り札：ルシエラのカットイン → 予告してから見せる */  /* 宿命戦の切り札：予告してから見せる */
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
+  if (CURTAIN[c.id] && !g.sim && g === G) { const L = (p.enteredList || []).map(e => ({ cid: e.cid, alive: p.board.some(u => u && u.uid === e.uid) })); gq(g, { kind: 'curtain', cid: c.id, who: p.idx, list: L, n: p.entered || 0, max: CURTAIN[c.id] }); }  /* カーテンコール：場に出たユニットが並ぶ */
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
   if (!g.sim && p.idx === 0) { const st = gstat(g); if (c.type === 'art') st.arts++; else if (c.type === 'unit') st.units++; }  /* ミッション用 */
   if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
-  else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); noteEnter(p, c.id); log(g, `${p.name}が「${c.name}」を出した`); }
+  else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); noteEnter(p, c.id, inst); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
   if (c.type === 'art') p.grave.push(c.id);
   if (c.type === 'unit') progress(g, p, { type: 'unit', part: c.part });
@@ -5292,6 +5323,7 @@ async function playGfx(ev) {
   if (ev.kind === 'cutin') return playCutin(ev);
   if (ev.kind === 'oppplay') return playOppCard(ev);
   if (ev.kind === 'trump') return playTrump(ev);
+  if (ev.kind === 'curtain') return playCurtain(ev);
   if (ev.kind === 'charcut') return playCharCut(ev);
   if (ev.kind === 'entrance') return playEntrance(ev);
   if (ev.kind === 'finisher') return playFinisher(ev);
@@ -5838,6 +5870,45 @@ async function playTrump(ev) {
   setTimeout(done, rm ? 1200 : 3600);
   await fin;
   el.classList.add('out'); await wait(260); el.remove();
+}
+/* 暁のカーテンコール：幕が上がり、この試合で場に出たユニットが横に並ぶ（もう倒れたのは薄く）。
+   1人ずつ光って数が増え、全員でおじぎ → その数（最大 max）が相手のライフへ飛ぶ。CURTAIN＝カード → ダメージの上限 */
+const CURTAIN = { a_trump: 10 };
+async function playCurtain(ev) {
+  const st = $('#stage'); if (!st || activeTab !== 'game' || !G) return;
+  const rm = reduceMotion.matches, list = ev.list || [], dmg = Math.min(ev.n, ev.max || 99);
+  const el = document.createElement('div'); el.className = 'curtain' + (list.length > 10 ? ' many' : '');
+  el.setAttribute('role', 'status'); el.setAttribute('aria-label', `カーテンコール：場に出たユニット${ev.n}体`);
+  el.innerHTML = `<div class="cc-stage"></div><div class="cc-beam"></div><div class="cc-cur l"></div><div class="cc-cur r"></div><div class="cc-val"></div>
+    <div class="cc-head"><small lang="en">CURTAIN CALL</small><b>${esc((C[ev.cid] || {}).name || '')}</b></div>
+    <div class="cc-row">${list.map(e => { const c = C[e.cid] || {}; return `<div class="cc-u${e.alive ? '' : ' gone'}"><div class="cc-art" style="${artStyle(c)}">${artInner(c)}</div><span>${esc(c.name || '')}</span></div>`; }).join('')}</div>
+    <div class="cc-num"><i>0</i><small>人</small></div>`;
+  st.appendChild(el);
+  const sleep = ms => gsleep(GFX.fast ? Math.min(ms, 60) : ms);
+  el.addEventListener('pointerdown', () => { GFX.fast = true; GFX.skip.splice(0).forEach(f => f()); });
+  const num = el.querySelector('.cc-num i'), us = [...el.querySelectorAll('.cc-u')];
+  sfxSafe('swing');
+  if (rm) { us.forEach(u => u.classList.add('in', 'lit')); num.textContent = ev.n; el.classList.add('open', 'done'); await sleep(1400); }
+  else {
+    await sleep(80); el.classList.add('open'); await sleep(650);  /* 幕が上がる */
+    us.forEach((u, i) => setTimeout(() => u.classList.add('in'), (GFX.fast ? 0 : i * 70)));
+    await sleep(380 + us.length * 70);
+    const step = Math.max(90, Math.min(170, 1500 / Math.max(1, us.length)));
+    for (let i = 0; i < us.length; i++) { us[i].classList.add('lit'); num.textContent = i + 1; num.parentNode.classList.remove('tick'); void num.offsetWidth; num.parentNode.classList.add('tick'); sfxSafe('tick'); await sleep(step); }
+    await sleep(250);
+    el.classList.add('bow'); sfxSafe('lv'); await sleep(700);  /* 全員でおじぎ */
+    el.classList.add('done'); await sleep(350); el.classList.add('reveal'); await sleep(320);  /* 盤面を見せてから、数を飛ばす */
+    /* 数が相手のライフへ飛ぶ */
+    const life = document.querySelector(ev.who === 0 ? '#oppInfo .lifebox' : '#meInfo .lifebox'), box = el.querySelector('.cc-num');
+    if (life && box.animate && !GFX.fast) {
+      const a = box.getBoundingClientRect(), b = life.getBoundingClientRect();
+      box.querySelector('i').textContent = dmg;
+      try { await box.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: `translate(calc(-50% + ${b.left + b.width / 2 - (a.left + a.width / 2)}px),${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.5)`, opacity: .2 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished; } catch (e) { }
+      fxBurst(b.left + b.width / 2, b.top + b.height / 2, '#ffb24a', 3, { colB: [1, .92, .6], mul: 1.2 }); sfxSafe('hit');
+    }
+    await sleep(250);
+  }
+  el.classList.add('out'); await new Promise(r => setTimeout(r, 260)); el.remove();
 }
 async function drainGfx(g) {
   if (!g || g.sim || g !== G || !g.fxq || !g.fxq.length) return;
