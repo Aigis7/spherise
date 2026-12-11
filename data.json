@@ -4145,7 +4145,7 @@
    "target": "enemyUnit"
   },
   "a_trump": {
-   "name": "朝焼けの凱歌",
+   "name": "暁のカーテンコール",
    "set": "アマネセル",
    "type": "art",
    "cost": 6,
