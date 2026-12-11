@@ -2761,7 +2761,7 @@ function stepText(s, card, again) {
     }
     case 'seasonStrike': return `相手に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ`;
     case 'freeze': return `${T}を眠らせる（次の相手のターンも起きない）`;
-    case 'summon': return `「${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す`;
+    case 'summon': return `「${C[s.id] && C[s.id].epithet ? '〈' + C[s.id].epithet + '〉' : ''}${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す${s.play ? '（「場に出た時」の効果も起きる）' : ''}`;
     case 'addCard': return `手札に「${cardName(s.id)}」を${n > 1 ? n + '枚' : ''}加える${s.once ? '（この試合で1回だけ）' : ''}`;
     case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
     case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : s.rest === 'bottom' ? '山札の下に送る' : '山札の上に戻す'}`;
@@ -3169,7 +3169,7 @@ function grantSource(id) {
 function deckCards(deckId) {
   const d = getDeck(deckId); const out = [];
   if (!d) return out;
-  for (const e of d.list || []) if (C[e.id] && STORE.cards[e.id] && !noDeck(STORE.cards[e.id])) for (let i = 0; i < e.n; i++) out.push(e.id);
+  for (const e of d.list || []) if (C[e.id] && STORE.cards[e.id] && (!noDeck(STORE.cards[e.id]) || d.cpu === 'boss')) for (let i = 0; i < e.n; i++) out.push(e.id);
   return out;
 }
 function deckField(deckId) { const d = getDeck(deckId); return d && FIELDS[d.field] ? d.field : Object.keys(FIELDS)[0]; }
@@ -3270,7 +3270,7 @@ function dmgUnit(g, u, n) { u.damage += n; log(g, `${C[u.cid].name}に${n}ダメ
 function removeFromBoard(g, inst) {
   const p = g.players[inst.owner]; const i = p.board.indexOf(inst);
   if (i < 0) return false;
-  p.board[i] = null; if (!C[inst.cid].token) p.grave.push(inst.cid); return true;
+  p.board[i] = null; if (!C[inst.cid].token || C[inst.cid].grave) p.grave.push(inst.cid); return true;  /* grave＝トークンでも墓地に行く（ボス専用のカード） */
 }
 function destroy(g, inst) {
   if (C[inst.cid].fixed) { log(g, `${C[inst.cid].name}は場を離れない`); return; }
@@ -3298,12 +3298,15 @@ function afterDeath(g, u) {
   for (const x of [...p.board]) { if (g.over) return; if (x && p.board.includes(x)) runTrigger(g, p, x, 'allyDeath'); }
   if (!g.over) fieldTrigger(g, p, 'allyDeath', C[u.cid]);
 }
-function summon(g, p, cid, n) {
+/* このゲームで場に出たユニットの数（出した・呼んだ・墓地から戻した、全部） */
+function noteEnter(p, cid) { if (C[cid] && C[cid].type === 'unit') p.entered = (p.entered || 0) + 1; }
+function summon(g, p, cid, n, play) {
   if (!C[cid]) return;
   for (let i = 0; i < n; i++) {
     const s = emptySlot(p); if (s < 0) { log(g, '盤面に空きがない'); return; }
-    const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[s] = u; seasonSync(g, p);
+    const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[s] = u; seasonSync(g, p); noteEnter(p, cid);
     log(g, `${p.name}の場に「${C[cid].name}」が出た`);
+    if (play) { runTrigger(g, p, u, 'play'); if (g.over) return; }  /* play＝出たユニットの「場に出た時」も起こす（アシェラの復活） */
   }
 }
 function flip(g, p) {
@@ -3493,8 +3496,8 @@ function whenText(w) {
   return t.join('、');
 }
 /* 数で決まる量（count）：墓地の枚数、このターンに使ったアーツの数 */
-function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; return 0; }
-const COUNT_LABEL = { grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数' };
+function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; return 0; }
+const COUNT_LABEL = { grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
 function stepN(g, p, s) {
   if (s.season) return Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1));
   if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
@@ -3551,7 +3554,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
       const idx = p.deck.map((cid, j) => C[cid] && C[cid].type === 'unit' ? j : -1).filter(j => j >= 0);
       if (!idx.length) break;
       const j = idx[Math.floor(rand(p) * idx.length)], cid = p.deck.splice(j, 1)[0];
-      const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++;
+      const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[emptySlot(p)] = u; put++; noteEnter(p, cid);
     }
     seasonSync(g, p);
     log(g, `${p.name}の山札から、ユニットが${put}体場に出た`, 't');
@@ -3563,7 +3566,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
   if (s.action === 'offSeason') { p.allSeason = g.turnNo; seasonSync(g, p); log(g, `このターン、${p.name}の動物は全員、自分の季節になった`); return; }
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
-  if (s.action === 'summon') { summon(g, p, s.id, n); return; }
+  if (s.action === 'summon') { summon(g, p, s.id, n, s.play); return; }
   if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「運命の一枚」を手札に */
   if (s.action === 'reviveAll') {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
@@ -3573,7 +3576,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
       const slot = emptySlot(p); if (slot < 0) break;
       const cid = graveUnits(p).filter(x => s.maxCost == null || C[x].cost <= s.maxCost).sort((a, b) => C[b].cost - C[a].cost)[0]; if (!cid) break;
       p.grave.splice(p.grave.lastIndexOf(cid), 1);
-      const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; u.atkMod += k; u.hpMod += k;
+      const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; u.atkMod += k; u.hpMod += k; noteEnter(p, cid);
       if (s.grantOn && s.grantOn.id === cid) u.deathGrant = s.grantOn.grant;
       if (s.hp1) u.damage = Math.max(0, getHp(u) - 1);
       seasonSync(g, p);
@@ -3637,7 +3640,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     if (!cid || cid === ex || !graveUnits(p).includes(cid) || !okc(cid)) cid = graveUnits(p).filter(x => x !== ex && okc(x)).sort((a, b) => C[b].cost - C[a].cost)[0] || null;
     if (!cid) { log(g, '墓地にユニットがいない'); return; }
     p.grave.splice(p.grave.lastIndexOf(cid), 1);
-    const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; seasonSync(g, p);
+    const u = mk(cid, p.idx); p.board[slot] = u; u.sick = !C[cid].quick; seasonSync(g, p); noteEnter(p, cid);
     log(g, `${p.name}の「${C[cid].name}」が墓地から戻ってきた`);
     runTrigger(g, p, u, 'play');
     return;
@@ -3743,7 +3746,7 @@ function playInner(g, p, inst, t, opt) {
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
   if (!g.sim && p.idx === 0) { const st = gstat(g); if (c.type === 'art') st.arts++; else if (c.type === 'unit') st.units++; }  /* ミッション用 */
   if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
-  else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); log(g, `${p.name}が「${c.name}」を出した`); }
+  else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); noteEnter(p, c.id); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
   if (c.type === 'art') p.grave.push(c.id);
   if (c.type === 'unit') progress(g, p, { type: 'unit', part: c.part });
@@ -6689,7 +6692,7 @@ async function startGame(opt) {
   { const r = $('#result'); if (r) r.remove(); }
   if (G) { G.over = true; G.abandoned = true; if (G.turnResolve) G.turnResolve(); }
   closeModal(); closeSheet();
-  const a = tut ? TUTS[tutKey].deck : fate ? fate.deck : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : fate ? FT.field : themes[Math.floor(Math.random() * themes.length)];
+  const a = tut ? TUTS[tutKey].deck : fate ? fate.deck : $('#selMe').value, themes = starterEntries().map(([id]) => id), b = tut ? 'hajimari' : fate ? (FT.cpuDeck || FT.field) : themes[Math.floor(Math.random() * themes.length)];
   if (!a || !b) return;
   const diff = tut ? 'easy' : fate ? FT.stages[fate.i].diff : getDiff();
   const r32 = () => Math.floor(Math.random() * 4294967296), cpuId = cpuDeckFor(b, diff);
@@ -8653,6 +8656,31 @@ const FATES = {
       { before: [['ルシエラ:静か', '始めましょう。\n《全て》を賭けた\nギャンブルを'], ['レティシア:勝負', '《破滅》なんて\n恐れないわ。\n後悔は\n絶対しない']], win: [['ルシエラ:微笑み', '私の負けね。\nこの《借り》は\n必ず返すわ'], ['レティシア:笑み', '《楽しかった》わ。\nあなたとの\nギャンブル']] },
     ],
   },
+  noctiluca: {
+    arc: 'ノクティルカ編',
+    boss: 'アシェラ', field: 'noctiluca', cpuDeck: 'amanecer', inv: 'アマネセルの対バン状', chip: 'アマネセルのピック', me: 'ld_riora', meName: 'リオラ',
+    lead: 'アマネセルのアシェラと対バンする',  /* 編の画面の「あなたは〇〇として、…。」 */
+    bossHand: true,
+    /* アシェラのデッキは cpuDeck（data.json の decks.amanecer。領域はノクティルカ）。カードはボス専用（token＋grave：コレクションに出ないが墓地には行く） */
+    drop: 0.5, dropDiff: 'hard',
+    stages: [
+      { lv: 1, card: 'a_ashera1', life: 25, diff: 'normal', chips: 1 },
+      { lv: 2, card: 'a_ashera2', life: 25, diff: 'normal', chips: 1 },
+      { lv: 3, card: 'a_ashera3', life: 25, diff: 'hard', chips: 2 },
+    ],
+    faces: {},  /* 会話の顔はまだない（アシェラはカードの絵、リオラはリーダーの絵） */
+    intro: ['夜を歌う《リオラ》と、夜明けを歌う《アシェラ》。', '初めて出会ったふたりの、歌のぶつけ合い。'],
+    rules: ['使えるのは、領域がノクティルカで、《リオラが入ったデッキ》だけ。', 'アシェラは、倒れても《灰から何度でも還ってくる》。', 'アシェラは、《最初の手札に必ずいる》。', 'アシェラは、戦いが進むほど強くなる。'],
+    needCard: 'n_riora',
+    bossNoGrant: ['n_call', 'n_last'],
+    bossSwap: [{}, { a_ashera1: 'a_ashera2' }, { a_ashera1: 'a_ashera3' }],  /* 段階ごとに、アシェラのカードが変わる */
+    shop: [],  /* 成長したリオラの一場面（まだない） */
+    talk: [
+      { before: [['アシェラ', '綺麗な歌。\nでも、《空っぽ》ね'], ['リオラ', '……空っぽ？\nそれでも、\n私たちは歌うだけ']], win: [['アシェラ', '……ふうん。\n実力は《本物》\nみたいね'], ['リオラ', '次も、歌う。\n……《楽しい》から']] },
+      { before: [['アシェラ', '私は認めない。\n《綺麗なだけ》の\n歌なんて'], ['リオラ', '……あなたの想い、\n《全部》ぶつけて']], win: [['アシェラ', 'どうして……\n空っぽなのに、\nこんなに《響く》の'], ['リオラ', '……これが、想いの歌。\n《私には無い》もの']] },
+      { before: [['アシェラ', '夜明けまで、あと少し。\nあなたの歌は、\n《どこ》に届くの？'], ['リオラ', '夜の中にいる人に。\n……聞かせてあげる。\n《私の想い》を']], win: [['アシェラ', '……悔しいけど、\n今のあなたの歌は\n《空っぽじゃない》'], ['リオラ', 'ありがとう。\n……また、\n《ぶつけ合おう》']] },
+    ],
+  },
 };
 const fateN = (key, k) => (PLAYER.owned && PLAYER.owned[`fate:${key}:${k}`]) || 0;
 const fateAdd = (key, k, n) => { PLAYER.owned[`fate:${key}:${k}`] = Math.max(0, fateN(key, k) + n); };
@@ -8673,7 +8701,7 @@ function fateHTML(key) {
   /* テストモード：全部の戦いが開いていて、招待状なしで何回でも挑める（チップと進み具合は変わらない） */
   const T = !!PLAYER.testAll, F = FATES[key], clear = T ? F.stages.length : fateN(key, 'clear'), inv = T ? 1 : fateN(key, 'inv'), deck = fateDeck(key);
   return `<div class="fate"><button class="btn ft-back" type="button" data-fmenu>← 宿命戦</button><small class="ft-eye" lang="en">FATE DUEL</small><h3>${esc(F.arc || '')}：${esc(F.boss)}</h3>
-    <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.boss)}の卓につく。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
+    <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.lead || F.boss + 'の卓につく')}。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
     ${T ? '<p class="ft-test">テストモード：どの戦いにも、招待状なしで何回でも挑める。チップと進み具合は変わらない。</p>' : ''}
     <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
@@ -8712,7 +8740,7 @@ function fateGuide(key) {
   ]);
 }
 /* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */
-const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編' }, { name: '夢枕編' }, { name: '四季ノ環編' }];
+const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編' }, { name: '四季ノ環編' }];
 function fateMenuHTML() {
   const T = !!PLAYER.testAll;
   return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦</h3>
@@ -8890,6 +8918,7 @@ function setupFate(g, f) {
   const bs = Array.isArray(F.bossSwap) ? F.bossSwap[f.i] || {} : F.bossSwap || {}, sw = id => { const t = bs[id]; return t && C[t] ? t : id; };  /* bossSwap は段階ごとの配列でもいい */
   op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
   op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
+  if (F.bossHand) { const cid = st.card; if (!op.hand.some(h => h.cid === cid)) { const j = op.deck.indexOf(cid); if (j >= 0) op.deck.splice(j, 1); op.hand.push(mk(cid, 1)); } }  /* bossHand＝ボス（その段階のカード）は、最初の手札に必ずいる */
   if (LEADERS[F.me]) me.leader = F.me;
   if (st.meLv && me.field.lv < st.meLv) {
     const sts = FIELDS[me.field.id].stages;
@@ -8901,7 +8930,7 @@ function setupFate(g, f) {
 }
 async function finishFate(g, deckId) {
   const f = g.fate, F = FATES[f.key], st = F.stages[f.i], won = g.winner === 0, extra = [];
-  if (g.winner != null) saveResult({ first: g.first === 0, won, me: deckId, cpu: F.field });
+  if (g.winner != null) saveResult({ first: g.first === 0, won, me: deckId, cpu: F.cpuDeck || F.field });
   if (won && PLAYER.testAll) extra.push(['テストモード：チップと進み具合は変わらない', 0, 'n']);
   else if (won && !g.borrow) {
     fateAdd(f.key, 'chip', st.chips); extra.push([F.chip, st.chips, 'i', 'fchip']);
@@ -8918,7 +8947,7 @@ function fateShopHTML() {
   return Object.entries(FATES).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
     <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>${fateShopOpen(key) ? '' : `<p class="note st-lock" style="margin:6px 0 0">最後の戦い（第${F.stages.length}戦）で${esc(F.boss)}に勝つと、交換できるようになる。</p>`}
     <div class="hstat"><span class="chip2">${chIco('fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
-    <div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, lock = !fateShopOpen(key);
+    ${F.shop.length ? '' : '<p class="note" style="margin:6px 0 0">交換できるカードは、準備中。</p>'}<div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, lock = !fateShopOpen(key);
       return `<div class="ccard st-card${full || lock ? ' full' : ''}" data-hold="${esc(x.id)}" data-fx="${esc(key)}:${esc(x.id)}"><span class="card ${c.type}">${cardFace(c)}</span><span class="own">${full ? '3枚持っている' : lock ? '最後の戦いに勝つと交換できる' : `<span role="img" aria-label="チップ">${chIco('fchip')}</span><b>${x.cost}</b>・持っている${o}枚`}</span></div>`; }).join('')}</div></section>`).join('');
 }
 function openFateTrade(key, id) {

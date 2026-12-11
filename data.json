@@ -3735,6 +3735,442 @@
    ],
    "artPrompt": "光の渦になって舞うたくさんのトランプの中で、レティシアが飛んでくる1枚を、カメラのほうへ突き出した片手でつかみ取る瞬間。低い位置から見上げて、少しななめに傾けた構図。胸から上を大きく写す。体を少しひねり、白いジャケットのすそと長い髪が、渦の風で大きくなびく。表情は、口を閉じて口角だけを上げた、余裕のある不敵な笑み。目は少し細めて、金色に鋭く光る。つかんだ1枚だけが金色に強く輝き、その光が横と下からレティシアの顔を照らす。まわりのトランプは速く回る渦になって、白い光の残像を引く。背景は暗いカジノで、ほとんど影に沈める。明るいのは、つかんだカードの金の光と、渦の白い光だけ。カードの表に文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。",
    "image": "img/s_myfate.jpg"
+  },
+  "a_ashera1": {
+   "name": "アシェラ",
+   "epithet": "夜明け前の火",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "summon",
+       "id": "a_ashera1r",
+       "n": 1,
+       "play": true
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_ashera2": {
+   "name": "アシェラ",
+   "epithet": "燃えあがる翼",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 4,
+   "hp": 3,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "summon",
+       "id": "a_ashera2r",
+       "n": 1,
+       "play": true
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_ashera3": {
+   "name": "アシェラ",
+   "epithet": "暁の不死鳥",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 4,
+   "atk": 4,
+   "hp": 4,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "addCard",
+       "id": "a_trump",
+       "n": 1,
+       "once": true
+      }
+     ]
+    },
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "summon",
+       "id": "a_ashera3r",
+       "n": 1,
+       "play": true
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_ashera1r": {
+   "name": "アシェラ",
+   "epithet": "灰より還る火",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 2,
+   "hp": 2,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": []
+  },
+  "a_ashera2r": {
+   "name": "アシェラ",
+   "epithet": "灰より還る翼",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "heal",
+       "n": 1,
+       "target": "allAllies"
+      }
+     ]
+    }
+   ]
+  },
+  "a_ashera3r": {
+   "name": "アシェラ",
+   "epithet": "灰より還る不死鳥",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 4,
+   "atk": 4,
+   "hp": 4,
+   "part": "ボーカル",
+   "rarity": "L",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_ashera.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "n": 1,
+       "target": "allEnemies"
+      }
+     ]
+    }
+   ]
+  },
+  "a_solea": {
+   "name": "ソレア",
+   "epithet": "金のたてがみ",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "part": "ギター",
+   "rarity": "SR",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_solea.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "n": 2,
+       "target": "chosen"
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit",
+   "grave": true
+  },
+  "a_verde": {
+   "name": "ヴェルデ",
+   "epithet": "石段の守り手",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 3,
+   "atk": 2,
+   "hp": 4,
+   "part": "ベース",
+   "rarity": "R",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_verde.jpg",
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "addCard",
+       "id": "a_verde",
+       "n": 1,
+       "once": true
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_aro": {
+   "name": "アロ",
+   "epithet": "朝を告げる声",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 1,
+   "atk": 1,
+   "hp": 2,
+   "part": "ドラム",
+   "rarity": "R",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_aro.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "draw",
+       "n": 1,
+       "target": "me"
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_lilia": {
+   "name": "リリア",
+   "epithet": "芽吹きの指先",
+   "set": "アマネセル",
+   "type": "unit",
+   "cost": 2,
+   "atk": 1,
+   "hp": 3,
+   "part": "キーボード",
+   "rarity": "R",
+   "color": "青",
+   "tags": [
+    "アマネセル"
+   ],
+   "token": true,
+   "image": "img/a_lilia.jpg",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "heal",
+       "n": 2,
+       "target": "allAllies"
+      }
+     ]
+    }
+   ],
+   "grave": true
+  },
+  "a_signal": {
+   "name": "夜明けの合図",
+   "set": "アマネセル",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "color": "青",
+   "tags": [
+    "歌"
+   ],
+   "token": true,
+   "glyph": "search",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "recall",
+       "filter": {
+        "type": "unit"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "a_harmony": {
+   "name": "陽だまりのハーモニー",
+   "set": "アマネセル",
+   "type": "art",
+   "cost": 3,
+   "rarity": "C",
+   "color": "青",
+   "tags": [
+    "歌"
+   ],
+   "token": true,
+   "glyph": "notes",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "heal",
+       "n": 2,
+       "target": "allAllies"
+      },
+      {
+       "action": "buff",
+       "n": 0,
+       "hp": 1,
+       "target": "allAllies"
+      }
+     ]
+    }
+   ]
+  },
+  "a_morning": {
+   "name": "何度でも、朝は来る",
+   "set": "アマネセル",
+   "type": "art",
+   "cost": 3,
+   "rarity": "R",
+   "color": "青",
+   "tags": [
+    "歌"
+   ],
+   "token": true,
+   "glyph": "star",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "revive"
+      }
+     ]
+    }
+   ]
+  },
+  "a_burn": {
+   "name": "燃える声",
+   "set": "アマネセル",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "color": "青",
+   "tags": [
+    "歌"
+   ],
+   "token": true,
+   "glyph": "flame",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "n": 3,
+       "target": "chosen"
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit"
+  },
+  "a_trump": {
+   "name": "朝焼けの凱歌",
+   "set": "アマネセル",
+   "type": "art",
+   "cost": 6,
+   "rarity": "RR",
+   "color": "青",
+   "tags": [
+    "歌"
+   ],
+   "token": true,
+   "glyph": "flame",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "n": 1,
+       "count": "entered",
+       "max": 10,
+       "target": "opponent"
+      }
+     ]
+    }
+   ],
+   "needs": "a_ashera3"
   }
  },
  "decks": {
@@ -5025,6 +5461,74 @@
     {
      "id": "x_wanderer",
      "n": 2
+    }
+   ]
+  },
+  "amanecer": {
+   "name": "アマネセル",
+   "field": "noctiluca",
+   "cpu": "boss",
+   "base": "amanecer",
+   "list": [
+    {
+     "id": "a_ashera1",
+     "n": 3
+    },
+    {
+     "id": "a_solea",
+     "n": 3
+    },
+    {
+     "id": "a_verde",
+     "n": 3
+    },
+    {
+     "id": "a_aro",
+     "n": 3
+    },
+    {
+     "id": "a_lilia",
+     "n": 3
+    },
+    {
+     "id": "a_signal",
+     "n": 3
+    },
+    {
+     "id": "a_harmony",
+     "n": 3
+    },
+    {
+     "id": "a_morning",
+     "n": 3
+    },
+    {
+     "id": "a_burn",
+     "n": 3
+    },
+    {
+     "id": "b_amp",
+     "n": 2
+    },
+    {
+     "id": "c_exchange",
+     "n": 2
+    },
+    {
+     "id": "b_metro",
+     "n": 3
+    },
+    {
+     "id": "b_strike",
+     "n": 2
+    },
+    {
+     "id": "x_lamp",
+     "n": 1
+    },
+    {
+     "id": "x_warden",
+     "n": 3
     }
    ]
   }
