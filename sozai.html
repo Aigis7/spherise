@@ -1,0 +1,136 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スフィアライズ素材置き場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday（自分用の作業の道具）
+   IDEA カジノの卓のチップケース：人物ごとの引き出しに、絵がカードのように並ぶ
+   PICTURE いちばん上は「今いる絵」：レティシアのダメージの動画
+   COLOUR 深い緑のフェルト、金、象牙の文字、赤（ルシエラ）と薄紫（レティシア）
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT PCは参考2枚＋プロンプトを横に、その下に人物ごとの棚。スマホは縦に積む */
+:root{color-scheme:dark;--bg:#0d2a22;--felt:#123a2f;--panel:#0a201a;--ink:#f3ead6;--muted:#b9c7bb;--gold:#e3bf6a;--red:#d8574e;--lilac:#c7b2ef;--line:rgb(227 191 106 / .28)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1b5442,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
+h2{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(22px,3.4vw,28px);margin:0 0 4px}
+h3{font-size:16px;margin:22px 0 10px;color:var(--gold)}
+p{margin:0}
+.lead{color:var(--muted);max-width:60ch}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--muted)}
+.how b{color:var(--ink)}
+.now{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:22px;padding:18px;border-radius:18px;background:var(--felt);border:1px solid var(--line);box-shadow:inset 0 0 60px rgb(0 0 0 / .35)}
+.now .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;align-items:start}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--gold);color:#2a1d05;margin-bottom:8px}
+.shot{display:grid;gap:6px;align-content:start;color:inherit}
+.shot .pic{display:block}
+.icopy{justify-self:start;min-height:40px;margin-top:2px}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#06140f;box-shadow:0 8px 22px rgb(0 0 0 / .45)}
+.pic:hover img,.pic:focus-visible img{outline:2px solid var(--gold);outline-offset:2px}
+.shot b{font-size:14px}
+.shot small{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.shot code{font-size:13px;color:var(--gold);overflow-wrap:anywhere}
+.prompts{display:grid;gap:12px;align-content:start}
+.prompt{border-radius:12px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.prompt header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.prompt header b{font-size:14px}
+.prompt pre{margin:0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 "Zen Kaku Gothic New",sans-serif;color:var(--ink)}
+.copy{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;white-space:nowrap}
+.copy:hover{background:rgb(227 191 106 / .12)}
+.copy.done{background:var(--gold);color:#2a1d05}
+.faces{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.faces span{padding:4px 10px;border-radius:8px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1)}
+.faces span b{color:var(--gold);margin-right:6px}
+.shelf{margin-top:8px;padding:18px;border-radius:18px;background:rgb(6 20 15 / .55);border:1px solid var(--line);border-top:4px solid var(--c)}
+.shelf+.shelf{margin-top:18px}
+.shelf .sub{color:var(--muted);font-size:14px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.row.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.miss{display:grid;place-items:center;aspect-ratio:3/4;border-radius:10px;border:1px dashed var(--line);color:var(--muted);font-size:13px;text-align:center;padding:10px}
+.foot{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.now{grid-template-columns:minmax(0,1fr);padding:14px}}
+@media(prefers-reduced-motion:no-preference){.copy{transition:background .15s}}
+</style>
+
+<div class="band">
+  <h1>素材置き場</h1>
+  <p class="lead">Gemini に渡す参考の絵と、プロンプトをまとめた場所。全部スフィアライズの絵だから、そのまま渡していい。</p>
+  <div class="how"><span><b>絵</b>：「絵をコピー」→ Gemini の入力欄に貼りつけ</span><span><b>プロンプト</b>：「コピー」を押す</span><span><b>うまくいかない時</b>：絵を長押しで保存</span></div>
+
+  <section class="now" aria-labelledby="nowh">
+    <div>
+      <span class="tag">いま作る絵</span>
+      <h2 id="nowh">いま作る絵はなし</h2>
+      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">交換所のカード「運命は、私の味方」の絵は完成。ゲームに入れた（2回目の絵：カードを突き出す不敵な笑み）。次に作るものが決まったら、ここに出す。</p>
+    </div>
+  </section>
+</div>
+
+<div class="band" style="padding-top:0">
+  <section class="shelf" style="--c:var(--red)" aria-labelledby="luch">
+    <h2 id="luch">ルシエラ</h2>
+    <p class="sub">共通：長いウェーブの金髪、灰緑の目。黒いベスト・白いシャツ・金の蝶ネクタイ・黒い手袋（ドレスではない）。</p>
+    <h3>会話の顔</h3>
+    <div class="row">
+      <div class="shot"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・余裕</b><code>img/talk/luc1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc1_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_glee.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・楽しそう</b><code>img/talk/luc1_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_glee.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc1_cold.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_cold.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・冷たい</b><code>img/talk/luc1_cold.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_cold.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・余裕</b><code>img/talk/luc2_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc2_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_glee.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・楽しそう</b><code>img/talk/luc2_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_glee.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc2_fever.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_fever.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・熱狂</b><code>img/talk/luc2_fever.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_fever.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc2_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_serious.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・本気</b><code>img/talk/luc2_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_serious.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・静か</b><code>img/talk/luc3_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc3_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_smile.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・微笑み</b><code>img/talk/luc3_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_smile.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/luc3_judge.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_judge.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・審判</b><code>img/talk/luc3_judge.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_judge.jpg">絵をコピー</button></div>
+    </div>
+    <h3>カードの絵</h3>
+    <div class="row wide">
+      <div class="shot"><a class="pic" href="img/s_lucielle_u2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u2.jpg" alt="" loading="lazy" width="480" height="300"></a><b>ボス〈熱狂の女主人〉</b><small>身を乗り出して、指にはさんだ1枚を突きつける。</small><button class="copy icopy" type="button" data-src="img/s_lucielle_u2.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lucielle_u3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u3.jpg" alt="" loading="lazy" width="480" height="300"></a><b>ボス〈終幕の審判〉</b><small>カードを指にはさみ、あごの近くに。もう片手はテーブルのふち。</small><button class="copy icopy" type="button" data-src="img/s_lucielle_u3.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="" loading="lazy" width="480" height="300"></a><b>切り札〈運命の一枚〉</b><small>テーブルの向こうのディーラーが、伏せたトランプをこちらへすべらせる。</small><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lucielle1.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle1.jpg" alt="" loading="lazy" width="480" height="300"></a><b>1戦目〈宵の支配人〉</b><small>カードを扇に広げて落ち着いて微笑む。暗いカジノ。</small><button class="copy icopy" type="button" data-src="img/s_lucielle1.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="" loading="lazy" width="480" height="300"></a><b>2戦目〈狂騒の女主人〉</b><small>赤いマント。両手を広げて大きく笑う。赤い照明、舞うカード。</small><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="" loading="lazy" width="480" height="300"></a><b>3戦目〈宿命の審判〉</b><small>白と金のドレスとマント、小さなティアラ。カードが光の輪になる。</small><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div>
+    </div>
+  </section>
+
+  <section class="shelf" style="--c:var(--lilac)" aria-labelledby="letih">
+    <h2 id="letih">レティシア</h2>
+    <p class="sub">共通：長い薄紫の髪、金色の目、白いスーツ、黒いシャツ、白いネクタイ（金のタイピン）。</p>
+    <h3>会話の顔</h3>
+    <div class="row">
+      <div class="shot"><a class="pic" href="img/talk/leti_normal.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_normal.jpg" alt="" loading="lazy" width="480" height="643"></a><b>ふつう</b><code>img/talk/leti_normal.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_normal.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/leti_smirk.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_smirk.jpg" alt="" loading="lazy" width="480" height="643"></a><b>笑み</b><code>img/talk/leti_smirk.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_smirk.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/leti_surprise.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_surprise.jpg" alt="" loading="lazy" width="480" height="643"></a><b>驚き</b><code>img/talk/leti_surprise.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_surprise.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/talk/leti_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_serious.jpg" alt="" loading="lazy" width="480" height="643"></a><b>勝負</b><code>img/talk/leti_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_serious.jpg">絵をコピー</button></div>
+    </div>
+    <h3>カード・リーダーの絵</h3>
+    <div class="row wide">
+      <div class="shot"><a class="pic" href="img/s_letizia.jpg" target="_blank" rel="noopener"><img src="img/s_letizia.jpg" alt="" loading="lazy"></a><b>カード〈微笑む勝負師〉</b><small>カジノの卓でカードを持つ。</small><button class="copy icopy" type="button" data-src="img/s_letizia.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/ld_letizia.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia.jpg" alt="" loading="lazy"></a><b>リーダー</b><small>カードを1枚向けて不敵に笑う。</small><button class="copy icopy" type="button" data-src="img/ld_letizia.jpg">絵をコピー</button></div>
+      <div class="shot"><a class="pic" href="img/ld_letizia_hurt.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia_hurt.jpg" alt="" loading="lazy"></a><b>リーダー・ダメージ</b><small>同じ構図で、片目をつぶって歯を食いしばる。動画のもとになる絵。</small><button class="copy icopy" type="button" data-src="img/ld_letizia_hurt.jpg">絵をコピー</button></div>
+    </div>
+  </section>
+  <p class="foot" style="margin-top:18px">新しい絵ができたら、ここにも足していく。</p>
+</div>
+
+<script>
+{
+  const flash = (b, txt, ok) => { const was = b.dataset.label || b.textContent; b.dataset.label = was; b.textContent = txt; b.classList.toggle('done', !!ok); setTimeout(() => { b.textContent = was; b.classList.remove('done'); }, 2400); };
+  document.querySelectorAll('.copy[data-p]').forEach(b => b.addEventListener('click', async () => {
+    const el = document.getElementById(b.dataset.p);
+    try { await navigator.clipboard.writeText(el.textContent); flash(b, 'コピーした', true); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); flash(b, '選んだ。長押しでコピー'); }
+  }));
+  /* 絵をPNGにしてコピー（クリップボードはPNGしか受けない所が多い）。ClipboardItem は押した瞬間に作る（iPhoneのため） */
+  const toPng = src => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(bl => bl ? ok(bl) : ng(new Error('png')), 'image/png'); }; im.onerror = ng; im.src = src; });
+  document.querySelectorAll('.icopy').forEach(b => b.addEventListener('click', async () => {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { flash(b, 'この画面では無理。長押しで保存して'); return; }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(b.dataset.src) })]); flash(b, 'コピーした', true); }
+    catch (e) { flash(b, 'コピーできなかった。長押しで保存して'); }
+  }));
+}
+</script>
