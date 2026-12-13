@@ -1174,6 +1174,8 @@ body.in-game .modal .btn:focus-visible{outline:2px solid #ffd27a;outline-offset:
 @keyframes lvSpin{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.06)}}
 @media (prefers-reduced-motion: reduce){.lv-img,.lv-rays,.lv-parts i,.lv-emb,.lc-side,.lc-mark,.lc-rise{animation:none!important}.lv-parts{display:none}}
 .ldr-vslot{position:absolute;inset:0}
+/* iPhone（Safari）：丸が filter や transform で動いている時（ピンチ・自分のターン）、overflow:hidden の丸い切り抜きが効かず、動画が四角くはみ出す。中身を1つずつ丸く切る */
+.lifebox.ldr .ldr-face>.ldr-img,.lifebox.ldr .ldr-face>.ldr-vslot,.lifebox.ldr .ldr-vslot>.ldr-vid{clip-path:circle(50% at 50% 50%);-webkit-mask-image:-webkit-radial-gradient(white,black);border-radius:50%}
 .ldr-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .lv-art .ldr-vid{z-index:0}
 .lifebox.ldr .ldr-face:has(.ldr-vid) .ldr-img,.lv-art:has(.ldr-vid) .lv-img{animation:none}
