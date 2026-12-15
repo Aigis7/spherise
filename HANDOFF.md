@@ -770,3 +770,4 @@
 - 最終段階で右に出ていた黄色い丸（.sky .moon、昔の飾りの月）を、領域の絵がある時は出さないようにした（.sky.has-img .moon）。リーダーの丸に見えて邪魔だった。
 - iPhone で、レティシア（動画のリーダー）の丸が四角くはみ出すことがあった（ピンチ・自分のターンで .ldr-face に filter/transform のアニメがかかると、Safari で overflow:hidden の丸い切り抜きが効かない）。中身（.ldr-img・.ldr-vslot・.ldr-vid）を1つずつ clip-path:circle で切るようにした。Chromium では元から丸いので、iPhone での確認はユーザーに頼んだ。
 - 〈燃えあがる翼〉（a_ashera2・a_ashera2r）の絵：img/a_ashera2.jpg（Muse で作った絵を480×300に切り出し。元は src/setting/amanecer/ashera2.jpg、1024幅）。DB の asset d211e40ce4d1aa094825392b75f2b6e8。
+- 〈灰より還る翼〉（a_ashera2r）は、あとで別の絵を作る（今は〈燃えあがる翼〉と同じ絵）。Muse の試し：参考の絵に見た目を合わせるのは得意。手の数・ギターのロゴは指示で直せた。マイクはスタンドに固定し、表情は顔の部品ごとに書くとねらいに近づく。
