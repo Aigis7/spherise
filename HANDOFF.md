@@ -771,3 +771,4 @@
 - iPhone で、レティシア（動画のリーダー）の丸が四角くはみ出すことがあった（ピンチ・自分のターンで .ldr-face に filter/transform のアニメがかかると、Safari で overflow:hidden の丸い切り抜きが効かない）。中身（.ldr-img・.ldr-vslot・.ldr-vid）を1つずつ clip-path:circle で切るようにした。Chromium では元から丸いので、iPhone での確認はユーザーに頼んだ。
 - 〈燃えあがる翼〉（a_ashera2・a_ashera2r）の絵：img/a_ashera2.jpg（Muse で作った絵を480×300に切り出し。元は src/setting/amanecer/ashera2.jpg、1024幅）。DB の asset d211e40ce4d1aa094825392b75f2b6e8。
 - 〈灰より還る翼〉（a_ashera2r）は、あとで別の絵を作る（今は〈燃えあがる翼〉と同じ絵）。Muse の試し：参考の絵に見た目を合わせるのは得意。手の数・ギターのロゴは指示で直せた。マイクはスタンドに固定し、表情は顔の部品ごとに書くとねらいに近づく。
+- 素材置き場（sozai.html、Version 23）の「いま作る絵」を、アマネセルの絵ぜんぶに：カード5（〈夜明け前の火〉〈暁の不死鳥〉、灰より還る3つ）・アーツ5・会話の顔（アシェラ6：1戦目 余裕/感心、2戦目 本気/動揺、3戦目 決意/微笑み、リオラ4：ふつう/戸惑い/真剣/微笑み）。参考の絵は files で amanecer/ と img/ に出した。顔を入れる時は FATES.noctiluca.faces と会話の表情名（talk の「アシェラ:本気」など）も足すこと。
