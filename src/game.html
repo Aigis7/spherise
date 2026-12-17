@@ -2250,6 +2250,18 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 .curtain.open .cc-num{opacity:1}
 .curtain.reveal{background:transparent;transition:background .3s}.curtain.reveal>*:not(.cc-num){opacity:0;transition:opacity .3s}
 .cc-num i{font-style:normal;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}
+.curtain.night{background:radial-gradient(ellipse at 50% 0%,#0f2a44,#03060d 72%)}
+.curtain.night .cc-stage{background:linear-gradient(180deg,rgb(130 210 255 / .14),transparent 70%);border-top-color:rgb(150 220 255 / .35)}
+.curtain.night .cc-beam{background:radial-gradient(ellipse at 50% 0%,rgb(170 225 255 / .34),transparent 62%)}
+.curtain.night .cc-cur{background:repeating-linear-gradient(90deg,#0c1d3a 0 14px,#142c55 14px 26px,#0a1630 26px 34px)}
+.curtain.night .cc-cur.l{border-right-color:#9fd8f0}.curtain.night .cc-cur.r{border-left-color:#9fd8f0}
+.curtain.night .cc-val{background:repeating-linear-gradient(90deg,#10234a 0 18px,#1a3466 18px 36px);border-bottom-color:#9fd8f0}
+.curtain.night .cc-head small{color:#9fdcf5}
+.curtain.night .cc-head b{background:linear-gradient(180deg,#f2fbff,#8fe3ff 70%,#3aa7d8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 10px rgb(120 210 255 / .5))}
+.curtain.night .cc-u.lit{filter:drop-shadow(0 0 8px rgb(140 220 255 / .75))}
+.curtain.night .cc-art{border-color:rgb(160 220 255 / .5)}
+.curtain.night .cc-u span{color:#dcefff}
+.curtain.night .cc-num{color:#dff6ff;text-shadow:0 0 14px rgb(100 200 255 / .8)}
 .cc-num small{font-size:14px}
 .cc-num.tick i{animation:ccTick .22s ease-out}
 @keyframes ccTick{0%{transform:scale(1.35)}100%{transform:none}}
@@ -3533,8 +3545,8 @@ function whenText(w) {
   return t.join('、');
 }
 /* 数で決まる量（count）：墓地の枚数、このターンに使ったアーツの数 */
-function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; return 0; }
-const COUNT_LABEL = { grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
+function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; if (k === 'songs') return p.songs || 0; return 0; }
+const COUNT_LABEL = { songs: 'このゲームで自分が使った「歌」のアーツの数（このカードもふくむ）', grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
 function stepN(g, p, s) {
   if (s.season) return Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1));
   if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
@@ -3779,11 +3791,12 @@ function playInner(g, p, inst, t, opt) {
   else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) { const T = FATES[g.fate.key].trump; if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); gq(g, { kind: 'trump', cid: c.id, who: p.name, line: T.cut ? '' : T.line }); }  /* 宿命戦の切り札：ルシエラのカットイン → 予告してから見せる */  /* 宿命戦の切り札：予告してから見せる */
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
+  if (SETLIST[c.id] && !g.sim && g === G) { const L = [...(p.songList || []), c.id].map(cid => ({ cid, alive: true })); gq(g, { kind: 'curtain', night: true, cid: c.id, who: p.idx, list: L, n: (p.songs || 0) + 1, max: SETLIST[c.id] }); }
   if (CURTAIN[c.id] && !g.sim && g === G) { const L = (p.enteredList || []).map(e => ({ cid: e.cid, alive: p.board.some(u => u && u.uid === e.uid) })); gq(g, { kind: 'curtain', cid: c.id, who: p.idx, list: L, n: p.entered || 0, max: CURTAIN[c.id] }); }  /* カーテンコール：場に出たユニットが並ぶ */
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
   if (!g.sim && p.idx === 0) { const st = gstat(g); if (c.type === 'art') st.arts++; else if (c.type === 'unit') st.units++; }  /* ミッション用 */
-  if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
+  if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; if (has(c, '歌')) { p.songs = (p.songs || 0) + 1; (p.songList = p.songList || []).push(c.id); } log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
   else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); noteEnter(p, c.id, inst); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
   if (c.type === 'art') p.grave.push(c.id);
@@ -3940,7 +3953,7 @@ function killValue(g, t, d) { if (rem(t) <= d) return 6 + getAtk(g, t) * 2 + C[t
 const readyCount = p => units(p).filter(u => !u.sleep && !u.sick).length;
 function stepValue(g, p, s, t, card) {
   if (s.when && !whenOk(g, p, s.when)) return 0;
-  const n = s.count === 'arts' ? Math.min(s.max || 99, (((p.tf && p.tf.arts) || 0) + (card && card.type === 'art' ? 1 : 0)) * (s.n ?? 1)) : stepN(g, p, s), o = other(g, p);
+  const n = s.count === 'arts' ? Math.min(s.max || 99, (((p.tf && p.tf.arts) || 0) + (card && card.type === 'art' ? 1 : 0)) * (s.n ?? 1)) : s.count === 'songs' ? Math.min(s.max || 99, ((p.songs || 0) + (card && card.type === 'art' && has(card, '歌') ? 1 : 0)) * (s.n ?? 1)) : stepN(g, p, s), o = other(g, p);  /* 使うカード自身も数に入る */
   const enemy = s.target === 'chosen' && t && t.owner !== p.idx;
   switch (s.action) {
     case 'draw': return s.target === 'opponent' ? -n : n * (p.hand.length <= 3 ? 3 : 1.2);
@@ -5872,15 +5885,17 @@ async function playTrump(ev) {
 /* 暁のカーテンコール：幕が上がり、この試合で場に出たユニットが横に並ぶ（もう倒れたのは薄く）。
    1人ずつ光って数が増え、全員でおじぎ → その数（最大 max）が相手のライフへ飛ぶ。CURTAIN＝カード → ダメージの上限 */
 const CURTAIN = { a_trump: 10 };
+/* セットリスト：〈この想いを、歌に〉。カーテンコールと同じ幕で、この試合で歌った歌（p.songList）が並ぶ。夜の色（.night） */
+const SETLIST = { n_omoi: 8 };
 async function playCurtain(ev) {
   const st = $('#stage'); if (!st || activeTab !== 'game' || !G) return;
   const rm = reduceMotion.matches, list = ev.list || [], dmg = Math.min(ev.n, ev.max || 99);
-  const el = document.createElement('div'); el.className = 'curtain' + (list.length > 10 ? ' many' : '');
-  el.setAttribute('role', 'status'); el.setAttribute('aria-label', `カーテンコール：場に出たユニット${ev.n}体`);
+  const el = document.createElement('div'); el.className = 'curtain' + (list.length > 10 ? ' many' : '') + (ev.night ? ' night' : '');
+  el.setAttribute('role', 'status'); el.setAttribute('aria-label', ev.night ? `セットリスト：歌った歌${ev.n}曲` : `カーテンコール：場に出たユニット${ev.n}体`);
   el.innerHTML = `<div class="cc-stage"></div><div class="cc-beam"></div><div class="cc-cur l"></div><div class="cc-cur r"></div><div class="cc-val"></div>
-    <div class="cc-head"><small lang="en">CURTAIN CALL</small><b>${esc((C[ev.cid] || {}).name || '')}</b></div>
+    <div class="cc-head"><small lang="en">${ev.night ? 'SETLIST' : 'CURTAIN CALL'}</small><b>${esc((C[ev.cid] || {}).name || '')}</b></div>
     <div class="cc-row">${list.map(e => { const c = C[e.cid] || {}; return `<div class="cc-u${e.alive ? '' : ' gone'}"><div class="cc-art" style="${artStyle(c)}">${artInner(c)}</div><span>${esc(c.name || '')}</span></div>`; }).join('')}</div>
-    <div class="cc-num"><i>0</i><small>人</small></div>`;
+    <div class="cc-num"><i>0</i><small>${ev.night ? '曲' : '人'}</small></div>`;
   st.appendChild(el);
   const sleep = ms => gsleep(GFX.fast ? Math.min(ms, 60) : ms);
   el.addEventListener('pointerdown', () => { GFX.fast = true; GFX.skip.splice(0).forEach(f => f()); });
@@ -5902,7 +5917,7 @@ async function playCurtain(ev) {
       const a = box.getBoundingClientRect(), b = life.getBoundingClientRect();
       box.querySelector('i').textContent = dmg;
       try { await box.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: `translate(calc(-50% + ${b.left + b.width / 2 - (a.left + a.width / 2)}px),${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.5)`, opacity: .2 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished; } catch (e) { }
-      fxBurst(b.left + b.width / 2, b.top + b.height / 2, '#ffb24a', 3, { colB: [1, .92, .6], mul: 1.2 }); sfxSafe('hit');
+      fxBurst(b.left + b.width / 2, b.top + b.height / 2, ev.night ? '#8fe3ff' : '#ffb24a', 3, { colB: ev.night ? [.6, .95, 1] : [1, .92, .6], mul: 1.2 }); sfxSafe('hit');
     }
     await sleep(250);
   }
@@ -8758,7 +8773,7 @@ const FATES = {
     needCard: 'n_riora',
     bossNoGrant: ['n_call', 'n_last'],
     bossSwap: [{}, { a_ashera1: 'a_ashera2' }, { a_ashera1: 'a_ashera3' }],  /* 段階ごとに、アシェラのカードが変わる */
-    shop: [],  /* 成長したリオラの一場面（まだない） */
+    shop: [{ id: 'n_omoi', cost: 5 }],  /* 成長したリオラの一場面。交換所だけ（shopOnly） */
     bossInfo: '倒れても、灰から何度でも還ってくる（〈灰より還る〉になって場に出る）。大技「暁のカーテンコール」は、この試合で場に出たユニットの数だけダメージ（最大10）。',
     /* リオラだけの力（宿命戦の全部の戦い）。fateOmoi を見る */
     meOmoi: {
