@@ -780,3 +780,8 @@
 - Geminiに「光だけ直して」と頼むと絵ごと描き直して表情が怒り顔に寄った（keep/ashera3_v4.png）。光だけの直しはプログラムのほうが安全。
 - img/a_ashera3.jpg（480×300）、元絵 src/setting/amanecer/ashera3.jpg。DB cards/a_ashera3 の image は dfdc471147957576a9fba1ab78c289df（v2）。
 - 構図のコツ：添付は〈燃えあがる翼〉だけ。設定の絵を添付すると棒立ちを写す。「正面を向いてまっすぐ立たない」「左右対称にしない」が効いた。
+
+## 〈灰より還る火〉の絵を差しかえ（2026-12-17）
+- 採用は2枚目（keep/ashera1r_v2.png）：灰の山から炎が立ちのぼり、足元が炎の中。img/a_ashera1r.jpg、元絵 src/setting/amanecer/ashera1r.jpg。DB cards/a_ashera1r の image は 0ab64fef5bf253d86e27b6e5ffdf896f（v2）。
+- 灰は「くすんだ灰色、黒い燃えかすと赤い燃えさし。雪や塩のような真っ白にしない」と書かないと雪に見える（keep/ashera1r_v1.png）。
+- 「跳ね起きる」ポーズも試したが、灰から飛び出して走り去るように見えて、よみがえりの意味が薄れた（keep/ashera1r_v3.png）。よみがえりの絵は、灰の上で立ち上がるくらいがいい。
