@@ -785,3 +785,9 @@
 - 採用は4枚目（keep/ashera1r_v4.png）：両膝をついて灰から起き上がり、指先とスカートのすそが燃えている。img/a_ashera1r.jpg、元絵 src/setting/amanecer/ashera1r.jpg。DB cards/a_ashera1r の image は 33d3a844196a6491d3f2d4d02ccb9d88（v3）。
 - 灰は「くすんだ灰色、黒い燃えかすと赤い燃えさし。雪や塩のような真っ白にしない」と書かないと雪に見える（keep/ashera1r_v1.png）。
 - 「跳ね起きる」ポーズも試したが、灰から飛び出して走り去るように見えて、よみがえりの意味が薄れた（keep/ashera1r_v3.png）。よみがえりの絵は、灰の上で立ち上がるくらいがいい。片膝立ちを細かく指定すると決めポーズで座っているだけに見えた（keep/ashera1r_v5.png）。ポーズは指定しないほうがよかった。
+
+## 〈灰より還る翼〉の絵を入れた（2026-12-17）
+- 1枚目（keep/ashera2r_v1.png）は灰が少なかったので、同じチャットで「灰だけふやす」直しを送った2枚目（keep/ashera2r_v2.png）を採用。構図と顔は保たれた。
+- img/a_ashera2r.jpg、元絵 src/setting/amanecer/ashera2r.jpg。DB cards/a_ashera2r の image は fbf4a0df0094bbb53be9a8b3a8b84dd5（v3）。
+- トップスがへそ出しになっているが、カードの大きさでは見えないのでそのまま。素材置き場のプロンプトには「へそは出さない」を入れてある。
+- 同じチャットの直しは、足すもの（灰）なら効きやすい。光の当たり方を変える直しは、絵ごと描き直されやすい。
