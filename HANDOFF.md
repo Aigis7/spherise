@@ -791,3 +791,8 @@
 - img/a_ashera2r.jpg、元絵 src/setting/amanecer/ashera2r.jpg。DB cards/a_ashera2r の image は fbf4a0df0094bbb53be9a8b3a8b84dd5（v3）。
 - トップスがへそ出しになっているが、カードの大きさでは見えないのでそのまま。素材置き場のプロンプトには「へそは出さない」を入れてある。
 - 同じチャットの直しは、足すもの（灰）なら効きやすい。光の当たり方を変える直しは、絵ごと描き直されやすい。
+
+## 〈灰より還る不死鳥〉の絵を入れた（2026-12-17）
+- 1枚目（keep/ashera3r_v1.png）をそのまま採用。〈暁の不死鳥〉と同じ尖塔、灰が爆ぜて炎の波が輪になって広がる（効果：相手全体に1ダメージ）。
+- img/a_ashera3r.jpg、元絵 src/setting/amanecer/ashera3r.jpg。DB cards/a_ashera3r の image は 164507724f20f6b2956a721e6adbbd6e（v2）。
+- これでアシェラのユニット6枚（1〜3段階とよみがえり3枚）はすべて専用の絵。古い img/a_ashera.jpg（DB 81545f7c…）はどのカードも使っていないが、念のため消していない。
