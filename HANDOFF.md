@@ -796,3 +796,7 @@
 - 1枚目（keep/ashera3r_v1.png）をそのまま採用。〈暁の不死鳥〉と同じ尖塔、灰が爆ぜて炎の波が輪になって広がる（効果：相手全体に1ダメージ）。
 - img/a_ashera3r.jpg、元絵 src/setting/amanecer/ashera3r.jpg。DB cards/a_ashera3r の image は 164507724f20f6b2956a721e6adbbd6e（v2）。
 - これでアシェラのユニット6枚（1〜3段階とよみがえり3枚）はすべて専用の絵。古い img/a_ashera.jpg（DB 81545f7c…）はどのカードも使っていないが、念のため消していない。
+
+## 〈夜明けの合図〉の絵を入れた（2026-12-17）
+- 1枚目（keep/signal_v1.png）をそのまま採用。明け方の屋上でアロがスティックを掲げる。
+- img/a_signal.jpg、元絵 src/setting/amanecer/signal.jpg。DB cards/a_signal の image は d53766c81fbcc25f8436620ce83f7678（v2）。アーツは glyph と image を両方持つ（ほかのアーツと同じ）。
