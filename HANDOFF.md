@@ -782,6 +782,6 @@
 - 構図のコツ：添付は〈燃えあがる翼〉だけ。設定の絵を添付すると棒立ちを写す。「正面を向いてまっすぐ立たない」「左右対称にしない」が効いた。
 
 ## 〈灰より還る火〉の絵を差しかえ（2026-12-17）
-- 採用は2枚目（keep/ashera1r_v2.png）：灰の山から炎が立ちのぼり、足元が炎の中。img/a_ashera1r.jpg、元絵 src/setting/amanecer/ashera1r.jpg。DB cards/a_ashera1r の image は 0ab64fef5bf253d86e27b6e5ffdf896f（v2）。
+- 採用は4枚目（keep/ashera1r_v4.png）：両膝をついて灰から起き上がり、指先とスカートのすそが燃えている。img/a_ashera1r.jpg、元絵 src/setting/amanecer/ashera1r.jpg。DB cards/a_ashera1r の image は 33d3a844196a6491d3f2d4d02ccb9d88（v3）。
 - 灰は「くすんだ灰色、黒い燃えかすと赤い燃えさし。雪や塩のような真っ白にしない」と書かないと雪に見える（keep/ashera1r_v1.png）。
-- 「跳ね起きる」ポーズも試したが、灰から飛び出して走り去るように見えて、よみがえりの意味が薄れた（keep/ashera1r_v3.png）。よみがえりの絵は、灰の上で立ち上がるくらいがいい。
+- 「跳ね起きる」ポーズも試したが、灰から飛び出して走り去るように見えて、よみがえりの意味が薄れた（keep/ashera1r_v3.png）。よみがえりの絵は、灰の上で立ち上がるくらいがいい。片膝立ちを細かく指定すると決めポーズで座っているだけに見えた（keep/ashera1r_v5.png）。ポーズは指定しないほうがよかった。
