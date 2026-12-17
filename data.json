@@ -4094,7 +4094,8 @@
       }
      ]
     }
-   ]
+   ],
+   "image": "img/a_harmony.jpg"
   },
   "a_morning": {
    "name": "何度でも、朝は来る",
@@ -4117,7 +4118,8 @@
       }
      ]
     }
-   ]
+   ],
+   "image": "img/a_morning.jpg"
   },
   "a_burn": {
    "name": "燃える声",

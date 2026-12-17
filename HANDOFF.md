@@ -800,3 +800,8 @@
 ## 〈夜明けの合図〉の絵を入れた（2026-12-17）
 - 1枚目（keep/signal_v1.png）をそのまま採用。明け方の屋上でアロがスティックを掲げる。
 - img/a_signal.jpg、元絵 src/setting/amanecer/signal.jpg。DB cards/a_signal の image は d53766c81fbcc25f8436620ce83f7678（v2）。アーツは glyph と image を両方持つ（ほかのアーツと同じ）。
+
+## 〈陽だまりのハーモニー〉〈何度でも、朝は来る〉の絵を入れた（2026-12-17）
+- どちらも1枚目をそのまま採用（keep/harmony_v1.png、keep/morning_v1.png）。
+- img/a_harmony.jpg（DB image 988a27b9e69dd65489be7fd8437c09d6、v2）、img/a_morning.jpg（DB image 0cbc74cee2c0461c3ee222d30ce06018、v2）。元絵は src/setting/amanecer/harmony.jpg、morning.jpg。
+- 残りのアーツの絵は〈燃える声〉〈暁のカーテンコール〉。
