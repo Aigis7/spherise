@@ -4145,7 +4145,8 @@
      ]
     }
    ],
-   "target": "enemyUnit"
+   "target": "enemyUnit",
+   "image": "img/a_burn.jpg"
   },
   "a_trump": {
    "name": "暁のカーテンコール",

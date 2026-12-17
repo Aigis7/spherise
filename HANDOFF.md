@@ -805,3 +805,8 @@
 - どちらも1枚目をそのまま採用（keep/harmony_v1.png、keep/morning_v1.png）。
 - img/a_harmony.jpg（DB image 988a27b9e69dd65489be7fd8437c09d6、v2）、img/a_morning.jpg（DB image 0cbc74cee2c0461c3ee222d30ce06018、v2）。元絵は src/setting/amanecer/harmony.jpg、morning.jpg。
 - 残りのアーツの絵は〈燃える声〉〈暁のカーテンコール〉。
+
+## 〈燃える声〉の絵を入れた（2026-12-17）
+- 採用は4枚目（keep/burn_v4.png）：横から見た構図で、マイクの先から炎が右へ噴き出し、音の波の輪が重なる。
+- img/a_burn.jpg、元絵 src/setting/amanecer/burn.jpg。DB cards/a_burn の image は 9ad619dbffbd7b531df64a59c36517c5（v2）。
+- わかったこと：〈燃えあがる翼〉を添付すると、背景もポーズも写して同じ絵になる（burn_v1）。「画面の手前へ押し寄せる炎」はGeminiが描けず、同じチャットの直しも効かなかった（burn_v2, v3）。横から見て炎を横へ伸ばす構図にしたら一発で出た。奥行きが要る絵は、横向きに言いかえる。
