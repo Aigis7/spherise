@@ -4174,7 +4174,8 @@
      ]
     }
    ],
-   "needs": "a_ashera3"
+   "needs": "a_ashera3",
+   "image": "img/a_trump.jpg"
   }
  },
  "decks": {
