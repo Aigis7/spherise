@@ -143,6 +143,11 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.72rem}
 .lifebox .pips{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);display:flex;gap:3px}
 .lifebox .pips i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255 / .85);box-shadow:0 0 4px #fff}
 .lifebox .pips i.used{background:rgb(255 255 255 / .18);box-shadow:none}
+.lifebox .omoi{position:absolute;top:-8px;right:-14px;padding:1px 6px;border-radius:9px;font-size:.6rem;font-weight:700;letter-spacing:.05em;white-space:nowrap;color:#dff6ff;background:rgb(20 50 80 / .9);border:1px solid #8fe3ff;box-shadow:0 0 8px rgb(143 227 255 / .5);pointer-events:none}
+.lifebox .omoi b{font-family:var(--f-mono);margin-left:2px;font-size:.72rem}
+.lifebox .omoi.full{animation:omoiGlow 1.2s ease-out 1}
+@keyframes omoiGlow{0%{box-shadow:0 0 0 0 #8fe3ff;transform:scale(1.3)}100%{box-shadow:0 0 8px rgb(143 227 255 / .5);transform:none}}
+@media (prefers-reduced-motion:reduce){.lifebox .omoi.full{animation:none}}
 .lifebox.tgt{cursor:crosshair;box-shadow:0 0 0 4px var(--s-red),0 0 26px var(--s-red)}
 .lifebox.hit{animation:hit .5s}
 @keyframes hit{0%,100%{transform:none}20%{transform:translateX(-5px) scale(1.05)}40%{transform:translateX(5px)}60%{transform:translateX(-2px)}}
@@ -3787,6 +3792,7 @@ function playInner(g, p, inst, t, opt) {
   if (!g.over) fieldTrigger(g, p, 'use', c);
   if (!g.over && c.type === 'unit' && p.board.includes(inst)) fieldTrigger(g, p, 'unit', c, inst);
   if (!g.over && c.type === 'art') boardTrigger(g, p, 'artUse', c);
+  if (!g.over && c.type === 'art' && p.idx === 0 && g.fate && FATES[g.fate.key].meOmoi && has(c, FATES[g.fate.key].meOmoi.tag)) fateOmoi(g, p);
   cleanup(g);
 }
 function placeReserve(g, p, inst) {
@@ -6013,7 +6019,7 @@ function infoHTML(g, p, isOpp) {
   /* シークレットのリーダー：ライフが5以下でピンチの見た目（ひびと、弱く点滅する光） */
   const pinch = LD && LD.special && life0 <= 5 && life0 > 0 && !g.over ? ' pinch' : '';
   const pips = TH.map((t, i) => `<i class="${i < p.lifeDraws ? 'used' : ''}"></i>`).join('');
-  const life = `<div class="pside"><button type="button" data-holdleader="${p.idx}" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span></button><span class="pname">${esc(p.name)}</span></div>`;
+  const life = `<div class="pside"><button type="button" data-holdleader="${p.idx}" class="lifebox ldr ${isOpp ? 'opp' : 'me'} ${tgt}${hit}${pinch}${g.cur === p.idx && !g.over ? ' active' : ''}${g.over && g.winner != null && g.winner !== p.idx ? ' down' : ''}" style="--lc:${COLORS[p.color] || '#9aa3b8'}" ${tgt ? 'data-act="life"' : 'tabindex="-1"'} aria-label="${esc(p.name)}のリーダー（${esc((leaderDef(p.leader) || {}).name || '')}）。ライフ ${Math.max(0, life0)}"><span class="ldr-face">${leaderArt(p.leader, 'p' + p.idx + p.leader)}${leaderFx(p.color, 6)}</span><span class="ldr-aim" aria-hidden="true"></span><span class="num" data-n="${p.idx}">${Math.max(0, lifeShown(p.idx, life0))}</span><span class="pips" aria-hidden="true">${pips}</span>${p.idx === 0 && g.fate && FATES[g.fate.key].meOmoi ? `<span class="omoi${p.omoi && !(p.omoi % FATES[g.fate.key].meOmoi.per) ? ' full' : ''}" aria-hidden="true">想い<b>${p.omoi || 0}</b></span>` : ''}</button><span class="pname">${esc(p.name)}</span></div>`;
   const backs = isOpp && !seeCpuHand(g) ? `<span class="backs" aria-label="手札${p.hand.length}枚">${'<i></i>'.repeat(Math.min(p.hand.length, 10))}</span>` : '';
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
@@ -6691,8 +6697,10 @@ function leaderInfoHTML(idx) {
   }
   if (boss && fst.bossNoDrawWins) lines.push(`<p><b>宿命戦のきまり</b><br>領域の「引き分けは勝ち」を使えない。</p>`);
   if (fate && !boss && (fate.meWinDamage || fate.meWinHeal || fate.meRingAllWin)) lines.push(`<p><b>${esc(fate.meName)}の力（宿命戦だけ）</b><br>${fate.meWinDamage ? `自分が勝負に勝つたび、相手に${fate.meWinDamage}ダメージ。` : ''}${fate.meWinHeal ? `自分が勝負に勝つたび、ライフが${fate.meWinHeal}回復する。` : ''}${fate.meRingAllWin ? `「約束の指輪」を使ったあと、自分の勝負は全部勝ちになる。${p.fateAllWin ? '（今、全部勝ち）' : ''}` : ''}</p>`);
+  if (fate && !boss && fate.meOmoi) lines.push(`<p><b>${esc(fate.meName)}の力「想いの歌」（宿命戦だけ）</b><br>${esc(fate.meOmoi.desc)}（今の想い：${p.omoi || 0}）</p>`);
   if (fate && !boss && fst.meLv) lines.push(`<p><b>宿命戦のきまり</b><br>領域は${LV_NAME[fst.meLv - 1]}から始まる。${fst.meLv >= 3 ? 'とちゅうで手に入るカード（約束の指輪）は、マリガンのあとで手札に加わる。' : ''}</p>`);
-  if (fate && boss) lines.push(`<p class="note">ディーラーは始めにどちらも壊れる。そのあと、ディーラーの効果は${esc(fate.boss)}だけが持つ。</p>`);
+  if (fate && boss && fate.bossInfo) lines.push(`<p><b>${esc(fate.boss)}の力（宿命戦だけ）</b><br>${esc(fate.bossInfo)}</p>`);
+  if (fate && boss && fate.purge) lines.push(`<p class="note">ディーラーは始めにどちらも壊れる。そのあと、ディーラーの効果は${esc(fate.boss)}だけが持つ。</p>`);
   if (!lines.length) lines.push('<p>リーダーの効果はない。</p>');
   return `<div class="dcard" style="--cc:${COLORS[p.color] || '#9aa3b8'}">${im ? `<div class="dart" style="background-image:url(${im})"></div>` : ''}<div class="dn">リーダー：${esc(name)}</div><div class="dk dtype">${esc(p.name)}・ライフ ${Math.max(0, p.life)}</div>${lines.join('')}</div>`;
 }
@@ -8737,20 +8745,32 @@ const FATES = {
     /* アシェラのデッキは cpuDeck（data.json の decks.amanecer。領域はノクティルカ）。カードはボス専用（token＋grave：コレクションに出ないが墓地には行く） */
     drop: 0.5, dropDiff: 'hard',
     stages: [
-      { lv: 1, card: 'a_ashera1', life: 25, diff: 'normal', chips: 1 },
-      { lv: 2, card: 'a_ashera2', life: 25, diff: 'normal', chips: 1 },
-      { lv: 3, card: 'a_ashera3', life: 25, diff: 'hard', chips: 2 },
+      { lv: 1, card: 'a_ashera1', life: 30, diff: 'hard', chips: 1 },  /* リオラの「想いの歌」のぶん、ライフとCPUを上げた */
+      { lv: 2, card: 'a_ashera2', life: 33, diff: 'hard', chips: 1 },
+      { lv: 3, card: 'a_ashera3', life: 40, diff: 'hard', chips: 2 },
     ],
     faces: {  /* 会話の顔。まだない段階・表情は、その段階の最初の顔／カードの絵（リオラはリーダーの絵） */
       me: { ふつう: 'img/talk/rio_normal.jpg', 戸惑い: 'img/talk/rio_puzzled.jpg', 真剣: 'img/talk/rio_serious.jpg', 微笑み: 'img/talk/rio_smile.jpg' },
       boss: [{ 余裕: 'img/talk/ash1_calm.jpg', 感心: 'img/talk/ash1_impressed.jpg' }, { 本気: 'img/talk/ash2_serious.jpg', 動揺: 'img/talk/ash2_shaken.jpg' }, { 決意: 'img/talk/ash3_resolve.jpg', 微笑み: 'img/talk/ash3_smile.jpg' }],
     },
     intro: ['夜を歌う《リオラ》と、夜明けを歌う《アシェラ》。', '初めて出会ったふたりの、歌のぶつけ合い。'],
-    rules: ['使えるのは、領域がノクティルカで、《リオラが入ったデッキ》だけ。', 'アシェラは、倒れても《灰から何度でも還ってくる》。', 'アシェラは、《最初の手札に必ずいる》。', 'アシェラは、戦いが進むほど強くなる。'],
+    rules: ['使えるのは、領域がノクティルカで、《リオラが入ったデッキ》だけ。', 'アシェラは、倒れても《灰から何度でも還ってくる》。', 'アシェラは、《最初の手札に必ずいる》。', 'アシェラは、戦いが進むほど強くなる。', 'リオラは《想いの歌》の力を持つ。歌のアーツを3回使うたび、想いが響く。'],
     needCard: 'n_riora',
     bossNoGrant: ['n_call', 'n_last'],
     bossSwap: [{}, { a_ashera1: 'a_ashera2' }, { a_ashera1: 'a_ashera3' }],  /* 段階ごとに、アシェラのカードが変わる */
     shop: [],  /* 成長したリオラの一場面（まだない） */
+    bossInfo: '倒れても、灰から何度でも還ってくる（〈灰より還る〉になって場に出る）。大技「暁のカーテンコール」は、この試合で場に出たユニットの数だけダメージ（最大10）。',
+    /* リオラだけの力（宿命戦の全部の戦い）。fateOmoi を見る */
+    meOmoi: {
+      tag: '歌', per: 3,
+      steps: [{ action: 'damage', n: 1, target: 'opponent' }, { action: 'buff', n: 1, hp: 1, target: 'allAllies' }],
+      desc: '自分が「歌」のアーツを使うたび、想いが1たまる。想いが3たまるたび、相手に1ダメージ、自分のユニット全員+1/+1。',
+      cuts: { me: ['真剣', '……届いて。\n《私の想い》'], boss: [['感心', '……へえ。\n少しは《熱く》\nなってきたじゃない'], ['動揺', '……っ。\nこの歌、《さっき》と\n違う'], ['決意', 'いいわ。\nその想いごと、\n《夜明け》で包んであげる']] },
+    },
+    leaderGuide: {
+      me: ['《リオラの力「想いの歌」》：自分が「歌」のアーツを使うたび、想いが1たまる。', '想いが《3たまるたび》、相手に1ダメージ、自分のユニット全員+1/+1。', 'たまった想いは、自分のリーダーの右上に出る。'],
+      boss: ['《アシェラ》：倒れても、灰から何度でも還ってくる。', '大技「暁のカーテンコール」：この試合で場に出たユニットの数だけダメージ（最大10）。'],
+    },
     talk: [
       { before: [['アシェラ:余裕', '綺麗な歌。\nでも、《空っぽ》ね'], ['リオラ:戸惑い', '……空っぽ？\nそれでも、\n私たちは歌うだけ']], win: [['アシェラ:感心', '……ふうん。\n実力は《本物》\nみたいね'], ['リオラ:ふつう', '次も、歌う。\n……《楽しい》から']] },
       { before: [['アシェラ:本気', '私は認めない。\n《綺麗なだけ》の\n歌なんて'], ['リオラ:真剣', '……あなたの想い、\n《全部》ぶつけて']], win: [['アシェラ:動揺', 'どうして……\n空っぽなのに、\nこんなに《響く》の'], ['リオラ:ふつう', '……これが、想いの歌。\n《私には無い》もの']] },
@@ -8980,6 +9000,22 @@ async function fateLeaderGuide(g) {
   const LG = F.leaderGuide, em = t => esc(t).replace(/《(.+?)》/g, '<b>$1</b>');
   const pg = (t, i, arr) => arr ? guidePage(t, arr.map(r => `<p>${em(r)}</p>`).join('')) : `<div class="tfpg"><h4 class="tf-pt">${t}</h4>${leaderInfoHTML(i)}</div>`;
   await pagedGuide('最終戦：リーダーの効果', [pg(esc(F.meName), 0, LG && LG.me), pg(esc(F.boss), 1, LG && LG.boss) + '<p class="note" style="margin-top:8px">リーダーのアイコンを長押しすると、試合中もいつでも確認できる。</p>']);
+}
+/* 宿命戦：リオラの力「想いの歌」（FATES.<key>.meOmoi）。歌のアーツを使うたび想いが1たまり、per たまるたびに steps が起きる。
+   1回目はリオラ、2回目はボスのカットイン（cuts.me／cuts.boss［段階ごと］） */
+function fateOmoi(g, p) {
+  const F = FATES[g.fate.key], O = F.meOmoi; p.omoi = (p.omoi || 0) + 1;
+  log(g, `${F.meName}の想いが${p.omoi}になった`, 't');
+  if (p.omoi % O.per) return;
+  const k = p.omoi / O.per, show = !g.sim && g === G;
+  if (show) {
+    const cm = k === 1 && O.cuts && O.cuts.me, cb = k === 2 && O.cuts && O.cuts.boss && O.cuts.boss[g.fate.i];
+    if (cm) gq(g, { kind: 'charcut', side: 'me', name: F.meName, ex: cm[0], text: cm[1] });
+    if (cb) gq(g, { kind: 'charcut', side: 'boss', name: F.boss, ex: cb[0], text: cb[1] });
+    fxSay(g, `${F.meName}の想いが響いた`, '#8fe3ff', true); sfxSafe('lv');
+  }
+  log(g, `${F.meName}の想いが響いた（${k}回目）`);
+  runEffect(g, p, null, { steps: O.steps }, null);
 }
 function fateGiveGrants(g) {
   const me = g.players[0], ids = g.fateGrant || []; g.fateGrant = [];
