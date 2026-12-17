@@ -824,3 +824,9 @@
 - FATES.noctiluca.faces = { boss: [{ 余裕: 'img/talk/ash1_calm.jpg' }] }。1戦目の会話の話す人を「アシェラ:余裕」「アシェラ:感心」にした（感心はまだないので余裕で出る）。2・3戦目はカードの絵のまま。リオラの顔はまだない（リーダーの絵）。
 - ゲームのアーティファクトに files で img/talk/ash1_calm.jpg を足した。
 - Geminiは「亜人」でとがった耳を描くことがある。アシェラの顔のプロンプト全部に「耳は人間の丸い耳」を入れた。
+
+## アシェラの会話の顔を全部入れた（2026-12-17）
+- img/talk/ash1_impressed.jpg（感心）、ash2_serious.jpg（本気）、ash2_shaken.jpg（動揺）、ash3_resolve.jpg（決意）、ash3_smile.jpg（微笑み）。すべて480×643、胸から上。元絵 src/setting/amanecer/face_*.jpg、keep/face_f*_v1.png。
+- FATES.noctiluca.faces.boss = 3段階ぶん。会話の話す人：1戦目 余裕→感心、2戦目 本気→動揺、3戦目 決意→微笑み。ブラウザで6つとも絵が読めるのを確認。
+- 2戦目・本気は眉間に少ししわがある（プロンプトとはずれる）が、「私は認めない」のセリフに合うのでそのまま。
+- 残りの会話の顔はリオラ4枚（ふつう・戸惑い・真剣・微笑み）。入れたら faces.me を足し、talk の「リオラ」に表情名をつける。
