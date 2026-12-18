@@ -970,3 +970,4 @@
 - しくみ：TRACK（HTMLの audio を createMediaElementSource で Web Audio に通す。iPhone は audio の volume を変えられないため）。音量は BGM.vol×0.6、BGMのオン／オフに従う。bgmWant が { track } を返すと bgmUpdate が trackTo する。スマホは宿命戦の「戦う」タップの中で trackUnlock（無音で一度 play）。
 - アーティファクトには files で snd/yakou.mp3 を一緒に送る。素材置き場の曲の節に再生プレイヤー（.listen）。
 - 音の大きさ（0.6）は耳で確かめていない。ユーザーに聞いてもらって調整する。
+- 〈夜光〉の間に効果音が聞こえない、とユーザー。原因は確かめられていない（歌にうもれた、と見ている）。対策：曲が流れている間は効果音を1.8倍（上限0.16、tone()）、効果音が鳴るたびに曲を0.03秒で45%に下げて0.7秒で戻す（trackDuck、sfx() から）。それでも消えるなら、iPhoneの音の扱い（audio要素とWeb Audioの切り替わり）を疑う。

@@ -5024,11 +5024,13 @@ function tone(freq, dur, type = 'sine', vol = 0.08, when = 0, slide = 0) {
   const t = a.currentTime + when, o = a.createOscillator(), gn = a.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  if (typeof TRACK !== 'undefined' && TRACK.want) vol = Math.min(.16, vol * 1.8);  /* 歌の曲が流れている間は、効果音を大きめに（歌にうもれないように） */
   gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
 }
 function sfx(kind) {
   if (!SFX.on || !SFX.ctx) return;
+  if (typeof trackDuck === 'function') trackDuck();
   if (kind === 'play') { tone(523, .12, 'triangle', .07); tone(784, .14, 'triangle', .05, .05); }
   if (kind === 'hit') { tone(180, .18, 'sawtooth', .06, 0, -120); tone(90, .2, 'square', .04); }
   if (kind === 'coin') { tone(1319, .08, 'square', .03); tone(1760, .18, 'square', .03, .07); }
@@ -5265,7 +5267,7 @@ function trackTo(src, vol, gid) {
   const el = trackEl(src);
   if (!TRACK.gain || TRACK.gain.context !== a) { try { TRACK.gain = a.createGain(); TRACK.gain.gain.value = 0; a.createMediaElementSource(el).connect(TRACK.gain).connect(a.destination); } catch (e) { } }
   const p = TRACK.gain.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime);
-  clearTimeout(TRACK.stop); TRACK.want = vol > 0;
+  clearTimeout(TRACK.stop); TRACK.want = vol > 0; if (vol > 0) TRACK.vol = vol;
   if (vol > 0) {
     /* 新しい試合なら頭から。アプリを離れて戻ったときなどは、止めたところから続ける */
     if (gid !== undefined && TRACK.gid !== gid) { TRACK.gid = gid; try { el.currentTime = 0; } catch (e) { } }
@@ -5276,6 +5278,12 @@ function trackTo(src, vol, gid) {
     p.linearRampToValueAtTime(0, a.currentTime + .8);
     TRACK.stop = setTimeout(() => { if (!TRACK.want) { el.pause(); TRACK.on = false; } }, 900);
   }
+}
+/* 効果音が鳴る間だけ、曲を少し下げる（すぐ下げて、ゆっくり戻す） */
+function trackDuck() {
+  if (!TRACK.want || !TRACK.gain || !BGM.ctx) return;
+  const a = BGM.ctx, p = TRACK.gain.gain, t = a.currentTime, v = TRACK.vol || 0;
+  p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v * .45, t + .03); p.setValueAtTime(v * .45, t + .25); p.linearRampToValueAtTime(v, t + .7);
 }
 const trackPause = () => { if (TRACK.on && TRACK.el && TRACK.gain) trackTo(TRACK.src, 0); };
 /* いま流すべき曲と、重ねる段階 */
