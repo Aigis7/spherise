@@ -2473,6 +2473,7 @@ body.drag-reserve .rsvbar{opacity:.45}
   .bmain.tab-add>.bdeck{display:none}
   .bmain.tab-deck .drows{max-height:none}
 }
+.card.kogone{visibility:hidden}
 </style>
 
 <div class="wrap">
@@ -6028,7 +6029,7 @@ function cardHTML(g, inst, ctx, cls = '') {
     if (LAST.ready && !LAST.seen.has(inst.uid)) { cls += ' enter'; LAST.played = true; }
   }
   if (inst.skin && C[inst.skin]) opts.prem = true;
-  const sc = [c.type, ctx === 'board' && inst.sleep ? 'sleep' : '', inst.skin ? 'secret' : '', cls].filter(Boolean).join(' ');
+  const sc = [c.type, ctx === 'board' && inst.sleep ? 'sleep' : '', ctx === 'board' && g && g.koGone === inst.owner ? 'kogone' : '', inst.skin ? 'secret' : '', cls].filter(Boolean).join(' ');
   return `<button type="button" class="card ${sc}" data-uid="${inst.uid}" aria-label="${esc((c.epithet ? '〈' + c.epithet + '〉' : '') + c.name)}">${cardFace(inst.skin && C[inst.skin] ? Object.assign({}, c, { image: C[inst.skin].image }) : c, opts)}</button>`;
 }
 function fieldHTML(g, p) {
@@ -7193,6 +7194,16 @@ async function playFinalBlow(g) {
   /* 負けた側の景色も、ガラスみたいに割れて飛ぶ（WebGL） */
   const skyEl = document.querySelector(win ? '#skyOpp' : '#skyMe'), t00 = performance.now();
   fxShatter(skyEl, skyEl && skyEl._skyImg, sr.left + x, sr.top + y, T / 1000).then(ok => { if (ok && skyEl) skyEl.animate([{ filter: 'none' }, { filter: 'brightness(.12)', offset: .05 }, { filter: 'brightness(.12)', offset: .7 }, { filter: 'none' }], { duration: 2000, delay: Math.max(0, T - (performance.now() - t00)) }); });
+  /* 負けた側の場のカードも、全部いっしょに砕ける（左から順に少しずつずらす） */
+  const lose = g.players[win ? 1 : 0];
+  lose.board.forEach((u, i) => {
+    const d = u && deathInfo(u); if (!d) return;
+    const bt = T / 1000 + .06 + i * .05, cx = d.r.left + d.r.width / 2, cy = d.r.top + d.r.height / 2;
+    const hide = () => { const el = document.querySelector(`.mat .card[data-uid="${d.uid}"]`); if (el) el.style.visibility = 'hidden'; };
+    if (d.ar && d.url && fxglOk()) fxShatter(null, d.url, cx, cy + d.r.height * .2, bt, { rect: d.ar, cols: 4, rows: 3, speed: .7, dim: 1, top: true });
+    setTimeout(() => { fxBurst(cx, cy, d.col, 1, { mul: .8, grav: 140 }); hide(); }, bt * 1000);  /* 割れる瞬間に、もとのカードを消す */
+  });
+  setTimeout(() => { g.koGone = lose.idx; }, T);  /* このあと描き直しても、砕けたカードは出さない */
   setTimeout(() => { fxBurst(sr.left + x, sr.top + y, col, 3, { shape: 2, mul: 1.4 }); fxChroma(st, 340); }, T);
   an(wrap.querySelector('.ko-flash'), [{ opacity: 0 }, { opacity: .9, offset: .12 }, { opacity: 0 }], { duration: 520, delay: T });
   for (let i = 0; i < 2; i++) { const sw = part('ko-shock'); an(sw, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(-50%,-50%) scale(${9 + i * 4})`, opacity: 0 }], { duration: 700, delay: T + i * 110, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
