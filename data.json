@@ -5546,24 +5546,20 @@
      "n": 2
     },
     {
-     "id": "c_exchange",
-     "n": 2
-    },
-    {
-     "id": "b_metro",
-     "n": 3
-    },
-    {
-     "id": "b_strike",
-     "n": 2
-    },
-    {
-     "id": "x_lamp",
-     "n": 1
-    },
-    {
      "id": "x_warden",
      "n": 3
+    },
+    {
+     "id": "n_setlist",
+     "n": 3
+    },
+    {
+     "id": "n_echo",
+     "n": 3
+    },
+    {
+     "id": "n_anthem",
+     "n": 2
     }
    ]
   }
