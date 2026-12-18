@@ -1,0 +1,284 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スフィアライズ素材置き場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday（自分用の作業の道具）
+   IDEA カジノの卓のチップケース：人物ごとの引き出しに、絵がカードのように並ぶ
+   PICTURE いちばん上は「今いる絵」：レティシアのダメージの動画
+   COLOUR 深い緑のフェルト、金、象牙の文字、赤（ルシエラ）と薄紫（レティシア）
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT PCは参考2枚＋プロンプトを横に、その下に人物ごとの棚。スマホは縦に積む */
+:root{color-scheme:dark;--bg:#0d2a22;--felt:#123a2f;--panel:#0a201a;--ink:#f3ead6;--muted:#b9c7bb;--gold:#e3bf6a;--red:#d8574e;--lilac:#c7b2ef;--line:rgb(227 191 106 / .28)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1b5442,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
+h2{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(22px,3.4vw,28px);margin:0 0 4px}
+h3{font-size:16px;margin:22px 0 10px;color:var(--gold)}
+p{margin:0}
+.lead{color:var(--muted);max-width:60ch}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--muted)}
+.how b{color:var(--ink)}
+.now{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:22px;padding:18px;border-radius:18px;background:var(--felt);border:1px solid var(--line);box-shadow:inset 0 0 60px rgb(0 0 0 / .35)}
+.now .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;align-items:start}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--gold);color:#2a1d05;margin-bottom:8px}
+.shot{display:grid;gap:6px;align-content:start;color:inherit}
+.shot .pic{display:block}
+.icopy{justify-self:start;min-height:40px;margin-top:2px}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#06140f;box-shadow:0 8px 22px rgb(0 0 0 / .45)}
+.pic:hover img,.pic:focus-visible img{outline:2px solid var(--gold);outline-offset:2px}
+.shot b{font-size:14px}
+.shot small{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.shot code{font-size:13px;color:var(--gold);overflow-wrap:anywhere}
+.prompts{display:grid;gap:12px;align-content:start}
+.prompt{border-radius:12px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.prompt header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.prompt header b{font-size:14px}
+.prompt pre{margin:0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 "Zen Kaku Gothic New",sans-serif;color:var(--ink)}
+.copy{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;white-space:nowrap}
+.copy:hover{background:rgb(227 191 106 / .12)}
+.copy.done{background:var(--gold);color:#2a1d05}
+.faces{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.faces span{padding:4px 10px;border-radius:8px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1)}
+.faces span b{color:var(--gold);margin-right:6px}
+.shelf{margin-top:8px;padding:18px;border-radius:18px;background:rgb(6 20 15 / .55);border:1px solid var(--line);border-top:4px solid var(--c)}
+.shelf+.shelf{margin-top:18px}
+.shelf .sub{color:var(--muted);font-size:14px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.row.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.miss{display:grid;place-items:center;aspect-ratio:3/4;border-radius:10px;border:1px dashed var(--line);color:var(--muted);font-size:13px;text-align:center;padding:10px}
+.foot{font-size:13px;color:var(--muted)}
+.now.amn{grid-template-columns:minmax(0,1fr)}
+.att{margin:0;padding:8px 14px 0;font-size:13px;color:var(--muted)}.att b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:rgb(227 191 106 / .16);color:var(--gold);font-size:12px}
+.now.amn .prompts,.shelf .prompts{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+@media(max-width:760px){.now{grid-template-columns:minmax(0,1fr);padding:14px}}
+@media(prefers-reduced-motion:no-preference){.copy{transition:background .15s}}
+.listen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 14px}.listen audio{width:min(100%,360px)}
+.made{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.made .pic{flex:0 0 auto;display:block}.made img{display:block;width:150px;height:auto;border-radius:8px;border:1px solid var(--line);background:#06140f}.made.face img{width:88px}.made div{display:grid;gap:6px;justify-items:start;min-width:0}.made b{font-size:13px}.made code{font-size:12px;overflow-wrap:anywhere}
+.norec{margin:0;padding:12px 14px;font-size:13px;color:var(--muted)}
+</style>
+
+<div class="band">
+  <h1>素材置き場</h1>
+  <p class="lead">Gemini や Muse に渡す参考の絵と、プロンプトをまとめた場所。全部スフィアライズの絵だから、そのまま渡していい。</p>
+  <div class="how"><span><b>絵</b>：「絵をコピー」→ 入力欄に貼りつけ</span><span><b>プロンプト</b>：「コピー」を押す</span><span><b>うまくいかない時</b>：絵を長押しで保存</span></div>
+
+  <section class="now amn" aria-labelledby="nowh">
+    <div>
+      <span class="tag">いま作る絵</span>
+      <h2 id="nowh">アマネセル（ノクティルカ編）の絵、ぜんぶ</h2>
+      <p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">カード5枚・アーツ5枚・会話の顔10枚・交換所のカード1枚。参考の絵を1〜2枚いっしょに渡す。できた絵を送ってくれたら、切ってゲームに入れる。コツ：マイクはスタンドに固定、両手でギター。表情は顔の部品ごとに。各プロンプトの「添付」の絵を、上の「参考の絵」からコピーして一緒に渡す。会話の顔は、1枚目がうまくできたら、それも添付すると顔が揃いやすい。</p>
+      <h3>参考の絵</h3>
+      <div class="row"><div class="shot"><a class="pic" href="amanecer/ref_amanecer5.jpg" target="_blank" rel="noopener"><img src="amanecer/ref_amanecer5.jpg" alt="" loading="lazy"></a><b>5人の参考</b><small>〈暁のカーテンコール〉の後ろ姿を出すときに</small><button class="copy icopy" type="button" data-src="amanecer/ref_amanecer5.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/ashera.jpg" target="_blank" rel="noopener"><img src="amanecer/ashera.jpg" alt="" loading="lazy"></a><b>アシェラ（設定）</b><small>1・3段階目、よみがえり、顔の参考に</small><button class="copy icopy" type="button" data-src="amanecer/ashera.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="img/a_ashera2.jpg" target="_blank" rel="noopener"><img src="img/a_ashera2.jpg" alt="" loading="lazy"></a><b>アシェラ〈燃えあがる翼〉</b><small>Muse で作った2段階目。顔と服の参考に</small><button class="copy icopy" type="button" data-src="img/a_ashera2.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/aro.jpg" target="_blank" rel="noopener"><img src="amanecer/aro.jpg" alt="" loading="lazy"></a><b>アロ（設定）</b><button class="copy icopy" type="button" data-src="amanecer/aro.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/lilia.jpg" target="_blank" rel="noopener"><img src="amanecer/lilia.jpg" alt="" loading="lazy"></a><b>リリア（設定）</b><small>光は緑と白。水色にしない</small><button class="copy icopy" type="button" data-src="amanecer/lilia.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/solea.jpg" target="_blank" rel="noopener"><img src="amanecer/solea.jpg" alt="" loading="lazy"></a><b>ソレア（設定）</b><button class="copy icopy" type="button" data-src="amanecer/solea.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/verde.jpg" target="_blank" rel="noopener"><img src="amanecer/verde.jpg" alt="" loading="lazy"></a><b>ヴェルデ（設定）</b><button class="copy icopy" type="button" data-src="amanecer/verde.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="amanecer/ref_riora.jpg" target="_blank" rel="noopener"><img src="amanecer/ref_riora.jpg" alt="" loading="lazy"></a><b>リオラ（設定）</b><small>リオラの顔の参考に</small><button class="copy icopy" type="button" data-src="amanecer/ref_riora.jpg">絵をコピー</button></div><div class="shot"><a class="pic" href="img/ld_riora.jpg" target="_blank" rel="noopener"><img src="img/ld_riora.jpg" alt="" loading="lazy"></a><b>リオラ（リーダー）</b><button class="copy icopy" type="button" data-src="img/ld_riora.jpg">絵をコピー</button></div></div>
+      <h3>アシェラのカード</h3><div class="prompts"><div class="prompt"><header><b>〈夜明け前の火〉（1戦目）・できた</b><button class="copy" type="button" data-p="p_ash1">コピー</button></header><div class="made"><a class="pic" href="img/a_ashera1.jpg" target="_blank" rel="noopener"><img src="img/a_ashera1.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_ashera1.jpg</code><button class="copy icopy" type="button" data-src="img/a_ashera1.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_ash1">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。地下の小さなライブハウスのステージ。店内は暗めで、アシェラにスポットライトが当たる。光の筋にスモークが浮かぶ。後ろから赤とオレンジの逆光が当たり、輪郭が光る。翼から火の粉が渦を巻いて舞い上がり、画面全体に広がる。手前に、手を上げる客のシルエット。アシェラの光で縁が照らされる。アシェラを大きく描き、膝から上が画面の大部分をしめる。翼はまだ小さく、背中で静かに燃える程度。口を開けてマイクに向かって歌いながら、目だけ横に向けて客席を見下ろす。体を少し斜めに向け、片足をステージ前のモニタースピーカーにのせる。少し下から見上げる角度。マイクはスタンドに固定、両手でギター（右手で弦をかき鳴らし、左手でネックを押さえる）。表情は余裕：片方の口角だけ少し上げ、目は少し細めて、客席の向こうの相手を値踏みするように見る。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。人物は中央。</pre></div><div class="prompt"><header><b>〈暁の不死鳥〉（3戦目）・できた</b><button class="copy" type="button" data-p="p_ash3">コピー</button></header><div class="made"><a class="pic" href="img/a_ashera3.jpg" target="_blank" rel="noopener"><img src="img/a_ashera3.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_ashera3.jpg</code><button class="copy icopy" type="button" data-src="img/a_ashera3.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉だけ（設定の絵は立ちポーズがうつるので添付しない）</p><pre id="p_ash3">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。ゴシック様式の石の尖塔のてっぺん。眼下に夜明けの街が大きく広がり、屋根と塔が地平線まで続く。地平線から朝日がのぼり、空は金と橙の朝焼け。構図は斜め。カメラは斜め横の少し下から。アシェラは体を斜めに向けて、街の方へ身を乗り出す。片足を尖塔のふちにかけ、前の膝を曲げる。風で髪と服が後ろへなびく。正面を向いてまっすぐ立たない。カメラ目線にしない。翼は片方を高く振り上げ、もう片方を後ろへ大きく広げて、画面に対角線を作る。左右対称にしない。羽の一枚一枚が金と白の炎になって燃え上がる。炎と光る羽が渦を巻いて空へ舞い上がる。朝日が横から当たり、顔と翼のふちが金色に光る。マイクはスタンドに固定。スタンドは斜めに傾いて口元へ伸びる。口を開けて歌いながら、両手でギターを弾く。アホ毛は描かない。表情は吹っ切れた強さ：目をまっすぐ開き、穏やかだが揺るがない。口元はかすかに笑う。遠くの街を見つめる。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。人物は画面のやや左、街と朝日は右へ広がる。添付の絵は顔と服の参考。ポーズと構図は真似しない。</pre></div><div class="prompt"><header><b>〈暁の不死鳥〉直し：朝日を当てる</b><button class="copy" type="button" data-p="p_ash3b">コピー</button></header><p class="att"><b>使い方</b>3枚目ができた同じチャットで送る。新しいチャットだと構図が変わるので、そのときはできた絵を添付する。</p><pre id="p_ash3b">この絵の構図・ポーズ・表情・背景はそのまま変えない。光だけ直す。右の地平線の朝日から、アシェラに強い光が当たる。顔の右側、髪のふち、ジャケットの白、ギターのボディが金色に照らされる。翼のふちと羽の先が朝日で白く光る。光が当たらない左側は少し暗い橙の影にする。朝日からアシェラへ向かって、細い光の筋と光の粒が流れる。足元の石の手すりにも朝日の色が反射する。文字やロゴは入れない。横長（16:10）。</pre></div></div><h3>よみがえり（灰より還る）</h3><div class="prompts"><div class="prompt"><header><b>〈灰より還る火〉・できた</b><button class="copy" type="button" data-p="p_re1">コピー</button></header><div class="made"><a class="pic" href="img/a_ashera1r.jpg" target="_blank" rel="noopener"><img src="img/a_ashera1r.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_ashera1r.jpg</code><button class="copy icopy" type="button" data-src="img/a_ashera1r.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）。跳ね起きる・片膝立ちも試したが、逃げ出す／ポーズを決めて座っているように見えたので、ポーズは指定しない</p><pre id="p_re1">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。地下のライブハウスのステージの床に、灰の小さな山。灰はくすんだ灰色で、黒い燃えかすと赤く光る燃えさしがまじる。雪や塩のような真っ白にしない。灰の山から炎の柱が立ちのぼり、アシェラの姿が灰の中から起き上がってくる途中。足先と指先、スカートのすそはまだ炎と火の粉でできていて、上にいくほど体になる。灰が炎に巻かれて舞い上がる。小さな翼が火の粉を散らしながら開きかけている。暗いステージに、灰と火の粉だけが明るい。表情は静かに目を開けたところ。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。人物は中央。</pre></div><div class="prompt"><header><b>〈灰より還る翼〉・できた</b><button class="copy" type="button" data-p="p_re2">コピー</button></header><div class="made"><a class="pic" href="img/a_ashera2r.jpg" target="_blank" rel="noopener"><img src="img/a_ashera2r.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_ashera2r.jpg</code><button class="copy icopy" type="button" data-src="img/a_ashera2r.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_re2">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス（へそは出さない）、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。夕暮れの野外フェスのステージ。ステージの床に灰の山。灰はくすんだ灰色で、黒い燃えかすと赤く光る燃えさしがまじる。雪のような真っ白にしない。灰が大きな渦になって、アシェラの足元から腰の高さまで巻き上がる。その灰の渦の中から、アシェラが翼を大きく広げて立ち上がる。翼の光で、舞う灰のつぶが金色に照らされる。翼から温かい金色の光がやわらかくあふれ、ステージ全体を包む（仲間を癒す光）。表情はやさしく微笑み、目は客席に向いている。マイクやギターは持たず、片手を胸に当てる。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。人物は中央。</pre></div><div class="prompt"><header><b>〈灰より還る翼〉直し：灰をふやす</b><button class="copy" type="button" data-p="p_re2b">コピー</button></header><p class="att"><b>使い方</b>1枚目ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_re2b">この絵の構図・ポーズ・表情・服・背景は変えない。灰だけふやす。ステージの床、アシェラの足元に灰の山を描く。灰はくすんだ灰色で、黒い燃えかすと赤く光る燃えさしがまじる。灰が大きな渦になって、足元から腰の高さまで巻き上がり、体のまわりを包む。舞う灰のつぶが翼の光で金色に照らされる。灰の中から立ち上がったところに見えるようにする。文字やロゴは入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>〈灰より還る不死鳥〉・できた</b><button class="copy" type="button" data-p="p_re3">コピー</button></header><div class="made"><a class="pic" href="img/a_ashera3r.jpg" target="_blank" rel="noopener"><img src="img/a_ashera3r.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_ashera3r.jpg</code><button class="copy icopy" type="button" data-src="img/a_ashera3r.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_re3">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。夜明けの尖塔の上。灰が爆ぜるように舞い上がり、アシェラが炎の中からよみがえる。翼を一気に広げ、そこから炎の波が輪になって前へ押し寄せる。表情は強いまなざしで前を見すえ、口を結ぶ。マイクやギターは持たない。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。人物は中央。</pre></div></div><h3>アーツ（すべて「歌」）</h3><div class="prompts"><div class="prompt"><header><b>夜明けの合図・できた</b><button class="copy" type="button" data-p="p_art1">コピー</button></header><div class="made"><a class="pic" href="img/a_signal.jpg" target="_blank" rel="noopener"><img src="img/a_signal.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_signal.jpg</code><button class="copy icopy" type="button" data-src="img/a_signal.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アロ（設定）</p><pre id="p_art1">ひばりの亜人の少女アロ（茶色いショートヘア、黄色いパーカー、デニムのショートパンツ、スニーカー）が、明け方の屋上でドラムスティックを空に高く掲げて叫ぶ。地平線にひとすじの朝の光。空に小さな鳥の群れ。顔は明るく笑う。文字は入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>陽だまりのハーモニー・できた</b><button class="copy" type="button" data-p="p_art2">コピー</button></header><div class="made"><a class="pic" href="img/a_harmony.jpg" target="_blank" rel="noopener"><img src="img/a_harmony.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_harmony.jpg</code><button class="copy icopy" type="button" data-src="img/a_harmony.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リリア（設定）</p><pre id="p_art2">ドリアードの少女リリア（長い緑の髪、白いワンピース、緑のカーディガン、はだし）が、朝のステージでキーボードを弾いている。窓から入る陽だまりのような、やわらかい白と緑の光がステージに広がり、小さな若葉と花びらが舞う。泡や水しぶき、水色の光は描かない。表情は目を閉じて穏やかに微笑む。文字は入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>何度でも、朝は来る・できた</b><button class="copy" type="button" data-p="p_art3">コピー</button></header><div class="made"><a class="pic" href="img/a_morning.jpg" target="_blank" rel="noopener"><img src="img/a_morning.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_morning.jpg</code><button class="copy icopy" type="button" data-src="img/a_morning.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>なし（人物が出ないので要らない）</p><pre id="p_art3">夜明けの街を高いところから見下ろす風景。東の空から太陽がのぼり、街の屋根が金色に染まっていく。手前のステージの床に、灰の中で金色に光る1枚の炎の羽。羽から小さな火がふたたび燃え上がろうとしている。人物は描かない。文字は入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>燃える声・できた（別案の横から見る絵を採用）</b><button class="copy" type="button" data-p="p_art4">コピー</button></header><div class="made"><a class="pic" href="img/a_burn.jpg" target="_blank" rel="noopener"><img src="img/a_burn.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_burn.jpg</code><button class="copy icopy" type="button" data-src="img/a_burn.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉</p><pre id="p_art4">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。構図は腰から上のアップ。カメラはアシェラの正面やや下、マイクのすぐ近く。暗いステージで、背景はほぼ黒。照らすのは炎の光だけ。野外フェスや客席は描かない。マイクスタンドに向かって体を前に倒し、思いきり叫ぶように歌う。その声がマイクの先から炎の奔流になって、画面の手前へまっすぐ押し寄せる。炎は手前ほど大きく広がり、画面の下半分と両端をおおう。髪と翼は炎の勢いで後ろへなびく。表情：眉は上へ持ち上げる。眉間にしわを寄せない。目は大きく見開き、口を大きく開ける。怒った顔やにらむ顔にしない。気持ちよく全力で歌っている顔。両手でギターを弾く。ギターのヘッドにロゴや文字はない。看板・旗・アンプ・スピーカー・画面のどこにもロゴや文字を入れない。横長（16:10）。添付の絵は顔と服の参考。ポーズ・構図・背景は真似しない。</pre></div><div class="prompt"><header><b>燃える声　直し：声から炎を出す</b><button class="copy" type="button" data-p="p_art4b">コピー</button></header><p class="att"><b>使い方</b>2枚目ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_art4b">この絵の構図・ポーズ・顔・表情・服・翼・背景は変えない。炎を1つ足すだけ。アシェラの口元とマイクの先から、まぶしい炎の奔流が噴き出す。炎は渦を巻きながら太くなり、画面の手前へまっすぐ押し寄せる。手前ほど大きく、画面の手前の下半分いっぱいに広がる。炎の中に、音の波のような輪が何重にも見える。口元とマイクのまわりがいちばん明るく、顔の下側が炎の光で照らされる。文字やロゴは入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>燃える声　別案：横から見る</b><button class="copy" type="button" data-p="p_art4c">コピー</button></header><p class="att"><b>使い方</b>新しいチャットで出す。添付はアシェラ〈燃えあがる翼〉だけ。「声から炎を出す」直しは同じチャットでは効かなかった（炎が手前に来る絵は描きにくい）ので、横から見て炎を横へ伸ばす。</p><pre id="p_art4c">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。暗いステージで、背景はほぼ黒。照らすのは炎の光だけ。客席は描かない。カメラはアシェラの真横に近い斜め横から、腰から上。アシェラは画面の左側にいて、体を右へ倒し、右に置いたマイクに向かって思いきり叫ぶように歌う。マイクの先から、太い炎の奔流が右へまっすぐ噴き出し、画面の右端まで届く。炎の中に音の波のような輪が何重にも重なる。口元とマイクのまわりがいちばん明るい。髪と翼は後ろ（左）へなびく。表情：眉は上へ持ち上げる。眉間にしわを寄せない。目を見開き、口を大きく開ける。怒った顔にしない。気持ちよく全力で歌う顔。両手でギターを弾く。マイクはスタンドに固定。ギターのヘッドにロゴや文字はない。画面のどこにもロゴや文字を入れない。横長（16:10）。添付の絵は顔と服の参考。ポーズ・構図・背景は真似しない。</pre></div><div class="prompt"><header><b>暁のカーテンコール・できた</b><button class="copy" type="button" data-p="p_art5">コピー</button></header><div class="made"><a class="pic" href="img/a_trump.jpg" target="_blank" rel="noopener"><img src="img/a_trump.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/a_trump.jpg</code><button class="copy icopy" type="button" data-src="img/a_trump.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>「5人の参考」（参考の絵にある、1枚目の正面のカーテンコール）・アシェラ〈燃えあがる翼〉。正面から並ぶ絵は1枚目で出たが、ノクティルカの〈夜明けを呼ぶ歌〉と対になるように後ろ姿に変えた</p><pre id="p_art5">夜明けの野外ステージを、ステージの奥、バンドの真後ろから見た絵。5人の少女の後ろ姿が手前に横一列に並び、手をつないで、客席に向かって深くおじぎをしている。ステージの先には、地平線まで広がる大勢の観客。観客は手を上げて拍手している。正面の地平線から朝日がのぼり、5人のシルエットのふちが金色に光る。左右の手前に赤い幕が開いている。中央のアシェラ（不死鳥の亜人、赤から金のグラデーションの髪、白いジャケット）は、背中の炎の翼をいちばん大きく広げる。翼は画面の上半分をおおうほど大きく、朝日と重なって燃えている。燃える羽が客席の上へ舞い散る。左から：アロ（ひばりの亜人、茶色いショートヘア、黄色いパーカー、デニムのショートパンツ）、ヴェルデ（リザードマンの少女、緑の短い髪、つば広の麦わら帽子、オーバーオール、緑のしっぽ）、アシェラ（中央）、ソレア（ライオンの亜人、長い金茶色の髪、茶色い革ジャン、ライオンのしっぽ）、リリア（ドリアード、長い緑の髪、白いワンピース、緑のカーディガン、はだし）。顔はほとんど見えない後ろ姿でいい。髪型・しっぽ・帽子・服で、誰かわかるようにする。ステージの床に楽器とアンプが置いてある。文字やロゴは入れない。横長（16:10）。添付の絵は5人の見た目の参考。正面向きの構図は真似しない。</pre></div><div class="prompt"><header><b>暁のカーテンコール　直し：派手にする</b><button class="copy" type="button" data-p="p_art5b">コピー</button></header><p class="att"><b>使い方</b>後ろ姿の絵ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_art5b">この絵の構図・5人の後ろ姿・服・ステージ・幕は変えない。派手さを足す。アシェラの炎の翼をもっと大きく、もっと明るくする。翼の先が画面の上の端に届き、白と金の炎になって燃え上がる。ステージの左右の端から、炎の柱が空へ高く噴き上がる。朝日からまぶしい光の筋が放射状に広がり、5人のふちを金色に光らせる。燃える羽と金色の紙吹雪が、雨のように観客の上へ降りそそぐ。観客は朝日の逆光で暗いシルエットにして、顔は描かない。手と光る腕だけが波のように揺れる。文字やロゴは入れない。横長（16:10）。</pre></div><div class="prompt"><header><b>暁のカーテンコール　直し2：翼を大きく</b><button class="copy" type="button" data-p="p_art5c">コピー</button></header><p class="att"><b>使い方</b>「派手にする」のあと、同じチャットで送る。「大きく」だけだと変わらなかったので、どこまで届くかを書く。</p><pre id="p_art5c">この絵の構図・5人の後ろ姿・炎の柱・紙吹雪・幕はそのまま。アシェラの翼だけを大きくする。翼の幅を今の2倍以上にする。左の翼の先は左の幕に、右の翼の先は右の幕に届き、上は画面の上の端まで届く。翼は両どなりの4人の頭の上をおおい、5人全員を包むように広がる。翼の羽は白と金の炎で、朝日の光を受けていちばん明るく輝く。翼から炎の粒が客席の上へあふれ出す。観客は朝日の逆光で暗いシルエットにして、顔は描かない。文字やロゴは入れない。横長（16:10）。</pre></div></div><h3>会話の顔（アシェラ）</h3><div class="prompts"><div class="prompt"><header><b>1戦目・余裕・できた</b><button class="copy" type="button" data-p="p_f1a">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/ash1_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash1_calm.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f1a">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。片方の口角だけ上げた自信のある笑み。目は少し細め、相手を値踏みするように横目で見る。腕を組む。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>1戦目・余裕　直し：耳</b><button class="copy" type="button" data-p="p_f1a2">コピー</button></header><p class="att"><b>使い方</b>1枚目ができた同じチャットで送る。</p><pre id="p_f1a2">この絵の顔・表情・ポーズ・服・翼・背景は変えない。耳だけ直す。とがった耳を、人間の丸い耳にする。耳は髪で半分かくれていていい。文字は入れない。縦長（3:4）。</pre></div><div class="prompt"><header><b>1戦目・感心・できた</b><button class="copy" type="button" data-p="p_f1b">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash1_impressed.jpg" target="_blank" rel="noopener"><img src="img/talk/ash1_impressed.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash1_impressed.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash1_impressed.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f1b">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。少し驚いて眉を上げ、目を見開く。口は小さく開いて「ふうん」と言いかける。相手を認めかけている顔。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>2戦目・本気・できた</b><button class="copy" type="button" data-p="p_f2a">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash2_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/ash2_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash2_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash2_serious.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f2a">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。眉は少し上げ、目を大きく開いてまっすぐこちらを見すえる。口を結ぶ。真剣で熱い顔。にらまない、眉間にしわを寄せない。背中の翼が大きく燃える。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>2戦目・動揺・できた</b><button class="copy" type="button" data-p="p_f2b">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash2_shaken.jpg" target="_blank" rel="noopener"><img src="img/talk/ash2_shaken.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash2_shaken.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash2_shaken.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f2b">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。目を見開き、瞳が少し揺れる。眉は八の字に下がり、唇を少し開く。胸に手を当てる。信じられないものを聞いた顔。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>3戦目・決意・できた</b><button class="copy" type="button" data-p="p_f3a">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash3_resolve.jpg" target="_blank" rel="noopener"><img src="img/talk/ash3_resolve.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash3_resolve.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash3_resolve.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f3a">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。背景は夜明け前の街と尖塔。目をまっすぐ開き、穏やかだが揺るがない表情。口を結ぶ。朝の光が横から当たる。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>3戦目・微笑み・できた</b><button class="copy" type="button" data-p="p_f3b">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash3_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/ash3_smile.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash3_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash3_smile.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）</p><pre id="p_f3b">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス、炎の模様のオレンジのスカート、白いブーツ。背中に炎の翼。背景は朝日の昇る街。目を少し細め、悔しさの残る、でもやさしい微笑み。口角をかすかに上げる。縦長（3:4）、胸から上。背景はぼかした夕焼けのライブ会場。参考の絵と同じ顔・髪・服。文字は入れない。</pre></div><div class="prompt"><header><b>3戦目・叫び（大技の前のカットイン）・できた</b><button class="copy" type="button" data-p="p_f3c">コピー</button></header><div class="made face"><a class="pic" href="img/talk/ash3_shout.jpg" target="_blank" rel="noopener"><img src="img/talk/ash3_shout.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/ash3_shout.jpg</code><button class="copy icopy" type="button" data-src="img/talk/ash3_shout.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>アシェラ〈燃えあがる翼〉・アシェラ（設定）。顔をそろえたいなら、3戦目・決意の顔も。</p><pre id="p_f3c">不死鳥の亜人の少女アシェラ。肩までの髪は赤から金へのグラデーション、金色の目、髪に炎の羽の髪飾り。耳は人間の丸い耳で、とがった耳にしない。白いジャケット（胸に金の太陽の飾り）、オレンジのトップス。背中に炎の翼。全身の力で叫ぶ顔。眉を上げ、目を大きく見開き、金色の目が強く光る。口を大きく開ける。怒りではなく、何度でも立ち上がる、あきらめない熱い叫び。眉は内側を下げない（逆八の字にしない）。眉はまっすぐ高く上げる。眉間にしわを寄せない。目に涙が少しにじむ。体を少し前に乗り出し、片手を胸の前で強くにぎる。背中の炎の翼が大きく燃え上がり、翼の先は画面の左右のはしまで届く。まわりに火の粉と、くすんだ灰色の灰（黒い燃えかすと赤く光る燃えさしがまじる）が舞い上がる。下から炎の光が顔を照らす。正面を向いてまっすぐ立たない。左右対称にしない。縦長（3:4）、胸から上。背景はぼかした夜明け前の空と尖塔。看板・画面のどこにもロゴや文字を入れない。添付の絵は顔・髪・服の参考。表情・ポーズ・構図はまねしない。</pre></div><div class="prompt"><header><b>叫び直し：怒りをなくす（同じチャット）</b><button class="copy" type="button" data-p="p_f3c2">コピー</button></header><p class="att"><b>使い方</b>叫びの絵ができた同じチャットで送る。</p><pre id="p_f3c2">この絵の髪・服・翼・火の粉と灰・背景・ポーズ・構図は変えない。顔の表情だけ直す。今は怒って見えるので、怒りをなくす。眉は内側を下げない（逆八の字にしない）。眉はまっすぐ高く上げる。眉間にしわを寄せない。目は大きく見開いたまま、目じりを少しだけ下げ、目に涙が少しにじんで光る。口は大きく開けたまま叫ぶ。何度倒れても立ち上がる、胸の奥からしぼり出すような熱い叫びの顔にする。縦長（3:4）のまま。文字やロゴは入れない。</pre></div></div><h3>会話の顔（リオラ）</h3><div class="prompts"><div class="prompt"><header><b>ふつう・できた</b><button class="copy" type="button" data-p="p_r1">コピー</button></header><div class="made face"><a class="pic" href="img/talk/rio_normal.jpg" target="_blank" rel="noopener"><img src="img/talk/rio_normal.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/rio_normal.jpg</code><button class="copy icopy" type="button" data-src="img/talk/rio_normal.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）</p><pre id="p_r1">参考の絵と同じリオラ（紺から青緑の長い髪）。静かな無表情に近い顔。目はまっすぐ前、口は閉じる。ひれの耳は左右の両方に見える（髪で片方をかくさない）。縦長（3:4）、胸から上。背景はぼかした夜のライブハウス。アンプ・スピーカー・看板・画面のどこにもロゴや文字を入れない。</pre></div><div class="prompt"><header><b>ふつう直し：ロゴを消す</b><button class="copy" type="button" data-p="p_r1b">コピー</button></header><p class="att"><b>使い方</b>1枚目ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_r1b">この絵の人物・顔・表情・服・構図・色は変えない。後ろのアンプに書いてあるロゴと文字だけを消す。消したところは、まわりと同じ無地の黒いアンプの面にする。ほかのアンプ・スピーカー・看板・画面にも、ロゴや文字を入れない。縦長（3:4）のまま。</pre></div><div class="prompt"><header><b>戸惑い・できた</b><button class="copy" type="button" data-p="p_r2">コピー</button></header><div class="made face"><a class="pic" href="img/talk/rio_puzzled.jpg" target="_blank" rel="noopener"><img src="img/talk/rio_puzzled.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/rio_puzzled.jpg</code><button class="copy icopy" type="button" data-src="img/talk/rio_puzzled.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）</p><pre id="p_r2">参考の絵と同じリオラ。首を少しかしげ、目をぱちりと開いて、言われた意味がわからない顔。口は小さく開く。ひれの耳は左右の両方に見える（髪で片方をかくさない）。縦長（3:4）、胸から上。背景はぼかした夜のライブハウス。アンプ・スピーカー・看板・画面のどこにもロゴや文字を入れない。</pre></div><div class="prompt"><header><b>真剣・できた</b><button class="copy" type="button" data-p="p_r3">コピー</button></header><div class="made face"><a class="pic" href="img/talk/rio_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/rio_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/rio_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/rio_serious.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）</p><pre id="p_r3">参考の絵と同じリオラ。正面を向いてまっすぐ立たない。体を少しななめにして、顔だけこちらに向ける。左右対称にしない。表情は、ふつうの無表情よりはっきり強い顔。目を少し細めて、相手をまっすぐ射ぬくように見る。口はきゅっと結ぶ。眉はひそめない（怒った顔・にらむ顔にしない）。片手を胸の前で軽くにぎる。ひれの耳は左右の両方に見える（髪で片方をかくさない）。縦長（3:4）、胸から上。背景はぼかした夕暮れの野外ステージ。照明とスピーカーだけで、ギターアンプは描かない。看板・スピーカー・画面のどこにもロゴや文字を入れない。</pre></div><div class="prompt"><header><b>真剣直し：しずくを1つに</b><button class="copy" type="button" data-p="p_r3b">コピー</button></header><p class="att"><b>使い方</b>その絵ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_r3b">この絵の顔・表情・手・服・構図・背景は変えない。貝の髪飾りから下がっている水色のしずくを、まん中に1つだけにする。もう1つのしずくは消して、そこは髪にする。縦長（3:4）のまま。文字やロゴは入れない。</pre></div><div class="prompt"><header><b>微笑み・できた</b><button class="copy" type="button" data-p="p_r4">コピー</button></header><div class="made face"><a class="pic" href="img/talk/rio_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/rio_smile.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/rio_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/rio_smile.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）</p><pre id="p_r4">参考の絵と同じリオラ。目を少し細め、口元にかすかな、やわらかい笑み。朝の光が当たる。ひれの耳は左右の両方に見える（髪で片方をかくさない）。縦長（3:4）、胸から上。背景はぼかした夜明けの街。アンプ・スピーカー・看板・画面のどこにもロゴや文字を入れない。</pre></div><div class="prompt"><header><b>直し：ひれの耳を両方に</b><button class="copy" type="button" data-p="p_r5b">コピー</button></header><p class="att"><b>使い方</b>その絵ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_r5b">この絵の顔・表情・服・構図・背景は変えない。リオラの、絵の左側の耳にも、右側と同じ半透明の青緑のひれの耳を描きたす。髪のあいだから外に出す。縦長（3:4）のまま。文字やロゴは入れない。</pre></div></div><h3>交換所のカード〈この想いを、歌に〉</h3><div class="prompts"><div class="prompt"><header><b>この想いを、歌に・できた</b><button class="copy" type="button" data-p="p_omoi">コピー</button></header><div class="made"><a class="pic" href="img/n_omoi.jpg" target="_blank" rel="noopener"><img src="img/n_omoi.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/n_omoi.jpg</code><button class="copy icopy" type="button" data-src="img/n_omoi.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）。〈燃えあがる翼〉はつけない（構図をまねされる）。</p><pre id="p_omoi">夜の野外ステージの先で、リオラ（紺から青緑の長い髪、ひれの耳、貝の髪飾り）が、目を閉じて歌っている。体を少しななめにして、片手を胸に当て、もう片方の手は夜空へ向けて軽く開く。マイクはスタンドに固定。胸のあたりから、青白い光の帯がいく筋も立ちのぼり、夜空へ広がっていく。光の帯の中に、これまで歌ってきた夜の光景（ガレージの裸電球、ネオンのライブハウス、月の大聖堂）が、うすく映る。光の帯のあいだに、金色の炎の羽が1枚だけ、ふわりと舞っている。空のいちばん下の地平線が、ほんの少しだけ朝の色に染まりはじめる。表情は、静かだけど、空っぽではない、想いのこもった顔。口は歌うために少し開く。横長（16:10）。人物は中央より少し左。正面を向いてまっすぐ立たない。左右対称にしない。背景にギターアンプは描かない。看板・スピーカー・画面のどこにもロゴや文字を入れない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。ひれの耳は左右の両方に見える。</pre></div><div class="prompt"><header><b>直し：しずくを1つに・ひれの耳</b><button class="copy" type="button" data-p="p_omoib">コピー</button></header><p class="att"><b>使い方</b>その絵ができた同じチャットで送る。チャットが変わったら、その絵を添付する。</p><pre id="p_omoib">この絵の顔・表情・ポーズ・服・光の帯・背景は変えない。貝の髪飾りから下がっている水色のしずくを、まん中に1つだけにする。もう1つのしずくは消して、そこは髪にする。顔の向こう側の耳にも、半透明の青緑のひれの耳を、髪のあいだから少しだけ描きたす。横長（16:10）のまま。文字やロゴは入れない。</pre></div><div class="prompt"><header><b>直し：迫力を足す（同じチャット）</b><button class="copy" type="button" data-p="p_omoic">コピー</button></header><p class="att"><b>使い方</b>1枚目ができた同じチャットで送る。足すだけの直し。</p><pre id="p_omoic">この絵のリオラの顔・表情・ポーズ・服・背景の3つの夜の景色は変えない。迫力を足す。光の帯を今の3倍の数にふやして太くし、画面の右上の角と右下の角まで届かせる。帯は画面の外へはみ出すくらい大きくうねる。リオラの足元から、青白い光が太い柱になって吹き上がり、ステージの天井の骨組みをこえて、画面の上のはしまで届く。リオラの胸のあたりに、まぶしい青白い光の輪を足す。そこから光が外へはじける。まわりに青白い光の粒と水の泡を、今の3倍足す。金色の羽のまわりに、小さな金色の火の粉を足す。しずくの髪飾りは、まん中に1つだけ。横長（16:10）のまま。文字やロゴは入れない。</pre></div><div class="prompt"><header><b>作りなおし：迫力のある構図</b><button class="copy" type="button" data-p="p_omoid">コピー</button></header><p class="att"><b>添付</b>リオラ（リーダー）・リオラ（設定）。新しいチャットで。</p><pre id="p_omoid">夜の野外ステージで、リオラ（紺から青緑の長い髪、ひれの耳、貝の髪飾り。しずくは1つ）が、全身の力で歌い上げる瞬間。低い位置から見上げる構図。ひざから上を大きく写し、画面を少しななめに傾ける。体を大きく反らし、片手を胸に当て、もう片方の手を夜空へいっぱいに伸ばす。目は閉じ、口を大きく開けて歌う。マイクはスタンドに固定。リオラの背中側から、強い青白い光が当たり、髪のふちと体のふちが光る。足元から光の柱が吹き上がり、髪とカーディガンのすそが、下から上へ大きく舞い上がる。胸から、太い青白い光の帯が何十本も吹き出し、うねりながら画面いっぱいに広がって、画面の四すみまで届く。帯の中に、これまで歌ってきた夜の光景（ガレージの裸電球、ネオンのライブハウス、月の大聖堂）が、うすく映る。帯のあいだに、金色の炎の羽が1枚だけ舞い、まわりに金色の火の粉。画面の下のはしの地平線が、少しだけ朝の色に染まる。光の粒と水の泡がたくさん舞う。横長（16:10）。正面を向いてまっすぐ立たない。左右対称にしない。ひれの耳は左右の両方に見える。背景にギターアンプは描かない。看板・スピーカー・画面のどこにもロゴや文字を入れない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</pre></div><div class="prompt"><header><b>直し：ネックレス（同じチャット）</b><button class="copy" type="button" data-p="p_omoie">コピー</button></header><p class="att"><b>使い方</b>作りなおしの絵ができた同じチャットで送る。</p><pre id="p_omoie">この絵の顔・表情・ポーズ・光の帯・背景は変えない。リオラのネックレスだけ直す。首のうしろから細い黒いひもを描きたし、鎖骨の上を通って、胸のまん中へ下げる。水色のしずくのペンダントは、そのひもの先にぶら下げ、胸のまん中、鎖骨の少し下に置く。服にくっつけない。胸に当てた手は、ペンダントにかからないように、少し横にずらす。横長（16:10）のまま。文字やロゴは入れない。</pre></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="band" style="padding-top:0">
+  <section class="shelf" style="--c:var(--lilac)" aria-labelledby="songh">
+    <h2 id="songh">ノクティルカの曲〈夜光〉</h2>
+    <p class="sub">ノクティルカ（リオラたち5人）が歌う曲。リオラが「私の答え」にたどりついたあとの歌。歌詞と曲の雰囲気を、それぞれコピーして曲を作るツールに渡す。ほかの作品・バンド・歌手の名前は入れない。</p>
+    <div class="listen"><b>できた曲</b><audio controls preload="none" src="snd/yakou.mp3"></audio><span class="sub">3分53秒。ゲームでは、ノクティルカ編の最終戦で頭から流れて、終わったらくり返す。「聞いて」は2分56秒から。</span></div>
+    <div class="prompts"><div class="prompt"><header><b>歌詞</b><button class="copy" type="button" data-p="p_song_lyr">コピー</button></header><pre id="p_song_lyr">タイトル：夜光（やこう）
+
+【Aメロ】
+ネオンが消えた 午前二時
+まだ眠れない 窓がある
+ひとりぶんの 小さな灯り
+波の音だけ 聞いていた
+
+【Bメロ】
+きれいなだけの 歌だって
+誰かに言われた 夜もある
+届く先なんて 知らなかった
+ただ 歌うのが好きだった
+
+【サビ】
+夜の海に 光る波
+触れたところから 青く灯る
+ひとりじゃないと 言えなくても
+この声で 照らしてみせる
+朝が来るまで ここにいる
+
+【Aメロ2】
+裸電球の ガレージで
+はじめて五つの 音が鳴った
+笑うドラムに 吠えるギター
+影みたいな 低い音
+鍵盤の光が 宙に舞う
+
+【Bメロ2】
+空っぽだって 言われても
+客席の顔が 見えたから
+暗いところで 聞いてる人に
+今なら 歌える気がした
+
+【サビ】
+夜の海に 光る波
+触れたところから 青く灯る
+ひとりじゃないと 言えなくても
+この声で 照らしてみせる
+朝が来るまで ここにいる
+
+【間奏】
+
+【Cメロ】
+夜明けを呼ぶのは 私じゃない
+朝を届ける 人がいる
+だから私は 夜の側で
+最後のひとりまで 歌う
+
+【落ちサビ】
+聞いて
+これが 私の答え
+
+【ラストサビ】
+夜の海に 光る波
+あなたのところまで 青く灯れ
+眠れない夜も 消えない夜も
+この声が となりにいる
+朝が来るまで ここにいる
+
+【アウトロ】
+波の音と 小さな灯り
+朝が来るまで ここにいる</pre></div><div class="prompt"><header><b>曲の雰囲気</b><button class="copy" type="button" data-p="p_song_sty">コピー</button></header><pre id="p_song_sty">5人編成のバンドの曲。ボーカル、エレキギター、ベース、ドラム、キーボード。
+夜の海のような、少し切なくて透きとおった雰囲気。テンポは少し速め（1分に140拍くらい）。
+はじまりは、波の音と、キーボードのきらきらした音の粒だけ。
+Aメロはキーボードとベースだけで静かに。Bメロでドラムが入って少しずつ盛り上がる。
+サビで全員が入って、大きく広がる。ギターは歪んだ音で力強く。
+間奏は短いギターのソロ。落ちサビはキーボードだけで、ささやくように歌う。
+ラストサビは転調して、いちばん明るく。最後は波の音で静かに終わる。
+ボーカルは若い女性。澄んだ声で、静かだけど芯がある。叫ばず、まっすぐ伸ばして歌う。
+日本語の歌。</pre></div></div>
+  </section>
+
+  <section class="shelf" style="--c:var(--red)" aria-labelledby="luch">
+    <h2 id="luch">ルシエラ</h2>
+    <p class="sub">共通：長いウェーブの金髪、灰緑の目。黒いベスト・白いシャツ・金の蝶ネクタイ・黒い手袋（ドレスではない）。</p>
+    <h3>会話の顔</h3>
+    <div class="prompts">
+    <div class="prompt"><header><b>1戦目・余裕</b></header><div class="made face"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>1戦目・楽しそう</b></header><div class="made face"><a class="pic" href="img/talk/luc1_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_glee.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_glee.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>1戦目・冷たい</b></header><div class="made face"><a class="pic" href="img/talk/luc1_cold.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_cold.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_cold.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_cold.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>2戦目・余裕（もとの1枚）</b><button class="copy" type="button" data-p="p_so4">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so4">1枚目の女性と同じ人物・同じ絵柄で、胸から上の縦長（3:4）の絵を描いてください。
+・構図は1枚目と同じ：体を少し右に向け、黒い手袋の指をあごに当てる。視線は画面の右のほう。
+・服は2枚目に合わせる：黒いベスト、白いシャツ、金の蝶ネクタイ、黒い手袋に、赤いマントを肩に羽織る。
+・長いウェーブの金髪、紫がかった目。
+・表情：口の端を上げた、余裕のある挑発的な笑み。
+・背景は2枚目のような、赤い照明のカジノ。舞うトランプとチップ、熱狂する客の影。背景は少しぼかす。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>2戦目・楽しそう</b></header><div class="made face"><a class="pic" href="img/talk/luc2_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_glee.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_glee.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>2戦目・熱狂</b><button class="copy" type="button" data-p="p_so6">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_fever.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_fever.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_fever.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_fever.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2戦目・余裕（もとの1枚）</p><pre id="p_so6">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：口を大きく開けて、心から楽しそうに笑う。目は少し細めて、ほおが上がる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>2戦目・本気</b><button class="copy" type="button" data-p="p_so7">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_serious.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2戦目・余裕（もとの1枚）</p><pre id="p_so7">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：笑いが消えて、口を閉じ、まっすぐ鋭くにらむ。まゆを少し寄せる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・静か（もとの1枚）</b><button class="copy" type="button" data-p="p_so8">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so8">1枚目の女性と同じ人物・同じ絵柄で、胸から上の縦長（3:4）の絵を描いてください。
+・構図は1枚目と同じ：体を少し右に向け、黒い手袋の指を胸元に当てる。
+・服は2枚目に合わせる：白と金のドレスとマント、小さなティアラ。
+・長いウェーブの金髪、灰緑の目（1枚目と同じ色）。
+・表情：笑っていない。静かで、相手を見定めるような落ち着いた目。
+・背景は2枚目のような、白く静かな光。まわりにトランプが光の輪になって浮かぶ。背景は少しぼかす。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・微笑み</b><button class="copy" type="button" data-p="p_so9">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc3_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_smile.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_smile.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>3戦目・静か（もとの1枚）</p><pre id="p_so9">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：口を閉じたまま、相手を認めるような、やわらかい微笑み。目元も少しやわらげる。
+・ティアラの形、目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・審判</b></header><div class="made face"><a class="pic" href="img/talk/luc3_judge.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_judge.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_judge.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_judge.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    </div>
+    <h3>カードの絵</h3>
+    <div class="prompts">
+    <div class="prompt"><header><b>1戦目〈宵の支配人〉</b><button class="copy" type="button" data-p="p_so11">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle1.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle1.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle1.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle1.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so11">添付した設定画の女性ディーラー「ルシエラ」〈宵の支配人〉。白いシャツに体に合った黒いベスト、金の蝶ネクタイをきちんと結び、両手に黒い手袋。長い金髪は黒いリボンでゆるくまとめている。カジノのカウンターに肘をつき、トランプを扇のように広げて、退屈そうに笑っている。背景は上品なカジノ、シャンデリアの光。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>2戦目〈狂騒の女主人〉</b><button class="copy" type="button" data-p="p_so12">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle2.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so12">添付した設定画の女性ディーラー「ルシエラ」が変化した姿〈狂騒の女主人〉。顔と金髪は設定画と同じ。白いシャツに黒いベストと金の蝶ネクタイの上から、肩に深紅のコートをはおり、金のアクセサリーが増えている。リボンをほどいた金髪が大きく広がる。目を大きく開いて楽しそうに笑い、まわりにチップが舞っている。背景は熱気にあふれたカジノ、赤と金の光。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>3戦目〈宿命の審判〉</b><button class="copy" type="button" data-p="p_so13">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle3.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so13">添付した設定画の女性ディーラー「ルシエラ」が最後に変化した姿〈宿命の審判〉。顔と金髪は設定画と同じ。白と金の女王のような装いに長いマント、髪に金の冠のような飾り。まわりをトランプが浮かんで回り、目が金色に光っている。破滅を前に、いちばんきれいに笑う。背景は白と金の光に包まれた、最後の勝負の場。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>ボス〈熱狂の女主人〉</b><button class="copy" type="button" data-p="p_so14">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle_u2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u2.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle_u2.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle_u2.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so14">1枚目の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+2枚目の絵とは、構図・ポーズ・カメラの位置をはっきり変えてください。
+
+・カジノのテーブルの向こう側から、こちらへ大きく身を乗り出している。
+・片手で、扇のように広げたトランプ5枚を、こちらへ突きつけている。手前のトランプが大きく見える、近い構図。
+・トランプは全部、裏向き（赤い裏の模様だけ）。
+・目は開けて、こちらをまっすぐ見て、口の端を上げて、にやっと笑う。
+・体は少しななめ。画面もななめに傾けて、勢いを出す。
+・赤い照明。背景はぼかした熱気のあるカジノ。客の影は描かない。
+・宙に舞うカードやチップは、少しだけ。
+・テーブルにも背景にも、文字・数字・ロゴを書かない。</pre></div>
+    <div class="prompt"><header><b>〈熱狂の女主人〉直し：カードを1枚にする（採用）</b><button class="copy" type="button" data-p="p_so15">コピー</button></header><p class="att"><b>添付</b>前の絵（同じチャット）</p><pre id="p_so15">この絵の人物・服・表情・背景・色・体の向きはそのままで、手と、手に持つトランプを描き直してください。
+・いま手のまわりにある5枚のトランプは、全部消す。
+・前に出した手の、人差し指と中指で、トランプを1枚だけはさみ、こちらへ突きつける。
+・カードは指にしっかりはさまれていて、浮いていない。カードは裏向き（赤い裏の模様）。
+・宙に舞うトランプも消す。チップは残していい。
+・文字・数字・ロゴは書かない。</pre></div>
+    <div class="prompt"><header><b>ボス〈終幕の審判〉</b><button class="copy" type="button" data-p="p_so16">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle_u3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u3.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle_u3.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle_u3.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so16">1枚目の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+2枚目の絵とは、構図・ポーズ・カメラの位置をはっきり変えてください。
+
+・下から見上げる構図。こちらを見下ろすように立っている。
+・片手を高く上げ、親指と人差し指で、トランプ1枚を頭の上にかかげている。
+・トランプは裏向き（裏の模様だけ）。そのカードだけが白く光っている。
+・笑わず、静かに見下ろす目。もう片方の手は胸の前で軽く握る。
+・背景は白と金の光。上から光がさしこむ。光の輪は描かない。
+・宙に浮かぶカードは描かない。
+・テーブルにも背景にも、文字・数字・ロゴを書かない。</pre></div>
+    <div class="prompt"><header><b>〈終幕の審判〉直し：ポーズを変える（採用）</b><button class="copy" type="button" data-p="p_so17">コピー</button></header><p class="att"><b>添付</b>前の絵（同じチャット）</p><pre id="p_so17">この絵の人物・服・背景・光・色はそのままで、ポーズと表情を変えてください。
+・片手の人差し指と中指で、トランプ1枚をはさんで持ち、カードの角をあごの近くに軽く当てる。カードは指にしっかりはさまれている。
+・もう片方の手は、テーブルのふちに指先をそろえて置く。握りこぶしにはしない。
+・少しあごを上げ、まぶたを少し下ろして、こちらを静かに見下ろす。口は閉じて、ほんの少しだけ口の端を上げる。
+・上品で、少しこわい、ディーラーらしい雰囲気。
+・トランプは裏向き。そのカードだけがほのかに白く光る。
+・文字・数字・ロゴは書かない。</pre></div>
+    <div class="prompt"><header><b>切り札〈運命の一枚〉</b><button class="copy" type="button" data-p="p_so18">コピー</button></header><div class="made"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lastcard.jpg</code><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>3戦目〈宿命の審判〉の絵</p><pre id="p_so18">決戦のカジノテーブルを、客の席から見た構図。向かい側に白と金の服のディーラーが立ち、黒い手袋の指先で、伏せたトランプ1枚をこちらへすべらせている。顔は画面の上で切れて見えない。カードのまわりに白と金の光の輪。カードの表は描かない。</pre></div>
+    </div>
+  </section>
+
+  <section class="shelf" style="--c:var(--lilac)" aria-labelledby="letih">
+    <h2 id="letih">レティシア</h2>
+    <p class="sub">共通：長い薄紫の髪、金色の目、白いスーツ、黒いシャツ、白いネクタイ（金のタイピン）。</p>
+    <h3>会話の顔</h3>
+    <div class="prompts">
+    <div class="prompt"><header><b>ふつう</b></header><div class="made face"><a class="pic" href="img/talk/leti_normal.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_normal.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_normal.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_normal.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>笑み</b></header><div class="made face"><a class="pic" href="img/talk/leti_smirk.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_smirk.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_smirk.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_smirk.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>驚き</b></header><div class="made face"><a class="pic" href="img/talk/leti_surprise.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_surprise.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_surprise.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_surprise.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>勝負</b></header><div class="made face"><a class="pic" href="img/talk/leti_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_serious.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    </div>
+    <h3>カード・リーダーの絵</h3>
+    <div class="prompts">
+    <div class="prompt"><header><b>カード〈微笑む勝負師〉</b></header><div class="made"><a class="pic" href="img/s_letizia.jpg" target="_blank" rel="noopener"><img src="img/s_letizia.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_letizia.jpg</code><button class="copy icopy" type="button" data-src="img/s_letizia.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>リーダー</b></header><div class="made"><a class="pic" href="img/ld_letizia.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/ld_letizia.jpg</code><button class="copy icopy" type="button" data-src="img/ld_letizia.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>リーダー・ダメージ（動画のプロンプト）</b><button class="copy" type="button" data-p="p_so25">コピー</button></header><div class="made"><a class="pic" href="img/ld_letizia_hurt.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia_hurt.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/ld_letizia_hurt.jpg</code><button class="copy icopy" type="button" data-src="img/ld_letizia_hurt.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>このダメージの絵（最初のコマ）</p><pre id="p_so25">添付した絵を最初のコマにして、短いアニメの動画を作ってください。
+・正面から強い衝撃を受けて、体が少し後ろにのけぞる。胸元の手にぎゅっと力が入る。
+・最初から最後まで、ずっと痛がっている表情のまま。片目をつぶり、歯を食いしばる。笑わない。にやっとしない。
+・長い髪が衝撃で大きく後ろへなびき、トランプとチップがはじけ飛ぶ。
+・カメラは動かさない。場面は切り替えない。人物の大きさと位置はほとんど変えない。
+・絵柄・色・服は添付した絵と同じ。
+・文字や効果音の文字は入れない。</pre></div>
+    <div class="prompt"><header><b>まだ、終わってないわ</b><button class="copy" type="button" data-p="p_so26">コピー</button></header><div class="made"><a class="pic" href="img/s_notover.jpg" target="_blank" rel="noopener"><img src="img/s_notover.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_notover.jpg</code><button class="copy icopy" type="button" data-src="img/s_notover.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>レティシアの設定の絵</p><pre id="p_so26">追いつめられたレティシアのアップ。斜め下からの角度。卓の上のチップはほとんどなく、1〜2枚だけ。レティシアは最後の1枚のトランプを人さし指と中指にはさんで、顔の横に構えている。額に少し汗、髪が少し乱れているのに、目は金色に光り、口元は楽しくてたまらないように笑っている。顔の半分に影、手元のろうそくの光が下から照らす。卓のフェルトに文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</pre></div>
+    <div class="prompt"><header><b>交換所〈運命は、私の味方〉</b><button class="copy" type="button" data-p="p_so27">コピー</button></header><div class="made"><a class="pic" href="img/s_myfate.jpg" target="_blank" rel="noopener"><img src="img/s_myfate.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_myfate.jpg</code><button class="copy icopy" type="button" data-src="img/s_myfate.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>レティシアの設定の絵・カード〈微笑む勝負師〉</p><pre id="p_so27">光の渦になって舞うたくさんのトランプの中で、レティシアが飛んでくる1枚を、カメラのほうへ突き出した片手でつかみ取る瞬間。低い位置から見上げて、少しななめに傾けた構図。胸から上を大きく写す。体を少しひねり、白いジャケットのすそと長い髪が、渦の風で大きくなびく。表情は、口を閉じて口角だけを上げた、余裕のある不敵な笑み。目は少し細めて、金色に鋭く光る。つかんだ1枚だけが金色に強く輝き、その光が横と下からレティシアの顔を照らす。まわりのトランプは速く回る渦になって、白い光の残像を引く。背景は暗いカジノで、ほとんど影に沈める。明るいのは、つかんだカードの金の光と、渦の白い光だけ。カードの表に文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</pre></div>
+    <div class="prompt"><header><b>約束の指輪</b><button class="copy" type="button" data-p="p_so28">コピー</button></header><div class="made"><a class="pic" href="img/s_ring.jpg" target="_blank" rel="noopener"><img src="img/s_ring.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_ring.jpg</code><button class="copy icopy" type="button" data-src="img/s_ring.jpg">絵をコピー</button></div></div><pre id="p_so28">テーブルの上、月の光を受けて輝く一つの指輪。そばに伏せたトランプが3枚。人物なし。</pre></div>
+    </div>
+  </section>
+  <p class="foot" style="margin-top:18px">新しい絵ができたら、ここにも足していく。</p>
+</div>
+
+<script>
+{
+  const flash = (b, txt, ok) => { const was = b.dataset.label || b.textContent; b.dataset.label = was; b.textContent = txt; b.classList.toggle('done', !!ok); setTimeout(() => { b.textContent = was; b.classList.remove('done'); }, 2400); };
+  document.querySelectorAll('.copy[data-p]').forEach(b => b.addEventListener('click', async () => {
+    const el = document.getElementById(b.dataset.p);
+    try { await navigator.clipboard.writeText(el.textContent); flash(b, 'コピーした', true); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); flash(b, '選んだ。長押しでコピー'); }
+  }));
+  /* 絵をPNGにしてコピー（クリップボードはPNGしか受けない所が多い）。ClipboardItem は押した瞬間に作る（iPhoneのため） */
+  const toPng = src => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(bl => bl ? ok(bl) : ng(new Error('png')), 'image/png'); }; im.onerror = ng; im.src = src; });
+  document.querySelectorAll('.icopy').forEach(b => b.addEventListener('click', async () => {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { flash(b, 'この画面では無理。長押しで保存して'); return; }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(b.dataset.src) })]); flash(b, 'コピーした', true); }
+    catch (e) { flash(b, 'コピーできなかった。長押しで保存して'); }
+  }));
+}
+</script>
