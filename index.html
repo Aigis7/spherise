@@ -9561,7 +9561,7 @@ const RORDER = ['C', 'R', 'SR', 'L'];
 const RNAME = { C: 'ブロンズ', R: 'シルバー', SR: 'ゴールド', L: 'スフィア', SEC: 'シークレット' };
 function packPool() {
   const by = { C: [], R: [], SR: [], L: [] };
-  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || isSecretCard(c) || c.shopOnly || c.set === 'はじまりの灯') continue;  /* shopOnly＝宿命の交換所だけで手に入る */ const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
+  for (const [id, c] of Object.entries(STORE.cards)) { if (!c || noDeck(c) || isSecretCard(c) || c.shopOnly) continue;  /* shopOnly＝宿命の交換所だけで手に入る。はじまりの灯も入れる（3枚持っていればかけらになる） */ const r = by[c.rarity] ? c.rarity : 'C'; by[r].push({ kind: 'card', id }); }
   if (missingFields().length > ticketCount()) by.L.push({ kind: 'ticket', id: 'field' });
   return by;
 }
