@@ -815,7 +815,7 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 /* 長押しの説明 */
 .holdpeek{--surface:#1b1f2d;--surface-2:#232838;--ink:#e7e9f1;--muted:#9aa1b6;--line:#353b50;--field:#e2bd55;--field-bg:#2a2617;--t-unit:#6fb3d6;--t-art:#c08ad8;--t-object:#79c08c;--atk:#ff8a5c;--hp:#5fcf83;--me:#7d9bff;--opp:#ff8a66;color-scheme:dark}
 .holdpeek{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:min(92vw,380px);max-height:80dvh;overflow:auto;pointer-events:none;background:var(--surface,#16142a);color:var(--ink,#eee);border:1px solid rgb(255 255 255 / .18);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0 / .55);animation:hpIn .14s ease-out}
-.holdpeek .detail .dart{height:140px}
+.holdpeek .detail .dart{height:auto;aspect-ratio:8/5;background-position:center}  /* カードの絵（480×300）が切れずに全部見える */
 .holdpeek.bottom{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
 @keyframes hpIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}}
 .ccard,.pcard,.drow,.mat .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
