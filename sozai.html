@@ -56,6 +56,7 @@ p{margin:0}
 .now.amn .prompts,.shelf .prompts{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 @media(max-width:760px){.now{grid-template-columns:minmax(0,1fr);padding:14px}}
 @media(prefers-reduced-motion:no-preference){.copy{transition:background .15s}}
+.listen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 14px}.listen audio{width:min(100%,360px)}
 .made{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.made .pic{flex:0 0 auto;display:block}.made img{display:block;width:150px;height:auto;border-radius:8px;border:1px solid var(--line);background:#06140f}.made.face img{width:88px}.made div{display:grid;gap:6px;justify-items:start;min-width:0}.made b{font-size:13px}.made code{font-size:12px;overflow-wrap:anywhere}
 .norec{margin:0;padding:12px 14px;font-size:13px;color:var(--muted)}
 </style>
@@ -81,6 +82,7 @@ p{margin:0}
   <section class="shelf" style="--c:var(--lilac)" aria-labelledby="songh">
     <h2 id="songh">ノクティルカの曲〈夜光〉</h2>
     <p class="sub">ノクティルカ（リオラたち5人）が歌う曲。リオラが「私の答え」にたどりついたあとの歌。歌詞と曲の雰囲気を、それぞれコピーして曲を作るツールに渡す。ほかの作品・バンド・歌手の名前は入れない。</p>
+    <div class="listen"><b>できた曲</b><audio controls preload="none" src="snd/yakou.mp3"></audio><span class="sub">3分53秒。ゲームでは、ノクティルカ編の最終戦で頭から流れて、終わったらくり返す。「聞いて」は2分56秒から。</span></div>
     <div class="prompts"><div class="prompt"><header><b>歌詞</b><button class="copy" type="button" data-p="p_song_lyr">コピー</button></header><pre id="p_song_lyr">タイトル：夜光（やこう）
 
 【Aメロ】

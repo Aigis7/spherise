@@ -5239,9 +5239,40 @@ function bgmLayers(fast) {
   for (const k in BGM.bus) { const p = BGM.bus[k].gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime((L[k] || 0) * (sg.gain || 1), a.currentTime + (fast ? .05 : 1.2)); }
 }
 function bgmMasterTo(v, sec) { const a = BGM.ctx; if (!a || !BGM.master) return; const p = BGM.master.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime); p.linearRampToValueAtTime(v, a.currentTime + sec); }
+/* 音のファイルの曲（宿命戦の最終戦など）。HTMLの audio を Web Audio に通して、音量を BGM の設定に合わせる。
+   スマホは、タップの中で一度 play しておかないと、あとから鳴らせない（trackUnlock） */
+const TRACK = { el: null, gain: null, src: '' };
+function trackEl(src) {
+  if (!TRACK.el) { TRACK.el = new Audio(); TRACK.el.loop = true; TRACK.el.preload = 'auto'; TRACK.el.playsInline = true; }
+  if (src && TRACK.src !== src) { TRACK.src = src; TRACK.el.src = src; }
+  return TRACK.el;
+}
+function trackUnlock(src) {
+  try { const el = trackEl(src); bgmCtx(); if (!el.paused) return; el.muted = true; const pr = el.play(); if (pr) pr.then(() => { if (!TRACK.on) el.pause(); el.muted = false; }).catch(() => { el.muted = false; }); } catch (e) { }
+}
+function trackTo(src, vol, gid) {
+  const a = bgmCtx(); if (!a) return;
+  const el = trackEl(src);
+  if (!TRACK.gain || TRACK.gain.context !== a) { try { TRACK.gain = a.createGain(); TRACK.gain.gain.value = 0; a.createMediaElementSource(el).connect(TRACK.gain).connect(a.destination); } catch (e) { } }
+  const p = TRACK.gain.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime);
+  clearTimeout(TRACK.stop); TRACK.want = vol > 0;
+  if (vol > 0) {
+    /* 新しい試合なら頭から。アプリを離れて戻ったときなどは、止めたところから続ける */
+    if (gid !== undefined && TRACK.gid !== gid) { TRACK.gid = gid; try { el.currentTime = 0; } catch (e) { } }
+    TRACK.on = true; el.muted = false;
+    if (el.paused) { const pr = el.play(); if (pr) pr.catch(() => { }); }
+    p.linearRampToValueAtTime(vol, a.currentTime + .8);
+  } else if (TRACK.on) {
+    p.linearRampToValueAtTime(0, a.currentTime + .8);
+    TRACK.stop = setTimeout(() => { if (!TRACK.want) { el.pause(); TRACK.on = false; } }, 900);
+  }
+}
+const trackPause = () => { if (TRACK.on && TRACK.el && TRACK.gain) trackTo(TRACK.src, 0); };
 /* いま流すべき曲と、重ねる段階 */
 function bgmWant() {
   if (activeTab === 'game' && G && G.players && G.players[0] && !G.sim) {
+    const f = G.fate, sg = f && FATES[f.key] && FATES[f.key].song;
+    if (sg && (!sg.stages || sg.stages.includes(f.i))) return { track: sg.src };
     const p = G.players[0], F = FIELDS[p.field.id] || {}, col = fieldColor(STORE.fields[p.field.id]);
     const inten = F.cycle ? 1 + Math.min(2, Math.floor((p.field.changes || 0) / 2)) : Math.max(1, Math.min(3, p.field.lv || 1));
     return { key: SONGS[col] ? col : '無', inten, up: !F.cycle && inten >= 3 ? 2 : 0 };
@@ -5250,9 +5281,12 @@ function bgmWant() {
   return { key: 'home', inten: 2, up: 0 };
 }
 function bgmUpdate() {
-  if (!BGM.on || !SFX.ctx || document.hidden) { if (BGM.song && BGM.ctx) bgmMasterTo(0, .4); return; }
+  if (!BGM.on || !SFX.ctx || document.hidden) { if (BGM.song && BGM.ctx) bgmMasterTo(0, .4); trackPause(); return; }
   const w = bgmWant();
-  if (!w) { if (BGM.song) bgmMasterTo(0, .8); return; }
+  if (!w || w.track) { if (BGM.song) bgmMasterTo(0, .8); }
+  if (w && w.track) { trackTo(w.track, BGM.vol * .6, G); return; }
+  trackPause();
+  if (!w) return;
   if (!bgmBus()) return;
   const vol = BGM.vol * .3;
   if (w.key !== BGM.key) {
@@ -5272,7 +5306,7 @@ function bgmUpdate() {
   if (w.up !== BGM.tr && BGM.step % 16 === 0) BGM.tr = w.up; else if (w.up !== BGM.tr) setTimeout(() => { if (BGM.song) BGM.tr = w.up; }, 400);
   bgmMasterTo(vol, .3);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (BGM.master) bgmMasterTo(0, .2); } else { if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); bgmUpdate(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (BGM.master) bgmMasterTo(0, .2); if (TRACK.el) { TRACK.want = false; TRACK.el.pause(); } } else { if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); bgmUpdate(); } });
 document.addEventListener('pointerdown', () => { bgmCtx(); setTimeout(bgmUpdate, 30); }, { once: true });
 
 
@@ -8809,6 +8843,7 @@ const FATES = {
     boss: 'アシェラ', field: 'noctiluca', cpuDeck: 'amanecer', inv: 'アマネセルのライブチケット', chip: 'アシェラの羽', chipIcon: 'feather', me: 'ld_riora', meName: 'リオラ',
     lead: 'アマネセルのアシェラと対バンする',  /* 編の画面の「あなたは〇〇として、…。」 */
     bossHand: true,
+    song: { src: 'snd/yakou.mp3', stages: [2] },  /* 最終戦だけ、ノクティルカの曲〈夜光〉を頭から流して、終わったらループ */
     /* アシェラのデッキは cpuDeck（data.json の decks.amanecer。領域はノクティルカ）。カードはボス専用（token＋grave：コレクションに出ないが墓地には行く） */
     drop: 0.5, dropDiff: 'hard',
     stages: [
@@ -8939,6 +8974,7 @@ function openFate(key) {
     const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
     const i = +b.dataset.fgo, deck = fateDeck(key), T = !!PLAYER.testAll; if (!deck || (!T && (fateN(key, 'inv') < 1 || i > fateN(key, 'clear')))) return;
     if (!T) { fateAdd(key, 'inv', -1); try { await saveProfile(); } catch (err) { } }
+    const sg = FATES[key].song; if (sg && (!sg.stages || sg.stages.includes(i))) trackUnlock(sg.src);  /* スマホ：このタップの中で音のファイルを鳴らせるようにしておく */
     closeSheet(); setTab('game'); startGame({ fate: { key, i, deck } });
   };
 }
