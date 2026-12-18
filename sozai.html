@@ -53,10 +53,11 @@ p{margin:0}
 .foot{font-size:13px;color:var(--muted)}
 .now.amn{grid-template-columns:minmax(0,1fr)}
 .att{margin:0;padding:8px 14px 0;font-size:13px;color:var(--muted)}.att b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:rgb(227 191 106 / .16);color:var(--gold);font-size:12px}
-.now.amn .prompts{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.now.amn .prompts,.shelf .prompts{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 @media(max-width:760px){.now{grid-template-columns:minmax(0,1fr);padding:14px}}
 @media(prefers-reduced-motion:no-preference){.copy{transition:background .15s}}
 .made{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.made .pic{flex:0 0 auto;display:block}.made img{display:block;width:150px;height:auto;border-radius:8px;border:1px solid var(--line);background:#06140f}.made.face img{width:88px}.made div{display:grid;gap:6px;justify-items:start;min-width:0}.made b{font-size:13px}.made code{font-size:12px;overflow-wrap:anywhere}
+.norec{margin:0;padding:12px 14px;font-size:13px;color:var(--muted)}
 </style>
 
 <div class="band">
@@ -81,26 +82,79 @@ p{margin:0}
     <h2 id="luch">ルシエラ</h2>
     <p class="sub">共通：長いウェーブの金髪、灰緑の目。黒いベスト・白いシャツ・金の蝶ネクタイ・黒い手袋（ドレスではない）。</p>
     <h3>会話の顔</h3>
-    <div class="row">
-      <div class="shot"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・余裕</b><code>img/talk/luc1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc1_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_glee.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・楽しそう</b><code>img/talk/luc1_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_glee.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc1_cold.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_cold.jpg" alt="" loading="lazy" width="480" height="643"></a><b>1戦目・冷たい</b><code>img/talk/luc1_cold.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_cold.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・余裕</b><code>img/talk/luc2_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc2_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_glee.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・楽しそう</b><code>img/talk/luc2_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_glee.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc2_fever.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_fever.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・熱狂</b><code>img/talk/luc2_fever.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_fever.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc2_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_serious.jpg" alt="" loading="lazy" width="480" height="643"></a><b>2戦目・本気</b><code>img/talk/luc2_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_serious.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・静か</b><code>img/talk/luc3_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc3_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_smile.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・微笑み</b><code>img/talk/luc3_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_smile.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/luc3_judge.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_judge.jpg" alt="" loading="lazy" width="480" height="643"></a><b>3戦目・審判</b><code>img/talk/luc3_judge.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_judge.jpg">絵をコピー</button></div>
+    <div class="prompts">
+    <div class="prompt"><header><b>1戦目・余裕</b></header><div class="made face"><a class="pic" href="img/talk/luc1_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_calm.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>1戦目・楽しそう</b></header><div class="made face"><a class="pic" href="img/talk/luc1_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_glee.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_glee.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>1戦目・冷たい</b></header><div class="made face"><a class="pic" href="img/talk/luc1_cold.jpg" target="_blank" rel="noopener"><img src="img/talk/luc1_cold.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc1_cold.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc1_cold.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>2戦目・余裕（もとの1枚）</b><button class="copy" type="button" data-p="p_so4">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_calm.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so4">1枚目の女性と同じ人物・同じ絵柄で、胸から上の縦長（3:4）の絵を描いてください。
+・構図は1枚目と同じ：体を少し右に向け、黒い手袋の指をあごに当てる。視線は画面の右のほう。
+・服は2枚目に合わせる：黒いベスト、白いシャツ、金の蝶ネクタイ、黒い手袋に、赤いマントを肩に羽織る。
+・長いウェーブの金髪、紫がかった目。
+・表情：口の端を上げた、余裕のある挑発的な笑み。
+・背景は2枚目のような、赤い照明のカジノ。舞うトランプとチップ、熱狂する客の影。背景は少しぼかす。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>2戦目・楽しそう</b></header><div class="made face"><a class="pic" href="img/talk/luc2_glee.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_glee.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_glee.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_glee.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>2戦目・熱狂</b><button class="copy" type="button" data-p="p_so6">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_fever.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_fever.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_fever.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_fever.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2戦目・余裕（もとの1枚）</p><pre id="p_so6">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：口を大きく開けて、心から楽しそうに笑う。目は少し細めて、ほおが上がる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>2戦目・本気</b><button class="copy" type="button" data-p="p_so7">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc2_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/luc2_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc2_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc2_serious.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2戦目・余裕（もとの1枚）</p><pre id="p_so7">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：笑いが消えて、口を閉じ、まっすぐ鋭くにらむ。まゆを少し寄せる。
+・目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・静か（もとの1枚）</b><button class="copy" type="button" data-p="p_so8">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc3_calm.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_calm.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_calm.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_calm.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so8">1枚目の女性と同じ人物・同じ絵柄で、胸から上の縦長（3:4）の絵を描いてください。
+・構図は1枚目と同じ：体を少し右に向け、黒い手袋の指を胸元に当てる。
+・服は2枚目に合わせる：白と金のドレスとマント、小さなティアラ。
+・長いウェーブの金髪、灰緑の目（1枚目と同じ色）。
+・表情：笑っていない。静かで、相手を見定めるような落ち着いた目。
+・背景は2枚目のような、白く静かな光。まわりにトランプが光の輪になって浮かぶ。背景は少しぼかす。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・微笑み</b><button class="copy" type="button" data-p="p_so9">コピー</button></header><div class="made face"><a class="pic" href="img/talk/luc3_smile.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_smile.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_smile.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_smile.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>3戦目・静か（もとの1枚）</p><pre id="p_so9">この絵と同じ人物・同じ構図・同じ服と背景のまま、表情だけを変えてください。
+表情：口を閉じたまま、相手を認めるような、やわらかい微笑み。目元も少しやわらげる。
+・ティアラの形、目の色、髪、服、手の位置、背景、絵柄は変えない。
+・文字やロゴは入れない。</pre></div>
+    <div class="prompt"><header><b>3戦目・審判</b></header><div class="made face"><a class="pic" href="img/talk/luc3_judge.jpg" target="_blank" rel="noopener"><img src="img/talk/luc3_judge.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/luc3_judge.jpg</code><button class="copy icopy" type="button" data-src="img/talk/luc3_judge.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
     </div>
     <h3>カードの絵</h3>
-    <div class="row wide">
-      <div class="shot"><a class="pic" href="img/s_lucielle_u2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u2.jpg" alt="" loading="lazy" width="480" height="300"></a><b>ボス〈熱狂の女主人〉</b><small>身を乗り出して、指にはさんだ1枚を突きつける。</small><button class="copy icopy" type="button" data-src="img/s_lucielle_u2.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/s_lucielle_u3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u3.jpg" alt="" loading="lazy" width="480" height="300"></a><b>ボス〈終幕の審判〉</b><small>カードを指にはさみ、あごの近くに。もう片手はテーブルのふち。</small><button class="copy icopy" type="button" data-src="img/s_lucielle_u3.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="" loading="lazy" width="480" height="300"></a><b>切り札〈運命の一枚〉</b><small>テーブルの向こうのディーラーが、伏せたトランプをこちらへすべらせる。</small><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/s_lucielle1.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle1.jpg" alt="" loading="lazy" width="480" height="300"></a><b>1戦目〈宵の支配人〉</b><small>カードを扇に広げて落ち着いて微笑む。暗いカジノ。</small><button class="copy icopy" type="button" data-src="img/s_lucielle1.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="" loading="lazy" width="480" height="300"></a><b>2戦目〈狂騒の女主人〉</b><small>赤いマント。両手を広げて大きく笑う。赤い照明、舞うカード。</small><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="" loading="lazy" width="480" height="300"></a><b>3戦目〈宿命の審判〉</b><small>白と金のドレスとマント、小さなティアラ。カードが光の輪になる。</small><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div>
+    <div class="prompts">
+    <div class="prompt"><header><b>1戦目〈宵の支配人〉</b><button class="copy" type="button" data-p="p_so11">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle1.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle1.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle1.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle1.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so11">添付した設定画の女性ディーラー「ルシエラ」〈宵の支配人〉。白いシャツに体に合った黒いベスト、金の蝶ネクタイをきちんと結び、両手に黒い手袋。長い金髪は黒いリボンでゆるくまとめている。カジノのカウンターに肘をつき、トランプを扇のように広げて、退屈そうに笑っている。背景は上品なカジノ、シャンデリアの光。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>2戦目〈狂騒の女主人〉</b><button class="copy" type="button" data-p="p_so12">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle2.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle2.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle2.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so12">添付した設定画の女性ディーラー「ルシエラ」が変化した姿〈狂騒の女主人〉。顔と金髪は設定画と同じ。白いシャツに黒いベストと金の蝶ネクタイの上から、肩に深紅のコートをはおり、金のアクセサリーが増えている。リボンをほどいた金髪が大きく広がる。目を大きく開いて楽しそうに笑い、まわりにチップが舞っている。背景は熱気にあふれたカジノ、赤と金の光。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>3戦目〈宿命の審判〉</b><button class="copy" type="button" data-p="p_so13">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle3.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle3.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle3.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>ルシエラの設定の絵</p><pre id="p_so13">添付した設定画の女性ディーラー「ルシエラ」が最後に変化した姿〈宿命の審判〉。顔と金髪は設定画と同じ。白と金の女王のような装いに長いマント、髪に金の冠のような飾り。まわりをトランプが浮かんで回り、目が金色に光っている。破滅を前に、いちばんきれいに笑う。背景は白と金の光に包まれた、最後の勝負の場。上半身が画面の中央に来るように描く。</pre></div>
+    <div class="prompt"><header><b>ボス〈熱狂の女主人〉</b><button class="copy" type="button" data-p="p_so14">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle_u2.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u2.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle_u2.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle_u2.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so14">1枚目の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+2枚目の絵とは、構図・ポーズ・カメラの位置をはっきり変えてください。
+
+・カジノのテーブルの向こう側から、こちらへ大きく身を乗り出している。
+・片手で、扇のように広げたトランプ5枚を、こちらへ突きつけている。手前のトランプが大きく見える、近い構図。
+・トランプは全部、裏向き（赤い裏の模様だけ）。
+・目は開けて、こちらをまっすぐ見て、口の端を上げて、にやっと笑う。
+・体は少しななめ。画面もななめに傾けて、勢いを出す。
+・赤い照明。背景はぼかした熱気のあるカジノ。客の影は描かない。
+・宙に舞うカードやチップは、少しだけ。
+・テーブルにも背景にも、文字・数字・ロゴを書かない。</pre></div>
+    <div class="prompt"><header><b>〈熱狂の女主人〉直し：カードを1枚にする（採用）</b><button class="copy" type="button" data-p="p_so15">コピー</button></header><p class="att"><b>添付</b>前の絵（同じチャット）</p><pre id="p_so15">この絵の人物・服・表情・背景・色・体の向きはそのままで、手と、手に持つトランプを描き直してください。
+・いま手のまわりにある5枚のトランプは、全部消す。
+・前に出した手の、人差し指と中指で、トランプを1枚だけはさみ、こちらへ突きつける。
+・カードは指にしっかりはさまれていて、浮いていない。カードは裏向き（赤い裏の模様）。
+・宙に舞うトランプも消す。チップは残していい。
+・文字・数字・ロゴは書かない。</pre></div>
+    <div class="prompt"><header><b>ボス〈終幕の審判〉</b><button class="copy" type="button" data-p="p_so16">コピー</button></header><div class="made"><a class="pic" href="img/s_lucielle_u3.jpg" target="_blank" rel="noopener"><img src="img/s_lucielle_u3.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lucielle_u3.jpg</code><button class="copy icopy" type="button" data-src="img/s_lucielle_u3.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>2枚（プロンプトの「1枚目」「2枚目」）</p><pre id="p_so16">1枚目の女性と同じ人物・同じ服・同じ絵柄で、横長（16:10）のカードの絵を描いてください。
+2枚目の絵とは、構図・ポーズ・カメラの位置をはっきり変えてください。
+
+・下から見上げる構図。こちらを見下ろすように立っている。
+・片手を高く上げ、親指と人差し指で、トランプ1枚を頭の上にかかげている。
+・トランプは裏向き（裏の模様だけ）。そのカードだけが白く光っている。
+・笑わず、静かに見下ろす目。もう片方の手は胸の前で軽く握る。
+・背景は白と金の光。上から光がさしこむ。光の輪は描かない。
+・宙に浮かぶカードは描かない。
+・テーブルにも背景にも、文字・数字・ロゴを書かない。</pre></div>
+    <div class="prompt"><header><b>〈終幕の審判〉直し：ポーズを変える（採用）</b><button class="copy" type="button" data-p="p_so17">コピー</button></header><p class="att"><b>添付</b>前の絵（同じチャット）</p><pre id="p_so17">この絵の人物・服・背景・光・色はそのままで、ポーズと表情を変えてください。
+・片手の人差し指と中指で、トランプ1枚をはさんで持ち、カードの角をあごの近くに軽く当てる。カードは指にしっかりはさまれている。
+・もう片方の手は、テーブルのふちに指先をそろえて置く。握りこぶしにはしない。
+・少しあごを上げ、まぶたを少し下ろして、こちらを静かに見下ろす。口は閉じて、ほんの少しだけ口の端を上げる。
+・上品で、少しこわい、ディーラーらしい雰囲気。
+・トランプは裏向き。そのカードだけがほのかに白く光る。
+・文字・数字・ロゴは書かない。</pre></div>
+    <div class="prompt"><header><b>切り札〈運命の一枚〉</b><button class="copy" type="button" data-p="p_so18">コピー</button></header><div class="made"><a class="pic" href="img/s_lastcard.jpg" target="_blank" rel="noopener"><img src="img/s_lastcard.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_lastcard.jpg</code><button class="copy icopy" type="button" data-src="img/s_lastcard.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>3戦目〈宿命の審判〉の絵</p><pre id="p_so18">決戦のカジノテーブルを、客の席から見た構図。向かい側に白と金の服のディーラーが立ち、黒い手袋の指先で、伏せたトランプ1枚をこちらへすべらせている。顔は画面の上で切れて見えない。カードのまわりに白と金の光の輪。カードの表は描かない。</pre></div>
     </div>
   </section>
 
@@ -108,17 +162,26 @@ p{margin:0}
     <h2 id="letih">レティシア</h2>
     <p class="sub">共通：長い薄紫の髪、金色の目、白いスーツ、黒いシャツ、白いネクタイ（金のタイピン）。</p>
     <h3>会話の顔</h3>
-    <div class="row">
-      <div class="shot"><a class="pic" href="img/talk/leti_normal.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_normal.jpg" alt="" loading="lazy" width="480" height="643"></a><b>ふつう</b><code>img/talk/leti_normal.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_normal.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/leti_smirk.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_smirk.jpg" alt="" loading="lazy" width="480" height="643"></a><b>笑み</b><code>img/talk/leti_smirk.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_smirk.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/leti_surprise.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_surprise.jpg" alt="" loading="lazy" width="480" height="643"></a><b>驚き</b><code>img/talk/leti_surprise.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_surprise.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/talk/leti_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_serious.jpg" alt="" loading="lazy" width="480" height="643"></a><b>勝負</b><code>img/talk/leti_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_serious.jpg">絵をコピー</button></div>
+    <div class="prompts">
+    <div class="prompt"><header><b>ふつう</b></header><div class="made face"><a class="pic" href="img/talk/leti_normal.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_normal.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_normal.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_normal.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>笑み</b></header><div class="made face"><a class="pic" href="img/talk/leti_smirk.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_smirk.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_smirk.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_smirk.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>驚き</b></header><div class="made face"><a class="pic" href="img/talk/leti_surprise.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_surprise.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_surprise.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_surprise.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>勝負</b></header><div class="made face"><a class="pic" href="img/talk/leti_serious.jpg" target="_blank" rel="noopener"><img src="img/talk/leti_serious.jpg" alt="できた絵" loading="lazy" width="480" height="643"></a><div><b>できた絵</b><code>img/talk/leti_serious.jpg</code><button class="copy icopy" type="button" data-src="img/talk/leti_serious.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
     </div>
     <h3>カード・リーダーの絵</h3>
-    <div class="row wide">
-      <div class="shot"><a class="pic" href="img/s_letizia.jpg" target="_blank" rel="noopener"><img src="img/s_letizia.jpg" alt="" loading="lazy"></a><b>カード〈微笑む勝負師〉</b><small>カジノの卓でカードを持つ。</small><button class="copy icopy" type="button" data-src="img/s_letizia.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/ld_letizia.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia.jpg" alt="" loading="lazy"></a><b>リーダー</b><small>カードを1枚向けて不敵に笑う。</small><button class="copy icopy" type="button" data-src="img/ld_letizia.jpg">絵をコピー</button></div>
-      <div class="shot"><a class="pic" href="img/ld_letizia_hurt.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia_hurt.jpg" alt="" loading="lazy"></a><b>リーダー・ダメージ</b><small>同じ構図で、片目をつぶって歯を食いしばる。動画のもとになる絵。</small><button class="copy icopy" type="button" data-src="img/ld_letizia_hurt.jpg">絵をコピー</button></div>
+    <div class="prompts">
+    <div class="prompt"><header><b>カード〈微笑む勝負師〉</b></header><div class="made"><a class="pic" href="img/s_letizia.jpg" target="_blank" rel="noopener"><img src="img/s_letizia.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_letizia.jpg</code><button class="copy icopy" type="button" data-src="img/s_letizia.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>リーダー</b></header><div class="made"><a class="pic" href="img/ld_letizia.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/ld_letizia.jpg</code><button class="copy icopy" type="button" data-src="img/ld_letizia.jpg">絵をコピー</button></div></div><p class="norec">プロンプトの記録が残ってない絵。作った時のチャットにしかない。</p></div>
+    <div class="prompt"><header><b>リーダー・ダメージ（動画のプロンプト）</b><button class="copy" type="button" data-p="p_so25">コピー</button></header><div class="made"><a class="pic" href="img/ld_letizia_hurt.jpg" target="_blank" rel="noopener"><img src="img/ld_letizia_hurt.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/ld_letizia_hurt.jpg</code><button class="copy icopy" type="button" data-src="img/ld_letizia_hurt.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>このダメージの絵（最初のコマ）</p><pre id="p_so25">添付した絵を最初のコマにして、短いアニメの動画を作ってください。
+・正面から強い衝撃を受けて、体が少し後ろにのけぞる。胸元の手にぎゅっと力が入る。
+・最初から最後まで、ずっと痛がっている表情のまま。片目をつぶり、歯を食いしばる。笑わない。にやっとしない。
+・長い髪が衝撃で大きく後ろへなびき、トランプとチップがはじけ飛ぶ。
+・カメラは動かさない。場面は切り替えない。人物の大きさと位置はほとんど変えない。
+・絵柄・色・服は添付した絵と同じ。
+・文字や効果音の文字は入れない。</pre></div>
+    <div class="prompt"><header><b>まだ、終わってないわ</b><button class="copy" type="button" data-p="p_so26">コピー</button></header><div class="made"><a class="pic" href="img/s_notover.jpg" target="_blank" rel="noopener"><img src="img/s_notover.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_notover.jpg</code><button class="copy icopy" type="button" data-src="img/s_notover.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>レティシアの設定の絵</p><pre id="p_so26">追いつめられたレティシアのアップ。斜め下からの角度。卓の上のチップはほとんどなく、1〜2枚だけ。レティシアは最後の1枚のトランプを人さし指と中指にはさんで、顔の横に構えている。額に少し汗、髪が少し乱れているのに、目は金色に光り、口元は楽しくてたまらないように笑っている。顔の半分に影、手元のろうそくの光が下から照らす。卓のフェルトに文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</pre></div>
+    <div class="prompt"><header><b>交換所〈運命は、私の味方〉</b><button class="copy" type="button" data-p="p_so27">コピー</button></header><div class="made"><a class="pic" href="img/s_myfate.jpg" target="_blank" rel="noopener"><img src="img/s_myfate.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_myfate.jpg</code><button class="copy icopy" type="button" data-src="img/s_myfate.jpg">絵をコピー</button></div></div><p class="att"><b>添付</b>レティシアの設定の絵・カード〈微笑む勝負師〉</p><pre id="p_so27">光の渦になって舞うたくさんのトランプの中で、レティシアが飛んでくる1枚を、カメラのほうへ突き出した片手でつかみ取る瞬間。低い位置から見上げて、少しななめに傾けた構図。胸から上を大きく写す。体を少しひねり、白いジャケットのすそと長い髪が、渦の風で大きくなびく。表情は、口を閉じて口角だけを上げた、余裕のある不敵な笑み。目は少し細めて、金色に鋭く光る。つかんだ1枚だけが金色に強く輝き、その光が横と下からレティシアの顔を照らす。まわりのトランプは速く回る渦になって、白い光の残像を引く。背景は暗いカジノで、ほとんど影に沈める。明るいのは、つかんだカードの金の光と、渦の白い光だけ。カードの表に文字や数字を描かない。添付した設定画と、添付したカードの絵と同じ絵柄にする。腕は2本だけ。</pre></div>
+    <div class="prompt"><header><b>約束の指輪</b><button class="copy" type="button" data-p="p_so28">コピー</button></header><div class="made"><a class="pic" href="img/s_ring.jpg" target="_blank" rel="noopener"><img src="img/s_ring.jpg" alt="できた絵" loading="lazy" width="480" height="300"></a><div><b>できた絵</b><code>img/s_ring.jpg</code><button class="copy icopy" type="button" data-src="img/s_ring.jpg">絵をコピー</button></div></div><pre id="p_so28">テーブルの上、月の光を受けて輝く一つの指輪。そばに伏せたトランプが3枚。人物なし。</pre></div>
     </div>
   </section>
   <p class="foot" style="margin-top:18px">新しい絵ができたら、ここにも足していく。</p>
