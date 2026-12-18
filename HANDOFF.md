@@ -870,3 +870,7 @@
 - 1枚目（keep/omoi_v1.png）は静かすぎたので「作りなおし：迫力のある構図」（p_omoid）で作りなおし（v2）。顔が笑い目になったので同じチャットで表情を直し（v3）、ネックレスのひもを足した（p_omoie、v4）。
 - img/n_omoi.jpg（480×300）、元 src/setting/amanecer/omoi.jpg。DB cards/n_omoi version 2、asset 2d103bbd703a4eae4b89a01d51fb27a3。
 - 学び：Gemini の同じチャットで、表情だけを変える直しも通った（目を閉じたまま、笑い目をやめる）。
+
+## 2026-12-18 アシェラの羽の印
+- FATES.<key>.chipIcon（なければ 'fchip'）。ノクティルカ編は 'feather'（CHIC.feather、オレンジ #ffa24a）。編の画面・交換所・勝った時のごほうびの3か所で使う。
+- 古いアシェラの絵 img/a_ashera.jpg（DB asset 81545f7c…）は、ユーザーの判断でデータとして残す（消さない）。
