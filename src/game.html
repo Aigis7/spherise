@@ -3356,6 +3356,7 @@ function summon(g, p, cid, n, play) {
     const u = mk(cid, p.idx); u.sick = !C[cid].quick; p.board[s] = u; seasonSync(g, p); noteEnter(p, cid, u);
     log(g, `${p.name}の場に「${C[cid].name}」が出た`);
     if (play && !g.sim && g === G && isEntrance(C[cid])) gq(g, { kind: 'entrance', cid, uid: u.uid });  /* 灰より還るアシェラの登場 */
+    { const rc = play && p.idx !== 0 && !g.sim && g === G && g.fate && cutAt(g, (FATES[g.fate.key].reviveCuts || {})[cid]); if (rc) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: rc[0], text: rc[1] }); }  /* 宿命戦：還った時のボスのひとこと */
     if (play) { runTrigger(g, p, u, 'play'); if (g.over) return; }  /* play＝出たユニットの「場に出た時」も起こす（アシェラの復活） */
   }
 }
@@ -3788,7 +3789,7 @@ const isTrump = (g, c) => { const tr = g.fate && (FATES[g.fate.key] || {}).trump
 function play(g, p, inst, t, opt) { g.playing = (g.playing || 0) + 1; const was = g.playCid; g.playCid = inst.cid; try { playInner(g, p, inst, t, opt); } finally { g.playing--; g.playCid = was; } }
 function playInner(g, p, inst, t, opt) {
   const c = C[inst.cid];
-  { const bc = p.idx !== 0 && !g.sim && g === G && g.fate && (FATES[g.fate.key].bossCuts || {})[c.id]; if (bc) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: bc[0], text: bc[1] }); }  /* 宿命戦：ボスが大技を使う前のカットイン（FATES.<key>.bossCuts） */
+  { const bc = p.idx !== 0 && !g.sim && g === G && g.fate && cutAt(g, (FATES[g.fate.key].bossCuts || {})[c.id]); if (bc) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: bc[0], text: bc[1] }); }  /* 宿命戦：ボスが大技を使う前のカットイン（FATES.<key>.bossCuts） */
   if (isCutin(c) && !(opt && opt.cutDone)) gq(g, { kind: 'cutin', cid: c.id, opp: p.idx !== 0 });
   else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) { const T = FATES[g.fate.key].trump; if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); gq(g, { kind: 'trump', cid: c.id, who: p.name, line: T.cut ? '' : T.line }); }  /* 宿命戦の切り札：ルシエラのカットイン → 予告してから見せる */  /* 宿命戦の切り札：予告してから見せる */
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
@@ -6488,7 +6489,7 @@ async function humanPlay(g, inst, t) {
   g.undoRsv = null;
   const me = g.players[0], c = C[inst.cid], h0 = me.hand.indexOf(inst);
   const opt = {};
-  const mc = g.fate && canPlay(g, me, inst) && !g.sim && (FATES[g.fate.key].meCuts || {})[c.id];  /* 宿命戦：指輪を使う時はレティシアのカットイン */
+  const mc = g.fate && canPlay(g, me, inst) && !g.sim && cutAt(g, (FATES[g.fate.key].meCuts || {})[c.id]);  /* 宿命戦：指輪を使う時はレティシアのカットイン */
   if (mc) { g.busy = true; render(); await playCharCut({ side: 'me', name: FATES[g.fate.key].meName, ex: mc[0], text: mc[1] }); g.busy = false; }
   if (isCutin(c) && canPlay(g, me, inst) && !g.sim) { g.busy = true; render(); await playCutin({ cid: c.id, opp: false }); g.busy = false; opt.cutDone = true; }
   const rex = playSteps(c).some(s => s.action === 'revive' && s.excludeSelf) ? c.id : null;
@@ -8814,7 +8815,9 @@ const FATES = {
     bossNoGrant: ['n_call', 'n_last'],
     bossSwap: [{}, { a_ashera1: 'a_ashera2' }, { a_ashera1: 'a_ashera3' }],  /* 段階ごとに、アシェラのカードが変わる */
     shop: [{ id: 'n_omoi', cost: 5 }],  /* 成長したリオラの一場面。交換所だけ（shopOnly） */
-    bossCuts: { a_trump: ['叫び', '灰になっても、\n何度でも。\n諦めずに立ち上がる\n《それが私の想い》'] },  /* 大技の前のアシェラのカットイン［表情, セリフ］。大技は第3戦だけ */
+    bossCuts: { a_trump: ['叫び', '灰になっても、\n何度でも。\n諦めずに立ち上がる\n《それが私の想い》'] },
+    reviveCuts: { a_ashera3r: ['決意', '……まだよ。\n私の歌は、\n《終わらない》', [2]] },  /* 灰より還った時（最終戦だけ） */
+    meCuts: { n_last: ['真剣', '夜の中にいる人に、\n《夜明け》を\n歌ってあげる', [2]] },  /* リオラが大技を使う前（最終戦だけ） */  /* 大技の前のアシェラのカットイン［表情, セリフ］。大技は第3戦だけ */
     bossInfo: '倒れても、灰から何度でも還ってくる（〈灰より還る〉になって場に出る）。大技「暁のカーテンコール」は、この試合で場に出たユニットの数だけダメージ（最大10）。',
     /* リオラだけの力。第2戦の終わりで「想いの歌」を知り、最終戦（stages）だけで使える。fateOmoi を見る */
     meOmoi: {
@@ -9027,6 +9030,8 @@ function fateFaceOf(g, side, ex) {
   const f = g.fate, F = FATES[f.key], fs = F.faces || {}, set = (side === 'me' ? fs.me : (fs.boss || [])[f.i]) || {};
   return set[ex] || Object.values(set)[0] || '';
 }
+/* カットインの［表情, セリフ, 段階］。段階（0から）があれば、その戦いだけ */
+const cutAt = (g, cut) => cut && (!cut[2] || cut[2].includes(g.fate.i)) ? cut : null;
 async function playCharCut(ev) {
   if (activeTab !== 'game' || !G || !G.fate) return;
   await charCut(ev.name, fateFaceOf(G, ev.side, ev.ex), ev.text, { who: ev.side, hold: 900, auto: 2000, sfx: ev.side === 'me' ? 'lv' : 'swing' });
