@@ -3787,6 +3787,7 @@ const isTrump = (g, c) => { const tr = g.fate && (FATES[g.fate.key] || {}).trump
 function play(g, p, inst, t, opt) { g.playing = (g.playing || 0) + 1; const was = g.playCid; g.playCid = inst.cid; try { playInner(g, p, inst, t, opt); } finally { g.playing--; g.playCid = was; } }
 function playInner(g, p, inst, t, opt) {
   const c = C[inst.cid];
+  { const bc = p.idx !== 0 && !g.sim && g === G && g.fate && (FATES[g.fate.key].bossCuts || {})[c.id]; if (bc) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: bc[0], text: bc[1] }); }  /* 宿命戦：ボスが大技を使う前のカットイン（FATES.<key>.bossCuts） */
   if (isCutin(c) && !(opt && opt.cutDone)) gq(g, { kind: 'cutin', cid: c.id, opp: p.idx !== 0 });
   else if (p.idx !== 0 && !g.sim && g === G && isTrump(g, c)) { const T = FATES[g.fate.key].trump; if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); gq(g, { kind: 'trump', cid: c.id, who: p.name, line: T.cut ? '' : T.line }); }  /* 宿命戦の切り札：ルシエラのカットイン → 予告してから見せる */  /* 宿命戦の切り札：予告してから見せる */
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
@@ -8776,6 +8777,7 @@ const FATES = {
     bossNoGrant: ['n_call', 'n_last'],
     bossSwap: [{}, { a_ashera1: 'a_ashera2' }, { a_ashera1: 'a_ashera3' }],  /* 段階ごとに、アシェラのカードが変わる */
     shop: [{ id: 'n_omoi', cost: 5 }],  /* 成長したリオラの一場面。交換所だけ（shopOnly） */
+    bossCuts: { a_trump: ['決意', 'ここに立った\n《全員》で、\n夜を、明かすわ'] },  /* 大技の前のアシェラのカットイン［表情, セリフ］。大技は第3戦だけ */
     bossInfo: '倒れても、灰から何度でも還ってくる（〈灰より還る〉になって場に出る）。大技「暁のカーテンコール」は、この試合で場に出たユニットの数だけダメージ（最大10）。',
     /* リオラだけの力（宿命戦の全部の戦い）。fateOmoi を見る */
     meOmoi: {
