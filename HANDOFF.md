@@ -865,3 +865,8 @@
 - 数えるしくみ：p.songs／p.songList（playInner でアーツが「歌」なら足す。使ったカード自身も入る）。countOf の 'songs'、COUNT_LABEL。AI の見積もり（damage の count 'songs'）も自分を入れて数える。
 - 演出「セットリスト」：SETLIST＝{n_omoi:8}。カーテンコール（playCurtain）を夜の色（.curtain.night、見出し SETLIST、単位「曲」、光は水色）で使い、歌った歌が順に並ぶ。F なのでカットインのあとに出る。
 - 強さ（hard_noctiluca の c_exchange 2枚→このカード、ほか4デッキ hard 各100戦）：52.8%→55.8%（3枚で56.0%）。誤差くらい。
+
+## 2026-12-18 〈この想いを、歌に〉の絵を入れた
+- 1枚目（keep/omoi_v1.png）は静かすぎたので「作りなおし：迫力のある構図」（p_omoid）で作りなおし（v2）。顔が笑い目になったので同じチャットで表情を直し（v3）、ネックレスのひもを足した（p_omoie、v4）。
+- img/n_omoi.jpg（480×300）、元 src/setting/amanecer/omoi.jpg。DB cards/n_omoi version 2、asset 2d103bbd703a4eae4b89a01d51fb27a3。
+- 学び：Gemini の同じチャットで、表情だけを変える直しも通った（目を閉じたまま、笑い目をやめる）。
