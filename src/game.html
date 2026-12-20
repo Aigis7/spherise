@@ -5244,13 +5244,14 @@ function bgmMasterTo(v, sec) { const a = BGM.ctx; if (!a || !BGM.master) return;
 /* 音のファイルの曲（宿命戦の最終戦など）。HTMLの audio を Web Audio に通して、音量を BGM の設定に合わせる。
    スマホは、タップの中で一度 play しておかないと、あとから鳴らせない（trackUnlock） */
 const TRACK = { el: null, gain: null, src: '', bad: {} };
-/* テーマ曲〈スフィアライズ〉（ノクティルカが歌う）：アプリを開いてタイトルをタップした時から1回だけ流す。終わったら、ホームなどはホームの曲（歌なし）をくり返す。
-   対戦に入ったら、テーマ曲はそこで終わり（戻ってきたらホームの曲）。読めなかった曲は TRACK.bad に入れて、プログラムの曲にもどす */
-const THEME = { src: 'snd/sphererise.mp3', home: 'snd/home.mp3', done: false };
+/* ホームなど（タイトルと対戦のほか）は、ホームの曲（歌なし）をくり返す。
+   テーマ曲〈スフィアライズ〉（THEME.src）は、自動では流さない（タイトルはタップまで音が出せないため。使い道は別に決める）。
+   読めなかった曲は TRACK.bad に入れて、プログラムの曲にもどす */
+const THEME = { src: 'snd/sphererise.mp3', home: 'snd/home.mp3' };
 function trackEl(src) {
   if (!TRACK.el) {
     const el = TRACK.el = new Audio(); el.loop = true; el.preload = 'auto'; el.playsInline = true;
-    el.addEventListener('ended', () => { if (TRACK.src === THEME.src) THEME.done = true; TRACK.on = false; bgmUpdate(); });
+    el.addEventListener('ended', () => { TRACK.on = false; bgmUpdate(); });
     el.addEventListener('error', () => { if (TRACK.src) TRACK.bad[TRACK.src] = true; TRACK.on = false; bgmUpdate(); });
   }
   if (src && TRACK.src !== src) { TRACK.src = src; TRACK.el.src = src; }
@@ -5287,7 +5288,6 @@ const trackPause = () => { if (TRACK.on && TRACK.el && TRACK.gain) trackTo(TRACK
 /* いま流すべき曲と、重ねる段階 */
 function bgmWant() {
   if (activeTab === 'game' && G && G.players && G.players[0] && !G.sim) {
-    if (TRACK.src === THEME.src) THEME.done = true;
     const f = G.fate, sg = f && FATES[f.key] && FATES[f.key].song;
     if (sg && (!sg.stages || sg.stages.includes(f.i)) && !TRACK.bad[sg.src]) return { track: sg.src, gid: G };
     const p = G.players[0], F = FIELDS[p.field.id] || {}, col = fieldColor(STORE.fields[p.field.id]);
@@ -5295,7 +5295,6 @@ function bgmWant() {
     return { key: SONGS[col] ? col : '無', inten, up: !F.cycle && inten >= 3 ? 2 : 0 };
   }
   if (activeTab === 'title') return null;
-  if (!THEME.done && !TRACK.bad[THEME.src]) return { track: THEME.src, loop: false };
   if (!TRACK.bad[THEME.home]) return { track: THEME.home };
   return { key: 'home', inten: 2, up: 0 };
 }
@@ -8657,7 +8656,7 @@ function paintTitle() {
   el.classList.add('has-key');
   requestAnimationFrame(placeTitleSphere);
 }
-$('#view-title').addEventListener('click', () => { audio(); trackUnlock(THEME.src); sfx('turn'); setTab('home'); });
+$('#view-title').addEventListener('click', () => { audio(); trackUnlock(THEME.home); sfx('turn'); setTab('home'); });
 $('#view-title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#view-title').click(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); setTab(b.dataset.go === 'tools' ? lastTool() : b.dataset.go); } });
 /* ボタンでない data-go（role=button。ホームの使用デッキの文字など）は、Enter／スペースでも押せる */
