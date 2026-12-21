@@ -4577,7 +4577,8 @@
       {
        "action": "damage",
        "target": "opponent",
-       "count": "grave"
+       "count": "grave",
+       "max": 15
       }
      ]
     }
