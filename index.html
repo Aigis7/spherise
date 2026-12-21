@@ -5258,6 +5258,10 @@ const TRACK = { el: null, gain: null, src: '', bad: {} };
    テーマ曲〈スフィアライズ〉（THEME.src）は、自動では流さない（タイトルはタップまで音が出せないため。使い道は別に決める）。
    読めなかった曲は TRACK.bad に入れて、プログラムの曲にもどす */
 const THEME = { src: 'snd/sphererise.mp3', home: 'snd/home.mp3' };
+/* 対戦の曲（歌なし）：領域の色ごと。ファイルがない色は、今までどおりプログラムの曲。
+   昇華の段階で、高い音をこもらせる（TRACK_LP：段階1 → こもる、2 → 少し開く、3 → 全部）。くり返しの位置は、曲を入れる時に切ってある */
+const BGM_FILES = { '無': 'snd/bgm_mu.mp3' };
+const TRACK_LP = { 0: 20000, 1: 1400, 2: 4200, 3: 20000 };
 function trackEl(src) {
   if (!TRACK.el) {
     const el = TRACK.el = new Audio(); el.loop = true; el.preload = 'auto'; el.playsInline = true;
@@ -5273,8 +5277,9 @@ function trackUnlock(src) {
 }
 function trackTo(src, vol, gid, loop) {
   const a = bgmCtx(); if (!a) return;
+  if (vol > 0 && TRACK.src !== src) TRACK.lpNow = null;  /* 曲が変わった時は、こもり具合をすぐ合わせる（ゆっくり変えない） */
   const el = trackEl(src); if (vol > 0) el.loop = loop !== false;
-  if (!TRACK.gain || TRACK.gain.context !== a) { try { TRACK.gain = a.createGain(); TRACK.gain.gain.value = 0; a.createMediaElementSource(el).connect(TRACK.gain).connect(a.destination); } catch (e) { } }
+  if (!TRACK.gain || TRACK.gain.context !== a) { try { TRACK.gain = a.createGain(); TRACK.gain.gain.value = 0; TRACK.lp = a.createBiquadFilter(); TRACK.lp.type = 'lowpass'; TRACK.lp.frequency.value = 20000; TRACK.lp.Q.value = .5; a.createMediaElementSource(el).connect(TRACK.lp).connect(TRACK.gain).connect(a.destination); } catch (e) { } }
   const p = TRACK.gain.gain; p.cancelScheduledValues(a.currentTime); p.setValueAtTime(p.value, a.currentTime);
   clearTimeout(TRACK.stop); TRACK.want = vol > 0; if (vol > 0) TRACK.vol = vol;
   if (vol > 0) {
@@ -5288,10 +5293,19 @@ function trackTo(src, vol, gid, loop) {
     TRACK.stop = setTimeout(() => { if (!TRACK.want) { el.pause(); TRACK.on = false; } }, 900);
   }
 }
+/* 昇華の段階で、高い音のこもり具合を変える（0＝こもらせない） */
+function trackTone(inten) {
+  const a = TRACK.lp && TRACK.lp.context; if (!a) return;
+  const f = TRACK_LP[inten] || 20000, p = TRACK.lp.frequency;
+  if (TRACK.lpNow === f) return;
+  const first = TRACK.lpNow == null; TRACK.lpNow = f;
+  p.cancelScheduledValues(a.currentTime);
+  if (first) p.setValueAtTime(f, a.currentTime); else { p.setValueAtTime(p.value, a.currentTime); p.exponentialRampToValueAtTime(f, a.currentTime + 1.6); }
+}
 /* 効果音が鳴る間だけ、曲を少し下げる（すぐ下げて、ゆっくり戻す） */
 function trackDuck() {
-  if (!TRACK.want || !TRACK.gain || !BGM.ctx) return;
-  const a = BGM.ctx, p = TRACK.gain.gain, t = a.currentTime, v = TRACK.vol || 0;
+  if (!TRACK.want || !TRACK.gain) return;
+  const a = TRACK.gain.context, p = TRACK.gain.gain, t = a.currentTime, v = TRACK.vol || 0;
   p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v * .45, t + .03); p.setValueAtTime(v * .45, t + .25); p.linearRampToValueAtTime(v, t + .7);
 }
 const trackPause = () => { if (TRACK.on && TRACK.el && TRACK.gain) trackTo(TRACK.src, 0); };
@@ -5302,7 +5316,9 @@ function bgmWant() {
     if (sg && (!sg.stages || sg.stages.includes(f.i)) && !TRACK.bad[sg.src]) return { track: sg.src, gid: G };
     const p = G.players[0], F = FIELDS[p.field.id] || {}, col = fieldColor(STORE.fields[p.field.id]);
     const inten = F.cycle ? 1 + Math.min(2, Math.floor((p.field.changes || 0) / 2)) : Math.max(1, Math.min(3, p.field.lv || 1));
-    return { key: SONGS[col] ? col : '無', inten, up: !F.cycle && inten >= 3 ? 2 : 0 };
+    const key = SONGS[col] ? col : '無';
+    if (BGM_FILES[key] && !TRACK.bad[BGM_FILES[key]]) return { track: BGM_FILES[key], gid: G, inten };
+    return { key, inten, up: !F.cycle && inten >= 3 ? 2 : 0 };
   }
   if (activeTab === 'title') return null;
   if (!TRACK.bad[THEME.home]) return { track: THEME.home };
@@ -5312,7 +5328,7 @@ function bgmUpdate() {
   if (!BGM.on || !SFX.ctx || document.hidden) { if (BGM.song && BGM.ctx) bgmMasterTo(0, .4); trackPause(); return; }
   const w = bgmWant();
   if (!w || w.track) { if (BGM.song) bgmMasterTo(0, .8); }
-  if (w && w.track) { trackTo(w.track, BGM.vol * .6, w.gid, w.loop); return; }
+  if (w && w.track) { trackTo(w.track, BGM.vol * .6, w.gid, w.loop); trackTone(w.inten || 0); return; }
   trackPause();
   if (!w) return;
   if (!bgmBus()) return;
