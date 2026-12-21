@@ -841,6 +841,8 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .fin-beam{stroke-linecap:round;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 26px #ffd6ea)}
 .fin-crack{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:bevel;filter:drop-shadow(0 0 6px #e6d0ff) drop-shadow(0 0 16px #a36bff)}
 .fin-p{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
+.pile .stack .sunk{position:absolute;right:-8px;bottom:-6px;font-style:normal;font-size:10px;font-weight:700;padding:1px 4px;border-radius:7px;background:#2a2550;color:#cfc6ff;border:1px solid #7b6fd6;line-height:1.3}
+.pv-sunk{margin:14px 0 2px;font-size:14px;color:#b9adff}.pv-grid.sunk{filter:grayscale(.7) brightness(.8)}
 .fin-p.glyph{font-size:30px;line-height:1;text-shadow:0 0 10px currentColor,0 0 20px currentColor}
 .fin-p.boom{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 40%,transparent 70%)}
 .fin-p.shock{width:40px;height:40px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 16px var(--c)}
@@ -2801,6 +2803,7 @@ function stepText(s, card, again) {
     }
     case 'revive': return `自分の墓地の${s.excludeSelf && card ? '「' + card.name + '」以外の' : ''}${s.maxCost != null ? `コスト${s.maxCost}以下の` : ''}ユニット1体を選んで、場に出す`;
     case 'payLife': return `ライフを${n}払う`;
+    case 'forget': return `相手の墓地の古いカードを${n}枚、夢の底に沈める（もう戻せない）`;
     case 'peek': return n === 1 ? '山札の上を1枚見る' : `山札の上を${n}枚見て、好きな順番で戻す`;
     case 'replay': return `${card && card.needs ? '「' + cardName(card.needs) + '」' : '自分のユニット'}の「場に出た時」の効果をもう一度起こす。その勝負は結果に関係なく、勝ちの効果が全部起きる（勝ちとして数える）`;
     case 'fixNext': return 'このターン、自分の次の勝負は、結果に関係なくいちばん強い結果で勝ちになる（ポーカーは3枚そろい、ブラックジャックはちょうど7）';
@@ -3166,7 +3169,8 @@ function pileSheet(kind, pi) {
   if (kind === 'grave') {
     const tabs = g.players.map(q => `<button type="button" role="tab" aria-selected="${q.idx === pi}" data-pvg="${q.idx}">${q.idx === 0 && !g.replay ? 'あなた' : esc(q.name)}（${q.grave.length}）</button>`).join('');
     html = `<div class="pv"><h3>墓地</h3><div class="gtabs pv-tabs" role="tablist">${tabs}</div>
-      ${p.grave.length ? `<p class="note">新しく入ったものから。押すと説明。</p><div class="pv-grid">${p.grave.slice().reverse().map(cardBtn).join('')}</div>` : '<p class="note">まだ何もない。</p>'}</div>`;
+      ${p.grave.length ? `<p class="note">新しく入ったものから。押すと説明。</p><div class="pv-grid">${p.grave.slice().reverse().map(cardBtn).join('')}</div>` : '<p class="note">まだ何もない。</p>'}
+      ${p.sunk && p.sunk.length ? `<h4 class="pv-sunk">夢の底に沈んだカード（${p.sunk.length}）</h4><p class="note">《忘却》で沈んだ。墓地には数えず、戻すこともできない。</p><div class="pv-grid sunk">${p.sunk.map(cardBtn).join('')}</div>` : ''}</div>`;
   } else if (kind === 'reserve') {
     html = `<div class="pv"><h3>リザーブ <small>${esc(who)}</small></h3>
       <div class="pv-rsv"><span class="pv-big"><b>${avail(p)}</b><small>使える</small></span><span class="pv-big"><b>${p.reserve.length}</b><small>全部</small></span></div>
@@ -3558,8 +3562,8 @@ function whenText(w) {
   return t.join('、');
 }
 /* 数で決まる量（count）：墓地の枚数、このターンに使ったアーツの数 */
-function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; if (k === 'songs') return p.songs || 0; return 0; }
-const COUNT_LABEL = { songs: 'このゲームで自分が使った「歌」のアーツの数（このカードもふくむ）', grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
+function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; if (k === 'songs') return p.songs || 0; if (k === 'sunk') return (g.players[1 - p.idx].sunk || []).length; return 0; }
+const COUNT_LABEL = { sunk: '夢の底に沈んだ相手のカードの数', songs: 'このゲームで自分が使った「歌」のアーツの数（このカードもふくむ）', grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
 function stepN(g, p, s) {
   if (s.season) return Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1));
   if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
@@ -3629,6 +3633,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
   if (s.action === 'summon') { summon(g, p, s.id, n, s.play); return; }
+  if (s.action === 'forget') { forgetGrave(g, g.players[1 - p.idx], n); return; }  /* 忘却：相手の墓地の古いカードを夢の底へ（夢枕の宿命戦） */
   if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「運命の一枚」を手札に */
   if (s.action === 'reviveAll') {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
@@ -3760,6 +3765,21 @@ function fieldTrigger(g, p, trig, card, src, opt) {
     if (g.over) return;
   }
 }
+/* 夢枕の宿命戦：《忘却》。q の墓地の古いカード n 枚を、夢の底（q.sunk）に沈める。沈んだカードは戻せない。g.forgetOff なら起きない */
+function forgetGrave(g, q, n) {
+  if (g.forgetOff || n <= 0 || !q.grave.length) return 0;
+  const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out);
+  log(g, `忘却：${q.name}の墓地の「${out.map(cid => C[cid] ? C[cid].name : cid).join('」「')}」が夢の底に沈んだ`, 't');
+  if (!g.sim && g === G) fxSay(g, `忘却　${out.length}枚が夢の底へ`, '#a99bff');
+  return out.length;
+}
+/* 最終戦：ルルナが第三昇華したら、沈んだカードを全部墓地に戻して、忘却を止める */
+function fateRestore(g, p) {
+  const F = g.fate && FATES[g.fate.key]; if (!F || !F.restore || p.idx !== 0 || p.field.lv !== 3 || !F.restore.stages.includes(g.fate.i) || g.forgetOff) return;
+  g.forgetOff = true; const back = p.sunk || []; p.sunk = []; p.grave.unshift(...back);
+  log(g, `${F.meName}が夢の底を思い出した：沈んだ${back.length}枚が墓地に戻り、忘却が止まった`, 't');
+  if (!g.sim && g === G) { const ct = F.restore.cut; if (ct) gq(g, { kind: 'charcut', side: 'me', name: F.meName, ex: ct[0], text: ct[1] }); fxSay(g, `忘却が止まった　${back.length}枚が墓地へ`, '#ffd27a', true); }
+}
 function cost(g, p, c) {
   let x = c.cost; const m = stageOf(p).costMod;
   if (m && m.n && m.tag && has(c, m.tag)) x -= m.n;
@@ -3813,6 +3833,7 @@ function playInner(g, p, inst, t, opt) {
   if (c.type === 'art') { p.tf = p.tf || {}; p.tf.arts = (p.tf.arts || 0) + 1; if (has(c, '歌')) { p.songs = (p.songs || 0) + 1; (p.songList = p.songList || []).push(c.id); } log(g, `${p.name}が「${c.name}」を使った${t ? '（対象：' + C[t.cid].name + '）' : ''}`); }
   else { const s = emptySlot(p); p.board[s] = inst; inst.sick = !c.quick; inst.sleep = false; seasonSync(g, p); noteEnter(p, c.id, inst); log(g, `${p.name}が「${c.name}」を出した`); }
   runTrigger(g, p, inst, 'play', t, opt);
+  if (g.fate && p.idx === 0 && !g.over) { const ad = (FATES[g.fate.key].meAdd || {})[c.id]; if (ad && C[ad[0]] && (!ad[1] || ad[1].includes(g.fate.i)) && !(g.meAdded = g.meAdded || {})[c.id]) { g.meAdded[c.id] = true; p.hand.push(mk(ad[0], 0)); log(g, `${p.name}の手札に「${C[ad[0]].name}」（コスト${C[ad[0]].cost}）が加わった`, 't'); if (!g.sim && g === G) fxSay(g, `「${C[ad[0]].name}」が手札に加わった`, '#ffd27a', true); } }  /* 夢枕の最終戦：「まだ、終わらない」で「ぜんぶ、おぼえてるよ」（コスト7） */
   if (c.type === 'art') p.grave.push(c.id);
   if (c.type === 'unit') progress(g, p, { type: 'unit', part: c.part });
   progress(g, p, { type: 'use', tags: c.tags, ctype: c.type });
@@ -3905,6 +3926,7 @@ async function runTurn(g) {
     if (!g.sim && g === G && p.field.lv === 3) { g.busy = true; rerender(g); await gsleep(GFX.fast ? 100 : 2200); g.busy = false; }  /* 待つ間は操作させない（引く前に動けてしまうため） */
     if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `昇華　${stageOf(p).name}`, skyOf(p).glow, 700); }
     for (const cid of grantsOf(stageOf(p))) if (C[cid] && !(g.fate && p.idx === 1 && (FATES[g.fate.key].bossNoGrant || []).includes(cid))) {  /* 宿命戦：ボスは「約束の指輪」をもらわない（レティシアの物） */ p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
+    fateRestore(g, p);
   }
   let fopt;
   if (!p.isAI && !g.sim && g === G) {
@@ -3948,6 +3970,7 @@ async function runTurn(g) {
     if (g.over) return;
   }
   fieldTrigger(g, p, 'end', null); cleanup(g);
+  { const F = g.fate && FATES[g.fate.key], fn = F && F.forget && p.idx === 1 ? F.forget[g.fate.i] || 0 : 0; if (fn) { forgetGrave(g, g.players[0], fn); cleanup(g); } }  /* 夢枕：ボスのターンの終わりに忘却 */
   for (const inst of [...p.board]) { if (g.over) return; if (inst && p.board.includes(inst)) { runTrigger(g, p, inst, 'end'); cleanup(g); } }
   for (const q of g.players) for (const u of q.board) if (u) u.temp = 0;
   cleanup(g);
@@ -4008,6 +4031,7 @@ function stepValue(g, p, s, t, card) {
     case 'seasonStrike': { const k = (p.field.changes || 0) * n; return k * 1.6 + (o.life <= k ? 100 : 0); }
     case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o).filter(u => !u.frozen); if (!us.length) return 0; const sum = us.reduce((a, u) => a + getAtk(g, u), 0); return s.target === 'allEnemies' ? 1 + sum * 1.2 : 2 + sum / us.length; }
     case 'addCard': return C[s.id] ? 3 * n : 0;
+    case 'forget': return Math.min(n, o.grave.length) * 1.5;
     case 'summon': { const free = p.board.filter(x => !x).length, k = Math.min(n, free), c = C[s.id]; return c ? k * (2 + c.atk + c.hp * 0.8) : 0; }
     case 'revive': { const b = bestGrave(p, s.excludeSelf && card ? card.id : null); return b && emptySlot(p) >= 0 ? 8 + C[b].cost * 2 : 0; }
     case 'payLife': return -n * (p.life <= 10 ? 3 : 1.2);
@@ -6157,7 +6181,7 @@ function infoHTML(g, p, isOpp) {
   const center = `<div class="pcenter">${sidePilesHTML(g, p, isOpp)}</div>`;
   const bonus = '<span>リザーブ</span>';
   const hot = !isOpp && isMyTurn(g) && g.phase === 'reserve';
-  const piles = `<div class="piles rpiles"><button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button><button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚。押すと中身を見る"><span class="stack">${p.grave.length}</span><span>墓地</span></button>
+  const piles = `<div class="piles rpiles"><button type="button" class="pile reserve${hot ? ' hot' : ''}" data-pile="reserve" data-pi="${p.idx}"${isOpp ? '' : ' data-drop="reserve"'} aria-label="リザーブ：使える${avail(p)}・全部で${p.reserve.length}"><span class="stack rsv"><b>${avail(p)}</b><small>/${p.reserve.length}</small>${p.bonus ? '<em class="rbadge" title="後攻ボーナス">+1</em>' : ''}</span><span>${hot ? 'ここに置く' : 'リザーブ'}</span></button><button type="button" class="pile grave" data-pile="grave" data-pi="${p.idx}" aria-label="墓地${p.grave.length}枚${p.sunk && p.sunk.length ? `・夢の底に${p.sunk.length}枚` : ''}。押すと中身を見る"><span class="stack">${p.grave.length}${p.sunk && p.sunk.length ? `<em class="sunk" title="夢の底に沈んだカード">底${p.sunk.length}</em>` : ''}</span><span>墓地</span></button>
 </div>`;
   return center + life + piles;
 }
@@ -8926,6 +8950,43 @@ const FATES = {
       { before: [['アシェラ:決意', '夜明けまで、あと少し。\nあなたの歌は、\n《どこ》に届くの？'], ['リオラ:真剣', '夜の中にいる人に。\n……聞かせてあげる。\n《私の想い》を']], win: [['アシェラ:微笑み', '……悔しいけど、\n今のあなたの歌は\n《空っぽじゃない》'], ['リオラ:微笑み', 'ありがとう。\n……また、\n《ぶつけ合おう》']] },
     ],
   },
+  yumemakura: {
+    arc: '夢枕編', wip: true,  /* 絵がそろうまで、テストモードだけ。そろったら外す */
+    boss: '夢底の王', bossAlias: ['影', '王'], field: 'yumemakura', cpuDeck: 'yumesoko', inv: 'ねむりの鈴', chip: '夢のかけら', meName: 'ルルナ', meImg: 'img/y_luluna.jpg',  /* 仮の名前（鈴・かけら）。ルルナのリーダーはないので、リーダーはそのまま */
+    lead: 'ルルナの夢を荒らす、知らない悪夢を追いかける',
+    bossHand: true, drop: 0.5, dropDiff: 'hard',
+    /* 王のデッキは cpuDeck（data.json の decks.yumesoko。領域は夢枕）。カードはボス専用（token＋grave） */
+    stages: [
+      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* 仮の数字。CPU同士100戦（自分エキスパート）：約85／60／65% */
+      { lv: 2, card: 'm_king2', name: '色を奪う王', life: 32, diff: 'hard', chips: 1 },
+      { lv: 3, card: 'm_king3', name: '夢底の王', life: 42, diff: 'hard', chips: 2 },
+    ],
+    /* 《忘却》：王のターンの終わりに、ルルナの墓地の古いカードを夢の底に沈める枚数（段階ごと。第1戦は王がいないので0） */
+    forget: [0, 1, 2],
+    /* 最終戦でルルナが第三昇華したら、沈んだカードを全部墓地に戻して、忘却を止める */
+    restore: { stages: [2], cut: ['真剣', '……思い出した。\n《ぜんぶ》'] },
+    /* 最終戦：「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」をコスト7で手札に（1試合1回） */
+    meAdd: { y_still: ['y_remember7', [2]] },
+    faces: { me: {}, boss: [{}, {}, {}] },  /* 顔の絵ができたら入れる。今はカードの絵 */
+    intro: ['眠るたびに、同じ夢の続きを見る少女《ルルナ》。', 'その夢を、夢の底から上がってきた《知らない悪夢》が荒らしはじめた。'],
+    rules: ['使えるのは、領域が夢枕で、《ルルナが入ったデッキ》だけ。', '第2戦から、王のターンの終わりに《忘却》が起きる。自分の墓地の古いカードが夢の底に沈み、もう戻せない。', '最終戦で第三昇華すると、沈んだカードが《ぜんぶ墓地に戻り》、忘却が止まる。', '最終戦で「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる。', '王は、《最初の手札に必ずいる》。'],
+    needCard: 'y_luluna',
+    bossNoGrant: ['y_lullaby', 'y_still'],
+    bossSwap: [{}, { m_king1: 'm_king2' }, { m_king1: 'm_king3' }],  /* 段階ごとに、王のカードが変わる */
+    shop: [],  /* ルルナの一場面のカードは、まだない */
+    bossCuts: { m_trump: ['ふつう', 'だれも、\n《おぼえていない》', [2]] },
+    meCuts: { y_remember7: ['真剣', 'ぜんぶ、\n《おぼえてるよ》', [2]], y_remember: ['真剣', 'ぜんぶ、\n《おぼえてるよ》', [2]] },
+    bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。大技「だれも、おぼえていない」は、沈んだカードの数だけダメージ（最大10）。',
+    leaderGuide: {
+      me: ['《第三昇華》すると、夢の底に沈んだカードが《ぜんぶ墓地に戻る》。そのあと忘却は起きない。', '「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる。'],
+      boss: ['《忘却》：王のターンの終わりに、あなたの墓地の古いカードを《2枚》、夢の底に沈める。', '大技「だれも、おぼえていない」：沈んだカードの数だけダメージ（最大10）。'],
+    },
+    talk: [
+      { before: [['影', '…こ…こ…は？'], ['ルルナ', '……だれ？\nここ、《わたしの夢》だよ']], win: [['影', '…なる…ほ…ど'], ['ルルナ', '…なんだったんだろう？']] },
+      { before: [['王', '全て忘れれば、楽になる。\n君の《夢色》も、\n奪ってあげる'], ['ルルナ', '……あなただったのね。\nわたしの夢を、\n《壊さないで》']], win: [['王', '……どうして拒むんだい？\nいずれ、《忘れてしまう》のに……'], ['ルルナ', '……これ以上、好きにさせない。\nあなたは、《わたしが止める》']] },
+      { before: [['王', 'ようこそ。私は、夢の底の王。\nだれも私を知らない……\n《おぼえていない》。\n夢は、忘れるものだ'], ['ルルナ', '……そんなことない。\nわたしが、《証明》してあげる']], win: [['王', 'これが、私の結末か……\n私はきっと、\n《だれかの記憶》に\n残りたかったんだろう……'], ['ルルナ', 'ちゃんと、おぼえたよ。\n……《あなた》のことも']] },
+    ],
+  },
 };
 const fateN = (key, k) => (PLAYER.owned && PLAYER.owned[`fate:${key}:${k}`]) || 0;
 const fateAdd = (key, k, n) => { PLAYER.owned[`fate:${key}:${k}`] = Math.max(0, fateN(key, k) + n); };
@@ -8938,7 +8999,7 @@ function fateDeck(key) {
 /* CPU戦のあと：そのテーマのデッキで、エキスパートに勝ったら、ときどき招待状 */
 function fateDrop(g, deckId, diff) {
   if (g.winner !== 0 || g.borrow || g.fate || PLAYER.testAll) return null;
-  for (const [key, F] of Object.entries(FATES)) if (deckField(deckId) === F.field && (!F.dropDiff || diff === F.dropDiff) && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
+  for (const [key, F] of Object.entries(FATES)) if (!F.wip && deckField(deckId) === F.field && (!F.dropDiff || diff === F.dropDiff) && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
   return null;
 }
 const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
@@ -8951,7 +9012,7 @@ function fateHTML(key) {
     <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco(F.chipIcon || 'fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
-        <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}` : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
+        <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? (st.name ? esc(st.name) : `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}`) : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
         ${open ? `<button class="btn${inv && deck ? ' primary' : ''}" type="button" data-fgo="${i}" ${inv && deck ? '' : 'disabled'}>挑む</button>` : ''}</div>`; }).join('')}</div>
     ${!deck ? `<p class="ft-warn">${esc(STORE.fields[F.field] ? STORE.fields[F.field].name : '')}の領域で${F.needCard && STORE.cards[F.needCard] ? `、「${esc(STORE.cards[F.needCard].name)}」が入った` : 'を使った'}デッキが要る（使えるデッキがない）。</p>` : !inv ? `<p class="ft-note">招待状は、${esc((STORE.decks[F.field] || {}).name || '')}のデッキで、エキスパートのCPUに勝つと、ときどき手に入る。</p>` : `<p class="ft-note">使うデッキ：${esc((getDeck(deck) || {}).name || '')}</p>`}
     <div class="row"><button class="btn" type="button" data-fshop>宿命の交換所へ</button><button class="btn" type="button" data-fguide>説明を見る</button></div></div>`;
@@ -8985,12 +9046,12 @@ function fateGuide(key) {
   ]);
 }
 /* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */
-const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編' }, { name: '四季ノ環編' }];
+const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編', key: 'yumemakura' }, { name: '四季ノ環編' }];
 function fateMenuHTML() {
   const T = !!PLAYER.testAll;
   return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦</h3>
     <p class="ft-lead">物語のボス戦。編を選んで挑む。</p>
-    <div class="ft-list">${FATE_ARCS.map(a => { const F = a.key && FATES[a.key];
+    <div class="ft-list">${FATE_ARCS.map(a => { const F = a.key && FATES[a.key] && !(FATES[a.key].wip && !T) ? FATES[a.key] : null;  /* wip＝作っているとちゅう。テストモードだけ見える */
       if (!F) return `<div class="ft-row lock"><span class="ft-face">?</span><div class="ft-txt"><small>${esc(a.name)}</small><b>準備中</b><span>まだ遊べない</span></div></div>`;
       const n = F.stages.length, clear = fateN(a.key, 'clear'), inv = fateN(a.key, 'inv'), u = fateFace(a.key, 0);
       return `<div class="ft-row${clear >= n && !T ? ' done' : ''}"><span class="ft-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="ft-txt"><small>${esc(a.name)}${clear >= n && !T ? '・全部勝った' : ''}</small><b>${esc(F.boss)}</b><span>${T ? 'テストモード' : `${esc(F.inv)} ${inv}枚・${clear}/${n}戦 勝った`}</span></div><button class="btn primary" type="button" data-farc="${esc(a.key)}">開く</button></div>`; }).join('')}</div>
@@ -9026,17 +9087,18 @@ function openFate(key) {
    セリフの書き方：[話す人, 文]。文の中の《ことば》は大きく強く出る。改行は \n。
    表情は「話す人:表情」で選ぶ（例：['レティシア:笑み', '…']）。表情の名前は FATES の faces を見る。
    ['音', 'ドッ'] は、効果音（大きなカタカナ）だけのコマ */
+const isBossWho = (F, who) => who === F.boss || (F.bossAlias || []).includes(who);  /* 会話で、ボスとして話す名前（夢枕：影・王） */
 function fateTalk(key, i, kind) {
   const F = FATES[key], lines = ((F.talk[i] || {})[kind]) || [];
   if (!lines.length) return Promise.resolve();
   const fc = F.faces || {}, bossF = (fc.boss || [])[i] || {}, meF = fc.me || {};
-  const faceOf = (boss, ex) => { const set = boss ? bossF : meF, k = Object.keys(set); return set[ex] || (k.length ? set[k[0]] : boss ? fateFace(key, i) : leaderImage(LEADERS[F.me] || {})); };
+  const faceOf = (boss, ex) => { const set = boss ? bossF : meF, k = Object.keys(set); return set[ex] || (k.length ? set[k[0]] : boss ? fateFace(key, i) : LEADERS[F.me] ? leaderImage(LEADERS[F.me]) : F.meImg || null); };
   [...Object.values(meF), ...Object.values(bossF)].forEach(u => { const im = new Image(); im.src = u; });  /* 先に読みこんでおく */
   /* 縦書き（文字を全部立てている）なので、「…」は横に並んでしまう。縦の「︙」にする */
   const em = t => esc(t.replace(/…/g, '︙')).replace(/《(.+?)》/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   /* セリフが4つまで（効果音は1つまで）なら、カットイン1枚で見せる。多い時は、コマ割りのページで見せる */
   const says = lines.filter(x => x[0] !== '音'), fxs = lines.length - says.length;
-  if (says.length <= 4 && fxs <= 1 && says.filter(x => x[0].split(':')[0] === F.boss).length <= 2 && says.filter(x => x[0].split(':')[0] !== F.boss).length <= 2) return fateCutin(F, i, kind, lines, faceOf, em);
+  if (says.length <= 4 && fxs <= 1 && says.filter(x => isBossWho(F, x[0].split(':')[0])).length <= 2 && says.filter(x => !isBossWho(F, x[0].split(':')[0])).length <= 2) return fateCutin(F, i, kind, lines, faceOf, em);
   const pages = []; for (let k = 0; k < lines.length; k += 3) pages.push(lines.slice(k, k + 3));
   return new Promise(res => {
     const ov = document.createElement('div'); ov.className = 'fmg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '宿命戦の会話');
@@ -9048,7 +9110,7 @@ function fateTalk(key, i, kind) {
       const d = document.createElement('div');
       if (who === '音') { d.className = 'fmg-fx'; d.style.setProperty('--r', (k % 2 ? 8 : -8) + 'deg'); d.textContent = text; return d; }
       const [nm, ex] = who.split(':'); who = nm;
-      const boss = who === F.boss, u = faceOf(boss, ex);
+      const boss = isBossWho(F, who), u = faceOf(boss, ex);
       d.className = `fmg-p ${boss ? 'boss' : 'me'} k${k}`;
       d.innerHTML = `<span class="fmg-face"${u ? ` style="background-image:url(${u})"` : ''}></span><div class="fmg-say"><b>${esc(who)}</b><p>${em(text)}</p></div>`;
       return d;
@@ -9077,7 +9139,7 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
     const face = { boss: ov.querySelector('.fci-h.boss .fci-face'), me: ov.querySelector('.fci-h.me .fci-face') };
     const setFace = (side, u) => { const f = face[side]; if (!u || f.dataset.u === u) return; f.dataset.u = u; f.style.backgroundImage = `url(${u})`; f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap'); };
     /* はじめの顔：その人の最初のセリフの表情 */
-    for (const side of ['boss', 'me']) { const first = lines.find(x => x[0] !== '音' && (x[0].split(':')[0] === F.boss) === (side === 'boss')); setFace(side, faceOf(side === 'boss', first ? first[0].split(':')[1] : undefined)); }
+    for (const side of ['boss', 'me']) { const first = lines.find(x => x[0] !== '音' && isBossWho(F, x[0].split(':')[0]) === (side === 'boss')); setFace(side, faceOf(side === 'boss', first ? first[0].split(':')[1] : undefined)); }
     let n = 0, done = false, lockT = Infinity; const cnt = { boss: 0, me: 0 };  /* lockT：1つ目のセリフが出るまでと、出てからしばらくはタップを受けない（連打で飛ばないように） */
     const end = () => { if (done) return; done = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, reduceMotion.matches ? 0 : 260); };
     const step = () => {
@@ -9085,8 +9147,8 @@ function fateCutin(F, i, kind, lines, faceOf, em) {
       const [who, text] = lines[n++], d = document.createElement('div');
       if (who === '音') { d.className = 'fci-fx'; d.textContent = text; sfxSafe('hit'); }
       else {
-        const [nm, ex] = who.split(':'), side = nm === F.boss ? 'boss' : 'me', k = cnt[side]++;
-        const solo = lines.filter(x => x[0] !== '音' && (x[0].split(':')[0] === F.boss) === (side === 'boss')).length === 1;
+        const [nm, ex] = who.split(':'), side = isBossWho(F, nm) ? 'boss' : 'me', k = cnt[side]++;
+        const solo = lines.filter(x => x[0] !== '音' && isBossWho(F, x[0].split(':')[0]) === (side === 'boss')).length === 1;
         d.className = `fci-say ${side} k${k}${solo ? ' solo' : ''}`;  /* solo：その人のセリフが1つだけ（お互い一言ずつ）の時は、大きく真ん中寄りに */ d.innerHTML = `<b>${esc(nm)}</b><p>${em(text)}</p>`;
         if (ex) setFace(side, faceOf(side === 'boss', ex));
         ov.querySelectorAll(`.fci-say.${side}`).forEach(x => x.classList.add('old'));
@@ -9119,7 +9181,7 @@ function charCut(name, face, text, o = {}) {
 /* 宿命戦の顔の絵：side 'me'／'boss'、表情 ex（なければ最初の表情） */
 function fateFaceOf(g, side, ex) {
   const f = g.fate, F = FATES[f.key], fs = F.faces || {}, set = (side === 'me' ? fs.me : (fs.boss || [])[f.i]) || {};
-  return set[ex] || Object.values(set)[0] || '';
+  return set[ex] || Object.values(set)[0] || (side === 'me' ? F.meImg || '' : fateFace(f.key, f.i) || '');
 }
 /* カットインの［表情, セリフ, 段階］。段階（0から）があれば、その戦いだけ */
 const cutAt = (g, cut) => cut && (!cut[2] || cut[2].includes(g.fate.i)) ? cut : null;
@@ -9182,7 +9244,7 @@ function setupFate(g, f) {
   /* ボスのデッキ：レティシアは入れず、ボス用のカードに入れ替える（山札と、もう配った手札の両方） */
   const bs = Array.isArray(F.bossSwap) ? F.bossSwap[f.i] || {} : F.bossSwap || {}, sw = id => { const t = bs[id]; return t && C[t] ? t : id; };  /* bossSwap は段階ごとの配列でもいい */
   op.deck = op.deck.map(sw); op.hand.forEach(h => { h.cid = sw(h.cid); });
-  op.name = F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
+  op.name = st.name || F.boss; op.life = st.life; op.field.lv = st.lv; placeDealer(g, op); op.leader = 'c:' + st.card;
   if (F.bossHand) { const cid = st.card; if (!op.hand.some(h => h.cid === cid)) { const j = op.deck.indexOf(cid); if (j >= 0) op.deck.splice(j, 1); op.hand.push(mk(cid, 1)); } }  /* bossHand＝ボス（その段階のカード）は、最初の手札に必ずいる */
   if (LEADERS[F.me]) me.leader = F.me;
   if (st.meLv && me.field.lv < st.meLv) {
@@ -9191,7 +9253,7 @@ function setupFate(g, f) {
     for (let l = me.field.lv + 1; l <= st.meLv; l++) for (const cid of grantsOf(sts[l - 1])) if (C[cid]) g.fateGrant.push(cid);
     me.field.lv = st.meLv; placeDealer(g, me);
   }
-  log(g, `宿命戦 第${f.i + 1}戦：〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}（ライフ${st.life}）`, 't');
+  log(g, `宿命戦 第${f.i + 1}戦：${st.name || `〈${(STORE.cards[st.card] || {}).epithet || ''}〉${F.boss}`}（ライフ${st.life}）`, 't');
 }
 async function finishFate(g, deckId) {
   const f = g.fate, F = FATES[f.key], st = F.stages[f.i], won = g.winner === 0, extra = [];
@@ -9209,7 +9271,7 @@ async function finishFate(g, deckId) {
 /* 交換所は、最後の戦い（最終段階）に勝つまで交換できない。テストモードは全部できる */
 const fateShopOpen = key => !!PLAYER.testAll || fateN(key, 'clear') >= FATES[key].stages.length;
 function fateShopHTML() {
-  return Object.entries(FATES).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
+  return Object.entries(FATES).filter(([, F]) => !F.wip || PLAYER.testAll).map(([key, F]) => `<section class="st-sec"><h3>宿命の交換所：${esc(F.boss)}</h3>
     <p class="note" style="margin:0">宿命戦で手に入る「${esc(F.chip)}」で、物語のカードと交換できる。長押しで説明。</p>${fateShopOpen(key) ? '' : `<p class="note st-lock" style="margin:6px 0 0">最後の戦い（第${F.stages.length}戦）で${esc(F.boss)}に勝つと、交換できるようになる。</p>`}
     <div class="hstat"><span class="chip2">${chIco(F.chipIcon || 'fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b>枚</span></div>
     ${F.shop.length ? '' : '<p class="note" style="margin:6px 0 0">交換できるカードは、準備中。</p>'}<div class="cgrid">${F.shop.filter(x => STORE.cards[x.id]).map(x => { const c = STORE.cards[x.id], o = realCount(x.id), full = o >= 3, lock = !fateShopOpen(key);

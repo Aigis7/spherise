@@ -1009,3 +1009,13 @@
 - 素材置き場に「夢枕」タブ：夢底の王の設定画と3段階の絵のプロンプト（p_yk_sheet、p_yk1〜3）。タブの文字が折り返さないようにした。
 - 次：夢底の王のギミックと3段階のカード、会話。
 - 12-21 夢枕編の会話（3戦とカットイン）は docs/STORY.md で決定。素材置き場の夢枕タブを作り直した：参考の絵（img/y_luluna.jpg、img/yumemakura-3.jpg）、夢底の王（設定画 p_yk_sheet、m_king1〜3 の p_yk1〜3、大技 m_trump の p_yk_big）、王のデッキ（p_ym_stairs／hall／lost／class／door／turn／blank／night／alone）、ルルナの会話の顔4つ（p_lf1〜4：眠そう・ふつう・真剣・微笑み）。カードのIDは仮に m_*（まだ data.json にない）。
+
+## 夢枕編の宿命戦：仕組みを入れた（12-21・絵待ちなので wip）
+- FATES.yumemakura（wip:true＝テストモードだけ見える。招待状も落ちない。絵がそろったら wip を外す）。
+- ボスのカード（set 夢底・token）：m_king1〈天井の影〉/m_king2〈色を奪う王〉（出た時：忘却2）/m_king3〈夢底の王〉（出た時：大技を手札に）、m_stairs/m_hall/m_lost/m_class/m_door/m_turn/m_blank/m_night/m_alone、大技 m_trump「だれも、おぼえていない」（count:'sunk' 最大10、needs m_king3）。y_remember7＝コスト7の「ぜんぶ、おぼえてるよ」。
+- デッキ decks.yumesoko（40枚・領域は夢枕）。DB にも入れた（cards 各 v1、decks/yumesoko v1）。
+- 新しい仕組み：forgetGrave（墓地の古い順に p.sunk へ）、アクション forget、count 'sunk'、F.forget=[0,1,2]（王のターン終わり）、F.restore（最終戦で第三昇華→全部墓地に戻して g.forgetOff）、F.meAdd（y_still→y_remember7、最終戦・1試合1回）、st.name（段階ごとの名前）、bossAlias（会話の「影」「王」をボス側に）、meImg（リーダーがない時の顔）。
+- 墓地の山に「底N」、墓地を開くと「夢の底に沈んだカード」。
+- 仮の数字：lv 1/2/3、ライフ 32/32/42、CPU 全部 hard。CPU同士（自分エキスパート、100戦）約85/60/65%。最終戦は「力なし39%→復活だけ52%→コスト7も65%」。ルルナの力が強いので相談中。
+- 仮の名前：招待状「ねむりの鈴」、チップ「夢のかけら」。交換所のカードはまだない。
+- 顔の絵（faces）は空。今はルルナ＝カードの絵、王＝カードの絵（まだない）。
