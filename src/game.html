@@ -2745,7 +2745,7 @@ function branchesOf(s) { if (s.action === 'roulette') return ['red', 'black']; i
 const TGT_LABEL = { allUnits: '場のユニット全部（自分のも相手のも）', chosen: '選んだ対象', self: 'このユニット', allAllies: '自分のユニット全員', otherAllies: '自分のほかのユニット全員', allEnemies: '相手のユニット全員', randomAlly: 'ランダムな自分のユニット1体', randomEnemy: 'ランダムな相手のユニット1体', opponent: '相手', me: '自分' };
 const CHOSEN_LABEL = { enemyUnit: '相手のユニット1体', allyUnit: '自分のユニット1体', anyUnit: 'ユニット1体', enemyObject: '相手のオブジェクト1つ' };
 const ACT_TARGETS = {
-  bounce: ['chosen'], recall: [], deploy: [], drawTo: [], pick: [], topUnit: [], ramp: [], raise: [], offSeason: [],
+  bounce: ['chosen'], forgetUnit: ['chosen'], forgetDeck: [], recall: [], deploy: [], drawTo: [], pick: [], topUnit: [], ramp: [], raise: [], offSeason: [],
   draw: ['me', 'opponent'],
   damage: ['chosen', 'allEnemies', 'randomEnemy', 'opponent', 'allAllies', 'otherAllies', 'self', 'me'],
   heal: ['chosen', 'self', 'allAllies', 'otherAllies', 'randomAlly', 'me'],
@@ -2794,6 +2794,8 @@ function stepText(s, card, again) {
     case 'revive': return `自分の墓地の${s.excludeSelf && card ? '「' + card.name + '」以外の' : ''}${s.maxCost != null ? `コスト${s.maxCost}以下の` : ''}ユニット1体を選んで、場に出す`;
     case 'payLife': return `ライフを${n}払う`;
     case 'forget': return `相手の墓地の古いカードを${n}枚、夢の底に沈める（もう戻せない）`;
+    case 'forgetUnit': return `${T}を、夢の底に沈める（墓地にも行かない）`;
+    case 'forgetDeck': return `相手の山札からランダムに${n}枚、夢の底に沈める`;
     case 'peek': return n === 1 ? '山札の上を1枚見る' : `山札の上を${n}枚見て、好きな順番で戻す`;
     case 'replay': return `${card && card.needs ? '「' + cardName(card.needs) + '」' : '自分のユニット'}の「場に出た時」の効果をもう一度起こす。その勝負は結果に関係なく、勝ちの効果が全部起きる（勝ちとして数える）`;
     case 'fixNext': return 'このターン、自分の次の勝負は、結果に関係なくいちばん強い結果で勝ちになる（ポーカーは3枚そろい、ブラックジャックはちょうど7）';
@@ -3623,7 +3625,8 @@ function doStepInner(g, p, src, s, chosen, opt) {
   if (s.action === 'draw') { draw(g, s.target === 'opponent' ? other(g, p) : p, n); return; }
   if (s.action === 'search') { search(g, p, s.filter); return; }
   if (s.action === 'summon') { summon(g, p, s.id, n, s.play); return; }
-  if (s.action === 'forget') { forgetGrave(g, g.players[1 - p.idx], n); return; }  /* 忘却：相手の墓地の古いカードを夢の底へ（夢枕の宿命戦） */
+  if (s.action === 'forget') { forgetGrave(g, g.players[1 - p.idx], n); return; }
+  if (s.action === 'forgetDeck') { forgetDeck(g, g.players[1 - p.idx], n); return; }  /* 忘却：相手の墓地の古いカードを夢の底へ（夢枕の宿命戦） */
   if (s.action === 'addCard') { if (s.once) { p.once = p.once || {}; if (p.once[s.id]) return; p.once[s.id] = true; } if (C[s.id]) for (let k = 0; k < n; k++) p.hand.push(mk(s.id, p.idx)); log(g, `${p.name}の手札に「${p.idx === 1 && p.isAI ? '？' : cardName(s.id)}」が加わった`); return; }  /* 例：〈終幕の審判〉が「運命の一枚」を手札に */
   if (s.action === 'reviveAll') {
     if (s.clearObjects) for (const o of objects(p)) { if (g.over) return; if (!C[o.cid].fixed) destroy(g, o); }
@@ -3708,6 +3711,7 @@ function doStepInner(g, p, src, s, chosen, opt) {
     else if (s.action === 'heal') { if (isPlayer(t)) { t.life = Math.min(25, t.life + n); log(g, `${t.name}のライフが${n}回復`); } else t.damage = n >= 99 ? 0 : Math.max(0, t.damage - n); }
     else if (s.action === 'buff' && !isPlayer(t)) { if (s.temp) t.temp += n; else { t.atkMod += n; t.hpMod += (s.hp || 0); } }
     else if (s.action === 'freeze' && !isPlayer(t)) { t.sleep = true; t.frozen = true; log(g, `${C[t.cid].name}が眠った`); }
+    else if (s.action === 'forgetUnit' && !isPlayer(t)) { forgetUnit(g, t); }
     else if (s.action === 'bounce' && !isPlayer(t)) { const q = g.players[t.owner]; const i = q.board.indexOf(t); if (i >= 0 && !C[t.cid].fixed) { q.board[i] = null; if (!C[t.cid].token) q.hand.push(mk(t.cid, q.idx)); log(g, `${C[t.cid].name}が${q.name}の手札に戻った`); } }
     else if (s.action === 'destroy' && !isPlayer(t)) { if (C[t.cid].type === 'unit') { t.damage = Math.max(t.damage, getHp(t)); log(g, `${C[t.cid].name}を破壊`); } else destroy(g, t); }
   }
@@ -3761,6 +3765,23 @@ function forgetGrave(g, q, n) {
   const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;  /* 王の大技はこの合計を数える（思い出しても消えない） */
   log(g, `忘却：${q.name}の墓地の「${out.map(cid => C[cid] ? C[cid].name : cid).join('」「')}」が夢の底に沈んだ`, 't');
   if (!g.sim && g === G) fxSay(g, `忘却　${out.length}枚が夢の底へ`, '#a99bff');
+  return out.length;
+}
+/* 忘却（場）：ユニットやオブジェクトを、墓地に送らず夢の底へ。死んだときの効果は起きない */
+function forgetUnit(g, t) {
+  const q = g.players[t.owner], i = q.board.indexOf(t); if (g.forgetOff || i < 0 || C[t.cid].fixed) return 0;
+  q.board[i] = null; if (!C[t.cid].token) { (q.sunk = q.sunk || []).push(t.cid); q.sunkTotal = (q.sunkTotal || 0) + 1; }
+  log(g, `忘却：${q.name}の「${C[t.cid].name}」が夢の底に沈んだ`, 't');
+  if (!g.sim && g === G) fxSay(g, `忘却　「${C[t.cid].name}」が夢の底へ`, '#a99bff');
+  return 1;
+}
+/* 忘却（山札）：q の山札からランダムに n 枚を夢の底へ */
+function forgetDeck(g, q, n) {
+  if (g.forgetOff || n <= 0 || !q.deck.length) return 0; const out = [];
+  for (let k = 0; k < n && q.deck.length; k++) out.push(q.deck.splice(Math.floor(rand(q) * q.deck.length), 1)[0]);
+  (q.sunk = q.sunk || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;
+  log(g, `忘却：${q.name}の山札から${out.length}枚が夢の底に沈んだ`, 't');
+  if (!g.sim && g === G) fxSay(g, `忘却　山札の${out.length}枚が夢の底へ`, '#a99bff');
   return out.length;
 }
 /* 最終戦：ルルナが第三昇華したら、沈んだカードを全部墓地に戻して、忘却を止める */
@@ -4022,6 +4043,8 @@ function stepValue(g, p, s, t, card) {
     case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o).filter(u => !u.frozen); if (!us.length) return 0; const sum = us.reduce((a, u) => a + getAtk(g, u), 0); return s.target === 'allEnemies' ? 1 + sum * 1.2 : 2 + sum / us.length; }
     case 'addCard': return C[s.id] ? 3 * n : 0;
     case 'forget': return Math.min(n, o.grave.length) * 1.5;
+    case 'forgetUnit': return t && enemy && !g.forgetOff ? 6 + getAtk(g, t) * 2 + C[t.cid].cost : 0;
+    case 'forgetDeck': return g.forgetOff ? 0 : Math.min(n, o.deck.length) * (o.deck.length < 12 ? 3 : 0.8);
     case 'summon': { const free = p.board.filter(x => !x).length, k = Math.min(n, free), c = C[s.id]; return c ? k * (2 + c.atk + c.hp * 0.8) : 0; }
     case 'revive': { const b = bestGrave(p, s.excludeSelf && card ? card.id : null); return b && emptySlot(p) >= 0 ? 8 + C[b].cost * 2 : 0; }
     case 'payLife': return -n * (p.life <= 10 ? 3 : 1.2);
@@ -8951,9 +8974,9 @@ const FATES = {
     bossHand: true, drop: 0.5, dropDiff: 'hard',
     /* 王のデッキは cpuDeck（data.json の decks.yumesoko。領域は夢枕）。カードはボス専用（token＋grave） */
     stages: [
-      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約85／60〜66／45%。最終戦はコスト7の大技に上限15、王の大技は沈めた合計（案A）、ライフ55（50では約53%、60では約39%） */
-      { lv: 2, card: 'm_king2', name: '色を奪う王', life: 32, diff: 'hard', chips: 1 },
-      { lv: 3, card: 'm_king3', name: '夢底の王', life: 55, diff: 'hard', chips: 2 },
+      { lv: 1, card: 'm_king1', name: '天井の影', life: 24, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約78／61／40%（ふつう約57／25／20%）。階段・廊下・ふりむいちゃだめの対象が動くように直したあとで測り直し。夢底の王はコスト4で、場1体と山札5枚も沈める。ライフ24／26／42 */
+      { lv: 2, card: 'm_king2', name: '色を奪う王', life: 26, diff: 'hard', chips: 1 },
+      { lv: 3, card: 'm_king3', name: '夢底の王', life: 42, diff: 'hard', chips: 2 },
     ],
     /* 《忘却》：王のターンの終わりに、ルルナの墓地の古いカードを夢の底に沈める枚数（段階ごと。第1戦は王がいないので0） */
     forget: [0, 1, 2],
@@ -8963,14 +8986,14 @@ const FATES = {
     meAdd: { y_still: ['y_remember7', [2]] },
     faces: { me: { ふつう: 'img/talk/lulu_normal.jpg', 眠そう: 'img/talk/lulu_sleepy.jpg', 真剣: 'img/talk/lulu_serious.jpg', 微笑み: 'img/talk/lulu_smile.jpg' }, boss: [{}, {}, {}] },  /* 王の顔は、その段階のカードの絵 */
     intro: ['眠るたびに、同じ夢の続きを見る少女《ルルナ》。', 'その夢を、夢の底から上がってきた《知らない悪夢》が荒らしはじめた。'],
-    rules: ['使えるのは、領域が夢枕で、《ルルナが入ったデッキ》だけ。', '第2戦から、王のターンの終わりに《忘却》が起きる。自分の墓地の古いカードが夢の底に沈み、もう戻せない。', '最終戦で第三昇華すると、沈んだカードが《ぜんぶ墓地に戻り》、忘却が止まる。', '最終戦で「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。', '王は、《最初の手札に必ずいる》。'],
+    rules: ['使えるのは、領域が夢枕で、《ルルナが入ったデッキ》だけ。', '第2戦から、王のターンの終わりに《忘却》が起きる。自分の墓地の古いカードが夢の底に沈み、もう戻せない。', '最終戦の王は、場に出たとき《自分のユニット1体と、山札の5枚》を夢の底に沈める。', '最終戦で第三昇華すると、沈んだカードが《ぜんぶ墓地に戻り》、忘却が止まる。', '最終戦で「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。', '王は、《最初の手札に必ずいる》。'],
     needCard: 'y_luluna',
     bossNoGrant: ['y_lullaby', 'y_still'],
     bossSwap: [{}, { m_king1: 'm_king2' }, { m_king1: 'm_king3' }],  /* 段階ごとに、王のカードが変わる */
     shop: [{ id: 'y_rememberyou', cost: 5 }],  /* 戦いのあと、王の手を包むルルナ。交換所だけ（shopOnly） */
     bossCuts: { m_trump: ['ふつう', 'だれも、\n《おぼえていない》', [2]] },
     meCuts: { y_remember7: ['微笑み', 'ぜんぶ、\n《おぼえてるよ》', [2]], y_remember: ['微笑み', 'ぜんぶ、\n《おぼえてるよ》', [2]] },
-    bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。大技「だれも、おぼえていない」は、この試合で沈めたカードの数だけダメージ（最大10。墓地に戻っても数える）。',
+    bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。最終戦の王は、場に出たときにも相手のユニット1体と山札の5枚を沈める。大技「だれも、おぼえていない」は、この試合で沈めたカードの数だけダメージ（最大10。墓地に戻っても数える）。',
     leaderGuide: {
       me: ['《第三昇華》すると、夢の底に沈んだカードが《ぜんぶ墓地に戻る》。そのあと忘却は起きない。', '「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。'],
       boss: ['《忘却》：王のターンの終わりに、あなたの墓地の古いカードを《2枚》、夢の底に沈める。', '大技「だれも、おぼえていない」：この試合で沈めたカードの数だけダメージ（最大10）。《思い出しても、数は消えない》。'],
