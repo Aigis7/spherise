@@ -1923,7 +1923,7 @@ body.drag-reserve @media (prefers-reduced-motion: reduce){.pile.reserve.hot .sta
 .fate h3{margin:2px 0 4px}
 .ft-lead{margin:0 0 8px;font-size:.8rem;color:#d4cee9}
 .ft-have{margin-bottom:8px}
-.ci-invite,.chip2 .ci.ci-invite{stroke:#f2d48a}.ci-fchip,.chip2 .ci.ci-fchip{stroke:#ffcf3f}.ci-feather,.chip2 .ci.ci-feather{stroke:#ffa24a}
+.ci-invite,.chip2 .ci.ci-invite{stroke:#f2d48a}.ci-fchip,.chip2 .ci.ci-fchip{stroke:#ffcf3f}.ci-feather,.chip2 .ci.ci-feather{stroke:#ffa24a}.ci-bmark,.chip2 .ci.ci-bmark{stroke:#e2d4ff}.ci-dshard,.chip2 .ci.ci-dshard{stroke:#d0bcff}
 .st-card .own .ci{width:13px;height:13px;vertical-align:-2px;margin-right:2px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ft-list{display:grid;gap:6px}
 .ft-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgb(8 10 22 / .6);border:1px solid rgb(255 207 63 / .35)}
@@ -8826,6 +8826,10 @@ const CHIC = {
   fchip: '<circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.4"/><path d="M12 3.7v3.1M12 17.2v3.1M3.7 12h3.1M17.2 12h3.1M6.1 6.1l2.2 2.2M15.7 15.7l2.2 2.2M17.9 6.1l-2.2 2.2M8.3 15.7l-2.2 2.2"/>',
   /* アシェラの羽（炎の羽。軸と羽の切れこみ） */
   feather: '<path d="M19.8 3.4c-6.4.4-11.6 4.9-12.7 12.9l1.3 1.3c8-1.1 12.5-6.3 12.9-12.7Z"/><path d="M3.8 20.6 13 11.4"/><path d="M11.2 8.3l1.8 1.8M14.3 6.2l1.6 1.6M8.6 11.6l1.9 1.9"/>',
+  /* 夢日記のしおり（すその切れこんだしおりと、上のひも。まん中に三日月） */
+  bmark: '<path d="M7 4h10v16.5l-5-3.8-5 3.8Z"/><path d="M12 4V1.8m0 0c1.2.9 1.8 2 1.6 3.2"/><path d="M13.4 8.2a2.5 2.5 0 1 0 0 4.3 3 3 0 0 1 0-4.3Z"/>',
+  /* 夢のかけら（割れた結晶のかけらと、小さなきらめき） */
+  dshard: '<path d="M10.2 3.2 17.3 8.6 14.6 20.6 6.2 14.6Z"/><path d="M10.2 3.2 11.4 13.1 14.6 20.6M6.2 14.6l5.2-1.5 5.9-4.5"/><path d="M19.4 2.6v3.2M17.8 4.2H21"/>',
   gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><rect x="3" y="6.5" width="18" height="3" rx="1"/><path d="M12 6.5V20"/><path d="M12 6.5c-1.5-3.2-5.5-3.2-5 0M12 6.5c1.5-3.2 5.5-3.2 5 0"/>',
   mission: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9.5 3.5h5v2.6h-5Z"/><path d="m8.8 13 2.3 2.3 4.2-4.6"/>',
   lstar: '<path d="M12 2.8 13.9 9 20.5 11 13.9 13 12 19.4 10.1 13 3.5 11 10.1 9Z"/><path d="M18.6 17.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/>',
@@ -8942,7 +8946,7 @@ const FATES = {
   },
   yumemakura: {
     arc: '夢枕編',
-    boss: '夢底の王', bossAlias: ['影', '王'], field: 'yumemakura', cpuDeck: 'yumesoko', inv: '夢日記のしおり', chip: '夢のかけら', meName: 'ルルナ', meImg: 'img/y_luluna.jpg',  /* 招待状＝夢日記のしおり、報酬＝夢のかけら。ルルナのリーダーはないので、リーダーはそのまま */
+    boss: '夢底の王', bossAlias: ['影', '王'], field: 'yumemakura', cpuDeck: 'yumesoko', inv: '夢日記のしおり', invIcon: 'bmark', chip: '夢のかけら', chipIcon: 'dshard', meName: 'ルルナ', meImg: 'img/y_luluna.jpg',  /* 招待状＝夢日記のしおり、報酬＝夢のかけら。ルルナのリーダーはないので、リーダーはそのまま */
     lead: 'ルルナの夢を荒らす、知らない悪夢を追いかける',
     bossHand: true, drop: 0.5, dropDiff: 'hard',
     /* 王のデッキは cpuDeck（data.json の decks.yumesoko。領域は夢枕）。カードはボス専用（token＋grave） */
@@ -8989,7 +8993,7 @@ function fateDeck(key) {
 /* CPU戦のあと：そのテーマのデッキで、エキスパートに勝ったら、ときどき招待状 */
 function fateDrop(g, deckId, diff) {
   if (g.winner !== 0 || g.borrow || g.fate || PLAYER.testAll) return null;
-  for (const [key, F] of Object.entries(FATES)) if (!F.wip && deckField(deckId) === F.field && (!F.dropDiff || diff === F.dropDiff) && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', 'invite']; }
+  for (const [key, F] of Object.entries(FATES)) if (!F.wip && deckField(deckId) === F.field && (!F.dropDiff || diff === F.dropDiff) && Math.random() < F.drop) { fateAdd(key, 'inv', 1); return [F.inv, 1, 'i', F.invIcon || 'invite']; }
   return null;
 }
 const fateFace = (key, i) => { const c = STORE.cards[FATES[key].stages[i].card]; return c ? imageUrl(c) : null; };
@@ -8999,7 +9003,7 @@ function fateHTML(key) {
   return `<div class="fate"><button class="btn ft-back" type="button" data-fmenu>← 宿命戦</button><small class="ft-eye" lang="en">FATE DUEL</small><h3>${esc(F.arc || '')}：${esc(F.boss)}</h3>
     <p class="ft-lead">あなたは${esc(F.meName)}として、${esc(F.lead || F.boss + 'の卓につく')}。招待状1枚で1戦。勝つと、次の戦いへ進める。</p>
     ${T ? '<p class="ft-test">テストモード：どの戦いにも、招待状なしで何回でも挑める。チップと進み具合は変わらない。</p>' : ''}
-    <div class="hstat ft-have"><span class="chip2">${chIco('invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco(F.chipIcon || 'fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
+    <div class="hstat ft-have"><span class="chip2">${chIco(F.invIcon || 'invite')}${esc(F.inv)} <b>${T ? 'いらない' : inv}</b></span><span class="chip2">${chIco(F.chipIcon || 'fchip')}${esc(F.chip)} <b>${fateN(key, 'chip')}</b></span></div>
     <div class="ft-list">${F.stages.map((st, i) => { const c = STORE.cards[st.card], open = i <= clear, done = i < clear, u = fateFace(key, i);
       return `<div class="ft-row${open ? '' : ' lock'}${done && !T ? ' done' : ''}"><span class="ft-face"${u && open ? ` style="background-image:url(${u})"` : ''}>${open ? '' : '?'}</span>
         <div class="ft-txt"><small>第${i + 1}戦${done && !T ? '・勝った' : ''}</small><b>${open ? (st.name ? esc(st.name) : `〈${esc((c && c.epithet) || '')}〉${esc(F.boss)}`) : 'まだ見えない'}</b><span>${open ? `ライフ${st.life}・領域は${['第一段階', '第二昇華', '第三昇華'][st.lv - 1]}から・チップ${st.chips}枚${st.meLv ? `。${esc(F.meName)}も${['第一段階', '第二昇華', '第三昇華'][st.meLv - 1]}から` : ''}` : `第${i}戦に勝つと解放`}</span></div>
