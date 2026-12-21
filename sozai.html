@@ -59,7 +59,7 @@ p{margin:0}
 .listen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 14px}.listen audio{width:min(100%,360px)}
 .made{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.made .pic{flex:0 0 auto;display:block}.made img{display:block;width:150px;height:auto;border-radius:8px;border:1px solid var(--line);background:#06140f}.made.face img{width:88px}.made div{display:grid;gap:6px;justify-items:start;min-width:0}.made b{font-size:13px}.made code{font-size:12px;overflow-wrap:anywhere}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:18px calc(-1 * max(5vw,16px)) 0;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.tabs button{font:inherit;font-size:15px;font-weight:700;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:15px;font-weight:700;min-height:42px;padding:0 clamp(12px,3vw,18px);border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#2a1d05}
 .tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 [data-panel][hidden]{display:none!important}
@@ -74,6 +74,7 @@ p{margin:0}
   <nav class="tabs" role="tablist" aria-label="棚をえらぶ">
     <button type="button" role="tab" data-tab="amn" aria-selected="true">アマネセル</button>
     <button type="button" role="tab" data-tab="soi" aria-selected="false">ソワレ</button>
+    <button type="button" role="tab" data-tab="yume" aria-selected="false">夢枕</button>
     <button type="button" role="tab" data-tab="bgm" aria-selected="false">BGM</button>
   </nav>
 
@@ -287,6 +288,20 @@ Aメロはキーボードとベースだけで静かに。Bメロでドラムが
 ラストサビは転調して、いちばん明るく。最後は波の音で静かに終わる。
 ボーカルは若い女性。澄んだ声で、静かだけど芯がある。叫ばず、まっすぐ伸ばして歌う。
 日本語の歌。</pre></div></div>
+  </section>
+
+  <section class="shelf" data-panel="yume" style="--c:var(--lilac)" aria-labelledby="ykh">
+    <h2 id="ykh">夢枕編：夢底の王</h2>
+    <p class="sub">宿命戦のボス。夢の底で、忘れられた悪夢が集まって生まれた王。名前はなく〈夢底の王〉と呼ぶ。顔がない（だれもおぼえていないから）。夢の色が抜けて灰色になる＝忘れられる。ルルナの紫と反対で、藍・黒・灰色。まず設定画を作って、3枚の絵には設定画を添付する。カードの名前や効果は、まだ下書き。</p>
+    <div class="prompts"><div class="prompt"><header><b>夢底の王の設定画（最初に作る）</b><button class="copy" type="button" data-p="p_yk_sheet">コピー</button></header><pre id="p_yk_sheet">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+眠る少女ルルナの夢の、いちばん深いところ「夢の底」。忘れられた夢と悪夢が沈んで集まる場所。色は深い藍と黒、色あせた灰色。夢の色が抜けていく、静かで少しさみしい雰囲気。道化、サーカス、ランタン、赤い色は描かない。
+キャラクターの設定画。夢底の王（夢の底で、忘れられた悪夢が集まって生まれた王。人のような形だが、とても大きい。背の高さは人の3倍ほど。宙に浮かび、腰から下は藍色の霧と黒い水にほどけて、足はない。顔は、目も鼻も口もない、なめらかなつや消しの乳白色の面で、何も映らない。頭に、白銀の冠。冠は満月の輪の形で、片側が大きく欠けている。体は深い藍と黒の霧でできた長いマントにおおわれ、マントのひだの中に、色の抜けた夢のかけら（色あせたおもちゃ、針の止まった懐中時計、ページのない本、しぼんだ風船）がからまって、ゆっくり回っている。腕は2本だけ。手は細く長い指の白い手。左手に、表紙だけで中が白紙の本を持っている。体から、色の抜けた灰色の光の粒がこぼれていく）の全身を、正面から描く。背景は暗い藍色の無地。体の左右に余白をとり、冠、顔の面、マントのかけら、手の本がはっきり見えるようにする。こわすぎず、静かで、どこかさみしそうな立ち姿。</pre></div><div class="prompt"><header><b>1戦目：天井の影（まくらもとの小部屋）</b><button class="copy" type="button" data-p="p_yk1">コピー</button></header><pre id="p_yk1">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+眠る少女ルルナの夢の、いちばん深いところ「夢の底」。忘れられた夢と悪夢が沈んで集まる場所。色は深い藍と黒、色あせた灰色。夢の色が抜けていく、静かで少しさみしい雰囲気。道化、サーカス、ランタン、赤い色は描かない。
+描くもの：月明かりの小さな子ども部屋。ベッドの枕から紫のもやが立ちのぼり、天井が夢の夜空に変わりかけている。その天井いっぱいに、夢底の王（夢の底で、忘れられた悪夢が集まって生まれた王。人のような形だが、とても大きい。背の高さは人の3倍ほど。宙に浮かび、腰から下は藍色の霧と黒い水にほどけて、足はない。顔は、目も鼻も口もない、なめらかなつや消しの乳白色の面で、何も映らない。頭に、白銀の冠。冠は満月の輪の形で、片側が大きく欠けている。体は深い藍と黒の霧でできた長いマントにおおわれ、マントのひだの中に、色の抜けた夢のかけら（色あせたおもちゃ、針の止まった懐中時計、ページのない本、しぼんだ風船）がからまって、ゆっくり回っている。腕は2本だけ。手は細く長い指の白い手。左手に、表紙だけで中が白紙の本を持っている。体から、色の抜けた灰色の光の粒がこぼれていく）の大きな影だけが映っている。影は黒いシルエットで、欠けた月の冠の形だけが白くふちどられている。部屋のおもちゃや本が、影のかかったところだけ色が抜けて灰色になっている。人物は描かない。</pre></div><div class="prompt"><header><b>2戦目：半身の王（ゆめうつつの遊園地）</b><button class="copy" type="button" data-p="p_yk2">コピー</button></header><pre id="p_yk2">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+眠る少女ルルナの夢の、いちばん深いところ「夢の底」。忘れられた夢と悪夢が沈んで集まる場所。色は深い藍と黒、色あせた灰色。夢の色が抜けていく、静かで少しさみしい雰囲気。道化、サーカス、ランタン、赤い色は描かない。
+描くもの：夢の中の夜の遊園地。左半分はお菓子と光でできた楽しい乗り物、右半分は黒く溶けて色の抜けた乗り物。その右側の黒い霧の中から、夢底の王（夢の底で、忘れられた悪夢が集まって生まれた王。人のような形だが、とても大きい。背の高さは人の3倍ほど。宙に浮かび、腰から下は藍色の霧と黒い水にほどけて、足はない。顔は、目も鼻も口もない、なめらかなつや消しの乳白色の面で、何も映らない。頭に、白銀の冠。冠は満月の輪の形で、片側が大きく欠けている。体は深い藍と黒の霧でできた長いマントにおおわれ、マントのひだの中に、色の抜けた夢のかけら（色あせたおもちゃ、針の止まった懐中時計、ページのない本、しぼんだ風船）がからまって、ゆっくり回っている。腕は2本だけ。手は細く長い指の白い手。左手に、表紙だけで中が白紙の本を持っている。体から、色の抜けた灰色の光の粒がこぼれていく）が上半身だけ姿を見せ、白い手を遊園地へのばしている。手がふれたところから、乗り物の色が灰色に抜けていく。少し下から見上げる構図。</pre></div><div class="prompt"><header><b>3戦目：夢底の王（夢の底の月）</b><button class="copy" type="button" data-p="p_yk3">コピー</button></header><pre id="p_yk3">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+眠る少女ルルナの夢の、いちばん深いところ「夢の底」。忘れられた夢と悪夢が沈んで集まる場所。色は深い藍と黒、色あせた灰色。夢の色が抜けていく、静かで少しさみしい雰囲気。道化、サーカス、ランタン、赤い色は描かない。
+描くもの：夢のいちばん底。静かな黒い水面に、大きな白い月が映っている。水面には、色の抜けた夢のかけらが浮かぶ。その水面の上に、夢底の王（夢の底で、忘れられた悪夢が集まって生まれた王。人のような形だが、とても大きい。背の高さは人の3倍ほど。宙に浮かび、腰から下は藍色の霧と黒い水にほどけて、足はない。顔は、目も鼻も口もない、なめらかなつや消しの乳白色の面で、何も映らない。頭に、白銀の冠。冠は満月の輪の形で、片側が大きく欠けている。体は深い藍と黒の霧でできた長いマントにおおわれ、マントのひだの中に、色の抜けた夢のかけら（色あせたおもちゃ、針の止まった懐中時計、ページのない本、しぼんだ風船）がからまって、ゆっくり回っている。腕は2本だけ。手は細く長い指の白い手。左手に、表紙だけで中が白紙の本を持っている。体から、色の抜けた灰色の光の粒がこぼれていく）が全身で浮かび、マントの霧が水面いっぱいに広がっている。正面からの構図で、王が画面の中央に大きく、こちらを見下ろしている。神秘的で、さみしい。</pre></div></div>
   </section>
 
   <section class="shelf" data-panel="soi" style="--c:var(--red)" aria-labelledby="luch">
