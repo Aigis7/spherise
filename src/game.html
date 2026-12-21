@@ -3552,8 +3552,8 @@ function whenText(w) {
   return t.join('、');
 }
 /* 数で決まる量（count）：墓地の枚数、このターンに使ったアーツの数 */
-function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; if (k === 'songs') return p.songs || 0; if (k === 'sunk') return (g.players[1 - p.idx].sunk || []).length; return 0; }
-const COUNT_LABEL = { sunk: '夢の底に沈んだ相手のカードの数', songs: 'このゲームで自分が使った「歌」のアーツの数（このカードもふくむ）', grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
+function countOf(g, p, k) { if (k === 'grave') return p.grave.length; if (k === 'arts') return (p.tf && p.tf.arts) || 0; if (k === 'entered') return p.entered || 0; if (k === 'songs') return p.songs || 0; if (k === 'sunk') return (g.players[1 - p.idx].sunk || []).length; if (k === 'sunkTotal') return g.players[1 - p.idx].sunkTotal || 0; return 0; }
+const COUNT_LABEL = { sunkTotal: 'この試合で夢の底に沈めた相手のカードの数（墓地に戻っても数える）', sunk: '夢の底に沈んだ相手のカードの数', songs: 'このゲームで自分が使った「歌」のアーツの数（このカードもふくむ）', grave: '自分の墓地の枚数', arts: 'このターンに使ったアーツの数', entered: 'このゲームで自分の場に出たユニットの数（墓地から戻ったのもふくむ）' };
 function stepN(g, p, s) {
   if (s.season) return Math.min(s.max || 99, (p.field.changes || 0) * (s.n ?? 1));
   if (s.count) return Math.min(s.max || 99, countOf(g, p, s.count) * (s.n ?? 1));
@@ -3758,7 +3758,7 @@ function fieldTrigger(g, p, trig, card, src, opt) {
 /* 夢枕の宿命戦：《忘却》。q の墓地の古いカード n 枚を、夢の底（q.sunk）に沈める。沈んだカードは戻せない。g.forgetOff なら起きない */
 function forgetGrave(g, q, n) {
   if (g.forgetOff || n <= 0 || !q.grave.length) return 0;
-  const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out);
+  const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;  /* 王の大技はこの合計を数える（思い出しても消えない） */
   log(g, `忘却：${q.name}の墓地の「${out.map(cid => C[cid] ? C[cid].name : cid).join('」「')}」が夢の底に沈んだ`, 't');
   if (!g.sim && g === G) fxSay(g, `忘却　${out.length}枚が夢の底へ`, '#a99bff');
   return out.length;
@@ -8947,7 +8947,7 @@ const FATES = {
     bossHand: true, drop: 0.5, dropDiff: 'hard',
     /* 王のデッキは cpuDeck（data.json の decks.yumesoko。領域は夢枕）。カードはボス専用（token＋grave） */
     stages: [
-      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約85／60〜66／57%。最終戦はコスト7の大技に上限15をつけて、ライフ50 */
+      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約85／60〜66／50%。最終戦はコスト7の大技に上限15、王の大技は沈めた合計（案A）、ライフ50 */
       { lv: 2, card: 'm_king2', name: '色を奪う王', life: 32, diff: 'hard', chips: 1 },
       { lv: 3, card: 'm_king3', name: '夢底の王', life: 50, diff: 'hard', chips: 2 },
     ],
@@ -8966,10 +8966,10 @@ const FATES = {
     shop: [],  /* ルルナの一場面のカードは、まだない */
     bossCuts: { m_trump: ['ふつう', 'だれも、\n《おぼえていない》', [2]] },
     meCuts: { y_remember7: ['真剣', 'ぜんぶ、\n《おぼえてるよ》', [2]], y_remember: ['真剣', 'ぜんぶ、\n《おぼえてるよ》', [2]] },
-    bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。大技「だれも、おぼえていない」は、沈んだカードの数だけダメージ（最大10）。',
+    bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。大技「だれも、おぼえていない」は、この試合で沈めたカードの数だけダメージ（最大10。墓地に戻っても数える）。',
     leaderGuide: {
       me: ['《第三昇華》すると、夢の底に沈んだカードが《ぜんぶ墓地に戻る》。そのあと忘却は起きない。', '「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。'],
-      boss: ['《忘却》：王のターンの終わりに、あなたの墓地の古いカードを《2枚》、夢の底に沈める。', '大技「だれも、おぼえていない」：沈んだカードの数だけダメージ（最大10）。'],
+      boss: ['《忘却》：王のターンの終わりに、あなたの墓地の古いカードを《2枚》、夢の底に沈める。', '大技「だれも、おぼえていない」：この試合で沈めたカードの数だけダメージ（最大10）。《思い出しても、数は消えない》。'],
     },
     talk: [
       { before: [['影', '…こ…こ…は？'], ['ルルナ', '……だれ？\nここ、《わたしの夢》だよ']], win: [['影', '…なる…ほ…ど'], ['ルルナ', '…なんだったんだろう？']] },
