@@ -8951,9 +8951,9 @@ const FATES = {
     bossHand: true, drop: 0.5, dropDiff: 'hard',
     /* 王のデッキは cpuDeck（data.json の decks.yumesoko。領域は夢枕）。カードはボス専用（token＋grave） */
     stages: [
-      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約85／60〜66／50%。最終戦はコスト7の大技に上限15、王の大技は沈めた合計（案A）、ライフ50 */
+      { lv: 1, card: 'm_king1', name: '天井の影', life: 32, diff: 'hard', chips: 1 },  /* CPU同士100〜150戦（自分エキスパート）：約85／60〜66／45%。最終戦はコスト7の大技に上限15、王の大技は沈めた合計（案A）、ライフ55（50では約53%、60では約39%） */
       { lv: 2, card: 'm_king2', name: '色を奪う王', life: 32, diff: 'hard', chips: 1 },
-      { lv: 3, card: 'm_king3', name: '夢底の王', life: 50, diff: 'hard', chips: 2 },
+      { lv: 3, card: 'm_king3', name: '夢底の王', life: 55, diff: 'hard', chips: 2 },
     ],
     /* 《忘却》：王のターンの終わりに、ルルナの墓地の古いカードを夢の底に沈める枚数（段階ごと。第1戦は王がいないので0） */
     forget: [0, 1, 2],
