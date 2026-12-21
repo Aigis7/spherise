@@ -2774,7 +2774,7 @@ function stepText(s, card, again) {
     case 'draw': return (s.target === 'opponent' ? '相手はカードを' : 'カードを') + n + '枚引く';
     case 'damage': return s.count ? `${T}に、${COUNT_LABEL[s.count]}${n > 1 ? '×' + n : ''}ぶんダメージ${s.max ? `（最大${s.max}）` : ''}` : s.season ? `${T}に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ${s.max ? `（最大${s.max}）` : ''}` : `${T}に${n}ダメージ`;
     case 'heal':
-      if (s.target === 'me') return `自分のライフを${n}回復`;
+      if (s.target === 'me') return s.count ? `自分のライフを、${COUNT_LABEL[s.count]}${n > 1 ? '×' + n : ''}ぶん回復${s.max ? `（最大${s.max}）` : ''}` : `自分のライフを${n}回復`;
       return n >= 99 ? `${T}のダメージを全回復` : `${T}のダメージを${n}回復`;
     case 'buff': {
       const ps = [];
@@ -8967,7 +8967,7 @@ const FATES = {
     needCard: 'y_luluna',
     bossNoGrant: ['y_lullaby', 'y_still'],
     bossSwap: [{}, { m_king1: 'm_king2' }, { m_king1: 'm_king3' }],  /* 段階ごとに、王のカードが変わる */
-    shop: [],  /* ルルナの一場面のカードは、まだない */
+    shop: [{ id: 'y_rememberyou', cost: 5 }],  /* 戦いのあと、王の手を包むルルナ。交換所だけ（shopOnly） */
     bossCuts: { m_trump: ['ふつう', 'だれも、\n《おぼえていない》', [2]] },
     meCuts: { y_remember7: ['微笑み', 'ぜんぶ、\n《おぼえてるよ》', [2]], y_remember: ['微笑み', 'ぜんぶ、\n《おぼえてるよ》', [2]] },
     bossInfo: '第2戦から、ターンの終わりに相手の墓地の古いカードを夢の底に沈める（第2戦は1枚、最終戦は2枚）。大技「だれも、おぼえていない」は、この試合で沈めたカードの数だけダメージ（最大10。墓地に戻っても数える）。',
