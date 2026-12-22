@@ -767,6 +767,35 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 @keyframes pkxHue{to{filter:hue-rotate(360deg)}}
 .pkfx.t3 .pkx-halo,.pkfx.t4 .pkx-halo{opacity:.55}
 .pkfx.burst .pkx-orb{animation:pkxPop .35s ease-in forwards}
+/* 星座の輪 */
+.pkx-const{position:absolute;left:-210px;top:-210px;width:420px;height:420px;overflow:visible;opacity:0;transition:opacity .4s,transform 1s cubic-bezier(.5,0,.3,1)}
+.pkfx.charge .pkx-const{opacity:1}
+.pc-ring{transform-origin:0 0;animation:pcSpin 16s linear infinite}
+.pc-ring.r1{animation-direction:reverse;animation-duration:22s}.pc-ring.r2{animation-duration:30s}
+.pc-line{fill:none;stroke:var(--tc);stroke-width:1.1;stroke-opacity:.75;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px var(--tc))}
+.pkfx.charge .pc-line{animation:pcDraw 1.1s cubic-bezier(.4,0,.2,1) calc(var(--d) + .45s) forwards}
+.pc-star{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 4px var(--tc))}
+.pkfx.charge .pc-star{animation:pcStar .4s cubic-bezier(.2,1.6,.4,1) calc(var(--d) + var(--i) * 45ms) forwards}
+.pkfx.t3 .pkx-const,.pkfx.t4 .pkx-const{animation:pkxHue 2.4s linear infinite}
+.pkfx.seam .pkx-const{transform:scale(.62);opacity:1}
+.pkfx.seam .pc-line{stroke-width:1.8;stroke-opacity:1}
+.pkfx.open .pkx-const{transform:scale(.4);opacity:0;transition:opacity .35s,transform .5s ease-in}
+@keyframes pcDraw{to{stroke-dashoffset:0}}
+@keyframes pcStar{from{opacity:0;transform:scale(0) rotate(-45deg)}to{opacity:1;transform:none}}
+@keyframes pcSpin{to{transform:rotate(360deg)}}
+/* 球の花びら */
+.pkx-pet{position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(circle at 32% 24%,rgb(255 255 255 / .45),transparent 26%),radial-gradient(circle at 35% 30%,#3a3f7a,#05060b 78%);box-shadow:inset -14px -18px 40px rgb(0 0 0 / .55);transition:transform .75s cubic-bezier(.2,.7,.3,1),opacity .6s .2s}
+.pkx-seam{position:absolute;inset:0;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 88.5deg,#fff 0 3deg,transparent 3.6deg 60deg);-webkit-mask:radial-gradient(circle,transparent 12%,#000 30%);mask:radial-gradient(circle,transparent 12%,#000 30%);filter:drop-shadow(0 0 6px var(--tc));transition:opacity .3s}
+.pkfx.seam .pkx-pet{opacity:1;transition:opacity .1s}
+.pkfx.seam .pkx-orb{background:transparent;box-shadow:0 0 50px var(--tc)}.pkfx.seam .pkx-gloss,.pkfx.seam .pkx-tint{opacity:0}.pkfx.open .pkx-ring{opacity:0;transition:opacity .3s}
+.pkfx.seam .pkx-core{opacity:1;transform:scale(2.6);transition:transform .3s}
+.pkfx.seam .pkx-seam{opacity:1}
+.pkfx.seam:not(.open) .pkx{animation:pkxShake .13s linear 4}
+.pkfx.open .pkx-pet{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.92);opacity:0}
+.pkfx.open .pkx-seam{opacity:0}
+.pkfx.open .pkx-core{transform:scale(3.4)}
+.pkfx.open .pkx-halo{opacity:.85;transform:scale(1.5)}
+@keyframes pkxShake{25%{translate:-1.5px 1px}50%{translate:1.5px -1px}75%{translate:-1px -1.5px}}
 .pkfx.burst .pkx-halo{animation:pkxFade .6s ease-out forwards}
 .pkfx.burst .pkx-wave{animation:pkxWave .7s cubic-bezier(.1,.6,.3,1) forwards}
 .pkfx.burst .pkx-flash{animation:pkxFlash .55s ease-out}
@@ -9962,6 +9991,28 @@ function itemFace(it) {
   const swap = base ? `<span class="pk-swap"><span class="card ${base.type} mini">${cardFace(C[baseOf(it.id)] || base)}</span></span><span class="pk-flash"></span>` : '';
   return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${swap}${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
 }
+/* ガチャのスフィア：まわりの星が線でつながって、球を囲む星座の輪になる。いいカードほど星と輪が多い（1〜3重） */
+function pkxConst(tier) {
+  const rings = tier >= 3 ? 3 : tier >= 2 ? 2 : 1, st = k => { const s = k ? 2.2 : 3.4; return s; };
+  let out = '<svg class="pkx-const" viewBox="-210 -210 420 420">';
+  for (let k = 0; k < rings; k++) {
+    const R = 118 + k * 36, n = 7 + k * 3, a0 = Math.random() * 6.283, pts = [];
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283 + (Math.random() - .5) * .35, r = R + (Math.random() - .5) * 18; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+    const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    out += `<g class="pc-ring r${k}" style="--d:${k * .35}s"><path class="pc-line" d="${d}" pathLength="1"/>` + pts.map((p, i) => { const s = i % 3 === 0 ? 4.2 : 2.6, x = p[0], y = p[1];
+      return `<path class="pc-star" style="--i:${i}" d="M${x} ${y - s * 1.7}L${x + s * .45} ${y - s * .45}L${x + s * 1.7} ${y}L${x + s * .45} ${y + s * .45}L${x} ${y + s * 1.7}L${x - s * .45} ${y + s * .45}L${x - s * 1.7} ${y}L${x - s * .45} ${y - s * .45}Z"/>`; }).join('') + '</g>';
+  }
+  return out + '</svg>';
+}
+/* 球の花びら：6枚。すきまから光がもれて、外へひらく */
+function pkxPetals() {
+  let o = ''; for (let i = 0; i < 6; i++) {
+    const a1 = (i * 60 + 1.5) * Math.PI / 180, a2 = (i * 60 + 30) * Math.PI / 180, a3 = (i * 60 + 58.5) * Math.PI / 180, P = a => `${(50 + Math.cos(a) * 52).toFixed(1)}% ${(50 + Math.sin(a) * 52).toFixed(1)}%`;
+    const m = (i * 60 + 30) * Math.PI / 180;
+    o += `<span class="pkx-pet" style="clip-path:polygon(50% 50%,${P(a1)},${P((a1 + a2) / 2)},${P(a2)},${P((a2 + a3) / 2)},${P(a3)});--dx:${(Math.cos(m) * 70).toFixed(0)}px;--dy:${(Math.sin(m) * 70).toFixed(0)}px;--r:${i % 2 ? 24 : -24}deg"></span>`;
+  }
+  return o;
+}
 function playPackOpen(res, n) {
   const old = $('#pkfx'); if (old) old.remove(); document.querySelectorAll('.pkx-zw').forEach(x => x.remove());
   const all = res.flat(), many = n >= 10;
@@ -9975,7 +10026,7 @@ function playPackOpen(res, n) {
   const silImg = silCut || (secBase ? imageUrl(secBase) : null);
   el.innerHTML = `<div class="pkfx-bg"></div>
     <canvas class="pkx-canvas" aria-hidden="true"></canvas>
-    <div class="pkx" aria-hidden="true"><div class="pkx-halo"></div><div class="pkx-wave"></div><div class="pkx-orb"><span class="pkx-tint"></span><span class="pkx-core"></span><span class="pkx-gloss"></span><i class="pkx-ring a"></i><i class="pkx-ring b"></i></div></div>
+    <div class="pkx" aria-hidden="true"><div class="pkx-halo"></div>${pkxConst(tier)}<div class="pkx-wave"></div><div class="pkx-orb"><span class="pkx-tint"></span><span class="pkx-core"></span><span class="pkx-gloss"></span>${pkxPetals()}<span class="pkx-seam"></span><i class="pkx-ring a"></i><i class="pkx-ring b"></i></div></div>
     <div class="pkx-flash" aria-hidden="true"></div>
     ${secret ? `<div class="pkx-sec" aria-hidden="true"><div class="pkx-stage">${silImg ? `<div class="pkx-sil${silCut ? '' : ' flat'}" style="background-image:url(${silImg})"></div>` : ''}</div><div class="pkx-sflash"></div></div>` : ''}
     <div class="pkx-dim" aria-hidden="true"></div>
@@ -9992,6 +10043,10 @@ function playPackOpen(res, n) {
   at(500, () => { el.classList.add('charge'); particles(charge); });
   at(500 + charge * .55, () => { el.classList.add('t' + tier); if (tier >= 2) sfxSafe('lv'); });
   let t = 500 + charge;
+  /* 1.5 星座の輪が縮まって、球の表面に光のすじが走り、花びらのようにひらく */
+  at(t - 260, () => { el.classList.add('seam'); sfxSafe('tick'); });
+  at(t + 220, () => { el.classList.add('open'); sfxSafe('swing'); if (!fast) { const o = el.querySelector('.pkx-orb'), r = o && o.getBoundingClientRect(); if (r) fxBurst(r.left + r.width / 2, r.top + r.height / 2, tier >= 2 ? '#ffe7a6' : '#c8d6ff', .9 + tier * .25, {}); } });
+  t += 820;
   /* 2. シークレットの特別演出 */
   if (secret) {
     at(t, () => { el.classList.add('sec1'); sfxSafe('lv'); });
