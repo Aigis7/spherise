@@ -9168,7 +9168,9 @@ const FATES = {
     meAdd: { y_still: ['y_remember7', [2]] },
     faces: { me: { ふつう: 'img/talk/lulu_normal.jpg', 眠そう: 'img/talk/lulu_sleepy.jpg', 真剣: 'img/talk/lulu_serious.jpg', 微笑み: 'img/talk/lulu_smile.jpg' }, boss: [{}, {}, {}] },  /* 王の顔は、その段階のカードの絵 */
     intro: ['眠るたびに、同じ夢の続きを見る少女《ルルナ》。', 'その夢を、夢の底から上がってきた《知らない悪夢》が荒らしはじめた。'],
-    rules: ['使えるのは、領域が夢枕で、《ルルナが入ったデッキ》だけ。', '第2戦から、王のターンの終わりに《忘却》が起きる。自分の墓地の古いカードが夢の底に沈み、もう戻せない。', '最終戦の王は、場に出たとき《自分のユニット1体と、山札の5枚》を夢の底に沈める。', '最終戦で第三昇華すると、沈んだカードが《ぜんぶ墓地に戻り》、忘却が止まる。', '最終戦で「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。', '王は、《最初の手札に必ずいる》。'],
+    rules: ['使えるのは、領域が夢枕で、《ルルナが入ったデッキ》だけ。', '王は、《最初の手札に必ずいる》。', '第2戦から、王のターンの終わりに《忘却》が起きる。自分の墓地の古いカードが夢の底に沈み、もう戻せない。'],
+    /* 最終戦だけのルール。最終戦に初めて挑む前に出す（説明を見る、では最終戦に進めるようになってから3ページ目に出る） */
+    finalRules: ['忘却は、《2枚ずつ》になる。', '王は場に出たとき、《自分のユニット1体と、山札の5枚》も夢の底に沈める。', '第三昇華すると、沈んだカードが《ぜんぶ墓地に戻り》、忘却が止まる。', '「まだ、終わらない」を使うと、「ぜんぶ、おぼえてるよ」が《コスト7》で手札に加わる（ダメージは最大15）。'],
     needCard: 'y_luluna',
     bossNoGrant: ['y_lullaby', 'y_still'],
     bossSwap: [{}, { m_king1: 'm_king2' }, { m_king1: 'm_king3' }],  /* 段階ごとに、王のカードが変わる */
@@ -9242,7 +9244,15 @@ function fateGuide(key) {
   return pagedGuide(`${esc(F.arc || '')}：${esc(F.boss)}`, [
     guidePage(esc(F.arc || ''), (F.intro || []).map(r => `<p>${em(r)}</p>`).join('')),
     guidePage('ルール', (F.rules || []).map(r => `<p>・${em(r)}</p>`).join('')),
+    ...(F.finalRules && (PLAYER.testAll || fateN(key, 'clear') >= F.stages.length - 1) ? [finalPage(F)] : []),
   ]);
+}
+const finalPage = F => guidePage('最終戦のルール', F.finalRules.map(r => `<p>・${esc(r).replace(/《(.+?)》/g, '<b>$1</b>')}</p>`).join(''));
+/* 最終戦に初めて挑む前に、最終戦だけのルールを出す（PLAYER.owned['fate:<key>:final']） */
+async function fateFinalGuide(key, i) {
+  const F = FATES[key]; if (!F.finalRules || i !== F.stages.length - 1 || fateN(key, 'final')) return;
+  PLAYER.owned[`fate:${key}:final`] = 1; saveProfile().catch(() => { });
+  await pagedGuide(`${esc(F.arc || '')}：最終戦`, [finalPage(F)]);
 }
 /* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */
 const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編', key: 'yumemakura' }, { name: '四季ノ環編' }];
@@ -9277,6 +9287,7 @@ function openFate(key) {
     if (e.target.closest('[data-fshop]')) { closeSheet(); SF.tab = 'fate'; setTab('store'); return; }
     const b = e.target.closest('[data-fgo]'); if (!b || b.disabled) return;
     const i = +b.dataset.fgo, deck = fateDeck(key), T = !!PLAYER.testAll; if (!deck || (!T && (fateN(key, 'inv') < 1 || i > fateN(key, 'clear')))) return;
+    await fateFinalGuide(key, i);
     if (!T) { fateAdd(key, 'inv', -1); try { await saveProfile(); } catch (err) { } }
     const sg = FATES[key].song; if (sg && (!sg.stages || sg.stages.includes(i))) trackUnlock(sg.src);  /* スマホ：このタップの中で音のファイルを鳴らせるようにしておく */
     closeSheet(); setTab('game'); startGame({ fate: { key, i, deck } });
