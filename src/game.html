@@ -2252,6 +2252,29 @@ body.has-gnav.lock #view-packs{height:calc(100dvh - 58px - env(safe-area-inset-b
 .curtain.open .cc-num{opacity:1}
 .curtain.reveal{background:transparent;transition:background .3s}.curtain.reveal>*:not(.cc-num){opacity:0;transition:opacity .3s}
 .cc-num i{font-style:normal;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}
+.curtain.abyss{background:radial-gradient(ellipse at 50% 100%,#2a2360,#0b0a1f 55%,#020208 90%)}
+.curtain.abyss .cc-cur,.curtain.abyss .cc-val{display:none}
+.curtain.abyss .cc-stage{height:30%;background:linear-gradient(180deg,rgb(150 135 255 / .18),rgb(5 4 16 / .9) 80%);border-top:1px solid rgb(185 170 255 / .45)}
+.curtain.abyss .cc-beam{top:auto;bottom:-20%;background:radial-gradient(ellipse at 50% 100%,rgb(150 130 255 / .3),transparent 60%)}
+.curtain.abyss .cc-head small{color:#b9adff;letter-spacing:.4em}
+.curtain.abyss .cc-head b{background:linear-gradient(180deg,#f4f1ff,#b9adff 70%,#6d5fd8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 10px rgb(150 130 255 / .55))}
+.curtain.abyss .cc-u{transform:translateY(40px);filter:grayscale(1) brightness(.5)}
+.curtain.abyss .cc-u.in{opacity:.35;transform:translateY(16px)}
+.curtain.abyss .cc-u.lit{opacity:.95;transform:none;filter:grayscale(1) brightness(.95) drop-shadow(0 0 8px rgb(160 140 255 / .8))}
+.curtain.abyss .cc-art{border-color:rgb(190 175 255 / .45)}
+.curtain.abyss .cc-u span{color:#d6d0f5}
+.curtain.abyss.bow .cc-u{transform:translateY(-14px) scale(.96);opacity:.6}
+.curtain.abyss .cc-num{color:#efeaff;text-shadow:0 0 14px rgb(140 120 255 / .85)}
+.curtain.lots .cc-u{width:44px}.curtain.lots .cc-u span{display:none}
+.cc-water{position:absolute;left:-10%;right:-10%;bottom:0;height:30%;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% 0%,transparent 0 22px,rgb(170 155 255 / .08) 23px 24px);animation:ccWave 3s linear infinite}
+@keyframes ccWave{from{background-position:0 0}to{background-position:0 48px}}
+.sinkfx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.sinkfx.rise{background:radial-gradient(ellipse at 50% 100%,rgb(255 210 120 / .22),transparent 65%);animation:ocIn .3s ease-out both}
+.sk-card{position:absolute;left:0;top:0;border-radius:6px;background-size:cover;background-position:center;border:1px solid rgb(200 190 255 / .5);display:grid;place-items:center;will-change:transform}
+.sinkfx.rise .sk-card{border-color:rgb(255 220 150 / .8)}
+.sk-card svg{width:70%}
+.sk-ripple{position:absolute;height:14px;border-radius:50%;border:1.5px solid rgb(185 170 255 / .7);opacity:0;animation:skRip .9s ease-out both}
+@keyframes skRip{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.2)}}
 .curtain.night{background:radial-gradient(ellipse at 50% 0%,#0f2a44,#03060d 72%)}
 .curtain.night .cc-stage{background:linear-gradient(180deg,rgb(130 210 255 / .14),transparent 70%);border-top-color:rgb(150 220 255 / .35)}
 .curtain.night .cc-beam{background:radial-gradient(ellipse at 50% 0%,rgb(170 225 255 / .34),transparent 62%)}
@@ -3762,7 +3785,7 @@ function fieldTrigger(g, p, trig, card, src, opt) {
 /* 夢枕の宿命戦：《忘却》。q の墓地の古いカード n 枚を、夢の底（q.sunk）に沈める。沈んだカードは戻せない。g.forgetOff なら起きない */
 function forgetGrave(g, q, n) {
   if (g.forgetOff || n <= 0 || !q.grave.length) return 0;
-  const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;  /* 王の大技はこの合計を数える（思い出しても消えない） */
+  const out = q.grave.splice(0, Math.min(n, q.grave.length)); (q.sunk = q.sunk || []).push(...out); (q.sunkLog = q.sunkLog || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;  gq(g, { kind: 'sink', from: 'grave', pi: q.idx, cids: out });  /* 王の大技はこの合計を数える（思い出しても消えない） */
   log(g, `忘却：${q.name}の墓地の「${out.map(cid => C[cid] ? C[cid].name : cid).join('」「')}」が夢の底に沈んだ`, 't');
   if (!g.sim && g === G) fxSay(g, `忘却　${out.length}枚が夢の底へ`, '#a99bff');
   return out.length;
@@ -3770,7 +3793,8 @@ function forgetGrave(g, q, n) {
 /* 忘却（場）：ユニットやオブジェクトを、墓地に送らず夢の底へ。死んだときの効果は起きない */
 function forgetUnit(g, t) {
   const q = g.players[t.owner], i = q.board.indexOf(t); if (g.forgetOff || i < 0 || C[t.cid].fixed) return 0;
-  q.board[i] = null; if (!C[t.cid].token) { (q.sunk = q.sunk || []).push(t.cid); q.sunkTotal = (q.sunkTotal || 0) + 1; }
+  gq(g, { kind: 'sink', from: 'unit', pi: q.idx, cids: [t.cid], r: g.sim ? null : fxRectOf(`.mat .card[data-uid="${t.uid}"]`) });
+  q.board[i] = null; if (!C[t.cid].token) { (q.sunk = q.sunk || []).push(t.cid); (q.sunkLog = q.sunkLog || []).push(t.cid); q.sunkTotal = (q.sunkTotal || 0) + 1; }
   log(g, `忘却：${q.name}の「${C[t.cid].name}」が夢の底に沈んだ`, 't');
   if (!g.sim && g === G) fxSay(g, `忘却　「${C[t.cid].name}」が夢の底へ`, '#a99bff');
   return 1;
@@ -3779,7 +3803,7 @@ function forgetUnit(g, t) {
 function forgetDeck(g, q, n) {
   if (g.forgetOff || n <= 0 || !q.deck.length) return 0; const out = [];
   for (let k = 0; k < n && q.deck.length; k++) out.push(q.deck.splice(Math.floor(rand(q) * q.deck.length), 1)[0]);
-  (q.sunk = q.sunk || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length;
+  (q.sunk = q.sunk || []).push(...out); (q.sunkLog = q.sunkLog || []).push(...out); q.sunkTotal = (q.sunkTotal || 0) + out.length; gq(g, { kind: 'sink', from: 'deck', pi: q.idx, cids: out });
   log(g, `忘却：${q.name}の山札から${out.length}枚が夢の底に沈んだ`, 't');
   if (!g.sim && g === G) fxSay(g, `忘却　山札の${out.length}枚が夢の底へ`, '#a99bff');
   return out.length;
@@ -3789,7 +3813,7 @@ function fateRestore(g, p) {
   const F = g.fate && FATES[g.fate.key]; if (!F || !F.restore || p.idx !== 0 || p.field.lv !== 3 || !F.restore.stages.includes(g.fate.i) || g.forgetOff) return;
   g.forgetOff = true; const back = p.sunk || []; p.sunk = []; p.grave.unshift(...back);
   log(g, `${F.meName}が夢の底を思い出した：沈んだ${back.length}枚が墓地に戻り、忘却が止まった`, 't');
-  if (!g.sim && g === G) { const ct = F.restore.cut; if (ct) gq(g, { kind: 'charcut', side: 'me', name: F.meName, ex: ct[0], text: ct[1] }); fxSay(g, `忘却が止まった　${back.length}枚が墓地へ`, '#ffd27a', true); }
+  if (!g.sim && g === G) { const ct = F.restore.cut; if (ct) gq(g, { kind: 'charcut', side: 'me', name: F.meName, ex: ct[0], text: ct[1] }); if (back.length) gq(g, { kind: 'rise', pi: p.idx, cids: back }); fxSay(g, `忘却が止まった　${back.length}枚が墓地へ`, '#ffd27a', true); }
 }
 function cost(g, p, c) {
   let x = c.cost; const m = stageOf(p).costMod;
@@ -3837,6 +3861,7 @@ function playInner(g, p, inst, t, opt) {
   else if (p.idx !== 0 && !g.sim && g === G) gq(g, { kind: 'oppplay', cid: c.id, tg: t && t.cid ? t.cid : null, who: p.name });  /* 相手が使ったカードを見せる */
   if (isEntrance(c)) gq(g, { kind: 'entrance', cid: c.id, uid: inst.uid });
   if (SETLIST[c.id] && !g.sim && g === G) { const L = [...(p.songList || []), c.id].map(cid => ({ cid, alive: true })); gq(g, { kind: 'curtain', night: true, cid: c.id, who: p.idx, list: L, n: (p.songs || 0) + 1, max: SETLIST[c.id] }); }
+  if (ABYSS[c.id] && !g.sim && g === G) { const q = g.players[1 - p.idx]; gq(g, { kind: 'curtain', abyss: true, cid: c.id, who: p.idx, list: (q.sunkLog || []).slice(-24).map(cid => ({ cid, alive: true })), n: q.sunkTotal || 0, max: ABYSS[c.id] }); }  /* 夢底の王の大技：沈めたカードが底から浮かぶ */
   if (CURTAIN[c.id] && !g.sim && g === G) { const L = (p.enteredList || []).map(e => ({ cid: e.cid, alive: p.board.some(u => u && u.uid === e.uid) })); gq(g, { kind: 'curtain', cid: c.id, who: p.idx, list: L, n: p.entered || 0, max: CURTAIN[c.id] }); }  /* カーテンコール：場に出たユニットが並ぶ */
   if (FINISHER[c.id] && !g.sim && g === G) gq(g, { kind: 'finisher', cid: c.id, n: p.reserve.length, snap: fxSnap(p, c) });
   if (!(opt && opt.prepaid)) { pay(p, cost(g, p, c)); p.hand.splice(p.hand.indexOf(inst), 1); }
@@ -5489,6 +5514,7 @@ async function playGfx(ev) {
   if (ev.kind === 'charcut') return playCharCut(ev);
   if (ev.kind === 'entrance') return playEntrance(ev);
   if (ev.kind === 'finisher') return playFinisher(ev);
+  if (ev.kind === 'sink' || ev.kind === 'rise') return playSinkRise(ev);
   const t = (ms) => GFX.fast || reduceMotion.matches ? gsleep(Math.min(ms, 120)) : gsleep(ms);
   const el = gfxBox(`${ev.who}の${ev.title}`); if (!el) return;
   const body = el.querySelector('.gbody');
@@ -6019,6 +6045,40 @@ async function playOppCard(ev) {
 }
 /* 切り札の予告：暗くなった卓に、裏向きのトランプが1枚すべりこむ。少し止まって、表に返るとボスのカード。
    見せ場なので、連打しても最初の2.4秒は閉じない（早送りもしない） */
+/* 画面の要素の位置（演出を後で流しても、その時の場所に出せるように） */
+function fxRectOf(sel) { try { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; } catch (e) { return null; } }
+/* 夢枕：《忘却》でカードが黒い水に沈む（sink）／思い出してカードが光になって墓地へ戻る（rise）。見た目だけ */
+async function playSinkRise(ev) {
+  if (activeTab !== 'game' || reduceMotion.matches || GFX.fast) return;
+  const rise = ev.kind === 'rise', list = (ev.cids || []).slice(0, rise ? 14 : 6); if (!list.length) return;
+  const pileSel = k => `[data-pile="${k}"][data-pi="${ev.pi}"]`;
+  const src = ev.from === 'unit' ? ev.r : fxRectOf(pileSel(ev.from === 'deck' ? 'deck' : 'grave')), dst = rise ? fxRectOf(pileSel('grave')) : null;
+  if (!rise && !src) return;
+  const box = document.createElement('div'); box.className = 'sinkfx' + (rise ? ' rise' : ''); document.body.appendChild(box);
+  const W = ev.from === 'unit' && src ? Math.min(90, src.w) : 44, H = W * 4 / 3, vw = innerWidth, vh = innerHeight;
+  const anims = list.map((cid, i) => {
+    const c = C[cid] || {}, d = document.createElement('div'); d.className = 'sk-card'; d.style.cssText = `width:${W}px;height:${H}px;${artStyle(c)}`; d.innerHTML = artInner(c); box.appendChild(d);
+    if (!rise) {
+      const x = src.x - W / 2 + (list.length > 1 ? (i - (list.length - 1) / 2) * 10 : 0), y = src.y - H / 2;
+      const rp = document.createElement('div'); rp.className = 'sk-ripple'; rp.style.left = (src.x - W) + 'px'; rp.style.top = (y + H * .8) + 'px'; rp.style.width = W * 2 + 'px'; rp.style.animationDelay = (i * 90 + 250) + 'ms'; box.appendChild(rp);
+      return d.animate([{ transform: `translate(${x}px,${y}px)`, filter: 'grayscale(0) brightness(1)', opacity: 1, clipPath: 'inset(0 0 0 0)' },
+        { transform: `translate(${x}px,${y + H * .15}px)`, filter: 'grayscale(.8) brightness(.7)', opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .35 },
+        { transform: `translate(${x}px,${y + H * .9}px) scale(.9)`, filter: 'grayscale(1) brightness(.35)', opacity: 0, clipPath: 'inset(0 0 100% 0)' }],
+        { duration: 900, delay: i * 90, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'both' }).finished;
+    }
+    const n = list.length, gap = Math.min(W + 8, (vw - 40) / n), x0 = vw / 2 - (gap * (n - 1)) / 2 - W / 2, x = x0 + i * gap, yA = vh + 10, yB = vh * .55 - H / 2 + (i % 2) * 14;
+    const tx = dst ? dst.x - W / 2 : x, ty = dst ? dst.y - H / 2 : -H;
+    return d.animate([{ transform: `translate(${x}px,${yA}px)`, filter: 'grayscale(1) brightness(.4)', opacity: 0 },
+      { transform: `translate(${x}px,${yB}px)`, filter: 'grayscale(0) brightness(1.15) drop-shadow(0 0 10px #ffd27a)', opacity: 1, offset: .38 },
+      { transform: `translate(${x}px,${yB - 10}px)`, filter: 'grayscale(0) brightness(1.15) drop-shadow(0 0 10px #ffd27a)', opacity: 1, offset: .72 },
+      { transform: `translate(${tx}px,${ty}px) scale(.45)`, filter: 'grayscale(0) brightness(1.4)', opacity: .1 }],
+      { duration: 2100, delay: i * 35, easing: 'cubic-bezier(.3,.1,.4,1)', fill: 'both' }).finished;
+  });
+  sfxSafe(rise ? 'lv' : 'swing');
+  try { await Promise.race([Promise.all(anims), gsleep(rise ? 3000 : 1700)]); } catch (e) { }
+  if (rise && dst) fxBurst(dst.x, dst.y, '#ffd27a', 2, { colB: [1, .92, .6], mul: 1.1 });
+  box.remove();
+}
 async function playTrump(ev) {
   const st = $('#stage'), c = C[ev.cid]; if (!st || !c || activeTab !== 'game') return;
   const el = document.createElement('div'); el.className = 'trump';
@@ -6040,17 +6100,19 @@ async function playTrump(ev) {
 /* 暁のカーテンコール：幕が上がり、この試合で場に出たユニットが横に並ぶ（もう倒れたのは薄く）。
    1人ずつ光って数が増え、全員でおじぎ → その数（最大 max）が相手のライフへ飛ぶ。CURTAIN＝カード → ダメージの上限 */
 const CURTAIN = { a_trump: 10 };
+/* 夢の底：〈だれも、おぼえていない〉。この試合で沈めたカード（sunkLog）が、暗い水の底から灰色のまま浮かぶ */
+const ABYSS = { m_trump: 10 };
 /* セットリスト：〈この想いを、歌に〉。カーテンコールと同じ幕で、この試合で歌った歌（p.songList）が並ぶ。夜の色（.night） */
 const SETLIST = { n_omoi: 8 };
 async function playCurtain(ev) {
   const st = $('#stage'); if (!st || activeTab !== 'game' || !G) return;
   const rm = reduceMotion.matches, list = ev.list || [], dmg = Math.min(ev.n, ev.max || 99);
-  const el = document.createElement('div'); el.className = 'curtain' + (list.length > 10 ? ' many' : '') + (ev.night ? ' night' : '');
-  el.setAttribute('role', 'status'); el.setAttribute('aria-label', ev.night ? `セットリスト：歌った歌${ev.n}曲` : `カーテンコール：場に出たユニット${ev.n}体`);
+  const el = document.createElement('div'); el.className = 'curtain' + (list.length > 10 ? ' many' : '') + (list.length > 16 ? ' lots' : '') + (ev.night ? ' night' : '') + (ev.abyss ? ' abyss' : '');
+  el.setAttribute('role', 'status'); el.setAttribute('aria-label', ev.abyss ? `夢の底：沈めたカード${ev.n}枚` : ev.night ? `セットリスト：歌った歌${ev.n}曲` : `カーテンコール：場に出たユニット${ev.n}体`);
   el.innerHTML = `<div class="cc-stage"></div><div class="cc-beam"></div><div class="cc-cur l"></div><div class="cc-cur r"></div><div class="cc-val"></div>
-    <div class="cc-head"><small lang="en">${ev.night ? 'SETLIST' : 'CURTAIN CALL'}</small><b>${esc((C[ev.cid] || {}).name || '')}</b></div>
+    <div class="cc-head">${ev.abyss ? '<small>夢の底</small>' : `<small lang="en">${ev.night ? 'SETLIST' : 'CURTAIN CALL'}</small>`}<b>${esc((C[ev.cid] || {}).name || '')}</b></div>
     <div class="cc-row">${list.map(e => { const c = C[e.cid] || {}; return `<div class="cc-u${e.alive ? '' : ' gone'}"><div class="cc-art" style="${artStyle(c)}">${artInner(c)}</div><span>${esc(c.name || '')}</span></div>`; }).join('')}</div>
-    <div class="cc-num"><i>0</i><small>${ev.night ? '曲' : '人'}</small></div>`;
+    <div class="cc-num"><i>0</i><small>${ev.abyss ? '枚' : ev.night ? '曲' : '人'}</small></div>${ev.abyss ? '<div class="cc-water"></div>' : ''}`;
   st.appendChild(el);
   const sleep = ms => gsleep(GFX.fast ? Math.min(ms, 60) : ms);
   el.addEventListener('pointerdown', () => { GFX.fast = true; GFX.skip.splice(0).forEach(f => f()); });
@@ -6062,7 +6124,7 @@ async function playCurtain(ev) {
     us.forEach((u, i) => setTimeout(() => u.classList.add('in'), (GFX.fast ? 0 : i * 70)));
     await sleep(380 + us.length * 70);
     const step = Math.max(90, Math.min(170, 1500 / Math.max(1, us.length)));
-    for (let i = 0; i < us.length; i++) { us[i].classList.add('lit'); num.textContent = i + 1; num.parentNode.classList.remove('tick'); void num.offsetWidth; num.parentNode.classList.add('tick'); sfxSafe('tick'); await sleep(step); }
+    for (let i = 0; i < us.length; i++) { us[i].classList.add('lit'); num.textContent = ev.abyss ? Math.max(i + 1, Math.round((i + 1) * ev.n / us.length)) : i + 1; num.parentNode.classList.remove('tick'); void num.offsetWidth; num.parentNode.classList.add('tick'); sfxSafe('tick'); await sleep(step); }
     await sleep(250);
     el.classList.add('bow'); sfxSafe('lv'); await sleep(700);  /* 全員でおじぎ */
     el.classList.add('done'); await sleep(350); el.classList.add('reveal'); await sleep(320);  /* 盤面を見せてから、数を飛ばす */
@@ -6072,7 +6134,7 @@ async function playCurtain(ev) {
       const a = box.getBoundingClientRect(), b = life.getBoundingClientRect();
       box.querySelector('i').textContent = dmg;
       try { await box.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: `translate(calc(-50% + ${b.left + b.width / 2 - (a.left + a.width / 2)}px),${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.5)`, opacity: .2 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished; } catch (e) { }
-      fxBurst(b.left + b.width / 2, b.top + b.height / 2, ev.night ? '#8fe3ff' : '#ffb24a', 3, { colB: ev.night ? [.6, .95, 1] : [1, .92, .6], mul: 1.2 }); sfxSafe('hit');
+      fxBurst(b.left + b.width / 2, b.top + b.height / 2, ev.abyss ? '#a99bff' : ev.night ? '#8fe3ff' : '#ffb24a', 3, { colB: ev.abyss ? [.75, .7, 1] : ev.night ? [.6, .95, 1] : [1, .92, .6], mul: 1.2 }); sfxSafe('hit');
     }
     await sleep(250);
   }
