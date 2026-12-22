@@ -879,6 +879,16 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .ent-p.eye{width:170px;height:90px;filter:drop-shadow(0 0 14px #c69cff) drop-shadow(0 0 30px #8a4cff)}
 .ent-p.eye svg{width:100%;height:100%;overflow:visible}
 .ent-p.eye .eye-open{transform-origin:60px 32px}
+.ent[data-kind=shade] .ent-dim{background:rgb(3 2 10 / .62)}.ent[data-kind=abyss] .ent-dim{background:radial-gradient(ellipse at 50% 60%,rgb(30 24 70 / .55),rgb(2 2 8 / .82) 70%)}
+.ent-p.smoke{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,rgb(10 8 22 / .95),rgb(60 48 120 / .75) 55%,transparent 72%);box-shadow:0 0 14px rgb(150 130 240 / .55);filter:blur(1px)}
+.ent-p.smoke.drip{border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;background:radial-gradient(circle at 50% 70%,#2a2450,#0a0818 70%);filter:none;box-shadow:0 0 6px rgb(120 110 200 / .5)}
+.ent-p.burst.shadow{width:40px;height:40px;background:radial-gradient(circle,rgb(4 3 12 / .95),rgb(40 34 90 / .55) 45%,transparent 70%)}
+.ent-p.frag{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3f0,#ff9ec0 45%,#b46cff);box-shadow:0 0 6px rgb(200 180 255 / .6)}
+.ent-p.frag.sq{border-radius:3px;background:linear-gradient(135deg,#fff3b0,#ffc94a 50%,#7ec8ff)}
+.ent-p.frag.dot{background:#b8b6c8;box-shadow:0 0 5px rgb(180 170 255 / .6)}
+.ent-p.kcrown{width:84px;height:70px;filter:drop-shadow(0 0 4px #e6e0ff) drop-shadow(0 0 16px #6d5fd8)}
+.ent-p.kcrown svg{width:100%;height:100%}
+.ent-p.kwave{width:60px;height:60px;border-radius:50%;border:2px solid rgb(190 175 255 / .85);box-shadow:0 0 14px #8a7cf0,inset 0 0 10px #8a7cf0}
 .ent-p.ring.dreamwave{border-color:#c69cff;box-shadow:0 0 22px #b06cff,inset 0 0 14px #b06cff}
 .ent-p.burst{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff,var(--ci) 40%,transparent 70%)}
 /* レアカードの演出 */
@@ -4950,11 +4960,11 @@ function fxUnitDeath(u, g) {
   fxDeathPlay(d);
 }
 /* L のユニットの登場：まわりから光が集まって（D 秒）、出た瞬間にはじける */
-const ENT_FX = { staff: [[.55, .85, 1], [1, 1, 1], 0], cards: [[1, .85, .4], [1, .35, .4], 1], dream: [[.75, .6, 1], [.6, .9, 1], 2], seasons: [null, null, 1, true], tide: [[.5, .8, 1], [1, 1, 1], 2], zodiac: [[1, .85, .45], [1, 1, .9], 2], mirror: [[.85, .9, 1], [.8, .65, 1], 2], bloom: [[.6, 1, .55], [1, .7, .85], 1], ember: [[1, .6, .25], [1, .9, .6], 0], phoenix: [[1, .62, .22], [1, .9, .55], 0], rebirth: [[.78, .74, .7], [1, .66, .28], 0], dealer: [[1, .85, .45], [.88, .2, .24], 1], light: [[1, .9, .6], [1, 1, 1], 2] };
+const ENT_FX = { shade: [[.42, .4, .62], [.16, .14, .3], 0], abyss: [[.72, .64, 1], [.6, .6, .66], 2], staff: [[.55, .85, 1], [1, 1, 1], 0], cards: [[1, .85, .4], [1, .35, .4], 1], dream: [[.75, .6, 1], [.6, .9, 1], 2], seasons: [null, null, 1, true], tide: [[.5, .8, 1], [1, 1, 1], 2], zodiac: [[1, .85, .45], [1, 1, .9], 2], mirror: [[.85, .9, 1], [.8, .65, 1], 2], bloom: [[.6, 1, .55], [1, .7, .85], 1], ember: [[1, .6, .25], [1, .9, .6], 0], phoenix: [[1, .62, .22], [1, .9, .55], 0], rebirth: [[.78, .74, .7], [1, .66, .28], 0], dealer: [[1, .85, .45], [.88, .2, .24], 1], light: [[1, .9, .6], [1, 1, 1], 2] };
 function fxEntrance(x, y, kind, D, phase) {
   const e = ENT_FX[kind] || ENT_FX.light;
   if (phase === 0) { const L = fxP(); for (let i = 0; i < 420; i++) L.add(RND(0, 6.283), RND(110, 260), RND(0, D * .5), D * RND(.5, .7), RND(2, 6), 4, Math.random(), Math.random()); return fxglEmit(L, { x, y, colA: e[0] || [1, 1, 1], colB: e[1] || [1, 1, 1], rb: e[3], gain: .8 }); }
-  fxBurst(x, y, e[0] ? 'rgb(' + e[0].map(v => Math.round(v * 255)).join(',') + ')' : '#ffe6a8', 2.4, { shape: e[2] || 2, rb: e[3], shapeCols: [e[0] || [1, 1, 1], e[1] || [1, 1, 1]], colB: e[1] || [1, 1, 1] });
+  fxBurst(x, y, e[0] ? 'rgb(' + e[0].map(v => Math.round(v * 255)).join(',') + ')' : '#ffe6a8', kind === 'abyss' || kind === 'shade' ? 1.6 : 2.4, { shape: e[2] || 2, rb: e[3], shapeCols: [e[0] || [1, 1, 1], e[1] || [1, 1, 1]], colB: e[1] || [1, 1, 1] });
 }
 /* 季節が変わった：その季節のもの（桜・青葉・紅葉・雪）が風に流れる */
 const SEASON_FX = [[[1, .82, .9], [1, .6, .76], 3], [[.65, .92, .45], [.25, .62, .28], 3], [[1, .58, .2], [.85, .2, .15], 3], [[1, 1, 1], [.85, .92, 1], 0]];
@@ -5621,8 +5631,8 @@ async function fateGamble(el, body, ev, t) {
 }
 
 /* L（スフィア）のユニットの登場演出：置かれる場所に、キャラらしいものが集まって、光がはじけてカードが現れる */
-const ENTRANCE = { n_riora: 'staff', s_letizia: 'cards', y_luluna: 'dream', k_tamaki: 'seasons', d_muryue: 'tide', d_zodia: 'zodiac', d_mira: 'mirror', d_silva: 'bloom', d_tomori: 'ember', a_ashera1: 'phoenix', a_ashera2: 'phoenix', a_ashera3: 'phoenix', a_ashera1r: 'rebirth', a_ashera2r: 'rebirth', a_ashera3r: 'rebirth', s_lucielle_u: 'dealer', s_lucielle_u2: 'dealer', s_lucielle_u3: 'dealer' };
-const ENT_CI = { phoenix: '#ff9a3c', rebirth: '#ffb070', dealer: '#ffd27a' };  /* 登場の輪の色（カードの色より優先） */
+const ENTRANCE = { n_riora: 'staff', s_letizia: 'cards', y_luluna: 'dream', k_tamaki: 'seasons', d_muryue: 'tide', d_zodia: 'zodiac', d_mira: 'mirror', d_silva: 'bloom', d_tomori: 'ember', a_ashera1: 'phoenix', a_ashera2: 'phoenix', a_ashera3: 'phoenix', a_ashera1r: 'rebirth', a_ashera2r: 'rebirth', a_ashera3r: 'rebirth', s_lucielle_u: 'dealer', s_lucielle_u2: 'dealer', s_lucielle_u3: 'dealer', m_king1: 'shade', m_king2: 'abyss', m_king3: 'abyss' };
+const ENT_CI = { phoenix: '#ff9a3c', rebirth: '#ffb070', dealer: '#ffd27a', shade: '#6f66b8', abyss: '#a99bff' };  /* 登場の輪の色（カードの色より優先） */
 async function playEntrance(ev) {
   if (activeTab !== 'game' || !G) return;
   render();
@@ -5632,7 +5642,7 @@ async function playEntrance(ev) {
   const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
   const c = C[ev.cid], col = COLORS[cardColor(c)] || '#ffd27a';
   const wrap = document.createElement('div'); wrap.className = 'ent'; wrap.style.setProperty('--ci', ENT_CI[ENTRANCE[ev.cid]] || col);
-  wrap.innerHTML = '<div class="ent-dim"></div>';
+  wrap.innerHTML = '<div class="ent-dim"></div>'; wrap.dataset.kind = ENTRANCE[ev.cid] || 'light';
   st.appendChild(wrap);
   cardEl.style.opacity = '0';
   const fast = GFX.fast || reduceMotion.matches, D = fast ? 150 : 1150;
@@ -5649,7 +5659,19 @@ async function playEntrance(ev) {
   {
     circ.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(0deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(120deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(.8) rotate(200deg)', opacity: 1 }], { duration: D * 1.15, easing: 'ease-out', fill: 'both' });
     core.animate([{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1 }], { duration: D * 1.15, easing: 'ease-in', fill: 'both' }); }
-  if (g3) { } else if (kind === 'staff') {
+  if (g3) { } else if (kind === 'shade') {
+    /* 天井の影：上から黒いしみが垂れてきて、ひとつに集まる */
+    for (let i = 0; i < 16; i++) {
+      const x = rnd(-1, 1) * R * .8, y = -R * rnd(.7, 1.1), s = rnd(30, 70), d = part('', 'smoke'); d.style.setProperty('--s', s + 'px');
+      anims.push(d.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(.5,.3)`, opacity: 0 }, { transform: `translate(-50%,-50%) translate(${x * .7}px,${y * .55}px) scale(.8,1.4)`, opacity: .9, offset: .45 }, { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }], { duration: D, delay: rnd(0, 220), easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' }));
+    }
+  } else if (kind === 'abyss') {
+    /* 王：色の抜けた夢のかけらが、まわりから灰色になって吸いこまれる */
+    for (let i = 0; i < 20; i++) {
+      const a = rnd(0, Math.PI * 2), rr = R * rnd(.6, 1), x = Math.cos(a) * rr, y = Math.sin(a) * rr, s = rnd(10, 22), d = part('', 'frag' + (i % 3 === 0 ? ' sq' : '')); d.style.setProperty('--s', s + 'px');
+      anims.push(d.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${y}px) rotate(0deg)`, opacity: 0, filter: 'grayscale(0)' }, { opacity: 1, offset: .2, filter: 'grayscale(.3)' }, { transform: `translate(-50%,-50%) translate(${x * .3}px,${y * .3}px) rotate(200deg) scale(.8)`, opacity: 1, offset: .7, filter: 'grayscale(1) brightness(.7)' }, { transform: 'translate(-50%,-50%) rotate(320deg) scale(.2)', opacity: 0, filter: 'grayscale(1) brightness(.5)' }], { duration: D, delay: rnd(0, 240), easing: 'cubic-bezier(.55,0,.5,1)', fill: 'both' }));
+    }
+  } else if (kind === 'staff') {
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + rnd(-.25, .25), x = Math.cos(a) * R, y = Math.sin(a) * R, rot = a * 180 / Math.PI;
       const d = part('<i></i><i></i><i></i><i></i><i></i><b>♪</b><b>♫</b>', 'staff');
@@ -5738,7 +5760,7 @@ async function playEntrance(ev) {
   if (!fast) fxEntrance(vx, vy, kind, D / 1000, 0);
   await Promise.all(anims.map(a => a.finished.catch(() => { })));
   if (!fast) fxEntrance(vx, vy, kind, D / 1000, 1);
-  const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'dream' || kind === 'mirror' || kind === 'tide' ? 1150 : kind === 'zodiac' ? 1050 : 900;
+  const t2 = fast ? 120 : kind === 'light' ? 520 : kind === 'abyss' ? 1400 : kind === 'dream' || kind === 'mirror' || kind === 'tide' ? 1150 : kind === 'zodiac' ? 1050 : 900;
   for (const el of [circ, core]) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], { duration: 220, fill: 'forwards' });
   if (g3 && DRAGON3[kind]) fx3Out(kind, vx, vy, R);
   if (kind === 'staff') {
@@ -5763,6 +5785,17 @@ async function playEntrance(ev) {
       dp.animate([{ transform: 'translate(-50%,-50%) scale(.4) rotateX(0deg)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: `translate(-50%,-50%) translate(${x * .6}px,${-up}px) scale(1) rotateX(540deg)`, opacity: 1, offset: .5 }, { transform: `translate(-50%,-50%) translate(${x}px,${up * .4}px) scale(.8) rotateX(1080deg)`, opacity: 0 }], { duration: t2, delay: t2 * .25 + rnd(0, 120), easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'both' });
     }
     const gb = part('', 'burst'); gb.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(6)', opacity: 0 }], { duration: t2 * .6, delay: t2 * .25, easing: 'ease-out', fill: 'both' });
+  } else if (kind === 'shade') {
+    /* 天井の影：黒い影が広がって、しずくが落ちる */
+    const sb = part('', 'burst shadow'); sb.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: .95 }, { transform: 'translate(-50%,-50%) scale(8)', opacity: 0 }], { duration: t2, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' });
+    for (let i = 0; i < 10; i++) { const x = rnd(-1, 1) * R * .5, dp = part('', 'smoke drip'); dp.style.setProperty('--s', rnd(8, 14) + 'px'); dp.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${-R * .3}px) scale(.6,1)`, opacity: 0 }, { opacity: .9, offset: .2 }, { transform: `translate(-50%,-50%) translate(${x}px,${R * .45}px) scale(.5,1.8)`, opacity: 0 }], { duration: t2, delay: rnd(0, 250), easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'both' }); }
+  } else if (kind === 'abyss') {
+    /* 王：欠けた月の冠が浮かび、黒い水面に波紋が広がる。灰色の粒が沈んでいく */
+    const cr = part(`<svg viewBox="0 0 100 84" aria-hidden="true"><defs><linearGradient id="kcrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4fb"/><stop offset=".5" stop-color="#a9acc6"/><stop offset="1" stop-color="#5d6080"/></linearGradient></defs>
+      <path d="M44 4 a15 15 0 1 0 17 22 a12 12 0 1 1 -17 -22z" fill="url(#kcrG)"/><path d="M12 70 L12 42 L25 55 L37 32 L50 48 L63 32 L75 55 L88 42 L88 70Z" fill="url(#kcrG)" stroke="#f4f1ff" stroke-width="1.5"/><rect x="10" y="68" width="80" height="10" rx="2" fill="url(#kcrG)" stroke="#f4f1ff" stroke-width="1.5"/></svg>`, 'kcrown');
+    cr.animate([{ transform: 'translate(-50%,-50%) translateY(0px) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateY(-78px) scale(1)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) translateY(-84px) scale(1.02)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) translateY(-100px) scale(1.1)', opacity: 0 }], { duration: t2, easing: 'ease-out', fill: 'both' });
+    for (let i = 0; i < 3; i++) { const w = part('', 'kwave'); w.animate([{ transform: 'translate(-50%,-50%) translateY(40px) scale(.3,.12)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) translateY(40px) scale(7,2.4)', opacity: 0 }], { duration: t2 * .75, delay: t2 * (.15 + i * .14), easing: 'ease-out', fill: 'both' }); }
+    for (let i = 0; i < 18; i++) { const x = rnd(-1, 1) * R * .7, y0 = rnd(-.5, .1) * R, gp = part('', 'frag dot'); gp.style.setProperty('--s', rnd(4, 9) + 'px'); gp.animate([{ transform: `translate(-50%,-50%) translate(${x * .3}px,${y0 * .3}px)`, opacity: 0 }, { transform: `translate(-50%,-50%) translate(${x}px,${y0}px)`, opacity: .9, offset: .3 }, { transform: `translate(-50%,-50%) translate(${x * 1.1}px,${y0 + R * .6}px)`, opacity: 0 }], { duration: t2, delay: rnd(0, 300), easing: 'ease-in', fill: 'both' }); }
   } else if (kind === 'phoenix' || kind === 'rebirth' || kind === 'dealer') {
     /* アシェラ・ルシエラ：3D のかけら（DRAGON3）に、光の輪を重ねる */
     const gb = part('', 'burst gold'); gb.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(7)', opacity: 0 }], { duration: t2 * .7, easing: 'ease-out', fill: 'both' });
@@ -5831,7 +5864,7 @@ async function playEntrance(ev) {
     burst.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(7)', opacity: 0 }], { duration: t2, easing: 'ease-out', fill: 'both' });
   }
   cardEl.style.opacity = '';
-  cardEl.animate([{ transform: 'scale(1.35)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: t2, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+  cardEl.animate([{ transform: 'scale(1.35)', filter: kind === 'abyss' || kind === 'shade' ? 'grayscale(1) brightness(.6)' : 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: t2, easing: 'cubic-bezier(.2,1.4,.4,1)' });
   sfxSafe('lv');
   await new Promise(res => setTimeout(res, t2));
   wrap.classList.add('out');
