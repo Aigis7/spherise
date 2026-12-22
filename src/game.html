@@ -719,9 +719,14 @@ body.in-scene input,body.in-scene textarea,body.in-scene select{-webkit-user-sel
 .pk-swap>.card.mini{width:100%;height:100%;box-sizing:border-box}
 .pk-flash{position:absolute;inset:-2px;z-index:3;border-radius:10px;background:#fff;opacity:0;pointer-events:none}
 .pk-c.r-SEC .pk-pre.sec,.pk-c.r-SEC .pk-new{opacity:0;transition:opacity .4s .5s}
-.pk-c.morph .pk-swap{opacity:0}
+@property --pw{syntax:'<percentage>';inherits:false;initial-value:-20%}
+/* シークレット：もとの絵が、左下のはしから光のすじといっしょに、少しずつ特別な絵に変わっていく */
+.pk-c.morph .pk-swap{opacity:1;transition:none;-webkit-mask:linear-gradient(60deg,transparent var(--pw),#000 calc(var(--pw) + 7%));mask:linear-gradient(60deg,transparent var(--pw),#000 calc(var(--pw) + 7%));animation:pkWipe 1.8s cubic-bezier(.45,.05,.35,1) forwards}
+.pk-wipe{position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;opacity:0;mix-blend-mode:screen;background:linear-gradient(60deg,transparent calc(var(--pw) - 5%),rgb(201 160 255 / .55) calc(var(--pw) - 1%),rgb(255 246 255 / .98) calc(var(--pw) + 3%),rgb(255 214 140 / .6) calc(var(--pw) + 6%),transparent calc(var(--pw) + 11%))}
+.pk-c.morph .pk-wipe{opacity:1;animation:pkWipe 1.8s cubic-bezier(.45,.05,.35,1) forwards}
+@keyframes pkWipe{from{--pw:-20%}to{--pw:112%}}
 .pk-c.morph .pk-pre.sec,.pk-c.morph .pk-new{opacity:1}
-.pk-c.morph .pk-flash{animation:pkMorphFl .8s ease-out}
+.pk-c.morph .pk-flash{animation:pkMorphFl .6s ease-out 1.7s}
 .pkx-zw{position:fixed;width:0;height:0;z-index:96;pointer-events:none;transform-origin:0 0}
 .pkx-zw .pk-c{display:block}
 .pkx-dim{position:fixed;inset:0;z-index:9;background:radial-gradient(ellipse at 50% 50%,rgb(20 12 40 / .75),rgb(0 0 0 / .92));opacity:0;pointer-events:none;transition:opacity .4s}
@@ -10008,7 +10013,7 @@ function itemFace(it) {
   const c = C[it.id] || STORE.cards[it.id]; if (!c) return '';
   /* シークレットは、めくった時はもとの絵。少しして特別な絵に変わる（.pk-swap が消える） */
   const base = it.secret ? STORE.cards[baseOf(it.id)] : null;
-  const swap = base ? `<span class="pk-swap"><span class="card ${base.type} mini">${cardFace(C[baseOf(it.id)] || base)}</span></span><span class="pk-flash"></span>` : '';
+  const swap = base ? `<span class="pk-swap"><span class="card ${base.type} mini">${cardFace(C[baseOf(it.id)] || base)}</span></span><span class="pk-wipe"></span><span class="pk-flash"></span>` : '';
   return `<div class="card ${c.type} mini${it.secret ? ' secret' : ''}">${cardFace(c, { prem: !!(it.premium || it.secret) })}</div>${swap}${it.secret ? '<em class="pk-pre sec">SECRET</em>' : it.premium ? '<em class="pk-pre">PREMIUM</em>' : ''}`;
 }
 /* ガチャのスフィア：まわりの星が線でつながって、球を囲む星座の輪になる。いいカードほど星と輪が多い（1〜3重） */
@@ -10034,7 +10039,7 @@ function pkxPetals() {
   return o;
 }
 /* シークレットの演出：stars＝星がキャラの影の星座になる／ecl＝球が日食になる／both＝日食のあと星座。ふだんは SECFX_DEFAULT。テストモードのボタンで選べる */
-let PK_SECFX = null; const SECFX_DEFAULT = 'stars';
+let PK_SECFX = null; const SECFX_DEFAULT = 'both';
 /* 影の絵のふちから、星を置く点を n 個とる（画面の位置）。とれなければ null */
 async function silPoints(sil, url, n) {
   try {
