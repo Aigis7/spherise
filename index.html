@@ -3383,7 +3383,7 @@ function advanceSeason(g, p, keepPending) {
   if (!g.over) fateUntie(g, p);
   return true;
 }
-/* 四季ノ環の宿命戦（最終戦）：凪が止まった春になったら、凪の場に〈結ばれし千年桜〉。g.flags.tree を立てて、止まった春の2ダメージを止める */
+/* 四季ノ環の宿命戦（最終戦）：凪が最後の段階〈巡り還る千年桜〉になったら、凪の場に〈結ばれし千年桜〉。g.flags.tree を立てて、止まった春の2ダメージを止める */
 function fateTree(g, p) {
   const F = g.fate && FATES[g.fate.key], T = F && F.tree; if (!T || p.idx !== 1 || p.field.lv !== 3 || !T.stages.includes(g.fate.i) || (g.flags && g.flags.tree)) return;
   let i = emptySlot(p); if (i < 0) { const w = units(p).sort((a, b) => getAtk(g, a) - getAtk(g, b))[0]; if (!w) return; i = p.board.indexOf(w); p.board[i] = null; if (!C[w.cid].token || C[w.cid].grave) p.grave.push(w.cid); }  /* 場がいっぱいなら、いちばん弱いユニットをどける */
@@ -9234,7 +9234,7 @@ const FATES = {
   shiki: {
     wip: true,
     arc: '四季ノ環編',
-    boss: '凪', bossAlias: ['凪'], field: 'shiki', cpuDeck: 'kaeri', inv: '季節の文', chip: '桜のひとひら', meName: '環', meImg: 'img/k_tamaki.jpg',  /* 招待状とチップの名前は仮 */
+    boss: '凪', bossAlias: ['凪'], field: 'shiki', cpuDeck: 'kaeri', inv: '季節外れの花びら', chip: '凪の組紐', meName: '環', meImg: 'img/k_tamaki.jpg',  /* 招待状＝季節外れの花びら、報酬＝凪の組紐 */
     lead: '季節が、うしろへもどりはじめた郷で',
     bossHand: true, drop: 0.5, dropDiff: 'hard',
     stages: [
@@ -9242,19 +9242,19 @@ const FATES = {
       { lv: 1, card: 'g_nagi2', name: '還流の剣士', life: 36, diff: 'hard', chips: 1 },
       { lv: 1, card: 'g_nagi3', name: '千年桜の結び手', life: 34, diff: 'hard', chips: 2 },
     ],
-    bossMaxLv: [2, 2, 3],  /* 凪はどの戦いも夏（lv1）から。第1・2戦の凪は春まで。止まった春（第三段階）は最終戦だけ */
-    /* 最終戦：凪が止まった春になると〈結ばれし千年桜〉。そのあと環の季節が4回変わると、組紐がほどけて環の場にふつうの〈千年桜〉 */
+    bossMaxLv: [2, 2, 3],  /* 凪はどの戦いも夏（lv1）から。第1・2戦の凪は春まで。第三段階〈巡り還る千年桜〉は最終戦だけ */
+    /* 最終戦：凪が第三段階になると〈結ばれし千年桜〉。そのあと環の季節が4回変わると、組紐がほどけて環の場にふつうの〈千年桜〉 */
     tree: { stages: [2], id: 'g_senbon', give: 'k_senbon', untie: 4, meCut: ['ふつう', '季節はめぐって、\n《また還ってきます》'] },
     bossSwap: [{}, { g_nagi1: 'g_nagi2' }, { g_nagi1: 'g_nagi3' }],
     bossCuts: { g_kaerizaki: ['ふつう', 'みんな、\n《還ってくる》のよ', [2]] },
     faces: { me: {}, boss: [{}, {}, {}] },
     intro: ['季節がめぐる郷で、剣士の《環》は、季節がうしろへもどりはじめたことに気づく。', 'その先にいたのは、《桜を纏う剣士》だった。'],
     rules: ['使えるのは、領域が四季ノ環で、《環が入ったデッキ》だけ。', '凪は、《最初の手札に必ずいる》。', '凪の領域は、昇華するたびに季節がうしろへもどる（夏→春）。'],
-    finalRules: ['凪の領域は、最後に《止まった春》になる。あなたの季節が変わるたび、あなたのユニット1体に2ダメージ。', '止まった春になると、凪の場に《結ばれし千年桜》が咲く（こわれない）。2ダメージは止まる。', 'そのあと、あなたの季節が《4回》変わると、組紐がほどける。あなたの場に《千年桜》が咲く。'],
+    finalRules: ['凪の領域は、最後に《巡り還る千年桜》になる。あなたの季節が変わるたび、あなたのユニット1体に2ダメージ。', 'そこまで進むと、凪の場に《結ばれし千年桜》が咲く（こわれない）。2ダメージは止まる。', 'そのあと、あなたの季節が《4回》変わると、組紐がほどける。あなたの場に《千年桜》が咲く。'],
     needCard: 'k_tamaki',
     bossNoGrant: [],
     shop: [],
-    bossInfo: '凪の領域は、昇華するたびに季節がうしろへもどる。止まった春（最終戦だけ）では、相手の季節が変わるたびに2ダメージ。大技「還り咲き」は、墓地の還流のアーツを3枚まで、もう一度使う。',
+    bossInfo: '凪の領域は、昇華するたびに季節がうしろへもどる。最後の段階〈巡り還る千年桜〉（最終戦だけ）では、相手の季節が変わるたびに2ダメージ。大技「還り咲き」は、墓地の還流のアーツを3枚まで、もう一度使う。',
     talk: [],
   },
 };

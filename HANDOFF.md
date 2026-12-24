@@ -1129,3 +1129,5 @@
 - FATES.shiki.bossMaxLv [2,2,3]（progress で止める）。どの戦いも凪は lv1 から。tree：最終戦で凪が lv3 になると fateTree で〈結ばれし千年桜〉（g.flags.tree）。そのあと環の季節が4回変わると fateUntie：凪の千年桜が消え、環の場に k_senbon、p.allSeason。
 - ライフ 24/36/34（仮）。CPU同士100戦：自分ふつう 約82／64／46%、エキスパート 約77／69／47%。朧を1枚にしても勝率はほぼ同じで、手札の朧が減る（6→1.7）。
 - data.json と DB（cards g_* v1、decks/kaeri、fields/kaeri）。カードと領域の絵はまだない。
+
+- 12-24 追記30のつづき：還りの郷の段階名を 青葉の渓谷・桜の丘（環の領域と同じ名前と絵：DB は同じ asset id）・巡り還る千年桜 に。朧は倒れたら1枚（DB cards/g_oboro v2、fields/kaeri v2）。招待状〈季節外れの花びら〉、報酬〈凪の組紐〉。

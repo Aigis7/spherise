@@ -4766,7 +4766,7 @@
       {
        "action": "addCard",
        "id": "g_oboro",
-       "n": 2
+       "n": 1
       }
      ]
     }
@@ -7221,7 +7221,7 @@
    ],
    "stages": [
     {
-     "name": "逆さ滝の渓谷",
+     "name": "青葉の渓谷",
      "effects": [
       {
        "trigger": "start",
@@ -7234,10 +7234,11 @@
         }
        ]
       }
-     ]
+     ],
+     "image": "img/shiki-2.jpg"
     },
     {
-     "name": "還りの桜の丘",
+     "name": "桜の丘",
      "effects": [
       {
        "trigger": "unit",
@@ -7250,10 +7251,11 @@
         }
        ]
       }
-     ]
+     ],
+     "image": "img/shiki-1.jpg"
     },
     {
-     "name": "散らない桜の丘",
+     "name": "巡り還る千年桜",
      "grant": "g_kaerizaki",
      "effects": [
       {
