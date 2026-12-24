@@ -4646,6 +4646,373 @@
    "glyph": "star",
    "quote": "ちゃんと、おぼえたよ",
    "image": "img/y_rememberyou.jpg"
+  },
+  "g_nagi1": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "桜纏う剣士",
+   "type": "unit",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "rarity": "L",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "freeze",
+       "target": "chosen"
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit",
+   "costMod": {
+    "tag": "還流",
+    "n": 1
+   }
+  },
+  "g_nagi2": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流の剣士",
+   "type": "unit",
+   "cost": 4,
+   "atk": 4,
+   "hp": 4,
+   "rarity": "L",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "bounce",
+       "target": "chosen"
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit",
+   "costMod": {
+    "tag": "還流",
+    "n": 1
+   }
+  },
+  "g_nagi3": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "千年桜の結び手",
+   "type": "unit",
+   "cost": 5,
+   "atk": 5,
+   "hp": 5,
+   "rarity": "L",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "bounce",
+       "target": "chosen"
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit",
+   "costMod": {
+    "tag": "還流",
+    "n": 1
+   }
+  },
+  "g_oboro": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "朧",
+   "type": "unit",
+   "cost": 2,
+   "atk": 1,
+   "hp": 2,
+   "rarity": "SR",
+   "effects": [
+    {
+     "trigger": "death",
+     "steps": [
+      {
+       "action": "addCard",
+       "id": "g_oboro",
+       "n": 2
+      }
+     ]
+    }
+   ]
+  },
+  "g_kaeribana": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・還り花",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "bounce",
+       "target": "chosen"
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit"
+  },
+  "g_sakuratsuki": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・桜月",
+   "type": "art",
+   "cost": 3,
+   "rarity": "R",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "chosen",
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit"
+  },
+  "g_hanabie": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・花冷え",
+   "type": "art",
+   "cost": 2,
+   "rarity": "R",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "freeze",
+       "target": "chosen"
+      },
+      {
+       "action": "damage",
+       "target": "chosen",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "target": "enemyUnit"
+  },
+  "g_zanka": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・残花",
+   "type": "art",
+   "cost": 3,
+   "rarity": "R",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "revive"
+      }
+     ]
+    }
+   ]
+  },
+  "g_hanaoboro": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・花朧",
+   "type": "art",
+   "cost": 1,
+   "rarity": "C",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "addCard",
+       "id": "g_oboro",
+       "n": 1
+      },
+      {
+       "action": "draw",
+       "target": "me",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "g_sakuraarashi": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還流・桜嵐",
+   "type": "art",
+   "cost": 6,
+   "rarity": "SR",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "damage",
+       "target": "allEnemies",
+       "n": 5
+      },
+      {
+       "action": "damage",
+       "target": "opponent",
+       "n": 5
+      }
+     ]
+    }
+   ]
+  },
+  "g_kaerizaki": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "還り咲き",
+   "type": "art",
+   "cost": 4,
+   "rarity": "L",
+   "effects": [
+    {
+     "trigger": "play",
+     "steps": [
+      {
+       "action": "replayArts",
+       "tag": "還流",
+       "n": 3
+      }
+     ]
+    }
+   ]
+  },
+  "g_kumihimo": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "桜色の組紐",
+   "type": "object",
+   "cost": 2,
+   "rarity": "SR",
+   "effects": [
+    {
+     "trigger": "artUse",
+     "tag": "還流",
+     "once": true,
+     "steps": [
+      {
+       "action": "damage",
+       "target": "randomEnemy",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "g_senbon": {
+   "set": "還流",
+   "color": "緑",
+   "tags": [
+    "還流"
+   ],
+   "token": true,
+   "grave": true,
+   "name": "結ばれし千年桜",
+   "type": "object",
+   "cost": 4,
+   "rarity": "L",
+   "fixed": true,
+   "effects": [
+    {
+     "trigger": "start",
+     "steps": [
+      {
+       "action": "buff",
+       "target": "allAllies",
+       "n": 1
+      }
+     ]
+    }
+   ]
   }
  },
  "decks": {
@@ -6074,6 +6441,62 @@
      "n": 2
     }
    ]
+  },
+  "kaeri": {
+   "name": "還りの郷",
+   "field": "kaeri",
+   "cpu": "boss",
+   "base": "kaeri",
+   "list": [
+    {
+     "id": "g_nagi1",
+     "n": 3
+    },
+    {
+     "id": "g_oboro",
+     "n": 6
+    },
+    {
+     "id": "g_kaeribana",
+     "n": 4
+    },
+    {
+     "id": "g_sakuratsuki",
+     "n": 4
+    },
+    {
+     "id": "g_hanabie",
+     "n": 4
+    },
+    {
+     "id": "g_zanka",
+     "n": 4
+    },
+    {
+     "id": "g_hanaoboro",
+     "n": 4
+    },
+    {
+     "id": "g_sakuraarashi",
+     "n": 2
+    },
+    {
+     "id": "g_kumihimo",
+     "n": 3
+    },
+    {
+     "id": "o_seed",
+     "n": 2
+    },
+    {
+     "id": "o_awaken",
+     "n": 2
+    },
+    {
+     "id": "o_comet",
+     "n": 2
+    }
+   ]
   }
  },
  "fields": {
@@ -6778,6 +7201,73 @@
      ],
      "artPrompt": "雪に覆われた静かな森の中の小さな社。灯籠に火がともり、雪がしんしんと降る。人物は描かない。",
      "image": "img/shiki-4.jpg"
+    }
+   ]
+  },
+  "kaeri": {
+   "name": "還りの郷",
+   "set": "還流",
+   "color": "緑",
+   "scene": "forest",
+   "conds": [
+    {
+     "type": "arts",
+     "n": 2
+    },
+    {
+     "type": "oppChanges",
+     "n": 3
+    }
+   ],
+   "stages": [
+    {
+     "name": "逆さ滝の渓谷",
+     "effects": [
+      {
+       "trigger": "start",
+       "steps": [
+        {
+         "action": "buff",
+         "target": "randomAlly",
+         "n": 1,
+         "temp": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "還りの桜の丘",
+     "effects": [
+      {
+       "trigger": "unit",
+       "steps": [
+        {
+         "action": "buff",
+         "target": "self",
+         "n": 0,
+         "hp": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "散らない桜の丘",
+     "grant": "g_kaerizaki",
+     "effects": [
+      {
+       "trigger": "oppSeason",
+       "offFlag": "tree",
+       "steps": [
+        {
+         "action": "damage",
+         "target": "randomEnemy",
+         "n": 2
+        }
+       ]
+      }
+     ]
     }
    ]
   }

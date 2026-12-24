@@ -2850,8 +2850,8 @@ function newId(prefix) { return prefix + Date.now().toString(36) + Math.random()
 
 /* ================= 1. 文章の自動生成 ================= */
 const TRIG_LABEL = { artUse: '自分がアーツを使った時', ascend: '自分の領域が昇華した時', play: '場に出た時', death: '破壊された時', start: '自分のターン開始時', end: '自分のターン終了時', countdownEnd: 'カウントが0になった時', use: 'カードを使った時', gambleWin: '自分が勝負に勝った時', gambleLose: '自分が勝負に負けた時', gamble: '自分が勝負をするたび', unit: '自分がユニットを出した時', allyDeath: '自分のほかのユニットが破壊された時', seasonChange: '自分の季節が変わった時' };
-const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時', enter: 'この段階になった時' };
-const ACT_LABEL = { reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', addCard: '手札にカードを加える', fixNext: '次の勝負をいちばん強い結果にする' };
+const FIELD_TRIG_LABEL = { allyDeath: '自分のユニットが破壊された時', enter: 'この段階になった時', oppSeason: '相手の季節が変わった時' };
+const ACT_LABEL = { replayArts: '墓地のアーツをもう一度使う', reviveAll: '墓地のユニットを場が埋まるまで出す', advanceSeason: '季節を1つ進める', seasonStrike: '季節が変わった回数ぶん相手にダメージ', freeze: '眠らせる（次の相手のターンも起きない）', summon: 'カードを場に出す', draw: 'カードを引く', damage: 'ダメージ', heal: '回復', buff: '強化', destroy: '破壊', search: '山札から探す', revive: '墓地から場に出す', reserveBlast: 'リザーブを全部使ってダメージ', gamble: '勝負する', roulette: 'ルーレット', optPay: 'ライフを払ってもいい', payLife: 'ライフを払う', peek: '山札の上を見て並べ替え', replay: '場のユニットの「場に出た時」をもう一度（勝負は全部の結果）', addCard: '手札にカードを加える', fixNext: '次の勝負をいちばん強い結果にする' };
 const GAME_LABEL = { dice: 'サイコロ', blackjack: 'ブラックジャック', poker: 'ポーカー' };
 const BRANCH_LABEL = { win: '勝ち', lose: '負け', seven: 'ちょうど7で勝ち', three: '3枚そろい', straight: '階段', pair: '2枚そろい', red: '赤（奇数）', black: '黒（偶数）', yes: '払ったら' };
 const RANK_NAME = { three: '3枚そろい', straight: '階段', pair: '2枚そろい', none: 'ばらばら' };
@@ -2869,10 +2869,10 @@ const ACT_TARGETS = {
   search: [],
   revive: [],
   reserveBlast: [],
-  summon: [], advanceSeason: [], seasonStrike: [], reviveAll: [],
+  summon: [], advanceSeason: [], seasonStrike: [], reviveAll: [], replayArts: [],
   freeze: ['chosen', 'randomEnemy'],
 };
-const COND_LABEL = { attacks: '攻撃する', lost: '自分のユニットが破壊される', kills: '相手のユニットを破壊する', parts: '異なるパートのユニットを出す', tag: 'タグのカードを使う', units: 'ユニットを出す', arts: 'アーツを使う', heads: 'コイントスで表を出す', dealt: '相手にダメージを与える', taken: 'ダメージを受ける', gambles: '勝負をする', wins: '勝負に勝つ', uses: 'カードを使う' };
+const COND_LABEL = { oppChanges: '相手の季節が変わる', attacks: '攻撃する', lost: '自分のユニットが破壊される', kills: '相手のユニットを破壊する', parts: '異なるパートのユニットを出す', tag: 'タグのカードを使う', units: 'ユニットを出す', arts: 'アーツを使う', heads: 'コイントスで表を出す', dealt: '相手にダメージを与える', taken: 'ダメージを受ける', gambles: '勝負をする', wins: '勝負に勝つ', uses: 'カードを使う' };
 function tgtText(s, card, again) {
   if (s.target !== 'chosen') return TGT_LABEL[s.target] || '';
   const k = card && card.target;
@@ -2931,6 +2931,7 @@ function stepText(s, card, again) {
     case 'seasonStrike': return `相手に、季節が変わった回数${n > 1 ? '×' + n : ''}ぶんダメージ`;
     case 'freeze': return `${T}を眠らせる（次の相手のターンも起きない）`;
     case 'summon': return `「${C[s.id] && C[s.id].epithet ? '〈' + C[s.id].epithet + '〉' : ''}${cardName(s.id)}」を${n > 1 ? n + '体' : ''}場に出す${s.play ? '（「場に出た時」の効果も起きる）' : ''}`;
+    case 'replayArts': return `自分の墓地の${s.tag ? `「${s.tag}」の` : ''}アーツを${n}枚まで（ちがう名前のものを）、もう一度使う`;
     case 'addCard': return `手札に「${cardName(s.id)}」を${n > 1 ? n + '枚' : ''}加える${s.once ? '（この試合で1回だけ）' : ''}`;
     case 'recall': { const f = s.filter || {}; return `自分の墓地の${f.tag ? `「${f.tag}」の` : ''}${f.type ? TYPE[f.type] : 'カード'}を1枚、手札に戻す`; }
     case 'pick': return `山札の上を${n}枚見て、1枚を手札に加える。残りは${s.rest === 'grave' ? '墓地に送る' : s.rest === 'bottom' ? '山札の下に送る' : '山札の上に戻す'}`;
@@ -3001,7 +3002,7 @@ function condShort(c) {
     case 'parts': return 'ちがうパートのユニット'; case 'tag': return `「${c.tag || '?'}」を使う`; case 'units': return 'ユニットを出す';
     case 'arts': return 'アーツを使う'; case 'uses': return 'カードを使う'; case 'heads': return 'コインで表'; case 'dealt': return '相手にダメージ';
     case 'taken': return 'ダメージを受ける'; case 'gambles': return '勝負をする'; case 'wins': return '勝負に勝つ'; case 'lost': return '味方が倒れる';
-    case 'attacks': return '攻撃する'; case 'kills': return '相手を倒す';
+    case 'attacks': return '攻撃する'; case 'kills': return '相手を倒す'; case 'oppChanges': return '相手の季節が変わる';
   }
   return condText(c);
 }
@@ -3011,6 +3012,7 @@ function condText(c) {
     case 'tag': return `「${c.tag || '?'}」のカードを${c.n}回使う`;
     case 'units': return `ユニットを${c.n}体出す`;
     case 'arts': return `アーツを${c.n}回使う`;
+    case 'oppChanges': return `相手の季節が合わせて${c.n}回変わる`;
     case 'uses': return `カードを${c.n}回使う`;
     case 'heads': return `コイントスで表を${c.n}回出す`;
     case 'dealt': return `相手に合計${c.n}ダメージを与える`;
@@ -3377,7 +3379,28 @@ function advanceSeason(g, p, keepPending) {
   seasonSync(g, p);
   for (const u of [...p.board]) { if (g.over) break; if (u && p.board.includes(u)) runTrigger(g, p, u, 'seasonChange'); }
   if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `${SEASONS[f.season]}　${stageOf(p).name}`, skyOf(p).glow, 400); }
+  if (!g.over) { const o = other(g, p); progress(g, o, { type: 'oppChange' }); fieldTrigger(g, o, 'oppSeason'); }  /* 相手の領域が「相手の季節が変わった時」に反応する（凪の還りの郷） */
+  if (!g.over) fateUntie(g, p);
   return true;
+}
+/* 四季ノ環の宿命戦（最終戦）：凪が止まった春になったら、凪の場に〈結ばれし千年桜〉。g.flags.tree を立てて、止まった春の2ダメージを止める */
+function fateTree(g, p) {
+  const F = g.fate && FATES[g.fate.key], T = F && F.tree; if (!T || p.idx !== 1 || p.field.lv !== 3 || !T.stages.includes(g.fate.i) || (g.flags && g.flags.tree)) return;
+  let i = emptySlot(p); if (i < 0) { const w = units(p).sort((a, b) => getAtk(g, a) - getAtk(g, b))[0]; if (!w) return; i = p.board.indexOf(w); p.board[i] = null; if (!C[w.cid].token || C[w.cid].grave) p.grave.push(w.cid); }  /* 場がいっぱいなら、いちばん弱いユニットをどける */
+  const u = mk(T.id, p.idx); p.board[i] = u; noteEnter(p, T.id, u); (g.flags = g.flags || {}).tree = true; g.treeN = 0;
+  log(g, `${p.name}の場に「${C[T.id].name}」が咲いた`, 't');
+  if (!g.sim && g === G) { if (T.cut) gq(g, { kind: 'charcut', side: 'boss', name: p.name, ex: T.cut[0], text: T.cut[1] }); fxSay(g, `${C[T.id].name}`, '#ffb7d0', true); }
+}
+/* 結ばれし千年桜が出たあと、環の季節が T.untie 回変わったら、組紐がほどける：凪の千年桜がこわれて、環の場にふつうの〈千年桜〉。そのターンは動物が全員自分の季節 */
+function fateUntie(g, p) {
+  const F = g.fate && FATES[g.fate.key], T = F && F.tree; if (!T || p.idx !== 0 || !g.flags || !g.flags.tree || g.flags.untied) return;
+  g.treeN = (g.treeN || 0) + 1; if (g.treeN < T.untie) return;
+  g.flags.untied = true; const q = g.players[1], b = q.board.find(u => u && u.cid === T.id);
+  if (b) q.board[q.board.indexOf(b)] = null;
+  const i = emptySlot(p); if (i >= 0) { const u = mk(T.give, p.idx); p.board[i] = u; noteEnter(p, T.give, u); } else p.hand.push(mk(T.give, p.idx));
+  p.allSeason = g.turnNo; seasonSync(g, p);
+  log(g, `組紐がほどけた：「${C[T.id].name}」が散り、${p.name}の場に「${C[T.give].name}」が咲いた。このターン、動物は全員自分の季節`, 't');
+  if (!g.sim && g === G) { if (T.meCut) gq(g, { kind: 'charcut', side: 'me', name: F.meName, ex: T.meCut[0], text: T.meCut[1] }); fxSay(g, '組紐がほどけた', '#ffd6e6', true); }
 }
 function getAtk(g, u) {
   const c = C[u.cid], p = g.players[u.owner];
@@ -3775,6 +3798,20 @@ function doStepInner(g, p, src, s, chosen, opt) {
     else log(g, `${p.name}はライフを払わなかった`);
     return;
   }
+  if (s.action === 'replayArts') {  /* 還り咲き：墓地のアーツを、ちがう名前のものから n 枚まで、もう一度使う（価値の高い順） */
+    const seen = new Set(), pool = [];
+    for (let k = p.grave.length - 1; k >= 0; k--) { const cid = p.grave[k], c = C[cid]; if (!c || c.type !== 'art' || seen.has(cid) || (src && cid === src.cid) || (s.tag && !has(c, s.tag)) || playSteps(c).some(x => x.action === 'replayArts')) continue; seen.add(cid); pool.push(cid); }
+    const pickT = c => { if (!wantsTarget(g, p, c)) return needsTarget(c) ? null : { t: null, v: effectsValue(g, p, c, 'play', null) }; let best = null, bv = -1e9; for (const t of targets(g, p, c.target)) { const v = effectsValue(g, p, c, 'play', t); if (v > bv) { bv = v; best = t; } } return best ? { t: best, v: bv } : null; };
+    const ranked = pool.map(cid => ({ cid, r: pickT(C[cid]) })).filter(x => x.r).sort((a, b) => b.r.v - a.r.v).slice(0, n);
+    if (!ranked.length) { log(g, 'もう一度使えるアーツが墓地にない'); return; }
+    log(g, `${p.name}の還り咲き：「${ranked.map(x => C[x.cid].name).join('」「')}」をもう一度使う`, 't');
+    for (const x of ranked) {
+      if (g.over) return; const c = C[x.cid], k = p.grave.lastIndexOf(x.cid); if (k < 0) continue;
+      const r = pickT(c); if (!r) continue; p.grave.splice(k, 1);
+      play(g, p, mk(x.cid, p.idx), r.t, { prepaid: true, grave: bestGrave(p) }); cleanup(g);
+    }
+    return;
+  }
   if (s.action === 'replay') {
     const need = src && C[src.cid] ? C[src.cid].needs : null;
     const u = p.board.find(x => x && (need ? x.cid === need : x.uid !== (src && src.uid)));
@@ -3853,6 +3890,8 @@ function condValue(p) { const c = condOf(p); if (!c) return 0; return c.type ===
 function progress(g, p, ev) {
   const f = p.field, c = condOf(p);
   if (!c || f.pending) return;
+  { const F = g.fate && p.idx === 1 && FATES[g.fate.key]; if (F && F.bossMaxLv && f.lv >= F.bossMaxLv[g.fate.i]) return; }  /* 宿命戦：この戦いのボスは、ここより先に昇華しない */
+  if (c.type === 'oppChanges' && ev.type === 'oppChange') f.count++;
   if (c.type === 'parts' && ev.type === 'unit' && ev.part) f.parts.add(ev.part);
   if (c.type === 'tag' && ev.type === 'use' && ev.tags.includes(c.tag)) f.count++;
   if (c.type === 'units' && ev.type === 'unit') f.count++;
@@ -3868,6 +3907,7 @@ function progress(g, p, ev) {
 function fieldTrigger(g, p, trig, card, src, opt) {
   for (const e of stageOf(p).effects || []) {
     if (e.trigger !== trig) continue;
+    if (e.offFlag && g.flags && g.flags[e.offFlag]) continue;  /* 宿命戦：その場面になったら止まる効果（四季ノ環：結ばれし千年桜が出たら） */
     if (trig === 'use' && e.tag && !has(card, e.tag)) continue;
     runEffect(g, p, src || null, e, null, opt);
     if (g.over) return;
@@ -4057,7 +4097,7 @@ async function runTurn(g) {
     if (!g.sim && g === G && p.field.lv === 3) { g.busy = true; rerender(g); await gsleep(GFX.fast ? 100 : 2200); g.busy = false; }  /* 待つ間は操作させない（引く前に動けてしまうため） */
     if (!g.sim) { g.lvFlash = p.idx; if (g === G) fxSayLater(g, `昇華　${stageOf(p).name}`, skyOf(p).glow, 700); }
     for (const cid of grantsOf(stageOf(p))) if (C[cid] && !(g.fate && p.idx === 1 && (FATES[g.fate.key].bossNoGrant || []).includes(cid))) {  /* 宿命戦：ボスは「約束の指輪」をもらわない（レティシアの物） */ p.hand.push(mk(cid, p.idx)); log(g, `${p.name}の手札に「${p.isAI ? C[cid].name : C[cid].name}」が加わった`); }
-    fateRestore(g, p);
+    fateRestore(g, p); fateTree(g, p); cleanup(g);
   }
   let fopt;
   if (!p.isAI && !g.sim && g === G) {
@@ -4162,6 +4202,7 @@ function stepValue(g, p, s, t, card) {
     case 'seasonStrike': { const k = (p.field.changes || 0) * n; return k * 1.6 + (o.life <= k ? 100 : 0); }
     case 'freeze': { if (s.target === 'chosen') return t && enemy && !t.frozen ? 2 + getAtk(g, t) * 1.5 : 0; const us = units(o).filter(u => !u.frozen); if (!us.length) return 0; const sum = us.reduce((a, u) => a + getAtk(g, u), 0); return s.target === 'allEnemies' ? 1 + sum * 1.2 : 2 + sum / us.length; }
     case 'addCard': return C[s.id] ? 3 * n : 0;
+    case 'replayArts': { const seen = new Set(); let v = 0, k = 0; for (let j = p.grave.length - 1; j >= 0 && k < n; j--) { const c = C[p.grave[j]]; if (!c || c.type !== 'art' || seen.has(c.id) || (s.tag && !has(c, s.tag)) || playSteps(c).some(x => x.action === 'replayArts')) continue; seen.add(c.id); k++; v += Math.max(0, effectsValue(g, p, c, 'play', null)) + 4; } return v; }
     case 'forget': return Math.min(n, o.grave.length) * 1.5;
     case 'forgetUnit': return t && enemy && !g.forgetOff ? 6 + getAtk(g, t) * 2 + C[t.cid].cost : 0;
     case 'forgetDeck': return g.forgetOff ? 0 : Math.min(n, o.deck.length) * (o.deck.length < 12 ? 3 : 0.8);
@@ -9189,6 +9230,33 @@ const FATES = {
       { before: [['王', 'ようこそ。私は、夢の底の王。\nだれも私を知らない……\n《おぼえていない》。\n夢は、忘れるものだ'], ['ルルナ:真剣', '……そんなことない。\nわたしが、《証明》してあげる']], win: [['王', 'これが、私の結末か……\n私はきっと、\n《だれかの記憶》に\n残りたかったんだろう……'], ['ルルナ:微笑み', 'ちゃんと、おぼえたよ。\n……《あなた》のことも']] },
     ],
   },
+  /* 四季ノ環編（作っているとちゅう：wip）。ボスは凪（環の姉。還流の剣士）。凪の領域「還りの郷」は、昇華するたびに季節がうしろへ：夏→春→止まった春。くわしくは docs/STORY.md */
+  shiki: {
+    wip: true,
+    arc: '四季ノ環編',
+    boss: '凪', bossAlias: ['凪'], field: 'shiki', cpuDeck: 'kaeri', inv: '季節の文', chip: '桜のひとひら', meName: '環', meImg: 'img/k_tamaki.jpg',  /* 招待状とチップの名前は仮 */
+    lead: '季節が、うしろへもどりはじめた郷で',
+    bossHand: true, drop: 0.5, dropDiff: 'hard',
+    stages: [
+      { lv: 1, card: 'g_nagi1', name: '桜纏う剣士', life: 24, diff: 'hard', chips: 1 },  /* 数は仮。CPU同士100戦（ふつう／エキスパート）：約80／65〜70／45% */
+      { lv: 1, card: 'g_nagi2', name: '還流の剣士', life: 36, diff: 'hard', chips: 1 },
+      { lv: 1, card: 'g_nagi3', name: '千年桜の結び手', life: 34, diff: 'hard', chips: 2 },
+    ],
+    bossMaxLv: [2, 2, 3],  /* 凪はどの戦いも夏（lv1）から。第1・2戦の凪は春まで。止まった春（第三段階）は最終戦だけ */
+    /* 最終戦：凪が止まった春になると〈結ばれし千年桜〉。そのあと環の季節が4回変わると、組紐がほどけて環の場にふつうの〈千年桜〉 */
+    tree: { stages: [2], id: 'g_senbon', give: 'k_senbon', untie: 4, meCut: ['ふつう', '季節はめぐって、\n《また還ってきます》'] },
+    bossSwap: [{}, { g_nagi1: 'g_nagi2' }, { g_nagi1: 'g_nagi3' }],
+    bossCuts: { g_kaerizaki: ['ふつう', 'みんな、\n《還ってくる》のよ', [2]] },
+    faces: { me: {}, boss: [{}, {}, {}] },
+    intro: ['季節がめぐる郷で、剣士の《環》は、季節がうしろへもどりはじめたことに気づく。', 'その先にいたのは、《桜を纏う剣士》だった。'],
+    rules: ['使えるのは、領域が四季ノ環で、《環が入ったデッキ》だけ。', '凪は、《最初の手札に必ずいる》。', '凪の領域は、昇華するたびに季節がうしろへもどる（夏→春）。'],
+    finalRules: ['凪の領域は、最後に《止まった春》になる。あなたの季節が変わるたび、あなたのユニット1体に2ダメージ。', '止まった春になると、凪の場に《結ばれし千年桜》が咲く（こわれない）。2ダメージは止まる。', 'そのあと、あなたの季節が《4回》変わると、組紐がほどける。あなたの場に《千年桜》が咲く。'],
+    needCard: 'k_tamaki',
+    bossNoGrant: [],
+    shop: [],
+    bossInfo: '凪の領域は、昇華するたびに季節がうしろへもどる。止まった春（最終戦だけ）では、相手の季節が変わるたびに2ダメージ。大技「還り咲き」は、墓地の還流のアーツを3枚まで、もう一度使う。',
+    talk: [],
+  },
 };
 const fateN = (key, k) => (PLAYER.owned && PLAYER.owned[`fate:${key}:${k}`]) || 0;
 const fateAdd = (key, k, n) => { PLAYER.owned[`fate:${key}:${k}`] = Math.max(0, fateN(key, k) + n); };
@@ -9256,7 +9324,7 @@ async function fateFinalGuide(key, i) {
   await pagedGuide(`${esc(F.arc || '')}：最終戦`, [finalPage(F)]);
 }
 /* 宿命戦の入口：編を選ぶ。まだない編は「準備中」 */
-const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編', key: 'yumemakura' }, { name: '四季ノ環編' }];
+const FATE_ARCS = [{ name: 'ソワレ編', key: 'soiree' }, { name: 'ノクティルカ編', key: 'noctiluca' }, { name: '夢枕編', key: 'yumemakura' }, { name: '四季ノ環編', key: 'shiki' }];
 function fateMenuHTML() {
   const T = !!PLAYER.testAll;
   return `<div class="fate"><small class="ft-eye" lang="en">FATE DUEL</small><h3>宿命戦</h3>

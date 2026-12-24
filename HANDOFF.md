@@ -1121,3 +1121,11 @@
 ## 追記29（四季ノ環編の準備：千年桜をオブジェクトに）
 - k_senbon〈千年桜〉：ユニット（5コスト 3/8）→ オブジェクト（4コスト）。効果は同じ（ターンのはじめに味方全員の攻撃力+1）。data.json と DB cards/k_senbon v3。どのデッキにも入っておらず、四季ノ環の2周目で手に入るだけ。
 - 四季ノ環編の物語とギミックは docs/STORY.md「四季ノ環編（考えているところ）」。ボスは凪（環の姉、還流の剣士）。
+
+## 追記30（四季ノ環編の宿命戦：仕組みを入れた。wip）
+- FATES.shiki（wip:true＝テストモードだけ）。ボスは凪。プレイヤーは環（needCard k_tamaki、領域 shiki）。招待状「季節の文」、チップ「桜のひとひら」は仮。会話（talk）はまだ空。
+- 凪のカード（set 還流・token・grave、id は g_）：g_nagi1〈桜纏う剣士〉/g_nagi2〈還流の剣士〉/g_nagi3〈千年桜の結び手〉（場にいる間、還流のアーツ-1）、g_oboro〈朧〉（倒れたら朧を2枚手札に）、アーツ g_kaeribana 還り花／g_sakuratsuki 桜月／g_hanabie 花冷え／g_zanka 残花／g_hanaoboro 花朧／g_sakuraarashi 桜嵐（全体とリーダーに5）、g_kaerizaki 還り咲き（墓地の還流のアーツを3枚まで、ちがう名前で、もう一度使う：新アクション replayArts）、g_kumihimo〈桜色の組紐〉、g_senbon〈結ばれし千年桜〉（fixed）。
+- 領域 kaeri〈還りの郷〉：逆さ滝の渓谷（夏）→ 還りの桜の丘（春）→ 散らない桜の丘（止まった春。grant 還り咲き。新しい領域トリガー oppSeason＝相手の季節が変わった時に2ダメージ、offFlag 'tree'）。条件：アーツ2回 → 新しい条件 oppChanges（相手の季節が合わせて3回変わる）。
+- FATES.shiki.bossMaxLv [2,2,3]（progress で止める）。どの戦いも凪は lv1 から。tree：最終戦で凪が lv3 になると fateTree で〈結ばれし千年桜〉（g.flags.tree）。そのあと環の季節が4回変わると fateUntie：凪の千年桜が消え、環の場に k_senbon、p.allSeason。
+- ライフ 24/36/34（仮）。CPU同士100戦：自分ふつう 約82／64／46%、エキスパート 約77／69／47%。朧を1枚にしても勝率はほぼ同じで、手札の朧が減る（6→1.7）。
+- data.json と DB（cards g_* v1、decks/kaeri、fields/kaeri）。カードと領域の絵はまだない。
