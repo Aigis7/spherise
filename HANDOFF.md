@@ -1145,3 +1145,4 @@
 - 12-24：g_nagi2〈還流の剣士〉の絵（抜刀のポーズ）を仮に入れた（img/g_nagi2.jpg）。袴が明るい赤と大きなリボンにもどっていたので、直しのプロンプトを素材置き場に書いた。直ったら差しかえる。
 - 12-24：g_nagi2 を袴を直した版に差しかえた（凪の3段階のカードの絵がそろった）。
 - 12-24：g_oboro〈朧〉と g_kumihimo〈桜色の組紐〉の絵ができた（img/g_oboro.jpg・img/g_kumihimo.jpg、DB g_oboro v4・g_kumihimo v3）。
+- 12-24：g_senbon〈結ばれし千年桜〉（img/g_senbon.jpg）と、還りの郷の第三段階〈巡り還る千年桜〉の背景（img/kaeri-3.jpg 1280×720。DB fields/kaeri の stage3 image は img パス、stage1・2 は環の領域と同じ asset id）。
