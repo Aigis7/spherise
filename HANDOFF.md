@@ -1131,3 +1131,5 @@
 - data.json と DB（cards g_* v1、decks/kaeri、fields/kaeri）。カードと領域の絵はまだない。
 
 - 12-24 追記30のつづき：還りの郷の段階名を 青葉の渓谷・桜の丘（環の領域と同じ名前と絵：DB は同じ asset id）・巡り還る千年桜 に。朧は倒れたら1枚（DB cards/g_oboro v2、fields/kaeri v2）。招待状〈季節外れの花びら〉、報酬〈凪の組紐〉。
+
+- 12-24：k_bloom の名前を〈季節はずれの花〉→〈季節外れの桜〉（data.json・DB cards/k_bloom v2・四季ノ環の設定資料）。
