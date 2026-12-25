@@ -1148,3 +1148,4 @@
 - 12-24：g_senbon〈結ばれし千年桜〉（img/g_senbon.jpg）と、還りの郷の第三段階〈巡り還る千年桜〉の背景（img/kaeri-3.jpg 1280×720。DB fields/kaeri の stage3 image は img パス、stage1・2 は環の領域と同じ asset id）。
 - 12-25：g_zanka〈残花〉と g_hanaoboro〈花朧〉の絵（img/g_zanka.jpg・img/g_hanaoboro.jpg）。還り花・桜月・桜嵐は鍔と袴（明るい赤と大きなリボン）、花冷えは鞘が2本と止まった花びらの直しを素材置き場に書いた。還り咲きは構図OK（鍔の確認待ち）。
 - 12-25：g_kaeribana〈還り花〉の絵（鍔と袴を直した版）。
+- 12-25：g_sakuratsuki〈桜月〉の絵（袴を直した版）。
