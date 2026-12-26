@@ -1,0 +1,362 @@
+<title>色の領域プロンプト</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 4色の共通領域（青・黄・紫・緑）の背景プロンプト。色ごとに3段階、コピーボタン付き */
+:root{
+  --bg:#0a0d1a; --surface:#121730; --surface-2:#1a2140; --ink:#eef0f8; --muted:#aab0c8; --line:#2a3358;
+  --lamp:#ffb35c; --star:#dfe6ff; --sheet:#ffffff;
+  --f-display:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.75;
+  background-image:radial-gradient(40rem 22rem at 50% -6%,rgb(255 179 92 / .14),transparent 60%),radial-gradient(1.5px 1.5px at 10% 12%,#fff,transparent 60%),radial-gradient(1px 1px at 30% 6%,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 70% 10%,#fff,transparent 60%),radial-gradient(1px 1px at 88% 22%,#fff,transparent 60%),radial-gradient(1px 1px at 55% 30%,#fff9,transparent 60%)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 56px;display:grid;gap:34px}
+.hero{display:grid;gap:10px;text-align:center;justify-items:center}
+.flame{width:22px;height:34px;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:radial-gradient(circle at 50% 70%,#fff4d6,var(--lamp) 55%,#c2541a);box-shadow:0 0 26px 8px rgb(255 179 92 / .35)}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;color:var(--lamp);font-weight:700}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(2.2rem,9vw,3.6rem);letter-spacing:.16em;margin:0 0 0 .16em;line-height:1.15;color:#fff;text-shadow:0 0 22px rgb(255 179 92 / .35)}
+.sub{letter-spacing:.42em;color:var(--lamp);font-size:.85rem;margin-left:.42em;font-weight:700}
+.rule{width:min(380px,70vw);height:1px;background:linear-gradient(90deg,transparent,var(--lamp),transparent)}
+.lead{color:var(--muted);max-width:60ch;margin:0;text-wrap:pretty}
+h2{font-size:.8rem;letter-spacing:.22em;color:var(--lamp);margin:0 0 12px;font-weight:700}
+h2 small{font-weight:500;letter-spacing:.06em;color:var(--muted);margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.box h3{margin:0 0 6px;font-size:1rem;font-family:var(--f-display)}
+.box p,.box ul{margin:0;font-size:.86rem;color:var(--muted)}
+.box ul{padding-left:1.1em}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.stages{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:linear-gradient(165deg,var(--s1),var(--s2));min-height:150px;display:grid;align-content:end;gap:4px}
+.stage .lv{position:absolute;top:12px;left:16px;font-size:.66rem;letter-spacing:.2em;color:rgb(255 255 255 / .78);font-weight:700}
+.stage b{font-family:var(--f-display);font-size:1.15rem;color:#fff}
+.stage p{margin:0;font-size:.8rem}
+.stage .cond{font-size:.72rem;color:var(--lamp)}
+.person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+@media (max-width:760px){.person{grid-template-columns:1fr}}
+.ph{position:relative;background:var(--sheet);aspect-ratio:16/10;max-width:100%;display:grid;place-items:center}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ph .none{color:#5a6080;font-size:.85rem;text-align:center;padding:16px}
+.pbody{padding:16px 18px;display:grid;gap:8px;align-content:start;border-left:4px solid var(--lamp)}
+@media (max-width:760px){.pbody{border-left:0;border-top:4px solid var(--lamp)}}
+.name{font-family:var(--f-display);font-size:1.8rem;line-height:1.1;margin:0}
+.role{font-size:.8rem;color:var(--muted)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:.85rem}
+dt{color:var(--muted);font-weight:700;white-space:nowrap}
+dd{margin:0}
+.copy{display:grid;gap:10px}
+.copyhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{font:inherit;font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--lamp);background:transparent;color:var(--lamp);cursor:pointer}
+.btn:hover{background:rgb(255 179 92 / .12)}
+.btn:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+textarea{width:100%;font-family:var(--f-body);font-size:.8rem;line-height:1.65;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+.msg{font-size:.8rem;color:var(--muted)}
+.tips{font-size:.84rem;color:var(--muted);margin:0;padding-left:1.2em}
+.imgbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:var(--surface-2);grid-column:1 / -1}
+.imgbar button{font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid rgb(255 255 255 / .3);background:rgb(255 255 255 / .08);color:inherit}
+.imgbar button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.imgbar .imsg{font-size:.72rem;opacity:.8;align-self:center}
+.ptitle{font-size:.95rem;margin:8px 0 0;font-family:var(--f-display)}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pitem{display:grid;gap:6px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pitem small{color:var(--muted);font-size:.74rem}
+.pitem textarea{background:var(--surface-2)}
+.done{font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:999px;background:rgb(255 179 92 / .16);color:var(--lamp);margin-left:6px}
+.colhead{display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.refrow{display:grid;grid-template-columns:minmax(0,420px)}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.ref img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.ref .rcap{padding:6px 12px 10px;display:grid;gap:2px}
+.ref .rcap small{color:var(--muted);font-size:.76rem}
+.imgbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+.imgbar button{font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid rgb(255 255 255 / .3);background:rgb(255 255 255 / .08);color:inherit}
+.imgbar button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.imgbar .imsg{font-size:.72rem;opacity:.8;align-self:center}
+.refs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.refs2 .ref img{aspect-ratio:16/9;object-fit:contain;background:#fff}
+</style>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">FIELD ART PROMPTS</span>
+    <h1>色の領域</h1>
+    <div class="sub">COMMON FIELDS</div>
+    <div class="rule" aria-hidden="true"></div>
+    <p class="lead">テーマを持たない、色ごとの共通の領域。背景の絵のプロンプトを1枚ずつ「コピー」してGeminiに貼る。できた絵は、どの領域のどの段階か言ってチャットで送る。人物なし・添付なし。</p>
+  </header>
+  <section class="copy">
+    <h2 class="colhead" style="--c:#4aa8ff"><span class="dot" aria-hidden="true"></span>響き合いの領域<small>青</small></h2>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>さざなみの岸</b> <span class="done">絵あり</span><br><small>初期・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_blue_1">コピー</button> <span class="msg" data-msg="p_col_blue_1" aria-live="polite"></span></span></div>
+        <textarea id="p_col_blue_1" rows="6" readonly aria-label="さざなみの岸のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。
+描くもの（領域の背景）：夜の静かな海辺。打ち寄せる波が青い光の帯になって、岸にさざなみの模様を描く。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>響きの回廊</b> <span class="done">絵あり</span><br><small>第二昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_blue_2">コピー</button> <span class="msg" data-msg="p_col_blue_2" aria-live="polite"></span></span></div>
+        <textarea id="p_col_blue_2" rows="6" readonly aria-label="響きの回廊のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。
+描くもの（領域の背景）：青い光の柱が並ぶ、長い回廊。床に響きの波紋が広がり、柱どうしが光の線でつながっている。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>蒼穹の大聖歌</b> <span class="done">絵あり</span><br><small>第三昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_blue_3">コピー</button> <span class="msg" data-msg="p_col_blue_3" aria-live="polite"></span></span></div>
+        <textarea id="p_col_blue_3" rows="6" readonly aria-label="蒼穹の大聖歌のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。
+描くもの（領域の背景）：空いっぱいに広がる青い光のオーロラと、天へ昇る音の光の柱。下に広い祈りの広場。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+    </div>
+  </section>
+  <section class="copy">
+    <h2 class="colhead" style="--c:#ffcf4a"><span class="dot" aria-hidden="true"></span>運命の領域<small>黄</small></h2>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>星詠みの間</b> <span class="done">絵あり</span><br><small>初期・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_yellow_1">コピー</button> <span class="msg" data-msg="p_col_yellow_1" aria-live="polite"></span></span></div>
+        <textarea id="p_col_yellow_1" rows="6" readonly aria-label="星詠みの間のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。
+描くもの（領域の背景）：金の装飾の小さな部屋。天井に星図が描かれ、机の上に水晶玉と、伏せたカードが並ぶ。ろうそくの光。人物は描かない。星図に文字は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>運命の書庫</b> <span class="done">絵あり</span><br><small>第二昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_yellow_2">コピー</button> <span class="msg" data-msg="p_col_yellow_2" aria-live="polite"></span></span></div>
+        <textarea id="p_col_yellow_2" rows="6" readonly aria-label="運命の書庫のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。
+描くもの（領域の背景）：天井まで届く本棚が並ぶ、金色の光の書庫。宙に開いた本が浮かび、ページから光の糸がのびている。本に文字は描かない。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>宿命の天文台</b> <span class="done">絵あり</span><br><small>第三昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_yellow_3">コピー</button> <span class="msg" data-msg="p_col_yellow_3" aria-live="polite"></span></span></div>
+        <textarea id="p_col_yellow_3" rows="6" readonly aria-label="宿命の天文台のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。
+描くもの（領域の背景）：夜空に向かって開いた、大きな金色の天文台。巨大な望遠鏡と、まわりを回る金の輪の天球儀。満天の星。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+    </div>
+  </section>
+  <section class="copy">
+    <h2 class="colhead" style="--c:#b88cff"><span class="dot" aria-hidden="true"></span>残影の領域<small>紫</small></h2>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>まどろみの淵</b> <span class="done">絵あり</span><br><small>初期・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_purple_1">コピー</button> <span class="msg" data-msg="p_col_purple_1" aria-live="polite"></span></span></div>
+        <textarea id="p_col_purple_1" rows="6" readonly aria-label="まどろみの淵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。
+描くもの（領域の背景）：紫の霧がたちこめる、夢と現実のあいだの淵。ゆっくり落ちていく枕や羽根、ぼやけた月。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>残影の回廊</b> <span class="done">絵あり</span><br><small>第二昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_purple_2">コピー</button> <span class="msg" data-msg="p_col_purple_2" aria-live="polite"></span></span></div>
+        <textarea id="p_col_purple_2" rows="6" readonly aria-label="残影の回廊のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。
+描くもの（領域の背景）：割れた鏡が並ぶ、紫の光の回廊。鏡の中に、消えた誰かの影がうっすら映る。人物ははっきり描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>忘却の玉座</b> <span class="done">絵あり</span><br><small>第三昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_purple_3">コピー</button> <span class="msg" data-msg="p_col_purple_3" aria-live="polite"></span></span></div>
+        <textarea id="p_col_purple_3" rows="6" readonly aria-label="忘却の玉座のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。
+描くもの（領域の背景）：紫の闇に浮かぶ、誰もいない玉座。まわりを、消えかけた思い出の光のかけらが漂う。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+    </div>
+  </section>
+  <section class="copy">
+    <h2 class="colhead" style="--c:#6fe08a"><span class="dot" aria-hidden="true"></span>芽吹きの領域<small>緑</small></h2>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>芽吹きの庭</b> <span class="done">絵あり</span><br><small>初期・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_green_1">コピー</button> <span class="msg" data-msg="p_col_green_1" aria-live="polite"></span></span></div>
+        <textarea id="p_col_green_1" rows="6" readonly aria-label="芽吹きの庭のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。
+描くもの（領域の背景）：夜明け前の小さな庭。土から若い芽が顔を出し、露が光る。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>深緑の森</b> <span class="done">絵あり</span><br><small>第二昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_green_2">コピー</button> <span class="msg" data-msg="p_col_green_2" aria-live="polite"></span></span></div>
+        <textarea id="p_col_green_2" rows="6" readonly aria-label="深緑の森のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。
+描くもの（領域の背景）：大きな木々が茂る深い森。木漏れ日のような緑の光の粒が漂う。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>世界樹の頂</b> <span class="done">絵あり</span><br><small>第三昇華・横長16:9</small></div><span><button class="btn" type="button" data-copy="p_col_green_3">コピー</button> <span class="msg" data-msg="p_col_green_3" aria-live="polite"></span></span></div>
+        <textarea id="p_col_green_3" rows="6" readonly aria-label="世界樹の頂のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。キャラクターは出さず、風景だけを描く。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。この領域の色と雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。
+描くもの（領域の背景）：雲の上までのびた世界樹の頂上。枝に光る実がなり、まわりに天球がいくつも浮かぶ。人物は描かない。
+人物は描かない。横長（16:9）。全体を少し暗めのトーンにする。四角い帯や半透明の影を描き足さない。</textarea></div>
+    </div>
+  </section>
+  <section class="copy" id="cards">
+    <h2 style="margin:0">テーマ外のカードの絵のプロンプト</h2>
+    <p class="lead" style="max-width:none">新しい会話で、1枚ずつ「コピー」してGeminiに貼る。同じ色の「見本の背景」を保存して、いっしょに添付する（絵柄をそろえるため）。人や決まったキャラは出ないので、設定画はいらない。</p>
+    <h3 class="colhead" style="--c:#4aa8ff;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>青</h3>
+    <div class="refrow"><article class="ref"><img src="ref_col_blue-1.jpg" alt="見本の背景：響き合いの領域（さざなみの岸）"><div class="rcap"><b>見本の背景</b><small>響き合いの領域（さざなみの岸）。この色のカードを頼むとき、いっしょに添付する</small></div></article></div>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>さざなみの精</b><br><small>ユニット・青　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_ripple">コピー</button> <span class="msg" data-msg="c_o_ripple" aria-live="polite"></span></span></div>
+        <textarea id="c_o_ripple" rows="6" readonly aria-label="さざなみの精のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：水でできた小さな精霊。夜の水面の上に立ち、足元から光のさざなみが輪になって広がっていく。体はすけた水色で、髪のように水の流れがゆれる。かわいらしく、手のひらに乗るくらいの大きさ。精霊は画面の中で大きく。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>共鳴の波</b><br><small>アーツ・青　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_wave">コピー</button> <span class="msg" data-msg="c_o_wave" aria-live="polite"></span></span></div>
+        <textarea id="c_o_wave" rows="6" readonly aria-label="共鳴の波のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：夜の沖の海。岸や岩は描かない。左から来た光の波と、右から来た光の波が、画面のまん中で正面からぶつかる。ぶつかったところが大きく輝いて、光のしぶきが星のように高く舞い上がる。2つの波がはっきり見えるように。人物は描かない。見本の背景は絵柄と色の参考だけにして、同じ景色にはしない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>蒼い反響</b><br><small>アーツ・青　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_reverb">コピー</button> <span class="msg" data-msg="c_o_reverb" aria-live="polite"></span></span></div>
+        <textarea id="c_o_reverb" rows="6" readonly aria-label="蒼い反響のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：青い水晶でできた洞窟。1つの青い光の弾が、壁に跳ね返るたびに強く大きくなり、最後に大きな光の衝撃になって画面の手前へ飛び出してくる。跳ね返った跡に光の輪が残る。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>潮見の灯台</b><br><small>オブジェクト・青　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_lighthouse">コピー</button> <span class="msg" data-msg="c_o_lighthouse" aria-live="polite"></span></span></div>
+        <textarea id="c_o_lighthouse" rows="6" readonly aria-label="潮見の灯台のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：響き合い。音と光の波、水面、光の柱。色は深い青と水色、白い光。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：夜の岬に立つ、古い白い灯台。灯りが青白い光の帯になって海を照らし、波の上に光の道ができている。満天の星。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+    </div>
+    <h3 class="colhead" style="--c:#ffcf4a;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>黄</h3>
+    <div class="refrow"><article class="ref"><img src="ref_col_yellow-1.jpg" alt="見本の背景：運命の領域（星詠みの間）"><div class="rcap"><b>見本の背景</b><small>運命の領域（星詠みの間）。この色のカードを頼むとき、いっしょに添付する</small></div></article></div>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>星見の黒猫</b><br><small>ユニット・黄　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_cat">コピー</button> <span class="msg" data-msg="c_o_cat" aria-live="polite"></span></span></div>
+        <textarea id="c_o_cat" rows="6" readonly aria-label="星見の黒猫のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：金の装飾の窓辺に座る、黒猫。金色の目に星図が映りこみ、しっぽの先が小さな星のように光る。窓の外は星空。黒猫は画面の中で大きく。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>明日をのぞく</b><br><small>アーツ・黄　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_tomorrow">コピー</button> <span class="msg" data-msg="c_o_tomorrow" aria-live="polite"></span></span></div>
+        <textarea id="c_o_tomorrow" rows="6" readonly aria-label="明日をのぞくのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：夜の藍色の部屋の机に、金の縁取りの大きな水晶玉。水晶玉の中に、明日の夜明けの景色と、流れる星がぼんやりと映っている。まわりにろうそくの光。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>運命の分かれ道</b><br><small>アーツ・黄　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_crossroad">コピー</button> <span class="msg" data-msg="c_o_crossroad" aria-live="polite"></span></span></div>
+        <textarea id="c_o_crossroad" rows="6" readonly aria-label="運命の分かれ道のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：星空の下、光る金色の道が2つに分かれている。片方の道の先には明るい星が輝き、もう片方は暗い霧の中へ消えていく。分かれ目に、文字のない古い金の道標。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>金の天球儀</b><br><small>オブジェクト・黄　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_orrery">コピー</button> <span class="msg" data-msg="c_o_orrery" aria-live="polite"></span></span></div>
+        <textarea id="c_o_orrery" rows="6" readonly aria-label="金の天球儀のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：運命。星図、金の装飾、ろうそくと星の光。色は金と琥珀、夜の藍。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：金でできた精巧な天球儀。いくつもの輪がゆっくり回り、輪の上の小さな星や惑星が光る。古い机の上、ろうそくの光と、窓の外の星空。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+    </div>
+    <h3 class="colhead" style="--c:#b88cff;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>紫</h3>
+    <div class="refrow"><article class="ref"><img src="ref_col_purple-1.jpg" alt="見本の背景：残影の領域（まどろみの淵）"><div class="rcap"><b>見本の背景</b><small>残影の領域（まどろみの淵）。この色のカードを頼むとき、いっしょに添付する</small></div></article></div>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>影のかけら</b><br><small>ユニット・紫　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_shard">コピー</button> <span class="msg" data-msg="c_o_shard" aria-live="polite"></span></span></div>
+        <textarea id="c_o_shard" rows="6" readonly aria-label="影のかけらのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：古い洋館の廊下の床に、割れた鏡のかけらが散らばっている。そのかけらの1つから、小さな影の生き物がにゅっと生まれ出てくる。黒いもやのような体に、銀色に光る2つの丸い目。手のひらほどの大きさで、ちょっとこわくて、ちょっとかわいい。紫の霧が床をはう。生き物は画面の中で大きく。月や枯れ木は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>遠い記憶</b><br><small>アーツ・紫　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_memory">コピー</button> <span class="msg" data-msg="c_o_memory" aria-live="polite"></span></span></div>
+        <textarea id="c_o_memory" rows="6" readonly aria-label="遠い記憶のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：紫の霧がただよう屋根裏部屋。開いた古い木箱から、色あせた写真のような光のかけらがいくつもふわりと浮かび上がる。そのうち1つだけが、やわらかい光と色を取り戻しはじめている。写真の中はぼんやりした景色だけで、人の顔は描かない。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>鏡の亡霊</b><br><small>ユニット・紫　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_ghost">コピー</button> <span class="msg" data-msg="c_o_ghost" aria-live="polite"></span></span></div>
+        <textarea id="c_o_ghost" rows="6" readonly aria-label="鏡の亡霊のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：古い大きな鏡の中から、半分すけた銀色の亡霊が、上半身を乗り出している。顔ははっきり描かず、ぼんやりした輪郭と、光る2つの目だけ。鏡のふちに細かいひび。紫とすみれ色の光。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>残影の呼び声</b><br><small>アーツ・紫　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_call">コピー</button> <span class="msg" data-msg="c_o_call" aria-live="polite"></span></span></div>
+        <textarea id="c_o_call" rows="6" readonly aria-label="残影の呼び声のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：残影。霧、夢、鏡、消えかけた記憶の光。色は紫とすみれ色、銀。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：紫の霧が流れる荒れ地。地面の割れ目から、すみれ色の光でできた影の手がいくつも伸び、倒れた者たちの影を呼び起こしている。こわいけれど美しい。人の姿ははっきり描かず、影とシルエットだけ。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+    </div>
+    <h3 class="colhead" style="--c:#6fe08a;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>緑</h3>
+    <div class="refrow"><article class="ref"><img src="ref_col_green-1.jpg" alt="見本の背景：芽吹きの領域（芽吹きの庭）"><div class="rcap"><b>見本の背景</b><small>芽吹きの領域（芽吹きの庭）。この色のカードを頼むとき、いっしょに添付する</small></div></article></div>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>種まき</b><br><small>アーツ・緑　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_seed">コピー</button> <span class="msg" data-msg="c_o_seed" aria-live="polite"></span></span></div>
+        <textarea id="c_o_seed" rows="6" readonly aria-label="種まきのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：宙を舞う、光る小さな種たち。種が地面に落ちたところから、次々に小さな双葉が顔を出していく。やわらかい朝の光と、金色の木漏れ日。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>大地の目覚め</b><br><small>アーツ・緑　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_awaken">コピー</button> <span class="msg" data-msg="c_o_awaken" aria-live="polite"></span></span></div>
+        <textarea id="c_o_awaken" rows="6" readonly aria-label="大地の目覚めのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：大地が大きく盛り上がり、地面の割れ目から、金色の光と、太い根と、たくさんの新芽があふれ出す。遠くの荒れ地まで、緑が一気に広がっていく。壮大で力強い絵。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>芽吹きの若木</b><br><small>ユニット・緑・トークン　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_sapling">コピー</button> <span class="msg" data-msg="c_o_sapling" aria-live="polite"></span></span></div>
+        <textarea id="c_o_sapling" rows="6" readonly aria-label="芽吹きの若木のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どのテーマにも属さない、色の力そのものが形になった世界。この色の雰囲気：芽吹き。若い芽、森、光る実、生命の光。色は若葉色と深緑、金色の木漏れ日。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：丸い葉っぱでできた、小さなまんじゅうのような体の芽の精。頭にぴんと立った双葉。目は小さな黒い点、ほっぺが少し赤い。足は根っこのように短く小さい。木の皮の体や、人のような長い手足にはしない。朝露の光る草の上で、ころんと座っている。まわりに光る花粉。精は画面の中で大きく。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+    </div>
+    <h3 class="colhead" style="--c:#c9c2b0;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>無色</h3>
+    <div class="refrow"><article class="ref"><img src="ref_hajimari-1.jpg" alt="見本の背景：狭間の旅路（狭間の野営地）"><div class="rcap"><b>見本の背景</b><small>狭間の旅路（狭間の野営地）。この色のカードを頼むとき、いっしょに添付する</small></div></article></div>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b>ほうき星のかけら</b><br><small>アーツ・無色　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_comet">コピー</button> <span class="msg" data-msg="c_o_comet" aria-live="polite"></span></span></div>
+        <textarea id="c_o_comet" rows="6" readonly aria-label="ほうき星のかけらのプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どの天球にも属さない、天球と天球のあいだの「狭間」。何もない夜の海のような空間に、岩場や道や門が浮かび、遠くに光る天球が見える。色は夜の紺と星の白、灯りのあたたかいオレンジ。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：画面のほとんどが夜空。小さなほうき星が、画面の左上から右下へ、長い光の尾を引いて大きく横切る。先端から火花が散り、尾の光が星をかき消すほど明るい。画面の下のはしに、浮かぶ岩のかけらが少しだけ見える。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>流れ星の子</b><br><small>ユニット・無色　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_starchild">コピー</button> <span class="msg" data-msg="c_o_starchild" aria-live="polite"></span></span></div>
+        <textarea id="c_o_starchild" rows="6" readonly aria-label="流れ星の子のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どの天球にも属さない、天球と天球のあいだの「狭間」。何もない夜の海のような空間に、岩場や道や門が浮かび、遠くに光る天球が見える。色は夜の紺と星の白、灯りのあたたかいオレンジ。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：流れ星から生まれた、小さな光の子。手のひらにのるくらいの、まん丸い光の玉に、小さな顔（目と口だけ）がある。手足はない。うしろに、流れ星のような長い光の尾がなびく。夜空の高いところを、楽しそうにぴゅーんと飛んでいく。人の形にはしない。星の形にもしない。地面や大きな天球は描かない。光の子は画面の中で大きく。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>狭間の霧</b><br><small>アーツ・無色　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_mist">コピー</button> <span class="msg" data-msg="c_o_mist" aria-live="polite"></span></span></div>
+        <textarea id="c_o_mist" rows="6" readonly aria-label="狭間の霧のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どの天球にも属さない、天球と天球のあいだの「狭間」。何もない夜の海のような空間に、岩場や道や門が浮かび、遠くに光る天球が見える。色は夜の紺と星の白、灯りのあたたかいオレンジ。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：夜空に浮かぶ、細い1本の石の道を、少し上から見下ろした構図。道の先から、白く光る霧が大きな波のように押し寄せ、道の上にいた大きな黒い影を飲みこんで、遠くへ押し戻していく。まわりは霧と星の光だけ。門、階段、大きな天球、ランタンは描かない。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b>天球の崩壊</b><br><small>アーツ・無色　添付：見本の背景</small></div><span><button class="btn" type="button" data-copy="c_o_collapse">コピー</button> <span class="msg" data-msg="c_o_collapse" aria-live="polite"></span></span></div>
+        <textarea id="c_o_collapse" rows="6" readonly aria-label="天球の崩壊のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+どの天球にも属さない、天球と天球のあいだの「狭間」。何もない夜の海のような空間に、岩場や道や門が浮かび、遠くに光る天球が見える。色は夜の紺と星の白、灯りのあたたかいオレンジ。背景や小物は「描くもの」に合わせて決め、毎回同じ構図をくり返さない。
+描くもの：狭間の夜空に浮かぶ大きな天球がいくつも、ひび割れて光を放ちながら崩れ落ちていく。破片が流星のように降りそそぎ、岩場や道も崩れていく。壮大で、迫力のある絵。人物は描かない。
+添付した領域の背景の絵は、絵柄と色の雰囲気の参考にだけ使う。同じ景色・同じ構図にはしない。</textarea></div>
+    </div>
+  </section>
+  <section class="copy" id="dragons">
+    <h2 style="margin:0">竜（L）の設定画のプロンプト</h2>
+    <p class="lead" style="max-width:none">まず竜の設定画を1体ずつ作る。新しい会話で「コピー」して貼る。添付はいらない。気に入った設定画ができたら送って。カードの絵は、その設定画を添付して頼む。</p>
+    <div class="plist">
+      <div class="pitem"><div class="copyhead"><div><b style="color:#4aa8ff">〈星海の響竜〉ミュリュエ</b><br><small>青・L（スフィア）・設定画</small></div><span><button class="btn" type="button" data-copy="g_d_muryue">コピー</button> <span class="msg" data-msg="g_d_muryue" aria-live="polite"></span></span></div>
+        <textarea id="g_d_muryue" rows="6" readonly aria-label="〈星海の響竜〉ミュリュエの設定画のプロンプト">オリジナルの竜の設定画。アニメ調、線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。白い背景に、竜を1体だけ、少し斜め前から見た全身で描く。翼・しっぽ・角の先まで全部画面に入れる。人物は描かない。文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+〈星海の響竜〉ミュリュエ：夜空と海の境目に住む竜。体がガラスのようにすけていて、体の中に小さな星空があり、星がゆっくり流れている。海の生き物のように細長くしなやかな体。ひれのような大きな翼。色は深い青から水色で、体のふちが白く光る。目は水色。角は細く、波のようにうねる。神秘的で、静かな表情。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b style="color:#ffcf4a">〈金環の運命竜〉ゾディア</b><br><small>黄・L（スフィア）・設定画</small></div><span><button class="btn" type="button" data-copy="g_d_zodia">コピー</button> <span class="msg" data-msg="g_d_zodia" aria-live="polite"></span></span></div>
+        <textarea id="g_d_zodia" rows="6" readonly aria-label="〈金環の運命竜〉ゾディアの設定画のプロンプト">オリジナルの竜の設定画。アニメ調、線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。白い背景に、竜を1体だけ、少し斜め前から見た全身で描く。翼・しっぽ・角の先まで全部画面に入れる。人物は描かない。文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+〈金環の運命竜〉ゾディア：金色のうろこの竜。うろこに、星座の模様が細い光の線で浮かんでいる。体のまわりを、星図が描かれた光の輪がゆっくり回っている（惑星の輪のように1〜2本）。翼は大きく、翼の膜は夜の藍色で、小さな星が散っている。目は琥珀色。角は王冠のように後ろへのびる。落ち着いた、かしこそうな顔。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b style="color:#b88cff">〈残影の鏡竜〉ミラ</b><br><small>紫・L（スフィア）・設定画</small></div><span><button class="btn" type="button" data-copy="g_d_mira">コピー</button> <span class="msg" data-msg="g_d_mira" aria-live="polite"></span></span></div>
+        <textarea id="g_d_mira" rows="6" readonly aria-label="〈残影の鏡竜〉ミラの設定画のプロンプト">オリジナルの竜の設定画。アニメ調、線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。白い背景に、竜を1体だけ、少し斜め前から見た全身で描く。翼・しっぽ・角の先まで全部画面に入れる。人物は描かない。文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+〈残影の鏡竜〉ミラ：うろこが全部、小さな鏡でできた竜。鏡のうろこに、まわりの景色や誰かの影がうっすら映りこむ。体は紫とすみれ色で、うろこのふちは銀色。体のまわりに、映った影のような半透明の残像がゆらゆらとついてくる。細身で、蛇のように長い首としっぽ。目は銀色。少しこわくて、美しい。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b style="color:#6fe08a">〈芽吹きの森竜〉シルヴァ</b><br><small>緑・L（スフィア）・設定画</small></div><span><button class="btn" type="button" data-copy="g_d_silva">コピー</button> <span class="msg" data-msg="g_d_silva" aria-live="polite"></span></span></div>
+        <textarea id="g_d_silva" rows="6" readonly aria-label="〈芽吹きの森竜〉シルヴァの設定画のプロンプト">オリジナルの竜の設定画。アニメ調、線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。白い背景に、竜を1体だけ、少し斜め前から見た全身で描く。翼・しっぽ・角の先まで全部画面に入れる。人物は描かない。文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+〈芽吹きの森竜〉シルヴァ：背中に小さな森が生えた、大きくて古い竜。どっしりした四つ足。うろこは苔むした深緑と木の皮の茶色。角に苔と小さな白い花がからまっている。足元には新しい芽が出ている。目は若葉色で、おだやかでやさしい表情。翼は木の葉が重なったような形で、体にくらべて小さめ。</textarea></div>
+      <div class="pitem"><div class="copyhead"><div><b style="color:#c9c2b0">〈灯をいだく竜〉トモリ</b><br><small>無色・L（スフィア）・設定画</small></div><span><button class="btn" type="button" data-copy="g_d_tomori">コピー</button> <span class="msg" data-msg="g_d_tomori" aria-live="polite"></span></span></div>
+        <textarea id="g_d_tomori" rows="6" readonly aria-label="〈灯をいだく竜〉トモリの設定画のプロンプト">オリジナルの竜の設定画。アニメ調、線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。白い背景に、竜を1体だけ、少し斜め前から見た全身で描く。翼・しっぽ・角の先まで全部画面に入れる。人物は描かない。文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+〈灯をいだく竜〉トモリ：色を持たない、白くてすけた竜。ガラスや水晶のように透明で、光の当たり方で、うろこがうっすら虹色に見える。胸の中に、小さなオレンジ色の灯りがともっていて、体の内側をあたたかく照らしている。中くらいの大きさ。翼は薄く、やわらかい。目はやさしい白金色。</textarea></div>
+    </div>
+  </section>
+  <section class="copy" id="dragoncards">
+    <h2 style="margin:0">竜（L）のカードの絵のプロンプト</h2>
+    <p class="lead" style="max-width:none">新しい会話で頼む。添付は竜の設定画だけ（見本の背景はいらない）。5体とも、ちがうポーズとちがう角度にしてある。</p>
+    <h3 class="colhead" style="--c:#4aa8ff;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>〈星海の響竜〉ミュリュエ</h3>
+    <div class="refs2"><article class="ref"><img src="sheet_d_muryue.jpg" alt="〈星海の響竜〉ミュリュエの設定画"><div class="rcap"><b>竜の設定画</b><small>〈星海の響竜〉ミュリュエ</small></div></article></div>
+    <div class="pitem"><div class="copyhead"><div><b>〈星海の響竜〉ミュリュエ</b><br><small>青・L・カードの絵　添付：竜の設定画</small></div><span><button class="btn" type="button" data-copy="dc_d_muryue">コピー</button> <span class="msg" data-msg="dc_d_muryue" aria-live="polite"></span></span></div>
+      <textarea id="dc_d_muryue" rows="6" readonly aria-label="〈星海の響竜〉ミュリュエのカードの絵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+描くもの：〈星海の響竜〉ミュリュエ。下から見上げる角度。夜の海から夜空へ向かって、体を大きくS字にくねらせて泳ぎ上がっている。翼は魚のひれのように薄く長く、うしろへ長くたなびく（こうもりのような翼にはしない）。顔は画面の右上で、口を開けて高く鳴いている。すけた体の中を星が流れ、鳴き声に答えるように、下の海の光がいくつもの波紋になって広がる。
+竜の見た目（色、うろこ、角、翼の形、体の特徴）は、添付した竜の設定画に合わせる。ただし、設定画のポーズや向きはまねしない。上に書いたポーズと角度で描く。場面の光が竜の体にも当たり、うろこに映りこむようにして、背景に溶けこませる。竜は画面の中で大きく。L（いちばん上のレア）のカードらしく、迫力があって美しい1枚にする。</textarea></div>
+    <h3 class="colhead" style="--c:#ffcf4a;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>〈金環の運命竜〉ゾディア</h3>
+    <div class="refs2"><article class="ref"><img src="sheet_d_zodia.jpg" alt="〈金環の運命竜〉ゾディアの設定画"><div class="rcap"><b>竜の設定画</b><small>〈金環の運命竜〉ゾディア</small></div></article></div>
+    <div class="pitem"><div class="copyhead"><div><b>〈金環の運命竜〉ゾディア</b><br><small>黄・L・カードの絵　添付：竜の設定画</small></div><span><button class="btn" type="button" data-copy="dc_d_zodia">コピー</button> <span class="msg" data-msg="dc_d_zodia" aria-live="polite"></span></span></div>
+      <textarea id="dc_d_zodia" rows="6" readonly aria-label="〈金環の運命竜〉ゾディアのカードの絵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+描くもの：〈金環の運命竜〉ゾディア。かなり下から見上げる角度で、画面の手前に大きく。天文台の上空から、翼を大きく羽ばたかせて舞い降りてくる瞬間。体のまわりの光の輪が強く輝きながら高速で回り、輪から放たれた光の線が夜空いっぱいに広がって、大きな星座の円をえがいていく。竜のうしろから金色の光があふれ、体のふちが光る。琥珀色の目が光り、口を少し開けて威厳のある表情。風で雲が渦を巻く。
+竜の見た目（色、うろこ、角、翼の形、体の特徴）は、添付した竜の設定画に合わせる。ただし、設定画のポーズや向きはまねしない。上に書いたポーズと角度で描く。場面の光が竜の体にも当たり、うろこに映りこむようにして、背景に溶けこませる。竜は画面の中で大きく。L（いちばん上のレア）のカードらしく、迫力があって美しい1枚にする。</textarea></div>
+    <h3 class="colhead" style="--c:#b88cff;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>〈残影の鏡竜〉ミラ</h3>
+    <div class="refs2"><article class="ref"><img src="sheet_d_mira.jpg" alt="〈残影の鏡竜〉ミラの設定画"><div class="rcap"><b>竜の設定画</b><small>〈残影の鏡竜〉ミラ</small></div></article></div>
+    <div class="pitem"><div class="copyhead"><div><b>〈残影の鏡竜〉ミラ</b><br><small>紫・L・カードの絵　添付：竜の設定画</small></div><span><button class="btn" type="button" data-copy="dc_d_mira">コピー</button> <span class="msg" data-msg="dc_d_mira" aria-live="polite"></span></span></div>
+      <textarea id="dc_d_mira" rows="6" readonly aria-label="〈残影の鏡竜〉ミラのカードの絵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+描くもの：〈残影の鏡竜〉ミラ。割れた鏡が並ぶ回廊の中に、全身で立っている。前足を割れた大きな鏡のふちにかけて身を乗り出し、2枚の翼を半分広げて、こちらを見下ろす。4本の足と2枚の翼がはっきり見えるように描く。蛇のような体にはしない。銀色の目が強く光り、口を少し開けている。うろこの1枚1枚が本物の小さな鏡で、そこに映った影たちが、何人もの半透明のすみれ色の人影になって、うろこから抜け出し、竜のまわりを渦のように舞う。鏡のかけらが宙に飛び散り、天井から差しこむ細い光が鏡のうろこに反射して、何本もの光の筋になる。暗い紫と、まぶしい銀の光の差を強く。
+竜の見た目（色、うろこ、角、翼の形、体の特徴）は、添付した竜の設定画に合わせる。ただし、設定画のポーズや向きはまねしない。上に書いたポーズと角度で描く。場面の光が竜の体にも当たり、うろこに映りこむようにして、背景に溶けこませる。竜は画面の中で大きく。L（いちばん上のレア）のカードらしく、迫力があって美しい1枚にする。</textarea></div>
+    <h3 class="colhead" style="--c:#6fe08a;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>〈芽吹きの森竜〉シルヴァ</h3>
+    <div class="refs2"><article class="ref"><img src="sheet_d_silva.jpg" alt="〈芽吹きの森竜〉シルヴァの設定画"><div class="rcap"><b>竜の設定画</b><small>〈芽吹きの森竜〉シルヴァ</small></div></article></div>
+    <div class="pitem"><div class="copyhead"><div><b>〈芽吹きの森竜〉シルヴァ</b><br><small>緑・L・カードの絵　添付：竜の設定画</small></div><span><button class="btn" type="button" data-copy="dc_d_silva">コピー</button> <span class="msg" data-msg="dc_d_silva" aria-live="polite"></span></span></div>
+      <textarea id="dc_d_silva" rows="6" readonly aria-label="〈芽吹きの森竜〉シルヴァのカードの絵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+描くもの：〈芽吹きの森竜〉シルヴァ。斜めうしろから見た、ひび割れた荒れ地を歩くうしろ姿。肩越しに、こちらをおだやかにふり返っている。背中の森がよく見える。歩いたあとの足あとから、新しい芽と花が次々に咲き、うしろに緑が広がっていく。足元には、丸い葉っぱでできた小さな芽の精たちが楽しそうについてくる。金色の朝の光。
+竜の見た目（色、うろこ、角、翼の形、体の特徴）は、添付した竜の設定画に合わせる。ただし、設定画のポーズや向きはまねしない。上に書いたポーズと角度で描く。場面の光が竜の体にも当たり、うろこに映りこむようにして、背景に溶けこませる。竜は画面の中で大きく。L（いちばん上のレア）のカードらしく、迫力があって美しい1枚にする。</textarea></div>
+    <h3 class="colhead" style="--c:#c9c2b0;margin:8px 0 0"><span class="dot" aria-hidden="true"></span>〈灯をいだく竜〉トモリ</h3>
+    <div class="refs2"><article class="ref"><img src="sheet_d_tomori.jpg" alt="〈灯をいだく竜〉トモリの設定画"><div class="rcap"><b>竜の設定画</b><small>〈灯をいだく竜〉トモリ</small></div></article></div>
+    <div class="pitem"><div class="copyhead"><div><b>〈灯をいだく竜〉トモリ</b><br><small>無色・L・カードの絵　添付：竜の設定画</small></div><span><button class="btn" type="button" data-copy="dc_d_tomori">コピー</button> <span class="msg" data-msg="dc_d_tomori" aria-live="polite"></span></span></div>
+      <textarea id="dc_d_tomori" rows="6" readonly aria-label="〈灯をいだく竜〉トモリのカードの絵のプロンプト">オリジナルキャラクターのアニメ調イラスト。線は細め、日本のアニメらしいやわらかいセル塗り、鮮やかな色。横長（16:10）の構図で、描くものを画面の中央に置く。端は切れてもいいように余白をとる。白いふちどりや枠は付けず、背景を画面いっぱいに描く。絵の中に文字・ロゴ・数字を入れない。既存の作品やキャラクターに似せない。
+描くもの：〈灯をいだく竜〉トモリ。夜空に浮かぶ岩場の上で、薄い翼で体を包むように座り、胸の中の小さなオレンジの灯りを静かに見下ろしている。灯りがすけた体を内側から照らす。遠くに浮かぶいくつもの天球の色が、うろこにうっすら映りこむ。静かで、やさしくて、はじまりを感じる場面。
+竜の見た目（色、うろこ、角、翼の形、体の特徴）は、添付した竜の設定画に合わせる。ただし、設定画のポーズや向きはまねしない。上に書いたポーズと角度で描く。場面の光が竜の体にも当たり、うろこに映りこむようにして、背景に溶けこませる。竜は画面の中で大きく。L（いちばん上のレア）のカードらしく、迫力があって美しい1枚にする。</textarea></div>
+  </section>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.copy, t = document.getElementById(id), m = document.querySelector(`[data-msg="${id}"]`);
+  navigator.clipboard.writeText(t.value).then(() => { m.textContent = 'コピーしました'; }).catch(() => { t.focus(); t.select(); m.textContent = '選択しました。手動でコピーしてください'; });
+}));
+/* 見本の絵をコピー・保存する */
+(function () {
+  async function pngBlob(img) { const res = await fetch(img.currentSrc || img.src); const b = await res.blob(); if (b.type === 'image/png') return b; const bmp = await createImageBitmap(b); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); return await new Promise(r => cv.toBlob(r, 'image/png')); }
+  document.querySelectorAll('article.ref img').forEach(img => {
+    const art = img.closest('article'); const bar = document.createElement('div'); bar.className = 'imgbar';
+    bar.innerHTML = '<button type="button" data-act="copy">画像をコピー</button><button type="button" data-act="save">画像を保存</button><span class="imsg" aria-live="polite"></span>';
+    art.insertBefore(bar, art.querySelector('.rcap')); const msg = bar.querySelector('.imsg');
+    bar.querySelector('[data-act="copy"]').addEventListener('click', async () => { msg.textContent = 'コピー中…'; try { if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no'); await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob(img) })]); msg.textContent = 'コピーしました。そのまま貼り付けられます'; } catch (e) { msg.textContent = 'コピーできませんでした。「画像を保存」か、画像を長押しして保存してください'; } });
+    bar.querySelector('[data-act="save"]').addEventListener('click', async () => { try { const res = await fetch(img.currentSrc || img.src); const b = await res.blob(); const filename = (img.getAttribute('src') || 'image').replace(/^ref_/, ''); const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename, data: b }); msg.textContent = '保存しました'; return; } const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); msg.textContent = '保存しました'; } catch (e) { msg.textContent = e && e.code === 'declined' ? '保存をやめました' : '保存できませんでした。画像を長押しして保存してください'; } });
+  });
+})();
+</script>
